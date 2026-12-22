@@ -167,29 +167,39 @@ body{
 /* jackpot takeover */
 @keyframes blink{50%{opacity:.25}}
 body.noscroll{overflow:hidden !important}
-.jackpot-scrim{background:radial-gradient(circle at 50% 44%,rgba(70,38,0,.6),rgba(2,0,8,.93));overflow:hidden;backdrop-filter:blur(2px)}
-.jackpot-scrim.flash{animation:jpflash .45s ease-in-out infinite}
-@keyframes jpflash{0%,100%{background-color:transparent}50%{background-color:rgba(255,180,0,.16)}}
-.jp-rays{position:absolute;width:230vmax;height:230vmax;left:50%;top:44%;transform:translate(-50%,-50%);
-  background:repeating-conic-gradient(from 0deg,rgba(255,215,0,.15) 0deg 9deg,transparent 9deg 18deg);
-  animation:spin360 16s linear infinite;pointer-events:none}
-@keyframes spin360{to{transform:translate(-50%,-50%) rotate(360deg)}}
+/* Everything that moves here animates only transform or opacity, so the GPU can do it without repainting */
+.jackpot-scrim{background:radial-gradient(circle at 50% 44%,#5a3300,#1d0a2c 45%,#06010c);overflow:hidden;backdrop-filter:none}
+body.noscroll .wrap{visibility:hidden}      /* nothing behind the takeover needs drawing */
+.jackpot-scrim::before{content:'';position:absolute;inset:0;background:#ffb400;opacity:0;pointer-events:none}
+.jackpot-scrim.flash::before{animation:jpflash .5s ease-in-out infinite;will-change:opacity}
+@keyframes jpflash{50%{opacity:.15}}
+.jp-rays{position:absolute;width:230vmax;height:230vmax;left:50%;top:44%;margin:-115vmax 0 0 -115vmax;pointer-events:none;will-change:transform}
+.jackpot-scrim.on .jp-rays{animation:spin360 14s linear infinite}
+@keyframes spin360{to{transform:rotate(360deg)}}
+.jp-ring{position:absolute;left:50%;top:44%;width:60vmin;height:60vmin;margin:-30vmin 0 0 -30vmin;border-radius:50%;border:10px solid #ffe27a;opacity:0;pointer-events:none}
+.jp-ring.go{animation:ring .7s ease-out}
+@keyframes ring{0%{transform:scale(.1);opacity:1}100%{transform:scale(3.4);opacity:0}}
 .jp-inner{position:relative;z-index:2;text-align:center;padding:14px;max-width:96vw}
-.jp-title{font-size:clamp(2rem,9vw,4.4rem);font-weight:bold;letter-spacing:3px;line-height:1.05;
-  background:linear-gradient(90deg,#ffd700,#ff6a00,#53e0ff,#39ff88,#ffd700);background-size:300% 100%;
-  -webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;color:transparent;
-  filter:drop-shadow(0 0 22px rgba(255,170,0,.55));animation:huebar 1.1s linear infinite,pop .55s cubic-bezier(.2,1.7,.4,1)}
-@keyframes huebar{to{background-position:300% 0}}
+.jp-title{position:relative;font-size:clamp(2rem,9vw,4.4rem);font-weight:bold;letter-spacing:3px;line-height:1.05;
+  color:#ffd700;text-shadow:0 0 20px rgba(255,140,0,.8);will-change:transform}
+.jp-title::after{content:attr(data-t);position:absolute;inset:0;color:#7ff0ff;text-shadow:0 0 20px rgba(83,224,255,.8);opacity:0;will-change:opacity}
+.jackpot-scrim.on .jp-title{animation:pop .55s cubic-bezier(.2,1.7,.4,1)}
+.jackpot-scrim.on .jp-title::after{animation:blinkfade .8s ease-in-out infinite}
+@keyframes blinkfade{50%{opacity:1}}
 @keyframes pop{0%{transform:scale(.2);opacity:0}60%{transform:scale(1.16)}100%{transform:scale(1)}}
 .jp-amt{font-size:clamp(2.6rem,14vw,6.2rem);font-weight:bold;color:#fff;margin:4px 0 2px;
-  text-shadow:0 0 18px #ffd700,0 0 44px #ff8a00,0 2px 0 #a86f00;animation:amtpulse .34s ease-in-out infinite}
-@keyframes amtpulse{50%{transform:scale(1.05);text-shadow:0 0 30px #ffd700,0 0 66px #ff8a00,0 2px 0 #a86f00}}
+  text-shadow:0 0 18px #ff9a00,0 3px 0 #a86f00;will-change:transform}
+.jackpot-scrim.on .jp-amt{animation:amtpulse .34s ease-in-out infinite}
+.jp-amt.slam{animation:slam .5s cubic-bezier(.2,1.7,.4,1),amtpulse .5s .5s ease-in-out infinite!important}
+@keyframes amtpulse{50%{transform:scale(1.05)}}
+@keyframes slam{0%{transform:scale(1.7)}100%{transform:scale(1)}}
 .jp-sub{color:#ffcf5a;letter-spacing:3px;font-size:clamp(.58rem,2.6vw,.88rem);margin:6px 0 16px;animation:blink 1s step-end infinite}
 .jp-collect{font-size:1.2rem;font-weight:bold;letter-spacing:2px;padding:14px 36px;border:none;border-radius:14px;cursor:pointer;
   color:#2a0a4d;background:linear-gradient(180deg,#fff2a8,#ffd700,#ffb300);
   box-shadow:0 0 30px rgba(255,215,0,.7),0 6px 0 #a87800;animation:cpulse 1s ease-in-out infinite}
 .jp-collect:active{transform:translateY(4px);box-shadow:0 0 30px rgba(255,215,0,.7),0 2px 0 #a87800}
-@keyframes cpulse{50%{transform:scale(1.05);box-shadow:0 0 46px rgba(255,215,0,.95),0 6px 0 #a87800}}
+@keyframes cpulse{50%{transform:scale(1.06)}}
+@media (prefers-reduced-motion:reduce){.jackpot-scrim *,.jackpot-scrim::before,.app-shake{animation:none!important}}
 .app-shake{animation:bigshake .5s ease-in-out}
 @keyframes bigshake{0%,100%{transform:translate(0,0)}20%{transform:translate(-9px,5px) rotate(-.5deg)}40%{transform:translate(9px,-6px) rotate(.5deg)}60%{transform:translate(-7px,4px)}80%{transform:translate(7px,-4px)}}
 
@@ -397,7 +407,8 @@ body.noscroll{overflow:hidden !important}
 </div>
 
 <div class="scrim jackpot-scrim" id="scrim-handpay">
-  <div class="jp-rays" id="jp-rays"></div>
+  <canvas class="jp-rays" id="jp-rays" width="512" height="512"></canvas>
+  <div class="jp-ring" id="jp-ring"></div>
   <div class="jp-inner">
     <div class="jp-title" id="jp-title">BIG WIN</div>
     <div class="jp-amt" id="hp-amt">+0</div>
@@ -1183,25 +1194,33 @@ function showJackpot(amount, cb){
   const sc=$('scrim-handpay'); sc.classList.add('flash');
   document.body.classList.add('noscroll');
   $('jp-title').textContent = amount>=run.quota*8 ? 'MEGA JACKPOT!!!' : amount>=run.quota*3 ? 'HUGE JACKPOT!!' : 'JACKPOT!';
-  const amtEl=$('hp-amt'); amtEl.textContent='+0';
+  $('jp-title').dataset.t=$('jp-title').textContent; drawRays();
+  const amtEl=$('hp-amt'); amtEl.textContent='+0'; amtEl.classList.remove('slam');
   openOnly('scrim-handpay');
   bigCelebration();
   // count the number up fast
-  const dur=1300, t0=performance.now(); let fc=0;
+  const dur=1500, t0=performance.now(); let last=0;
   const up=(now)=>{ const k=Math.min(1,(now-t0)/dur);
-    const v=Math.floor(amount*(1-Math.pow(1-k,3)));
-    amtEl.textContent='+'+fmt(v);
-    if((fc++ & 3)===0) sfx('tick', 0.45);
-    if(k<1){ hpRAF=requestAnimationFrame(up); } else amtEl.textContent='+'+fmt(amount); };
+    if(k>=1){                                    // the number lands: ring, slam, both cannons
+      amtEl.textContent='+'+fmt(amount); amtEl.classList.add('slam');
+      const g=$('jp-ring'); g.classList.remove('go'); void g.offsetWidth; g.classList.add('go');
+      sfx('hit',1); cannon(-1,55); cannon(1,55); return; }
+    if(now-last>=60){ last=now; amtEl.textContent='+'+fmt(Math.floor(amount*(1-Math.pow(1-k,3)))); sfx('tick',0.45); }
+    hpRAF=requestAnimationFrame(up); };
   hpRAF=requestAnimationFrame(up);
 }
+let raysDrawn=false;
+function drawRays(){                             // drawn once at 512px, then the GPU stretches and spins it
+  if(raysDrawn) return; raysDrawn=true;
+  const c=$('jp-rays').getContext('2d'); c.fillStyle='rgba(255,215,0,.2)';
+  for(let i=0;i<20;i++){ const a=i*Math.PI/10; c.beginPath(); c.moveTo(256,256); c.arc(256,256,256,a,a+Math.PI/20); c.fill(); }
+}
 function bigCelebration(){
-  sfx('jackpot');
-  coinRain(2600);
-  let n=0; const iv=setInterval(()=>{ confetti(2.4); if(++n>=6) clearInterval(iv); }, 280); hpTimers.push(iv);
-  const app=document.querySelector('.wrap'); let sh=0;
-  const sv=setInterval(()=>{ app.classList.remove('app-shake'); void app.offsetWidth; app.classList.add('app-shake');
-    sfx('hit',0.5); if(++sh>=4) clearInterval(sv); }, 520); hpTimers.push(sv);
+  sfx('jackpot'); coinRain(3000);
+  let n=0; const iv=setInterval(()=>{ cannon(n%2?1:-1,40); if(++n>=6) clearInterval(iv); }, 260); hpTimers.push(iv);
+  const box=document.querySelector('.jp-inner'); let sh=0;
+  const sv=setInterval(()=>{ box.classList.remove('app-shake'); void box.offsetWidth; box.classList.add('app-shake');
+    sfx('hit',0.5); if(++sh>=3) clearInterval(sv); }, 480); hpTimers.push(sv);
 }
 function stopCelebration(){
   coinsOff=true;
@@ -1209,7 +1228,8 @@ function stopCelebration(){
   cancelAnimationFrame(hpRAF); hpRAF=0;
   $('scrim-handpay').classList.remove('flash');
   document.body.classList.remove('noscroll');
-  const app=document.querySelector('.wrap'); if(app) app.classList.remove('app-shake');
+  document.querySelector('.jp-inner').classList.remove('app-shake'); $('jp-ring').classList.remove('go');
+  parts=parts.filter(p=>!p.spr);                 // coins leave with the takeover
 }
 
 // ---------- last play recall ----------
@@ -1274,37 +1294,52 @@ function buildInfo(){
 const fx=$('fx'); const fxc=fx.getContext('2d'); let parts=[]; let fxRAF=null;
 function fxResize(){ fx.width=innerWidth; fx.height=innerHeight; }
 addEventListener('resize',fxResize); fxResize();
+const FXCOL=['#ffd700','#ffb300','#53e0ff','#39ff88','#ff4d6d','#fff'];
+let fxCap=320;                                   // most pieces alive at once; drops by itself on a slow machine
+function piece(x,y,vx,vy){ if(parts.length>=fxCap) return;
+  parts.push({x,y,vx,vy,g:0.3+Math.random()*0.2,s:5+Math.random()*7,c:FXCOL[Math.random()*FXCOL.length|0],life:60+Math.random()*45,rot:Math.random()*6,rv:(Math.random()-.5)*.4}); }
+function fxGo(){ if(!fxRAF){ fxLast=0; fxRAF=requestAnimationFrame(fxStep); } }
 function confetti(scale){
-  scale=scale||1; const n=Math.floor(80*scale);
-  const colors=['#ffd700','#ffb300','#53e0ff','#39ff88','#ff4d6d','#fff'];
-  for(let i=0;i<n;i++) parts.push({x:innerWidth/2+(Math.random()-.5)*160, y:innerHeight*0.40,
-    vx:(Math.random()-.5)*12, vy:-Math.random()*13-4, g:0.3+Math.random()*0.2,
-    s:4+Math.random()*6, c:colors[RNG.bounded(colors.length)], life:60+Math.random()*45, rot:Math.random()*6, rv:(Math.random()-.5)*.4});
-  if(!fxRAF) fxRAF=requestAnimationFrame(fxStep);
+  const n=Math.floor(80*(scale||1));
+  for(let i=0;i<n;i++) piece(innerWidth/2+(Math.random()-.5)*160, innerHeight*0.40, (Math.random()-.5)*12, -Math.random()*13-4);
+  fxGo();
 }
+function cannon(side,n){                         // confetti fired up and inward from a bottom corner
+  const x=side<0?0:innerWidth, k=Math.sqrt(innerHeight/900), w=innerWidth/1920;
+  for(let i=0;i<n;i++) piece(x, innerHeight*0.95, -side*(3+Math.random()*(9+14*w)), -(12+Math.random()*16)*k);
+  fxGo();
+}
+// Coins are drawn from emoji once, then stamped as images
+let coinSpr=null;
+function coins(){ if(!coinSpr) coinSpr=['💰','🪙'].map(e=>{ const c=document.createElement('canvas'); c.width=c.height=48;
+    const g=c.getContext('2d'); g.font='38px serif'; g.textAlign='center'; g.textBaseline='middle'; g.fillText(e,24,26); return c; }); return coinSpr; }
 let coinsOff=false;
 function coinRain(ms){
-  coinsOff=false; const end=performance.now()+ms;
+  coinsOff=false; const end=performance.now()+ms, sp=coins();
   const spawn=()=>{
     if(coinsOff || performance.now()>end) return;
-    for(let i=0;i<4;i++) parts.push({x:Math.random()*innerWidth, y:-24, vx:(Math.random()-.5)*2.5,
-      vy:2+Math.random()*4, g:0.14+Math.random()*0.16, s:20+Math.random()*18,
-      emoji:(Math.random()<.5?'💰':'🪙'), life:200, rot:0, rv:(Math.random()-.5)*.25, fall:true});
-    if(!fxRAF) fxRAF=requestAnimationFrame(fxStep);
-    hpTimers.push(setTimeout(spawn, 55));
+    for(let i=0;i<3 && parts.length<fxCap;i++) parts.push({x:Math.random()*innerWidth, y:-24, vx:(Math.random()-.5)*2.5,
+      vy:3+Math.random()*5, g:0.16+Math.random()*0.18, s:24+Math.random()*24, spr:sp[Math.random()*2|0], life:200, rot:0, rv:(Math.random()-.5)*.25});
+    fxGo();
+    hpTimers.push(setTimeout(spawn, 70));
   };
   spawn();
 }
-function fxStep(){
-  fxc.clearRect(0,0,fx.width,fx.height);
-  parts=parts.filter(p=>p.life>0 && p.y<fx.height+80);
-  parts.forEach(p=>{ p.vy+=p.g; p.x+=p.vx; p.y+=p.vy; p.life--; p.rot+=(p.rv||0.2);
-    fxc.save(); fxc.translate(p.x,p.y); fxc.rotate(p.rot);
-    fxc.globalAlpha = p.fall ? Math.max(0,Math.min(1,p.life/30)) : Math.max(0,p.life/40);
-    if(p.emoji){ fxc.font=p.s+'px serif'; fxc.textAlign='center'; fxc.textBaseline='middle'; fxc.fillText(p.emoji,0,0); }
-    else { fxc.fillStyle=p.c; fxc.fillRect(-p.s/2,-p.s/2,p.s,p.s); }
-    fxc.restore(); });
-  if(parts.length) fxRAF=requestAnimationFrame(fxStep); else { fxRAF=null; fxc.clearRect(0,0,fx.width,fx.height); }
+let fxLast=0, fxSlow=0;
+function fxStep(now){
+  const dt=fxLast?now-fxLast:16.7, f=Math.min(3,dt/16.7); fxLast=now;     // same speed on 60, 144 or a struggling 25 fps
+  if(dt>30){ if(++fxSlow>8 && fxCap>80){ fxCap=Math.floor(fxCap*0.6); fxSlow=0; } } else if(fxSlow>0) fxSlow-=0.25;
+  fxc.setTransform(1,0,0,1,0,0); fxc.globalAlpha=1; fxc.clearRect(0,0,fx.width,fx.height);
+  let n=0; const H=fx.height+60;
+  for(let i=0;i<parts.length;i++){ const p=parts[i];
+    p.vy+=p.g*f; p.x+=p.vx*f; p.y+=p.vy*f; p.life-=f; p.rot+=p.rv*f;
+    if(p.life<=0 || p.y>H) continue; parts[n++]=p;
+    const c=Math.cos(p.rot), s=Math.sin(p.rot);
+    fxc.setTransform(c,s,-s,c,p.x,p.y); fxc.globalAlpha=Math.min(1,p.life/(p.spr?30:40));
+    if(p.spr) fxc.drawImage(p.spr,-p.s/2,-p.s/2,p.s,p.s);
+    else { fxc.fillStyle=p.c; fxc.fillRect(-p.s/2,-p.s/4,p.s,p.s/2); } }
+  parts.length=n;
+  if(n) fxRAF=requestAnimationFrame(fxStep); else { fxRAF=null; fxc.setTransform(1,0,0,1,0,0); fxc.clearRect(0,0,fx.width,fx.height); }
 }
 
 // ---------- sound (file + WebAudio fallback) ----------
