@@ -129,8 +129,8 @@ body{
 .panel .closew{text-align:center;margin-top:14px}
 
 /* charm cards (shop/draft) */
-.cardgrid{display:grid;grid-template-columns:1fr;gap:10px}
-@media(min-width:460px){.cardgrid{grid-template-columns:1fr 1fr 1fr}}
+.cardgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+@media(min-width:700px){.cardgrid{grid-template-columns:repeat(4,1fr)}}
 .ccard{background:rgba(0,0,0,.5);border:2px solid var(--gold2);border-radius:12px;padding:12px;cursor:pointer;
   text-align:center;transition:transform .12s,box-shadow .12s;display:flex;flex-direction:column;gap:6px}
 .ccard:active{transform:scale(.97)}
@@ -217,6 +217,23 @@ body.noscroll{overflow:hidden !important}
 /* ===== Desktop: hide the redundant hint line (the Info panel covers it) so short laptops fit ===== */
 @media (min-width:1024px){ .hint{display:none} }
 .pullrow{display:flex;gap:9px;width:100%;min-height:62px}
+#scrim-shop .panel,#scrim-store .panel{max-width:780px}
+.panel #store-close,.panel #next-round-btn{position:sticky;bottom:0;z-index:2;box-shadow:0 -8px 10px 2px #0f0120,0 20px 0 4px #0f0120}
+.sechead{color:var(--cyan);font-size:.7rem;letter-spacing:1px;text-align:center;margin:12px 0 7px;font-weight:bold}
+.calls{display:grid;grid-template-columns:1fr;gap:7px}
+.odds{display:grid;grid-template-columns:repeat(2,1fr);gap:7px}
+@media(min-width:700px){.calls{grid-template-columns:repeat(3,1fr)} .odds{grid-template-columns:repeat(4,1fr)}}
+.callcard,.oddsbtn{font-family:inherit;color:var(--ink);background:rgba(0,0,0,.5);border:2px solid var(--gold2);border-radius:10px;
+  padding:7px 9px;cursor:pointer;display:flex;align-items:center;gap:9px;text-align:left;font-size:.66rem;line-height:1.35}
+.callcard b{color:var(--gold);font-size:.76rem}
+.callcard .ce,.oddsbtn .ce{font-size:1.4rem;line-height:1}
+.callcard.selected{border-color:var(--green);box-shadow:0 0 16px rgba(57,255,136,.6)}
+.oddsbtn i{font-style:normal;color:var(--green)}
+.oddsbtn .pr{margin-left:auto;color:var(--gold);font-weight:bold;font-size:.78rem}
+.oddsbtn:disabled,.ccard.poor{opacity:.42;cursor:not-allowed}
+.ccard.sold{justify-content:center;opacity:.35;cursor:default;min-height:110px}
+.mini.storebtn{flex:1 0 100%;font-size:.86rem;font-weight:bold;padding:9px;border:2px solid var(--cyan);color:var(--cyan)}
+.mini:disabled{opacity:.4;cursor:default}
 .panel .closew,.panel #next-round-btn{position:sticky;bottom:0;z-index:2}
 @media (max-width:600px){
   .hint{display:none} .wrap{padding:6px} .cabinet{padding:10px 12px 12px;border-width:4px}
@@ -268,7 +285,7 @@ body.noscroll{overflow:hidden !important}
   .pullrow{min-height:88px}
   .cash{font-size:1.6rem} .pullrow small{font-size:.8rem}
   .charms.many .charm-chip{width:34px;height:34px;font-size:1.2rem}
-  .mini{font-size:.72rem;padding:8px 16px}
+  .mini{font-size:.72rem;padding:8px 16px} .mini.storebtn{font-size:1rem}
   .complabel{font-size:.6rem;margin-top:14px}
 }</style>
 </head>
@@ -316,6 +333,7 @@ body.noscroll{overflow:hidden !important}
       <div class="betrow" id="betrow"><span class="lab">BET</span></div>
       <div class="pullrow"><button class="lever" id="lever">PULL LEVER</button><button class="cash" id="cash-btn" hidden>CASH OUT</button></div>
       <div class="minirow">
+        <button class="mini storebtn" id="store-btn">🛒 STORE</button>
         <button class="mini" id="save-btn">SAVE</button>
         <button class="mini" id="load-btn">LOAD</button>
         <button class="mini" id="recall-btn">LAST PLAY</button>
@@ -350,8 +368,21 @@ body.noscroll{overflow:hidden !important}
     <h2 id="shop-title">DEBT PAID</h2>
     <p class="lead" id="shop-lead">Mr. House takes his cut. Pick a charm for the road ahead.</p>
     <div class="cardgrid" id="draft"></div>
+    <div id="callbox" hidden><div class="sechead">📞 Mr. House is calling</div><div class="calls" id="calls"></div></div>
     <div class="shoprow" id="shoprow"></div>
     <button class="go" id="next-round-btn">NEXT ROUND &#9654;</button>
+  </div>
+</div>
+
+<div class="scrim" id="scrim-store">
+  <div class="panel">
+    <h2>STORE</h2>
+    <p class="lead" id="store-lead"></p>
+    <div class="cardgrid" id="store-charms"></div>
+    <div class="sechead">Symbol odds: add one to every reel, for the whole run</div>
+    <div class="odds" id="store-odds"></div>
+    <div class="shoprow" id="store-row"></div>
+    <button class="go" id="store-close">BACK TO THE MACHINE</button>
   </div>
 </div>
 
@@ -377,7 +408,7 @@ body.noscroll{overflow:hidden !important}
 <div class="scrim" id="scrim-pay">
   <div class="panel">
     <h2>PAYTABLE</h2>
-    <p class="lead">Match one symbol across any shape below. Lines can sit in any row, column or diagonal. No wilds. Every winning pattern lights up and tallies, smallest first.</p>
+    <p class="lead">Match one symbol across any shape below. Lines can sit in any row, column or diagonal. No wilds. Every winning pattern lights up and tallies, smallest first. Chance and value include your charms, calls and boosts.</p>
     <table class="ptable" id="paytable-tbl"></table>
     <div class="plate">Base odds, no charms: about 40% of spins hit something. A natural full-grid Jackpot is roughly 1 in 15 billion, so you build one with Luck. Base return is about 85% to 96% depending on bet size, because wins round to whole caps.</div>
     <div class="closew"><button class="shopbtn" data-close="scrim-pay">CLOSE</button></div>
@@ -570,13 +601,15 @@ function freshRun(){
     round: 1, bank: START_BANK,
     quota: quotaFor(1), spinsLeft: BASE_SPINS,
     bet: 2, charms: {}, lastPlays: [], totalWon: 0, bestWin: 0, phase: 'title',
-    mulliganUsed:false, firstDone:false, freeSpins:0, insUsed:0, shop:null
+    mulliganUsed:false, firstDone:false, freeSpins:0, insUsed:0, shop:null,
+    boost:{}, valx:{}, perk:{}, store:null
   };
 }
 
 // ---------- strips ----------
 function rebuildStrips(){
   const counts = Object.assign({}, BASE_COUNTS);
+  for(const k in run.boost) counts[k]=Math.max(0,(counts[k]||0)+run.boost[k]);   // store boosts and phone perks
   for(const id in run.charms){ const c=CHARMS[id]; if(c.strip) c.strip(counts, run.charms[id]); }
   for(const k in counts) counts[k]=Math.max(0,counts[k]);
   const base = [];
@@ -633,7 +666,7 @@ function doSpin(bet){
     for(const u of trig){ const q=u.p; if(q===p||q.jack) continue;
       if((p.mask & q.mask)===p.mask && p.mask!==q.mask){ supp=true; break; } }
     if(supp) return;
-    const caps = payUp( effSymVal(t.sym) * (p.mult*pbm) * sMult * pMult * bet * hr * reps );
+    const caps = payUp( effSymVal(t.sym) * (p.mult*pbm*shapePerk(p)) * sMult * pMult * bet * hr * reps );
     if(caps>0) wins.push({kind:'line', label:p.name, hue:p.hue, symbol:t.sym, cells:p.cells, caps, size:p.cells.length, tier:p.mult});
   });
   // scatter: 4+ CAPS anywhere, scaled by symbol multiplier
@@ -672,23 +705,90 @@ function sumHook(key){ let x=0; for(const id in run.charms){ const c=CHARMS[id];
 function symbolMultG(){ return 1 + sumHook('symMult'); }
 function patternMultG(){ return 1 + sumHook('patMult') + (run._pentacle||0); }  // Pentacle: round-scoped
 function patternRepeats(){ return 1 + sumHook('repeat'); }
-function luckLevel(){ return sumHook('luck'); }
+function luckLevel(){ return sumHook('luck') + (run.perk.luck||0); }
 function patternBaseMul(){ let m=1; for(const id in run.charms){ const c=CHARMS[id]; if(c.patBaseMul) m*=c.patBaseMul(run.charms[id]); } return m; }
 function effSymVal(sym){
   let v=SYMVAL[sym]||0;
   for(const id in run.charms){ const c=CHARMS[id]; const st=run.charms[id]; if(c.valAdd&&c.valAdd[sym]!=null) v+=c.valAdd[sym]*st; }
   for(const id in run.charms){ const c=CHARMS[id]; const st=run.charms[id]; if(c.valMul&&c.valMul[sym]!=null) v*=Math.pow(c.valMul[sym], st); }
+  v *= run.valx[sym]||1;                              // phone perks
   if(run._shrooms) v *= Math.pow(2, run._shrooms);   // Shrooms: round-scoped x2 symbol values
   return v;
 }
 // utility getters
-function extraSpins(){ return sumHook('spins'); }
+function extraSpins(){ return sumHook('spins') + (run.perk.spins||0); }
 function hasReroll(){ for(const id in run.charms) if(CHARMS[id].reroll) return true; return false; }
 function freeNow(){ return run.freeSpins>0 || (hasFreeFirst() && !run.firstDone); }
 function insuranceLeft(){ return (run.charms.insurance||0) - (run.insUsed||0); }
 function hasFreeFirst(){ for(const id in run.charms) if(CHARMS[id].freefirst) return true; return false; }
 function interestRate(){ return sumHook('interest'); }
 function betTierBonus(){ let b=0; for(const id in run.charms){ const c=CHARMS[id]; if(c.bettier) b+=c.bettier; } return b; }
+
+function rollDraft(n){
+  // as the debt climbs, offers get rarer and more powerful: rare weight rises, common falls
+  const r = run ? run.round : 1;
+  const weight = {
+    common:   Math.max(1, 6 - Math.floor(r/2)),
+    uncommon: 3 + Math.floor(r/4),
+    rare:     1 + Math.floor(r/3)
+  };
+  const pool=CHARM_IDS.filter(id=>!((id==='mulligan'||id==='comp') && has(id))); const pick=[];   // a second copy of these does nothing
+  while(pick.length<n && pool.length){
+    const expanded=[];
+    pool.forEach(id=>{ const w=weight[CHARMS[id].rar]; for(let i=0;i<w;i++) expanded.push(id); });
+    const id=expanded[RNG.bounded(expanded.length)];
+    pick.push(id); pool.splice(pool.indexOf(id),1);
+  }
+  return pick;
+}
+
+// ---------- symbol odds ----------
+function symChance(sym, extra){             // real odds from the real reels, so charms that trim a symbol are counted
+  const was=run.boost[sym]||0; run.boost[sym]=was+(extra||0);
+  const c=rebuildStrips(); run.boost[sym]=was; rebuildStrips();
+  let t=0; for(const k in c) t+=c[k]; return c[sym]/t; }
+const pctTxt=x=>(x*100).toFixed(1)+'%';
+function addBoost(sym,n){ run.boost[sym]=(run.boost[sym]||0)+n; rebuildStrips(); }
+function shapePerk(p){ return Math.pow(2, (p.cells.length>=5 ? run.perk.big : p.cells.length===3 ? run.perk.small : 0)||0); }
+
+// ---------- the phone: one permanent perk per round cleared ----------
+const CALLS = {
+  low:   {e:'🍒', w:2, name:'Fruit and Bells', desc:'🍒 and 🔔 are worth ×2', go:()=>valUp(['CHERRY','BELL'])},
+  mid:   {e:'💰', w:2, name:'Dirty Money', desc:'♠️ and 💰 are worth ×2', go:()=>valUp(['ACE','CAPS'])},
+  high:  {e:'💎', w:2, name:'High Society', desc:'💎 and 🤖 are worth ×2', go:()=>valUp(['DIAMOND','ROBOT'])},
+  small: {e:'📏', w:2, name:'Short Lines', desc:'Every 3-symbol line pays ×2', go:()=>{ run.perk.small=(run.perk.small||0)+1; }},
+  big:   {e:'🔺', w:2, name:'Think Big', desc:'Every shape of 5+ symbols pays ×2', go:()=>{ run.perk.big=(run.perk.big||0)+1; }},
+  luck:  {e:'🍀', w:2, name:'House Favour', desc:'+1 Luck, for good', go:()=>{ run.perk.luck=(run.perk.luck||0)+1; }},
+  spins: {e:'⏱️', w:2, name:'Extended Hours', desc:'+2 spins every round', go:()=>{ run.perk.spins=(run.perk.spins||0)+2; }},
+  trim:  {e:'✂️', w:2, name:'Trim the Fat', desc:'Take one 🍒 and one 🔔 off every reel', go:()=>{ addBoost('CHERRY',-1); addBoost('BELL',-1); }},
+  loan:  {e:'💵', w:2, name:'Cash Advance', desc:()=>'Get '+fmt(loanAmt())+' caps now', go:()=>{ run.bank+=loanAmt(); }},
+  gift:  {e:'🎁', w:2, name:'Care Package', desc:'A random charm, on top of your draft pick', go:()=>{ const id=rollDraft(1)[0]; takeCharm(id); return CHARMS[id].e+' '+CHARMS[id].name; }}
+};
+ORDER.forEach(sym=>{ CALLS['more_'+sym]={e:SY[sym].e, w:1, name:'More '+SY[sym].name,
+  desc:()=>'+2 '+SY[sym].e+' on every reel ('+pctTxt(symChance(sym))+' → '+pctTxt(symChance(sym,2))+')', go:()=>addBoost(sym,2)}; });
+function valUp(a){ a.forEach(s=>{ run.valx[s]=(run.valx[s]||1)*2; }); }
+function loanAmt(){ return Math.ceil(quotaFor(run.round+1)*0.4); }
+function rollCall(){
+  const ids=Object.keys(CALLS), pick=[];
+  while(pick.length<3){ const x=[]; ids.forEach(id=>{ if(pick.indexOf(id)<0) for(let i=0;i<CALLS[id].w;i++) x.push(id); }); pick.push(x[RNG.bounded(x.length)]); }
+  return pick;
+}
+function takeCharm(id){ run.charms[id]=(run.charms[id]||0)+1; rebuildStrips(); }
+
+// ---------- the store: open between any two spins, and at round end ----------
+// Restocks free each round. Prices follow the debt you are working toward and climb with each buy, then reset.
+function newStore(){ run.store={stock:rollDraft(4), buys:0, boosts:0, restocks:0, spins:0}; }
+function storeDebt(){ return quotaFor(run.phase==='shop' && !(run.shop&&run.shop.starter) ? run.round+1 : run.round); }
+const BOOST_COST={ATOM:.30,ROBOT:.24,DIAMOND:.20,CAPS:.16,ACE:.14,BELL:.12,CHERRY:.12};
+function storePrice(kind,id){
+  const d=storeDebt(), s=run.store;
+  if(kind==='charm'){ const c=CHARMS[id]; return Math.ceil(Math.max(c.price, d*({common:.25,uncommon:.4,rare:.65})[c.rar])*Math.pow(1.6,s.buys)); }
+  if(kind==='boost') return Math.ceil(Math.max(50*BOOST_COST[id], d*BOOST_COST[id])*Math.pow(1.5,s.boosts));
+  if(kind==='restock') return Math.ceil(Math.max(5, d*.06)*Math.pow(1.5,s.restocks));
+  return Math.ceil(Math.max(12, d*.2)*Math.pow(2,s.spins));
+}
+// always leave one cap to bet with, so a purchase can never end the run by itself
+function canBuy(p){ return run.bank-p >= 1; }
 
 // ========================================================
 //  UI
@@ -868,6 +968,7 @@ function refreshControls(){
   lever.disabled = busy || !play;
   lever.innerHTML = 'PULL'+(met?'<small>risk it, '+run.spinsLeft+' left</small>':' LEVER');
   cash.hidden = !met; cash.disabled = busy;
+  $('store-btn').disabled = busy || !play;
   cash.innerHTML = 'CASH OUT<small>pay '+fmt(run.quota)+'</small>';
   renderHUD();
 }
@@ -952,34 +1053,17 @@ function showDead(){
 }
 
 // ---------- shop / draft ----------
-function rollDraft(){
-  // as the debt climbs, offers get rarer and more powerful: rare weight rises, common falls
-  const r = run ? run.round : 1;
-  const weight = {
-    common:   Math.max(1, 6 - Math.floor(r/2)),
-    uncommon: 3 + Math.floor(r/4),
-    rare:     1 + Math.floor(r/3)
-  };
-  const pool=CHARM_IDS.filter(id=>!((id==='mulligan'||id==='comp') && has(id))); const pick=[];   // a second copy of these does nothing
-  while(pick.length<3 && pool.length){
-    const expanded=[];
-    pool.forEach(id=>{ const w=weight[CHARMS[id].rar]; for(let i=0;i<w;i++) expanded.push(id); });
-    const id=expanded[RNG.bounded(expanded.length)];
-    pick.push(id); pool.splice(pool.indexOf(id),1);
-  }
-  return pick;
-}
 // The offers live in the save, so a reload shows the same three cards
 function openDraft(starter, interest){
   run.phase='shop';
-  run.shop={starter, interest, pool:rollDraft(), selected:null, rerolls:0, buys:0, bonus:0};
+  run.shop={starter, interest, pool:rollDraft(4), selected:null, call:starter?null:rollCall(), callSel:null, rerolls:0, bonus:0};
+  newStore();
   save(); showShop();
 }
 function showShop(){
   refreshControls();
   const s=run.shop;
   $('shop-title').textContent = s.starter ? 'STARTING STAKE' : 'DEBT PAID';
-  $('next-round-btn').textContent = s.starter ? 'SIT DOWN & PLAY ▶' : 'NEXT ROUND ▶';
   renderShop(); openOnly('scrim-shop');
 }
 function renderShop(){
@@ -987,8 +1071,19 @@ function renderShop(){
   $('shop-lead').innerHTML = s.starter
     ? 'Before you sit down, Mr. House lets you pick one charm on the house. Tap to select. It locks in when you hit the button below.'
     : 'You have <b>'+fmt(run.bank)+' caps</b>'+(s.interest>0?' (incl. <b>+'+fmt(s.interest)+'</b> interest)':'')+
-      '. Next debt is <b>'+fmt(quotaFor(run.round+1))+'</b>. Tap a charm to select. It locks in when you hit NEXT ROUND.';
-  renderDraft(); renderShopRow(); $('next-round-btn').disabled=!s.selected;
+      '. Next debt is <b>'+fmt(quotaFor(run.round+1))+'</b>. Pick one charm and one call, both free.';
+  renderDraft(); renderCall(); renderShopRow();
+  const b=$('next-round-btn'), need = !s.selected ? 'PICK A CHARM' : (s.call && !s.callSel) ? 'PICK A CALL' : '';
+  b.disabled=!!need; b.textContent = need || (s.starter ? 'SIT DOWN & PLAY ▶' : 'NEXT ROUND ▶');
+}
+function renderCall(){
+  const s=run.shop, box=$('callbox'), el=$('calls'); box.hidden=!s.call; el.innerHTML=''; if(!s.call) return;
+  s.call.forEach(id=>{
+    const c=CALLS[id], b=document.createElement('button'); b.className='callcard'+(s.callSel===id?' selected':'');
+    b.innerHTML='<span class="ce">'+c.e+'</span><span><b>'+c.name+'</b><br>'+(typeof c.desc==='function'?c.desc():c.desc)+'</span>';
+    b.onclick=()=>{ s.callSel=id; save(); renderShop(); sfx('tick'); };
+    el.appendChild(b);
+  });
 }
 function charmCard(id, priceLabel){
   const c=CHARMS[id];
@@ -1012,33 +1107,61 @@ function renderDraft(){
     el.appendChild(card);
   });
 }
-function takeCharm(id){ run.charms[id]=(run.charms[id]||0)+1; rebuildStrips(); }
-
-// Prices follow the next debt and climb with each purchase, so a big bankroll cannot buy unlimited charms
-function shopPrice(kind){
-  const d=quotaFor(run.round+1), s=run.shop;
-  if(kind==='reroll') return Math.ceil(Math.max(6, d*0.08)*Math.pow(1.5,s.rerolls));
-  if(kind==='charm')  return Math.ceil(Math.max(22, d*0.35)*Math.pow(1.8,s.buys));
-  return Math.ceil(Math.max(15, d*0.25));
+function shopBtn(row,label,price,off,fn){
+  const b=document.createElement('button'); b.className='shopbtn';
+  b.innerHTML=label+(price===null?'':' <span class="pr">'+fmt(price)+'</span>');
+  b.disabled = off || (price!==null && !canBuy(price));
+  b.onclick=()=>{ if(off || (price!==null && !canBuy(price))) return; if(price!==null) run.bank-=price; fn(); };
+  row.appendChild(b); return b;
 }
 function renderShopRow(){
   const s=run.shop, row=$('shoprow'); row.innerHTML=''; if(s.starter) return;
-  const add=(label,kind,off,fn)=>{
-    const price=shopPrice(kind), b=document.createElement('button'); b.className='shopbtn';
-    b.innerHTML=label+' <span class="pr">'+fmt(price)+'</span>';
-    b.disabled = off || run.bank<price;
-    b.onclick=()=>{ if(off || run.bank<price) return; run.bank-=price; fn(); save(); renderHUD(); renderShop(); };
-    row.appendChild(b);
-  };
-  add('🎲 Reroll offers','reroll',false,()=>{ s.rerolls++; s.pool=rollDraft(); s.selected=null; sfx('tick'); });
-  add('🛒 Buy random charm','charm',false,()=>{ s.buys++; const roll=rollDraft(), id=roll[RNG.bounded(roll.length)];
-    takeCharm(id); toast('Bought '+CHARMS[id].e+' '+CHARMS[id].name); sfx('hit'); });
-  add(s.bonus?'⏱️ +3 spins queued':'⏱️ +3 spins next round','spins',s.bonus>0,()=>{ s.bonus=3; toast('+3 spins queued for next round'); sfx('tick'); });
+  const p=Math.ceil(Math.max(6, quotaFor(run.round+1)*0.08)*Math.pow(1.5,s.rerolls));
+  const re=fn=>()=>{ s.rerolls++; fn(); sfx('tick'); save(); renderHUD(); renderShop(); };
+  shopBtn(row,'🎲 New charms',p,false,re(()=>{ s.pool=rollDraft(4); s.selected=null; }));
+  shopBtn(row,'📞 New call',p,false,re(()=>{ s.call=rollCall(); s.callSel=null; }));
+  shopBtn(row,'🛒 Store',null,false,openStore);
+}
+
+// ---------- store panel ----------
+function openStore(){
+  if(busy || (run.phase!=='play' && run.phase!=='shop')) return;
+  if(!run.store) newStore();
+  renderStore(); openOnly('scrim-store'); sfx('tick');
+}
+function closeStore(){ if(run.phase==='shop') showShop(); else { closeAll(); refreshControls(); } }
+function bought(msg){ toast(msg); sfx('hit'); save(); refreshControls(); renderStore(); }
+function renderStore(){
+  const s=run.store, d=storeDebt(), left=run.bank-d, inPlay=run.phase==='play';
+  $('store-lead').innerHTML='You have <b>'+fmt(run.bank)+' caps</b>. '+(inPlay?'Debt':'Next debt')+' is <b>'+fmt(d)+'</b>: '+
+    (left>=0 ? '<b style="color:var(--green)">'+fmt(left)+' to spare</b>' : '<b style="color:var(--red)">'+fmt(-left)+' short</b>')+'.';
+  const g=$('store-charms'); g.innerHTML='';
+  s.stock.forEach((id,i)=>{
+    if(!id){ const x=document.createElement('div'); x.className='ccard sold'; x.textContent='SOLD'; g.appendChild(x); return; }
+    const p=storePrice('charm',id), card=charmCard(id,'💰 '+fmt(p)); if(!canBuy(p)) card.classList.add('poor');
+    card.onclick=()=>{ if(!canBuy(p)) return; run.bank-=p; s.buys++; s.stock[i]=null; takeCharm(id);
+      // spin charms bought mid-round count straight away
+      if(inPlay && CHARMS[id].spins) run.spinsLeft+=CHARMS[id].spins(1);
+      bought('Bought '+CHARMS[id].e+' '+CHARMS[id].name); };
+    g.appendChild(card);
+  });
+  const o=$('store-odds'); o.innerHTML='';
+  ORDER.forEach(sym=>{
+    const p=storePrice('boost',sym), b=document.createElement('button'); b.className='oddsbtn'; b.disabled=!canBuy(p);
+    b.innerHTML='<span class="ce">'+SY[sym].e+'</span><span>'+pctTxt(symChance(sym))+'<br><i>→ '+pctTxt(symChance(sym,1))+'</i></span><span class="pr">'+fmt(p)+'</span>';
+    b.onclick=()=>{ if(!canBuy(p)) return; run.bank-=p; s.boosts++; addBoost(sym,1); bought(SY[sym].e+' now lands '+pctTxt(symChance(sym))+' of the time'); };
+    o.appendChild(b);
+  });
+  $('store-close').textContent = inPlay ? 'BACK TO THE MACHINE' : 'BACK TO YOUR PICKS';
+  const row=$('store-row'); row.innerHTML='';
+  shopBtn(row,'🔄 Restock charms',storePrice('restock'),false,()=>{ s.restocks++; s.stock=rollDraft(4); bought('Fresh stock'); });
+  shopBtn(row,inPlay?'⏱️ +3 spins now':'⏱️ +3 spins next round',storePrice('spins'),false,()=>{ s.spins++; if(inPlay) run.spinsLeft+=3; else run.shop.bonus+=3; bought('+3 spins'+(inPlay?'':' next round')); });
 }
 
 function nextRound(){
-  const s=run.shop; if(run.phase!=='shop' || !s || !s.selected) return;
+  const s=run.shop; if(run.phase!=='shop' || !s || !s.selected || (s.call && !s.callSel)) return;
   takeCharm(s.selected); toast('Locked in '+CHARMS[s.selected].name); sfx('hit');
+  if(s.callSel){ const c=CALLS[s.callSel], got=c.go(); toast('📞 '+c.name+(got?': '+got:' locked in')); }
   if(!s.starter) run.round++;   // starter draft doesn't advance past round 1
   run.shop=null;
   startRound(); run.spinsLeft+=s.bonus;
@@ -1108,12 +1231,13 @@ function showRecall(){
 }
 
 // ---------- paytable + info ----------
+const fmtVal=v=> v>=1000 ? fmt(v) : String(Math.round(v*10)/10);
 function buildPaytable(){
   const t=$('paytable-tbl');
-  let html='<tr><th>Sym</th><th></th><th>Value</th></tr>';
+  let html='<tr><th>Sym</th><th>Chance</th><th>Value</th></tr>';
   ['ATOM','ROBOT','DIAMOND','CAPS','ACE','BELL','CHERRY'].forEach(sym=>{
-    html+='<tr><td class="sym">'+SY[sym].e+'</td><td class="nm">'+SY[sym].name+'</td>'+
-      '<td>'+SYMVAL[sym]+'</td></tr>';
+    html+='<tr><td class="sym">'+SY[sym].e+'</td><td>'+pctTxt(symChance(sym))+'</td>'+
+      '<td>'+fmtVal(effSymVal(sym))+'</td></tr>';
   });
   html+='<tr><th colspan="3" style="padding-top:8px">Patterns Board: base multiplier</th></tr>';
   const seen={};
@@ -1129,7 +1253,8 @@ function buildInfo(){
     '<p><b>Scoring (the combo engine).</b> Each scored pattern pays<br>'+
     '<b>Symbol Value × Pattern base × Symbol Multiplier × Pattern Multiplier × your bet</b>.<br>'+
     'Symbol &amp; Pattern Multipliers are global and start at ×1. Charms raise them — Symbol Mult in big chunks, Pattern Mult rarely — and because they <i>multiply</i>, stacking them makes payouts explode. <b>Luck</b> forces matching symbols onto the grid; enough Luck forces the Jackpot.</p><br>'+
-    '<p><b>The debt (one currency).</b> Caps are everything. Win them on the machine, then <b>cash out</b> to pay the round\'s <b>debt</b> out of your balance — the surplus carries to the next round and is also your shop money. '+
+    '<p><b>The debt (one currency).</b> Caps are everything. Win them on the machine, then <b>cash out</b> to pay the round\'s <b>debt</b> out of your balance — the surplus carries to the next round and is also your store money. '+
+    'The <b>store</b> is open between any two spins: buy charms, extra spins, or a better chance of any symbol. Clear a round and you also pick a free charm and a <b>phone call</b> perk that lasts the whole run. '+
     'Miss the debt and you\'re foreclosed. Push past a safe cash-out for a bigger buffer (the risk), or bank it and move on. Charm offers get rarer and more powerful as the debt climbs. '+
     'Base return-to-player is <b>roughly 85% to 96%</b> depending on bet (a loss) until your multipliers take over. From round 7 the debt climbs faster every round, so you have to keep stacking.</p><br>'+
     '<div class="plate"><b>Compliance theatre (flavour only):</b> This cabinet pretends to meet the ANZ Gaming Machine '+
@@ -1244,7 +1369,8 @@ function load(){
 function resume(){
   rebuildStrips(); clearLights(); buildReels(); banner('',''); busy=false;
   if(run.phase==='dead'){ showDead(); return; }
-  if(run.phase==='shop'){ if(run.shop) showShop(); else openDraft(false,0); return; }   // saves from before shops were stored
+  if(!run.store) newStore();                       // saves from before the store existed
+  if(run.phase==='shop'){ if(run.shop){ if(!run.shop.starter && !run.shop.call) run.shop.call=rollCall(); showShop(); } else openDraft(false,0); return; }   // saves from before shops were stored
   closeAll(); settle();
 }
 
@@ -1256,15 +1382,16 @@ function toggleFS(){ const d=document.documentElement;
 // ========================================================
 //  wire up
 // ========================================================
-buildPaytable(); buildInfo();
+buildInfo();
 $('start-btn').onclick=()=>{ unlockAudio(); startRun(); };
 $('again-btn').onclick=()=>{ startRun(); };
 $('lever').onclick=()=>{ unlockAudio(); pull(); };
 $('next-round-btn').onclick=nextRound;
 $('cash-btn').onclick=roundClear;
+$('store-btn').onclick=openStore; $('store-close').onclick=closeStore;
 $('hp-collect').onclick=()=>{ stopCelebration(); closeAll(); const cb=hpCb; hpCb=null; if(cb) cb(); };
 $('fs-btn').onclick=toggleFS;
-$('pay-btn').onclick=()=>openOnly('scrim-pay');
+$('pay-btn').onclick=()=>{ buildPaytable(); openOnly('scrim-pay'); };
 $('info-btn').onclick=()=>openOnly('scrim-info');
 $('recall-btn').onclick=()=>{ if(busy){ toast('Finishing spin…'); return; } showRecall(); };
 $('save-btn').onclick=()=>{ if(busy){ toast('Finishing spin…'); return; } save(); toast('Saved'); };
