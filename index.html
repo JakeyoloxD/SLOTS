@@ -1,0 +1,1233 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>MR. HOUSE — Lucky 38</title>
+<style>
+:root{
+  --gold:#ffd700; --gold2:#ffb300; --purp:#4d0066; --purp2:#2a0a4d;
+  --bg1:#120021; --bg2:#30004d; --ink:#fff; --dim:#caa9e0;
+  --green:#39ff88; --red:#ff4d6d; --cyan:#53e0ff;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html{height:-webkit-fill-available}
+body{
+  font-family:'Courier New',monospace;
+  background:radial-gradient(1200px 700px at 50% -10%,#3a0a5e 0%,var(--bg1) 60%,#06000d 100%);
+  color:var(--ink); overflow-x:hidden; min-height:100vh; min-height:-webkit-fill-available;
+  padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+  -webkit-tap-highlight-color:transparent;
+}
+.wrap{max-width:720px;margin:0 auto;padding:12px}
+.cabinet{
+  background:linear-gradient(180deg,var(--purp2) 0%,#15052b 100%);
+  border:6px solid var(--gold); border-radius:18px; padding:16px 16px 20px;
+  box-shadow:0 0 50px rgba(255,215,0,.22), inset 0 0 36px rgba(0,0,0,.6); position:relative;
+}
+.topbar{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px}
+.brand{font-size:.62rem;color:var(--gold2);letter-spacing:1px;opacity:.85;line-height:1.3}
+.brand b{color:var(--gold)}
+.iconbtn{background:rgba(0,0,0,.5);border:2px solid var(--gold);color:var(--gold);
+  font-size:1rem;padding:3px 9px;border-radius:7px;cursor:pointer}
+.iconbtn:active{background:rgba(255,215,0,.2)}
+.title{text-align:center;font-size:2.1rem;color:var(--gold);letter-spacing:3px;
+  text-shadow:0 0 16px var(--gold),0 0 34px #ff6a00;margin:2px 0 2px;font-weight:bold}
+.subtitle{text-align:center;font-size:.6rem;color:var(--dim);letter-spacing:3px;margin-bottom:10px}
+
+/* HUD */
+.hud{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;margin-bottom:10px}
+.stat{background:rgba(0,0,0,.55);border:2px solid var(--gold);border-radius:9px;padding:7px 4px;text-align:center}
+.stat .k{font-size:.52rem;color:var(--gold2);letter-spacing:1px}
+.stat .v{font-size:1.15rem;font-weight:bold;text-shadow:0 0 8px rgba(255,255,255,.4);line-height:1.2}
+.stat.quota .v{color:var(--cyan)} .stat.quota.met .v{color:var(--green)}
+.stat.spins .v{color:#fff} .stat.spins.low .v{color:var(--red)}
+.stat .v small{font-size:.6rem;color:var(--dim)}
+
+/* quota bar */
+.qbar{height:12px;background:rgba(0,0,0,.6);border:2px solid var(--gold);border-radius:8px;overflow:hidden;margin-bottom:10px;position:relative}
+.qfill{height:100%;width:0%;background:linear-gradient(90deg,#00a2ff,#53e0ff);transition:width .35s ease}
+.qbar.met .qfill{background:linear-gradient(90deg,#1f9d55,var(--green))}
+.qbar .qlabel{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:.55rem;color:#fff;text-shadow:0 0 4px #000}
+
+/* charms rail */
+.charms{display:flex;gap:6px;flex-wrap:wrap;min-height:34px;margin-bottom:10px;justify-content:center}
+.charm-chip{position:relative;width:34px;height:34px;border-radius:8px;border:2px solid var(--gold2);
+  background:rgba(255,215,0,.08);display:flex;align-items:center;justify-content:center;font-size:1.1rem;cursor:help}
+.charm-chip .stk{position:absolute;bottom:-4px;right:-4px;background:var(--purp);border:1px solid var(--gold);
+  border-radius:50%;font-size:.5rem;padding:0 3px;color:var(--gold)}
+.charm-chip.rare{border-color:var(--cyan);box-shadow:0 0 8px rgba(83,224,255,.6)}
+.charm-empty{font-size:.55rem;color:var(--dim);align-self:center;opacity:.6}
+
+/* reels */
+.machine{background:linear-gradient(180deg,#0a0016,#1b0636);border:3px solid var(--gold2);
+  border-radius:12px;padding:10px;margin-bottom:10px;box-shadow:inset 0 0 24px #000}
+.reels{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;position:relative}
+.reel{background:#05000c;border:2px solid #3a2a00;border-radius:8px;overflow:hidden;height:168px;position:relative}
+.reel .col{display:flex;flex-direction:column;position:absolute;left:0;right:0;top:0;will-change:transform}
+.cell{height:56px;display:flex;align-items:center;justify-content:center;font-size:2rem;
+  border-bottom:1px solid rgba(255,215,0,.08)}
+.payline{position:absolute;left:4px;right:4px;top:56px;height:56px;border:2px solid rgba(255,77,109,.0);
+  border-radius:6px;pointer-events:none;transition:border-color .2s}
+.payline.on{border-color:var(--red);box-shadow:0 0 14px rgba(255,77,109,.6),inset 0 0 14px rgba(255,77,109,.25)}
+.reel.win .cell.mid{animation:cellpulse .5s ease-in-out 3}
+@keyframes cellpulse{0%,100%{transform:scale(1)}50%{transform:scale(1.22);filter:drop-shadow(0 0 10px var(--gold))}}
+.machine{position:relative}
+.cell.pop{animation:cellpop .3s ease}
+@keyframes cellpop{0%{transform:scale(1)}45%{transform:scale(1.32)}100%{transform:scale(1)}}
+.combopill{position:absolute;top:-14px;left:50%;transform:translate(-50%,-6px);z-index:6;pointer-events:none;
+  background:rgba(8,0,18,.92);border:2px solid hsl(var(--h,45),95%,60%);border-radius:14px;padding:5px 16px;text-align:center;
+  box-shadow:0 0 22px hsla(var(--h,45),95%,55%,.6);opacity:0;transition:opacity .18s}
+.combopill.on{opacity:1}
+.combopill.bump{animation:cbump .26s ease}
+@keyframes cbump{0%{transform:translate(-50%,-6px) scale(1)}45%{transform:translate(-50%,-6px) scale(1.16)}100%{transform:translate(-50%,-6px) scale(1)}}
+.combopill .cp-combo{font-size:.72rem;letter-spacing:2px;font-weight:bold;color:hsl(var(--h,45),95%,72%)}
+.combopill .cp-score{font-size:1.5rem;font-weight:bold;color:#fff;text-shadow:0 0 12px hsl(var(--h,45),95%,60%)}
+.machine.shake{animation:shk .4s}
+@keyframes shk{0%,100%{transform:translate(0,0)}25%{transform:translate(-4px,2px)}75%{transform:translate(4px,-2px)}}
+
+/* result banner */
+.banner{min-height:30px;text-align:center;font-size:1.1rem;font-weight:bold;letter-spacing:1px;margin:4px 0 8px;height:30px}
+.banner.win{color:var(--green);text-shadow:0 0 12px var(--green)}
+.banner.big{color:var(--gold);text-shadow:0 0 16px var(--gold);animation:bz .3s ease-in-out 3}
+.banner.miss{color:var(--dim)}
+@keyframes bz{50%{transform:scale(1.12)}}
+
+/* controls */
+.controls{display:flex;flex-direction:column;gap:9px}
+.betrow{display:flex;align-items:center;justify-content:center;gap:6px;flex-wrap:wrap}
+.betrow .lab{font-size:.6rem;color:var(--gold2);letter-spacing:1px}
+.betbtn{min-width:40px;background:#1b0636;border:2px solid var(--gold);color:var(--gold);
+  padding:5px 9px;border-radius:7px;cursor:pointer;font-size:.85rem;font-weight:bold}
+.betbtn.sel{background:var(--gold);color:#1b0636}
+.betbtn:disabled{opacity:.3;cursor:not-allowed}
+.lever{width:100%;padding:16px;font-size:1.3rem;font-weight:bold;letter-spacing:2px;cursor:pointer;
+  color:#1b0636;background:linear-gradient(180deg,var(--gold),var(--gold2));border:none;border-radius:12px;
+  box-shadow:0 5px 0 #a87800,0 8px 18px rgba(0,0,0,.5);transition:transform .05s,box-shadow .05s}
+.lever:active{transform:translateY(4px);box-shadow:0 1px 0 #a87800}
+.lever:disabled{opacity:.55;cursor:not-allowed;filter:grayscale(.4)}
+.minirow{display:flex;gap:7px;justify-content:center;flex-wrap:wrap;margin-top:2px}
+.mini{background:rgba(0,0,0,.4);border:1px solid var(--gold2);color:var(--gold2);font-size:.6rem;
+  padding:5px 10px;border-radius:6px;cursor:pointer;letter-spacing:1px}
+.mini:active{background:rgba(255,215,0,.18)}
+
+.complabel{text-align:center;font-size:.5rem;color:#8a6; letter-spacing:1px;margin-top:10px;opacity:.75;line-height:1.5}
+.complabel .mal{color:#ff8; letter-spacing:2px}
+
+/* overlays */
+.scrim{position:fixed;inset:0;background:rgba(2,0,8,.86);backdrop-filter:blur(3px);z-index:50;
+  display:none;align-items:center;justify-content:center;padding:14px}
+.scrim.on{display:flex}
+.panel{background:linear-gradient(180deg,#1c0636,#0c0019);border:4px solid var(--gold);border-radius:16px;
+  max-width:560px;width:100%;max-height:92vh;overflow-y:auto;padding:18px;box-shadow:0 0 44px rgba(255,215,0,.3)}
+.panel h2{color:var(--gold);text-align:center;letter-spacing:2px;margin-bottom:4px;font-size:1.5rem;text-shadow:0 0 14px var(--gold)}
+.panel p.lead{text-align:center;color:var(--dim);font-size:.72rem;margin-bottom:14px;line-height:1.6}
+.panel .closew{text-align:center;margin-top:14px}
+
+/* charm cards (shop/draft) */
+.cardgrid{display:grid;grid-template-columns:1fr;gap:10px}
+@media(min-width:460px){.cardgrid{grid-template-columns:1fr 1fr 1fr}}
+.ccard{background:rgba(0,0,0,.5);border:2px solid var(--gold2);border-radius:12px;padding:12px;cursor:pointer;
+  text-align:center;transition:transform .12s,box-shadow .12s;display:flex;flex-direction:column;gap:6px}
+.ccard:active{transform:scale(.97)}
+.ccard:hover{box-shadow:0 0 18px rgba(255,215,0,.45)}
+.ccard.rare{border-color:var(--cyan)}
+.ccard.rare:hover{box-shadow:0 0 18px rgba(83,224,255,.6)}
+.ccard.selected{border-color:var(--green)!important;box-shadow:0 0 22px rgba(57,255,136,.7)!important;transform:translateY(-3px) scale(1.02)}
+.ccard.selected .cown:last-child{color:var(--green)!important}
+.ccard .ce{font-size:2.1rem}
+.ccard .cn{color:var(--gold);font-weight:bold;font-size:.82rem;letter-spacing:.5px}
+.ccard .crar{font-size:.5rem;letter-spacing:2px;color:var(--gold2)}
+.ccard.rare .crar{color:var(--cyan)}
+.ccard .cd{font-size:.62rem;color:var(--dim);line-height:1.5}
+.ccard .cown{font-size:.55rem;color:var(--green)}
+.shoprow{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:14px}
+.shopbtn{background:#1b0636;border:2px solid var(--gold);color:var(--gold);padding:8px 12px;border-radius:9px;
+  cursor:pointer;font-size:.66rem;letter-spacing:1px;font-weight:bold}
+.shopbtn:disabled{opacity:.35;cursor:not-allowed}
+.shopbtn .pr{color:var(--green)}
+.go{width:100%;margin-top:16px;padding:13px;font-size:1rem;font-weight:bold;letter-spacing:2px;cursor:pointer;
+  color:#1b0636;background:linear-gradient(180deg,var(--gold),var(--gold2));border:none;border-radius:11px}
+
+/* paytable */
+.ptable{width:100%;border-collapse:collapse;font-size:.66rem}
+.ptable td,.ptable th{border:1px solid rgba(255,215,0,.22);padding:5px 6px;text-align:center}
+.ptable th{color:var(--gold2);letter-spacing:1px}
+.ptable td.sym{font-size:1.3rem}
+.ptable td.nm{text-align:left;color:var(--dim);font-size:.6rem}
+.infotext{font-size:.64rem;color:var(--dim);line-height:1.7}
+.infotext b{color:var(--gold)}
+.plate{font-size:.54rem;color:#8a6;border:1px dashed #4a6;border-radius:8px;padding:8px;margin-top:12px;line-height:1.6}
+
+/* jackpot takeover */
+@keyframes blink{50%{opacity:.25}}
+body.noscroll{overflow:hidden !important}
+.jackpot-scrim{background:radial-gradient(circle at 50% 44%,rgba(70,38,0,.6),rgba(2,0,8,.93));overflow:hidden;backdrop-filter:blur(2px)}
+.jackpot-scrim.flash{animation:jpflash .45s ease-in-out infinite}
+@keyframes jpflash{0%,100%{background-color:transparent}50%{background-color:rgba(255,180,0,.16)}}
+.jp-rays{position:absolute;width:230vmax;height:230vmax;left:50%;top:44%;transform:translate(-50%,-50%);
+  background:repeating-conic-gradient(from 0deg,rgba(255,215,0,.15) 0deg 9deg,transparent 9deg 18deg);
+  animation:spin360 16s linear infinite;pointer-events:none}
+@keyframes spin360{to{transform:translate(-50%,-50%) rotate(360deg)}}
+.jp-inner{position:relative;z-index:2;text-align:center;padding:14px;max-width:96vw}
+.jp-title{font-size:clamp(2rem,9vw,4.4rem);font-weight:bold;letter-spacing:3px;line-height:1.05;
+  background:linear-gradient(90deg,#ffd700,#ff6a00,#53e0ff,#39ff88,#ffd700);background-size:300% 100%;
+  -webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;color:transparent;
+  filter:drop-shadow(0 0 22px rgba(255,170,0,.55));animation:huebar 1.1s linear infinite,pop .55s cubic-bezier(.2,1.7,.4,1)}
+@keyframes huebar{to{background-position:300% 0}}
+@keyframes pop{0%{transform:scale(.2);opacity:0}60%{transform:scale(1.16)}100%{transform:scale(1)}}
+.jp-amt{font-size:clamp(2.6rem,14vw,6.2rem);font-weight:bold;color:#fff;margin:4px 0 2px;
+  text-shadow:0 0 18px #ffd700,0 0 44px #ff8a00,0 2px 0 #a86f00;animation:amtpulse .34s ease-in-out infinite}
+@keyframes amtpulse{50%{transform:scale(1.05);text-shadow:0 0 30px #ffd700,0 0 66px #ff8a00,0 2px 0 #a86f00}}
+.jp-sub{color:#ffcf5a;letter-spacing:3px;font-size:clamp(.58rem,2.6vw,.88rem);margin:6px 0 16px;animation:blink 1s step-end infinite}
+.jp-collect{font-size:1.2rem;font-weight:bold;letter-spacing:2px;padding:14px 36px;border:none;border-radius:14px;cursor:pointer;
+  color:#2a0a4d;background:linear-gradient(180deg,#fff2a8,#ffd700,#ffb300);
+  box-shadow:0 0 30px rgba(255,215,0,.7),0 6px 0 #a87800;animation:cpulse 1s ease-in-out infinite}
+.jp-collect:active{transform:translateY(4px);box-shadow:0 0 30px rgba(255,215,0,.7),0 2px 0 #a87800}
+@keyframes cpulse{50%{transform:scale(1.05);box-shadow:0 0 46px rgba(255,215,0,.95),0 6px 0 #a87800}}
+.app-shake{animation:bigshake .5s ease-in-out}
+@keyframes bigshake{0%,100%{transform:translate(0,0)}20%{transform:translate(-9px,5px) rotate(-.5deg)}40%{transform:translate(9px,-6px) rotate(.5deg)}60%{transform:translate(-7px,4px)}80%{transform:translate(7px,-4px)}}
+
+/* clock */
+.clock{font-size:.6rem;color:var(--cyan);letter-spacing:1px}
+
+/* toast */
+.toast{position:fixed;left:50%;bottom:16px;transform:translateX(-50%) translateY(120%);
+  background:#1b0636;border:2px solid var(--gold);color:var(--gold);padding:9px 16px;border-radius:10px;
+  font-size:.72rem;z-index:80;transition:transform .3s;max-width:90%;text-align:center}
+.toast.on{transform:translateX(-50%) translateY(0)}
+
+/* confetti canvas */
+#fx{position:fixed;inset:0;pointer-events:none;z-index:70}
+
+.multbar{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin-bottom:10px;min-height:0}
+.multbar .mpill{background:rgba(0,0,0,.5);border:1px solid var(--cyan);color:var(--cyan);
+  font-size:.62rem;padding:3px 9px;border-radius:20px;letter-spacing:.5px;font-weight:bold}
+.multbar .mpill.sym{border-color:var(--gold);color:var(--gold)}
+.multbar .mpill.pat{border-color:#ff7bd5;color:#ff7bd5}
+.multbar .mpill.luck{border-color:var(--green);color:var(--green)}
+.round-pill{text-align:center;font-size:.7rem;color:var(--gold2);letter-spacing:2px;margin-bottom:8px}
+.round-pill b{color:var(--gold)}
+.hint{font-size:.58rem;color:var(--dim);text-align:center;margin-top:6px;line-height:1.5;opacity:.85}
+</style>
+</head>
+<body>
+<canvas id="fx"></canvas>
+<div class="wrap">
+  <div class="cabinet">
+    <div class="topbar">
+      <div class="brand"><b>ROBCO INDUSTRIES</b><br>LUCKY 38 &middot; model RB-777<br><span class="clock" id="clock">--:-- --</span></div>
+      <div style="display:flex;gap:6px">
+        <button class="iconbtn" id="info-btn" title="Game info">&#9432;</button>
+        <button class="iconbtn" id="pay-btn" title="Paytable">&#9636;</button>
+        <button class="iconbtn" id="fs-btn" title="Fullscreen">&#9974;</button>
+      </div>
+    </div>
+
+    <h1 class="title">MR. HOUSE</h1>
+    <div class="subtitle">PAY THE HOUSE &middot; OR THE HOUSE COLLECTS</div>
+
+    <div class="round-pill">ROUND <b id="round">1</b> &nbsp;&middot;&nbsp; DEBT TO MR. HOUSE</div>
+
+    <div class="hud">
+      <div class="stat"><div class="k">CAPS</div><div class="v" id="bank">40</div></div>
+      <div class="stat quota" id="quota-stat"><div class="k">DEBT</div><div class="v" id="quota">25</div></div>
+      <div class="stat spins" id="spins-stat"><div class="k">SPINS</div><div class="v" id="spins">10</div></div>
+      <div class="stat"><div class="k">BET</div><div class="v" id="betv">2</div></div>
+    </div>
+
+    <div class="qbar" id="qbar"><div class="qfill" id="qfill"></div><div class="qlabel" id="qlabel">45 / 25 to clear</div></div>
+
+    <div class="charms" id="charms"><span class="charm-empty">no charms yet — clear a round to draft one</span></div>
+
+    <div class="multbar" id="multbar"></div>
+
+    <div class="machine" id="machine">
+      <div class="reels" id="reels"></div>
+      <div class="payline" id="payline"></div>
+      <div class="combopill" id="combopill"><div class="cp-combo" id="cp-combo">COMBO ×1</div><div class="cp-score" id="cp-score">+0</div></div>
+    </div>
+
+
+    <div class="banner" id="banner"></div>
+
+    <div class="controls">
+      <div class="betrow" id="betrow"><span class="lab">BET</span></div>
+      <button class="lever" id="lever">PULL LEVER</button>
+      <div class="minirow">
+        <button class="mini" id="save-btn">SAVE</button>
+        <button class="mini" id="load-btn">LOAD</button>
+        <button class="mini" id="recall-btn">LAST PLAY</button>
+        <button class="mini" id="reset-btn">NEW RUN</button>
+      </div>
+    </div>
+
+    <div class="complabel">
+      <span class="mal">MALFUNCTION VOIDS ALL PAYS AND PLAYS</span><br>
+      RTP 91.1% (TAMPERED) &middot; this machine is for amusement only &middot; no real money
+    </div>
+  </div>
+  <div class="hint">One currency: caps. Win caps, then CASH OUT to pay the DEBT before your spins run out — surplus carries to the next round. Push for a bigger buffer or bank it safe. Charms stack into a broken machine.</div>
+</div>
+
+<!-- overlays -->
+<div class="scrim" id="scrim-title">
+  <div class="panel" style="text-align:center">
+    <h2>MR. HOUSE</h2>
+    <p class="lead">Welcome to the Lucky 38. You're in debt to Mr.&nbsp;House and the only way out is through the machine.<br><br>
+    Each round you owe Mr. House a <b>debt</b>. Win caps on the machine, then cash out to pay it — whatever's left carries over. Miss it and you're foreclosed. The debt grows fast, and the charm offers get rarer and stronger as it does. Cash out often, or risk a few more pulls for a bigger buffer.</p>
+    <button class="go" id="start-btn">SIT DOWN</button>
+    <div class="plate" style="margin-top:16px">
+      RobCo Industries &middot; Lucky 38 Gaming Device &middot; Serial RB-777-NV<br>
+      "Compliant" to ANZ Gaming Machine National Standard Rev 12.1 — until Mr.&nbsp;House got to it.
+    </div>
+  </div>
+</div>
+
+<div class="scrim" id="scrim-shop">
+  <div class="panel">
+    <h2 id="shop-title">DEBT PAID</h2>
+    <p class="lead" id="shop-lead">Mr. House takes his cut. Pick a charm for the road ahead.</p>
+    <div class="cardgrid" id="draft"></div>
+    <div class="shoprow" id="shoprow"></div>
+    <button class="go" id="next-round-btn">NEXT ROUND &#9654;</button>
+  </div>
+</div>
+
+<div class="scrim" id="scrim-dead">
+  <div class="panel" style="text-align:center">
+    <h2 style="color:var(--red);text-shadow:0 0 14px var(--red)">FORECLOSED</h2>
+    <p class="lead" id="dead-lead"></p>
+    <div id="dead-stats" class="infotext" style="text-align:center;margin-bottom:12px"></div>
+    <button class="go" id="again-btn">TRY AGAIN</button>
+  </div>
+</div>
+
+<div class="scrim jackpot-scrim" id="scrim-handpay">
+  <div class="jp-rays" id="jp-rays"></div>
+  <div class="jp-inner">
+    <div class="jp-title" id="jp-title">BIG WIN</div>
+    <div class="jp-amt" id="hp-amt">+0</div>
+    <div class="jp-sub">&#9762; FULL GRID &middot; JACKPOT PATTERN &#9762;</div>
+    <button class="jp-collect" id="hp-collect">COLLECT 💰</button>
+  </div>
+</div>
+
+<div class="scrim" id="scrim-pay">
+  <div class="panel">
+    <h2>PAYTABLE</h2>
+    <p class="lead">Wins are patterns of 3+ identical symbols (see the Patterns Board below). No wilds. Every winning pattern lights up and tallies, smallest first.</p>
+    <table class="ptable" id="paytable-tbl"></table>
+    <div class="plate">The top 5 and bottom 5 combinations, their odds, and the return-to-player are disclosed per Reg 4.52. It may take millions of games for a machine to tend toward its RTP. An individual machine will not return a minimum value of prizes in any given period of play.</div>
+    <div class="closew"><button class="shopbtn" data-close="scrim-pay">CLOSE</button></div>
+  </div>
+</div>
+
+<div class="scrim" id="scrim-info">
+  <div class="panel">
+    <h2>GAME INFO</h2>
+    <div class="infotext" id="info-body"></div>
+    <div class="closew"><button class="shopbtn" data-close="scrim-info">CLOSE</button></div>
+  </div>
+</div>
+
+<div class="scrim" id="scrim-recall">
+  <div class="panel">
+    <h2>LAST PLAY RECALL</h2>
+    <p class="lead">Reg 7: the cabinet stores the last five plays for dispute resolution.</p>
+    <div class="infotext" id="recall-body"></div>
+    <div class="closew"><button class="shopbtn" data-close="scrim-recall">CLOSE</button></div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+(function(){
+'use strict';
+
+/* ============================================================
+   MR. HOUSE — LUCKY 38  (roguelike slot cabinet)
+   Fully client-side. Math tuned by simulation.
+   ============================================================ */
+
+// ---------- RNG: CSPRNG with unbiased rejection sampling (build-guide §2 / reg 8.14-8.15) ----------
+const RNG = (function(){
+  const buf = new Uint32Array(256); let idx = buf.length;
+  function u32(){ if(idx>=buf.length){ (crypto||window.crypto).getRandomValues(buf); idx=0; } return buf[idx++]; }
+  function bounded(n){ // uniform [0,n) no modulo bias
+    if(n<=0) return 0;
+    const limit = 0x100000000 - (0x100000000 % n);
+    let x; do{ x=u32(); }while(x>=limit);
+    return x % n;
+  }
+  return { bounded, chance:(p)=>bounded(1000000) < p*1000000 };
+})();
+
+// ---------- symbols ----------
+const SY = {
+  ATOM:   {e:'☢️', name:'Atom'},
+  ROBOT:  {e:'🤖', name:'Securitron'},
+  DIAMOND:{e:'💎', name:'Diamond'},
+  CAPS:   {e:'💰', name:'Caps'},
+  ACE:    {e:'♠️', name:'Ace'},
+  BELL:   {e:'🔔', name:'Bell'},
+  CHERRY: {e:'🍒', name:'Cherry'}
+};
+const ORDER = ['ATOM','ROBOT','DIAMOND','CAPS','ACE','BELL','CHERRY'];
+
+// base strip composition (30 stops, no blanks) — Patterns Board base RTP ~91.1%, ~40% of spins hit a pattern (no wild)
+const BASE_COUNTS = {ATOM:2,ROBOT:3,DIAMOND:4,CAPS:4,ACE:5,BELL:6,CHERRY:6};
+
+// CloverPit four-part score: payout = SymbolValue × SymbolMult × PatternValue × PatternMult.
+// SymbolMult / PatternMult are GLOBAL and raised by charms (that's what makes combos insane).
+// Base (both mults = 1): 8 paylines, min 3-in-a-row -> ~96% base RTP.
+// per-symbol base VALUE (CloverPit uses fractional values; tuned so the pattern board ~90% base RTP)
+const SYMVAL = {ATOM:7, ROBOT:5, DIAMOND:3, CAPS:2, ACE:1.5, BELL:1.2, CHERRY:1.2};
+
+// ----- Patterns Board (CloverPit). 5 cols x 3 rows. Each shape has a base multiplier. -----
+// A pattern triggers if all its cells share one symbol (no wild). Payout per pattern =
+//   SymbolValue × PatternBaseMult × (global Symbol Mult) × (global Pattern Mult) × bet.
+// Containment: a pattern is NOT scored if a larger triggered pattern contains it — EXCEPT the
+// Jackpot, which lets every pattern beneath it score too (that's the mega-combo).
+const HUE_FOR_MULT = {1:205, 2:175, 3:140, 4:50, 7:28, 8:320, 10:0};
+let PATTERNS = [];
+function cellIdx(reel,row){ return reel*3+row; }           // 0..14 for the bitmask
+function mkPat(name,mult,cells){
+  let mask=0; const marks=[];
+  cells.forEach(cr=>{ mask|=(1<<cellIdx(cr[0],cr[1])); marks.push({reel:cr[0],row:cr[1]}); });
+  return {name, mult, mask, cells:marks, hue:HUE_FOR_MULT[mult]||0, jack:false};
+}
+function buildPatterns(){
+  const P=[];
+  for(let c=0;c<5;c++) P.push(mkPat('VER',1,[[c,0],[c,1],[c,2]]));            // 5 columns
+  for(let r=0;r<3;r++){
+    for(let st=0;st<=2;st++) P.push(mkPat('HOR',1,[[st,r],[st+1,r],[st+2,r]]));
+    for(let st=0;st<=1;st++) P.push(mkPat('HOR-L',2,[[st,r],[st+1,r],[st+2,r],[st+3,r]]));
+    P.push(mkPat('HOR-XL',3,[[0,r],[1,r],[2,r],[3,r],[4,r]]));
+  }
+  for(let c=0;c<=2;c++) P.push(mkPat('DIAG',1,[[c,0],[c+1,1],[c+2,2]]));
+  for(let c=2;c<=4;c++) P.push(mkPat('DIAG',1,[[c,0],[c-1,1],[c-2,2]]));
+  P.push(mkPat('ZIG',4,[[0,0],[1,1],[2,0],[3,1],[4,0]]));
+  P.push(mkPat('ZAG',4,[[0,2],[1,1],[2,2],[3,1],[4,2]]));
+  P.push(mkPat('ABOVE',7,[[0,0],[1,0],[2,0],[3,0],[4,0],[1,1],[3,1]]));
+  P.push(mkPat('BELOW',7,[[0,2],[1,2],[2,2],[3,2],[4,2],[1,1],[3,1]]));
+  { const ex=new Set(['1,0','3,0','1,1','3,1','2,2']); const cells=[];
+    for(let c=0;c<5;c++)for(let r=0;r<3;r++) if(!ex.has(c+','+r)) cells.push([c,r]);
+    P.push(mkPat('EYE',8,cells)); }
+  { const cells=[]; for(let c=0;c<5;c++)for(let r=0;r<3;r++) cells.push([c,r]);
+    const p=mkPat('JACKPOT',10,cells); p.jack=true; P.push(p); }
+  return P;
+}
+PATTERNS = buildPatterns();
+
+// ---------- economy (single currency: caps. Pay the quota out of your balance; surplus carries.) ----------
+const START_BANK = 45;
+const BASE_SPINS = 10;
+// bet tiers scale with the round so late-game stakes (and powers) climb
+const BET_TIERS = [ [1,2,3], [2,3,5], [3,5,10], [5,10,25], [10,25,60], [25,60,150] ];
+function betTierIndex(round){ return round<2?0 : round<3?1 : round<5?2 : round<8?3 : round<12?4 : 5; }
+function betOptions(round){ return BET_TIERS[betTierIndex(round)]; }
+function quotaFor(round){
+  // debt owed to Mr. House, ~x1.55 geometric ramp
+  const table = [25,45,80,140,240,400,650,1050,1700,2700,4300,6800,10800,17000,27000,43000];
+  if(round-1 < table.length) return table[round-1];
+  return Math.round(table[table.length-1] * Math.pow(1.55, round-table.length));
+}
+
+// ---------- charms (CloverPit-style multiplicative levers) ----------
+const CHARMS = {
+  // --- SYMBOL MULTIPLIER: global, common, big chunks. The main combo engine. ---
+  overclock:   {e:'⚡', name:'Overclock', rar:'common', price:14, symMult:(s)=>3*s,
+    desc:'Symbol Multiplier +3 (stacks). Multiplies EVERY win on the spin.'},
+  power_surge: {e:'🔋', name:'Power Surge', rar:'uncommon', price:24, symMult:(s)=>6*s,
+    desc:'Symbol Multiplier +6 (stacks).'},
+  // --- PATTERN MULTIPLIER: global, rare, small — multiplies the whole spin again. ---
+  holy_pattern:{e:'🎯', name:'Holy Pattern', rar:'rare', price:32, patMult:(s)=>1*s,
+    desc:'Pattern Multiplier +1 (stacks). Rare and brutal — the whole spin ×(1+n).'},
+  // --- PATTERN REPEAT ---
+  echo_call:   {e:'🔁', name:'Echo Call', rar:'rare', price:30, repeat:(s)=>1*s,
+    desc:'Every winning pattern pays one extra time (stacks).'},
+  // --- SYMBOL VALUE boosts (compound with the multipliers) ---
+  securitron:  {e:'🤖', name:'Securitron Overcharge', rar:'uncommon', price:18, valMul:{ROBOT:2},
+    desc:'🤖 Securitron value ×2 (stacks).'},
+  diamond_cut: {e:'💎', name:'Diamond Cut', rar:'uncommon', price:18, valMul:{DIAMOND:2},
+    desc:'💎 Diamond value ×2 (stacks).'},
+  atom_infusion:{e:'☢️', name:'Atom Infusion', rar:'rare', price:26, valMul:{ATOM:3},
+    desc:'☢️ Atom value ×3 (stacks). Atom is the top symbol — patterns of it pay enormous.'},
+  cherry_bomb: {e:'🍒', name:'Cherry Bomb', rar:'common', price:10, valAdd:{CHERRY:2},
+    desc:'🍒 Cherry value +2 (stacks). Cheap and reliable.'},
+  big_shapes:  {e:'📐', name:'Big Shapes', rar:'uncommon', price:22, patBaseMul:(s)=>Math.pow(1.5,s),
+    desc:'All pattern base multipliers ×1.5 (stacks). ZIG, ABOVE, EYE, JACKPOT all hit harder.'},
+  // --- LUCK: forces matching symbols onto the grid → more & bigger patterns. ---
+  four_leaf:   {e:'🍀', name:'Four-Leaf Clover', rar:'uncommon', price:20, luck:(s)=>2*s,
+    desc:'Luck +2: forces 2 extra matching symbols onto the grid each spin.'},
+  rabbit_foot: {e:'🐇', name:"Rabbit's Foot", rar:'rare', price:28, luck:(s)=>4*s,
+    desc:'Luck +4: forces 4 extra matching symbols each spin. 15 Luck = guaranteed jackpot.'},
+  // --- WEIGHTS / strip ---
+  atom_surplus:{e:'☢️', name:'Atom Surplus', rar:'uncommon', price:20,
+    desc:'+1 ☢️ Atom on every reel. More of the top symbol on the grid.', strip:(c,s)=>{ c.ATOM += s; }},
+  loaded:      {e:'🛠️', name:'Loaded Reels', rar:'uncommon', price:18,
+    desc:'Shifts reels toward high symbols (+Diamond, +Securitron, −low).',
+    strip:(c,s)=>{ c.DIAMOND+=s; c.ROBOT+=s; c.BELL=Math.max(0,c.BELL-s); c.CHERRY=Math.max(0,c.CHERRY-s); }},
+  // --- ECONOMY / UTILITY ---
+  deadline:    {e:'⏱️', name:'Deadline Extension', rar:'common', price:14, spins:(s)=>3*s,
+    desc:'+3 spins every round (stacks).'},
+  mulligan:    {e:'♻️', name:'Mulligan', rar:'uncommon', price:16, reroll:true,
+    desc:'Once per round, a dead spin is auto-rerolled.'},
+  comp:        {e:'🎟️', name:'House Comp', rar:'common', price:12, freefirst:true,
+    desc:'First spin each round is free.'},
+  interest:    {e:'📈', name:'Compound Interest', rar:'uncommon', price:18, interest:(s)=>0.2*s,
+    desc:'On clearing a round, gain +20% of your caps (stacks).'},
+  high_roller: {e:'💎', name:'High Roller', rar:'rare', price:24, bettier:1, highbonus:0.25,
+    desc:'Unlocks the next bet tier; +25% payout on your top two bets.'},
+  insurance:   {e:'🛡️', name:'Jackpot Insurance', rar:'rare', price:24, insure:true,
+    desc:'Survive the first foreclosure with +5 spins (one-time).'},
+  scatter_caps:{e:'🪙', name:'Caps Scatter', rar:'uncommon', price:18,
+    desc:'4+ 💰 anywhere pays a scatter bonus, scaled by your Symbol Multiplier.'},
+  // --- COMBO charms (reward long chains: 3+ / 5+ patterns in one spin) ---
+  lucky_cat:   {e:'🐱', name:'Lucky Cat', rar:'common', price:14, combo:3,
+    desc:'When 3+ patterns hit in one spin, drop a bonus pile of caps.'},
+  shrooms:     {e:'🍄', name:'Shrooms', rar:'uncommon', price:22, combo:3,
+    desc:'When 3+ patterns hit in one spin, ALL symbol values ×2 for the rest of the round.'},
+  pentacle:    {e:'⭐', name:'Pentacle', rar:'rare', price:30, combo:5,
+    desc:'When 5+ patterns hit in one spin, +1 Pattern Multiplier for the rest of the round.'}
+};
+const CHARM_IDS = Object.keys(CHARMS);
+
+// ---------- state ----------
+const SAVE_KEY = 'mrhouse_lucky38_v1';
+let run = null, strips = null, busy = false, cloverUsedThisRound = false, firstSpinDone = false, insuranceSpent=false;
+
+function freshRun(){
+  return {
+    round: 1, bank: START_BANK,
+    quota: quotaFor(1), spinsLeft: BASE_SPINS,
+    bet: 2, charms: {}, lastPlays: [], totalWon: 0, bestWin: 0, phase: 'title'
+  };
+}
+
+// ---------- strips ----------
+function rebuildStrips(){
+  const counts = Object.assign({}, BASE_COUNTS);
+  for(const id in run.charms){ const c=CHARMS[id]; if(c.strip) c.strip(counts, run.charms[id]); }
+  for(const k in counts) counts[k]=Math.max(0,counts[k]);
+  const base = [];
+  ORDER.forEach(sym=>{ for(let i=0;i<(counts[sym]||0);i++) base.push(sym); });
+  // 5 identical virtual reels
+  strips = [0,1,2,3,4].map(()=>base.slice());
+  return counts;
+}
+
+// ---------- evaluation (multi-line, CloverPit-style) ----------
+function pickStop(reelIdx){ const st=strips[reelIdx]; return st[ RNG.bounded(st.length) ]; }
+function spinGrid(){
+  const grid=[];                      // grid[reel] = [top,mid,bot]
+  for(let r=0;r<5;r++) grid.push([pickStop(r),pickStop(r),pickStop(r)]);
+  return grid;
+}
+// the common symbol of a pattern's cells, or null if not all identical (no wild — CloverPit accurate)
+function patternSymbol(grid,p){
+  let req=null;
+  for(const m of p.cells){ const x=grid[m.reel][m.row];
+    if(req===null) req=x; else if(x!==req) return null; }
+  return req;
+}
+// Luck forces matching symbols onto the grid before scoring (CloverPit: more Luck -> more matches; 15 -> jackpot)
+function applyLuck(grid){
+  const L=luckLevel(); if(L<=0) return;
+  const counts={}; grid.forEach(col=>col.forEach(x=>{ counts[x]=(counts[x]||0)+1; }));
+  let target=null,bestScore=-1;
+  for(const sym in counts){
+    const sc=counts[sym]*(SYMVAL[sym]||1); if(sc>bestScore){ bestScore=sc; target=sym; } }
+  if(!target) target='ROBOT';
+  const open=[];
+  grid.forEach((col,c)=>col.forEach((x,r)=>{ if(x!==target) open.push([c,r]); }));
+  for(let i=open.length-1;i>0;i--){ const j=RNG.bounded(i+1); const t=open[i]; open[i]=open[j]; open[j]=t; }
+  const n=Math.min(L, open.length);
+  for(let i=0;i<n;i++){ const p=open[i]; grid[p[0]][p[1]]=target; }
+}
+function doSpin(bet){
+  const grid=spinGrid();
+  applyLuck(grid);
+  const sMult=symbolMultG(), pMult=patternMultG(), reps=patternRepeats(), pbm=patternBaseMul();
+  const opts=betOptions(run.round); const highBet = bet >= opts[opts.length-2];
+  const hr = (highBet && has('high_roller')) ? 1.25 : 1;
+  // which patterns trigger, and on what symbol
+  const trig=[];
+  PATTERNS.forEach(p=>{ const sym=patternSymbol(grid,p); if(sym!==null) trig.push({p,sym}); });
+  const wins=[];
+  trig.forEach(t=>{
+    const p=t.p;
+    // containment: skip if a larger NON-jackpot triggered pattern contains this one
+    let supp=false;
+    for(const u of trig){ const q=u.p; if(q===p||q.jack) continue;
+      if((p.mask & q.mask)===p.mask && p.mask!==q.mask){ supp=true; break; } }
+    if(supp) return;
+    const caps = Math.ceil( effSymVal(t.sym) * (p.mult*pbm) * sMult * pMult * bet * hr * reps );
+    if(caps>0) wins.push({kind:'line', label:p.name, hue:p.hue, symbol:t.sym, cells:p.cells, caps, size:p.cells.length, tier:p.mult});
+  });
+  // scatter: 4+ CAPS anywhere, scaled by symbol multiplier
+  if(has('scatter_caps')){
+    const marks=[]; grid.forEach((col,reel)=>col.forEach((x,row)=>{ if(x==='CAPS') marks.push({reel,row}); }));
+    if(marks.length>=4){
+      const st=run.charms['scatter_caps'];
+      const caps=Math.ceil(marks.length*2*st*sMult*bet);
+      wins.push({kind:'scatter', label:'Caps Scatter', hue:45, symbol:'CAPS', cells:marks, caps, size:marks.length, tier:2});
+    }
+  }
+  const jackpot = wins.some(w=>w.label==='JACKPOT');
+  const comboCount = wins.filter(w=>w.kind==='line').length;
+  applyComboCharms(comboCount, bet, wins, sMult);
+  // reveal order: small shape -> big shape, left-to-right within a tier (CloverPit chain feel)
+  wins.sort((a,b)=> (a.size-b.size) || (a.tier-b.tier) || (leftCol(a)-leftCol(b)) || (a.caps-b.caps));
+  const total=wins.reduce((a,w)=>a+w.caps,0);
+  return { grid, center:[0,1,2,3,4].map(c=>grid[c][1]), wins, win:total, comboCount, jackpot,
+           symbolWon: wins.length? wins[wins.length-1].symbol : null };
+}
+function leftCol(w){ let m=99; (w.cells||[]).forEach(c=>{ if(c.reel<m) m=c.reel; }); return m; }
+// CloverPit combo-threshold charms (fire on 3+/5+ patterns in one spin)
+function applyComboCharms(n, bet, wins, sMult){
+  if(n>=3 && has('lucky_cat')){
+    const st=run.charms['lucky_cat'];
+    const bonus=Math.ceil((8 + run.round*4) * st);
+    wins.push({kind:'bonus', label:'Lucky Cat', hue:95, symbol:'CAPS', cells:[], caps:bonus, size:14, tier:9});
+  }
+  if(n>=3 && has('shrooms')){ run._shrooms = Math.max(run._shrooms||0, run.charms['shrooms']); } // symbol values x2 rest of round
+  if(n>=5 && has('pentacle')){ run._pentacle = (run._pentacle||0) + run.charms['pentacle']; }     // +1 pattern mult/round
+}
+
+// ---------- charm helpers ----------
+function has(id){ return (run.charms[id]||0) > 0; }
+function sumHook(key){ let x=0; for(const id in run.charms){ const c=CHARMS[id]; if(c[key]) x+=c[key](run.charms[id]); } return x; }
+// global multipliers (CloverPit four-part score)
+function symbolMultG(){ return 1 + sumHook('symMult'); }
+function patternMultG(){ return 1 + sumHook('patMult') + (run._pentacle||0); }  // Pentacle: round-scoped
+function patternRepeats(){ return 1 + sumHook('repeat'); }
+function luckLevel(){ return sumHook('luck'); }
+function patternBaseMul(){ let m=1; for(const id in run.charms){ const c=CHARMS[id]; if(c.patBaseMul) m*=c.patBaseMul(run.charms[id]); } return m; }
+function effSymVal(sym){
+  let v=SYMVAL[sym]||0;
+  for(const id in run.charms){ const c=CHARMS[id]; const st=run.charms[id]; if(c.valAdd&&c.valAdd[sym]!=null) v+=c.valAdd[sym]*st; }
+  for(const id in run.charms){ const c=CHARMS[id]; const st=run.charms[id]; if(c.valMul&&c.valMul[sym]!=null) v*=Math.pow(c.valMul[sym], st); }
+  if(run._shrooms) v *= Math.pow(2, run._shrooms);   // Shrooms: round-scoped x2 symbol values
+  return v;
+}
+// utility getters
+function extraSpins(){ return sumHook('spins'); }
+function hasReroll(){ for(const id in run.charms) if(CHARMS[id].reroll) return true; return false; }
+function hasFreeFirst(){ for(const id in run.charms) if(CHARMS[id].freefirst) return true; return false; }
+function interestRate(){ return sumHook('interest'); }
+function hasInsurance(){ for(const id in run.charms) if(CHARMS[id].insure) return true; return false; }
+function betTierBonus(){ let b=0; for(const id in run.charms){ const c=CHARMS[id]; if(c.bettier) b+=c.bettier; } return b; }
+
+// ========================================================
+//  UI
+// ========================================================
+const $ = id=>document.getElementById(id);
+const fmt = n=> n>=100000 ? n.toExponential(2) : (Math.round(n)).toLocaleString();
+
+function renderHUD(){
+  $('round').textContent = run.round;
+  $('bank').textContent = fmt(run.bank);
+  $('quota').textContent = fmt(run.quota);
+  $('spins').textContent = run.spinsLeft;
+  $('betv').textContent = run.bet;
+  const met = run.bank >= run.quota;         // you have enough caps to pay the debt
+  $('quota-stat').classList.toggle('met', met);
+  $('spins-stat').classList.toggle('low', run.spinsLeft<=3 && !met);
+  const pct = Math.min(100, run.bank/run.quota*100);
+  $('qfill').style.width = pct+'%';
+  $('qbar').classList.toggle('met', met);
+  $('qlabel').textContent = met ? 'CAN PAY — cash out to clear, or push for a bigger buffer' : (fmt(run.bank)+' / '+fmt(run.quota)+' to clear');
+  renderCharms();
+  renderMultbar();
+  renderBets();
+}
+function renderMultbar(){
+  const el=$('multbar'); if(!el) return;
+  const sm=symbolMultG(), pm=patternMultG(), rep=patternRepeats(), lk=luckLevel();
+  let html='';
+  html+='<span class="mpill sym">SYMBOL ×'+sm+'</span>';
+  if(pm>1) html+='<span class="mpill pat">PATTERN ×'+pm+'</span>';
+  if(rep>1) html+='<span class="mpill">REPEAT ×'+rep+'</span>';
+  if(lk>0) html+='<span class="mpill luck">🍀 LUCK '+lk+'</span>';
+  if(run&&run._shrooms) html+='<span class="mpill">🍄 ×'+Math.pow(2,run._shrooms)+' this round</span>';
+  el.innerHTML=html;
+}
+function renderCharms(){
+  const el=$('charms'); const ids=Object.keys(run.charms);
+  if(ids.length===0){ el.innerHTML='<span class="charm-empty">no charms yet — clear a round to draft one</span>'; return; }
+  el.innerHTML='';
+  ids.forEach(id=>{
+    const c=CHARMS[id];
+    const chip=document.createElement('div');
+    chip.className='charm-chip'+(c.rar==='rare'?' rare':'');
+    chip.textContent=c.e;
+    chip.title=c.name+' — '+c.desc;
+    if(run.charms[id]>1){ const s=document.createElement('span'); s.className='stk'; s.textContent='x'+run.charms[id]; chip.appendChild(s); }
+    el.appendChild(chip);
+  });
+}
+function renderBets(){
+  const row=$('betrow'); row.innerHTML='<span class="lab">BET</span>';
+  const opts=betOptions(run.round).slice();
+  // high roller unlocks extra tier
+  const tb=betTierBonus();
+  if(tb>0){ const next=betOptions(run.round+tb); next.forEach(v=>{ if(opts.indexOf(v)<0) opts.push(v); }); opts.sort((a,b)=>a-b); }
+  if(opts.indexOf(run.bet)<0) run.bet=opts[0];
+  opts.forEach(v=>{
+    const b=document.createElement('button');
+    b.className='betbtn'+(v===run.bet?' sel':'');
+    b.textContent=v;
+    b.disabled=busy;
+    b.onclick=()=>{ if(busy)return; run.bet=v; renderHUD(); sfx('tick'); };
+    row.appendChild(b);
+  });
+}
+
+// build reel DOM (every cell is a real symbol; no blanks)
+function randSym(){ return ORDER[ RNG.bounded(ORDER.length) ]; }
+function buildReels(){
+  const reels=$('reels'); reels.innerHTML='';
+  for(let r=0;r<5;r++){
+    const reel=document.createElement('div'); reel.className='reel'; reel.dataset.i=r;
+    const col=document.createElement('div'); col.className='col';
+    for(let k=0;k<3;k++){ const cell=document.createElement('div');
+      cell.className='cell'+(k===1?' mid':''); cell.dataset.reel=r; cell.dataset.row=k;
+      cell.textContent=SY[randSym()].e; col.appendChild(cell); }
+    reel.appendChild(col); reels.appendChild(reel);
+  }
+}
+function cellAt(reel,row){ return $('reels').children[reel].querySelector('.col').children[row]; }
+function setReel(r, syms){ const cells=$('reels').children[r].querySelector('.col').children;
+  for(let k=0;k<3;k++) cells[k].textContent=SY[syms[k]].e; }
+function clearLights(){
+  document.querySelectorAll('.cell.lit,.cell.pop').forEach(c=>{ c.classList.remove('lit','pop'); c.style.boxShadow=''; c.style.borderColor=''; });
+  $('payline').classList.remove('on');
+  const pill=$('combopill'); if(pill) pill.classList.remove('on');
+}
+
+// spin blur then stop staggered; then onStopped()
+function animateSpin(result, onStopped){
+  clearLights();
+  $('machine').classList.add('shake'); setTimeout(()=>$('machine').classList.remove('shake'),400);
+  let stopped=0;
+  for(let r=0;r<5;r++){
+    const cells=$('reels').children[r].querySelector('.col').children;
+    let ticks=10+r*5;
+    const iv=setInterval(()=>{
+      for(let k=0;k<3;k++) cells[k].textContent=SY[randSym()].e;
+      sfx('tick',0.22); ticks--;
+      if(ticks<=0){ clearInterval(iv); setReel(r, result.grid[r]); stopped++; if(stopped===5) onStopped(); }
+    },55);
+  }
+}
+// CloverPit chain reveal: shapes light up small -> big, combo counter climbs, score ratchets up
+function presentWins(res, done){
+  if(!res.wins.length){ done(0); return; }
+  const pill=$('combopill'); const total=res.wins.length;
+  let i=0, tally=0, combo=0;
+  const step=()=>{
+    if(i>=res.wins.length){ setTimeout(()=>{ pill.classList.remove('on'); done(tally); }, 420); return; }
+    const w=res.wins[i++]; combo++;
+    const tier=w.tier||1;
+    // light + pop this shape's cells
+    (w.cells||[]).forEach(m=>{ const c=cellAt(m.reel,m.row); if(!c) return;
+      c.classList.add('lit'); c.classList.remove('pop'); void c.offsetWidth; c.classList.add('pop');
+      c.style.boxShadow='0 0 16px hsl('+w.hue+',90%,62%), inset 0 0 14px hsl('+w.hue+',95%,55%)';
+      c.style.borderColor='hsl('+w.hue+',95%,66%)'; });
+    tally+=w.caps;
+    // combo pill + ratcheting score
+    pill.classList.add('on'); pill.style.setProperty('--h', w.hue);
+    $('cp-combo').textContent = total>1 ? ('COMBO ×'+combo) : 'WIN';
+    $('cp-score').textContent = '+'+fmt(tally);
+    pill.classList.remove('bump'); void pill.offsetWidth; pill.classList.add('bump');
+    floatWin(w, '+'+fmt(w.caps));
+    // escalate the juice with the shape tier and chain length
+    if(tier>=7 || combo>=4){ shakeApp(); }
+    sfx(tier>=7?'jackpot':'hit', Math.min(1, 0.38 + combo*0.07 + tier*0.035));
+    // accelerate as the chain grows (a building rush); big shapes still get a beat of anticipation
+    const many=res.wins.length;
+    const base = many>12 ? 120 : many>7 ? 200 : 300;
+    const delay = Math.max(70, base - combo*8) + (tier>=7?140:0);
+    setTimeout(step, delay);
+  };
+  step();
+}
+function shakeApp(){ const a=document.querySelector('.wrap'); if(!a) return; a.classList.remove('app-shake'); void a.offsetWidth; a.classList.add('app-shake'); setTimeout(()=>a.classList.remove('app-shake'),500); }
+function floatWin(w, amt){
+  let rect;
+  if(w.cells && w.cells.length){ const m=w.cells[Math.floor(w.cells.length/2)]; const c=cellAt(m.reel,m.row);
+    if(!c) return; rect=c.getBoundingClientRect(); }
+  else { const mc=$('reels').getBoundingClientRect(); rect={left:mc.left+mc.width/2-20, top:mc.top+mc.height/2-20, width:40, height:40}; }
+  const el=document.createElement('div');
+  el.textContent=amt;
+  el.style.cssText='position:fixed;left:'+(rect.left+rect.width/2)+'px;top:'+(rect.top)+'px;'+
+    'transform:translate(-50%,0);font-weight:bold;font-size:1.35rem;color:hsl('+w.hue+',95%,74%);'+
+    'text-shadow:0 0 8px #000,0 0 4px #000;z-index:75;pointer-events:none;transition:all .85s ease-out';
+  document.body.appendChild(el);
+  requestAnimationFrame(()=>{ el.style.top=(rect.top-46)+'px'; el.style.opacity='0'; });
+  setTimeout(()=>el.remove(),870);
+}
+
+// ---------- flow ----------
+function startRun(){
+  run=freshRun(); insuranceSpent=false;
+  rebuildStrips();
+  openStarterDraft();   // pick one charm before the first pull
+  save();
+}
+function startRound(first){
+  run.phase='play'; cloverUsedThisRound=false; firstSpinDone=false;
+  run._shrooms=0; run._pentacle=0;   // round-scoped combo buffs reset each round
+  run.quota=quotaFor(run.round);
+  run.spinsLeft=BASE_SPINS+extraSpins();
+  const opts=betOptions(run.round); if(opts.indexOf(run.bet)<0) run.bet=opts[Math.min(1,opts.length-1)];
+  buildReels(); renderHUD();
+  banner(first?'':'ROUND '+run.round+' — DEBT '+fmt(run.quota), '');
+  $('lever').disabled=false;
+}
+function banner(txt, cls){ const b=$('banner'); b.textContent=txt; b.className='banner'+(cls?(' '+cls):''); }
+
+function pull(){
+  if(busy || run.phase!=='play') return;
+  let free = hasFreeFirst() && !firstSpinDone;
+  let bet = free ? run.bet : Math.min(run.bet, Math.floor(run.bank));  // bet what you can afford
+  if(!free && bet < 1){ toast('Out of caps'); return; }
+  busy=true; $('lever').disabled=true; renderBets();
+  sfx('pull');
+  if(!free){ run.bank -= bet; }
+  firstSpinDone=true;
+
+  let result=doSpin(bet);
+
+  const resolve=(res)=>{
+    run.spinsLeft--;
+    recordPlay(res, bet, free);
+    if(res.win<=0){
+      banner(free?'FREE SPIN — no win':'NO WIN','miss');
+      renderHUD(); afterSpin(); return;
+    }
+    // chain reveal: shapes light small->big, combo + score ratchet, THEN bank + payoff
+    presentWins(res, ()=>{
+      run.bank += res.win; run.totalWon += res.win;
+      if(res.win>run.bestWin) run.bestWin=res.win;
+      renderHUD();
+      if(res.jackpot){               // ONLY a real jackpot (full grid) gets the takeover
+        banner('JACKPOT!!! +'+fmt(res.win)+' caps','big'); confetti(2);
+        showJackpot(res.win, afterSpin); return;
+      }
+      banner('WIN +'+fmt(res.win)+' caps','win');
+      if(res.win>=20) confetti(0.6);
+      afterSpin();
+    });
+  };
+
+  const afterReveal=()=>{
+    // lucky clover: reroll one dead spin per round
+    if(result.win<=0 && hasReroll() && !cloverUsedThisRound){
+      cloverUsedThisRound=true;
+      toast('🍀 Lucky Clover re-spins a dead pull');
+      setTimeout(()=>{ result=doSpin(bet); animateSpin(result, ()=>resolve(result)); }, 500);
+      return;
+    }
+    resolve(result);
+  };
+  animateSpin(result, afterReveal);
+}
+
+function afterSpin(){
+  save();
+  const met = run.bank >= run.quota;            // enough caps on hand to pay the debt
+  if(run.spinsLeft<=0){ return met ? roundClear() : foreclose(); }
+  if(!met && run.bank < 1 && !(hasFreeFirst() && !firstSpinDone)){ return foreclose(); } // broke, can't pay
+  if(met){
+    // can pay now — offer cash-out, but let them keep spinning for a bigger buffer (the risk)
+    $('lever').textContent='PULL ('+run.spinsLeft+' left) — risk it';
+    showCashout();
+  } else hideCashout();
+  busy=false; $('lever').disabled = run.phase!=='play'; renderBets();
+}
+
+let cashBtn=null;
+function showCashout(){
+  if(cashBtn){ cashBtn.textContent='CASH OUT — PAY '+fmt(run.quota)+' DEBT ▣'; return; }
+  cashBtn=document.createElement('button');
+  cashBtn.className='go'; cashBtn.style.marginTop='8px';
+  cashBtn.textContent='CASH OUT — PAY '+fmt(run.quota)+' DEBT ▣';
+  cashBtn.onclick=()=>{ if(run.bank>=run.quota) roundClear(); };
+  document.querySelector('.controls').appendChild(cashBtn);
+}
+function hideCashout(){ if(cashBtn){ cashBtn.remove(); cashBtn=null; } $('lever').textContent='PULL LEVER'; }
+
+function roundClear(){
+  hideCashout();
+  run.bank -= run.quota;                         // pay the debt out of your balance
+  if(run.bank<0) run.bank=0;
+  const ir=interestRate();
+  const interest = ir>0 ? Math.ceil(run.bank*ir) : 0;   // compound interest on the surplus you carried
+  run.bank += interest;
+  run.phase='shop';
+  save();
+  sfx('next'); confetti(1);
+  openShop(interest);
+}
+
+function foreclose(){
+  if(hasInsurance() && !insuranceSpent){
+    insuranceSpent=true;
+    run.spinsLeft+=5;
+    toast('🛡️ Jackpot Insurance kicks in — +5 spins, one time only');
+    banner('INSURANCE! +5 SPINS','win');
+    busy=false; $('lever').disabled=false; renderBets();
+    return;
+  }
+  run.phase='dead'; save();
+  sfx('miss');
+  $('dead-lead').textContent = 'You couldn\'t make the quota. Mr. House doesn\'t do payment plans. The Securitrons escort you out of the Lucky 38 — permanently.';
+  $('dead-stats').innerHTML =
+    'Reached <b>Round '+run.round+'</b><br>'+
+    'Total won this run: <b>'+fmt(run.totalWon)+'</b> caps<br>'+
+    'Biggest single win: <b>'+fmt(run.bestWin)+'</b> caps<br>'+
+    'Charms collected: <b>'+Object.values(run.charms).reduce((a,b)=>a+b,0)+'</b>';
+  openOnly('scrim-dead');
+}
+
+// ---------- shop / draft ----------
+let draftPool=[]; let shop={selected:null, starter:false};
+function rollDraft(){
+  // as the debt climbs, offers get rarer and more powerful: rare weight rises, common falls
+  const r = run ? run.round : 1;
+  const weight = {
+    common:   Math.max(1, 6 - Math.floor(r/2)),
+    uncommon: 3 + Math.floor(r/4),
+    rare:     1 + Math.floor(r/3)
+  };
+  const pool=CHARM_IDS.slice(); const pick=[];
+  while(pick.length<3 && pool.length){
+    const expanded=[];
+    pool.forEach(id=>{ const w=weight[CHARMS[id].rar]; for(let i=0;i<w;i++) expanded.push(id); });
+    const id=expanded[RNG.bounded(expanded.length)];
+    pick.push(id); pool.splice(pool.indexOf(id),1);
+  }
+  return pick;
+}
+function openStarterDraft(){
+  shop={selected:null, starter:true};
+  $('shop-title').textContent='STARTING STAKE';
+  $('shop-lead').innerHTML='Before you sit down, Mr. House lets you pick one charm on the house. Tap to select — it only locks in when you hit the button below.';
+  draftPool=rollDraft();
+  renderDraft();
+  $('shoprow').innerHTML='';
+  $('next-round-btn').textContent='SIT DOWN & PLAY ▶';
+  $('next-round-btn').disabled=true;
+  openOnly('scrim-shop');
+}
+function openShop(interest){
+  shop={selected:null, starter:false};
+  $('shop-title').textContent='DEBT PAID';
+  $('shop-lead').innerHTML = 'Debt paid. You carried over <b>'+fmt(run.bank)+' caps</b>'+
+    (interest>0 ? ' (incl. <b>+'+fmt(interest)+'</b> interest)' : '')+
+    '. Tap a charm to select — it locks in when you hit NEXT ROUND. Next debt is <b>'+fmt(quotaFor(run.round+1))+'</b>.';
+  draftPool=rollDraft();
+  renderDraft();
+  renderShopRow();
+  $('next-round-btn').textContent='NEXT ROUND ▶';
+  $('next-round-btn').disabled=true;        // must select the free charm first
+  openOnly('scrim-shop');
+}
+function charmCard(id, priceLabel){
+  const c=CHARMS[id];
+  const card=document.createElement('div');
+  card.className='ccard'+(c.rar==='rare'?' rare':'');
+  const owned=run.charms[id]||0;
+  card.innerHTML='<div class="ce">'+c.e+'</div>'+
+    '<div class="crar">'+c.rar.toUpperCase()+'</div>'+
+    '<div class="cn">'+c.name+'</div>'+
+    '<div class="cd">'+c.desc+'</div>'+
+    (owned?'<div class="cown">owned x'+owned+'</div>':'')+
+    '<div class="cown" style="color:var(--gold)">'+priceLabel+'</div>';
+  return card;
+}
+function renderDraft(){
+  const el=$('draft'); el.innerHTML='';
+  draftPool.forEach(id=>{
+    const card=charmCard(id, shop.selected===id ? '✓ SELECTED' : 'FREE DRAFT');
+    if(shop.selected===id) card.classList.add('selected');
+    card.onclick=()=>{
+      shop.selected=id;                     // select (or switch); nothing is applied yet
+      renderDraft();
+      $('next-round-btn').disabled=false;
+      sfx('tick');
+    };
+    el.appendChild(card);
+  });
+}
+function takeCharm(id){ run.charms[id]=(run.charms[id]||0)+1; rebuildStrips(); renderHUD(); save(); }
+
+function renderShopRow(){
+  if(shop.starter){ $('shoprow').innerHTML=''; return; }
+  const row=$('shoprow'); row.innerHTML='';
+  // reroll the three offers (clears your pending selection)
+  const rc=6;
+  const rr=document.createElement('button'); rr.className='shopbtn';
+  rr.innerHTML='🎲 Reroll offers <span class="pr">'+rc+'</span>';
+  rr.disabled=run.bank<rc;
+  rr.onclick=()=>{ if(run.bank<rc)return; run.bank-=rc; draftPool=rollDraft(); shop.selected=null;
+    $('next-round-btn').disabled=true; renderDraft(); renderHUD(); renderShopRow(); sfx('tick'); };
+  row.appendChild(rr);
+  // buy an extra random charm
+  const price=22;
+  const buy=document.createElement('button'); buy.className='shopbtn';
+  buy.innerHTML='🛒 Buy random charm <span class="pr">'+price+'</span>';
+  buy.disabled=run.bank<price;
+  buy.onclick=()=>{ if(run.bank<price)return; run.bank-=price;
+    const roll=rollDraft(); const id=roll[RNG.bounded(roll.length)];
+    takeCharm(id); toast('Bought '+CHARMS[id].e+' '+CHARMS[id].name); sfx('hit'); renderHUD(); renderShopRow(); };
+  row.appendChild(buy);
+  // +3 spins next round
+  const sp=15;
+  const spb=document.createElement('button'); spb.className='shopbtn';
+  spb.innerHTML='⏱️ +3 spins next round <span class="pr">'+sp+'</span>';
+  spb.disabled=run.bank<sp || run._boughtSpins;
+  spb.onclick=()=>{ if(run.bank<sp)return; run.bank-=sp; run._bonusSpins=(run._bonusSpins||0)+3; run._boughtSpins=true; toast('+3 spins queued for next round'); renderHUD(); renderShopRow(); };
+  row.appendChild(spb);
+}
+
+function nextRound(){
+  if(shop.selected){ takeCharm(shop.selected); toast('Locked in '+CHARMS[shop.selected].name); sfx('hit'); shop.selected=null; }
+  const bonus=run._bonusSpins||0; run._bonusSpins=0; run._boughtSpins=false;
+  if(!shop.starter) run.round++;   // starter draft doesn't advance past round 1
+  closeAll();
+  startRound(run.round===1 && shop.starter);
+  if(bonus){ run.spinsLeft+=bonus; renderHUD(); }
+  busy=false; $('lever').disabled=false;
+}
+
+// ---------- JACKPOT takeover (only when the full-grid JACKPOT pattern hits) ----------
+let hpCb=null, hpTimers=[], hpRAF=0;
+function showJackpot(amount, cb){
+  hpCb=cb;
+  const sc=$('scrim-handpay'); sc.classList.add('flash');
+  document.body.classList.add('noscroll');
+  $('jp-title').textContent = amount>=run.quota*8 ? 'MEGA JACKPOT!!!' : amount>=run.quota*3 ? 'HUGE JACKPOT!!' : 'JACKPOT!';
+  const amtEl=$('hp-amt'); amtEl.textContent='+0';
+  openOnly('scrim-handpay');
+  bigCelebration();
+  // count the number up fast
+  const dur=1300, t0=performance.now(); let fc=0;
+  const up=(now)=>{ const k=Math.min(1,(now-t0)/dur);
+    const v=Math.floor(amount*(1-Math.pow(1-k,3)));
+    amtEl.textContent='+'+fmt(v);
+    if((fc++ & 3)===0) sfx('tick', 0.45);
+    if(k<1){ hpRAF=requestAnimationFrame(up); } else amtEl.textContent='+'+fmt(amount); };
+  hpRAF=requestAnimationFrame(up);
+}
+function bigCelebration(){
+  sfx('jackpot');
+  coinRain(2600);
+  let n=0; const iv=setInterval(()=>{ confetti(2.4); if(++n>=6) clearInterval(iv); }, 280); hpTimers.push(iv);
+  const app=document.querySelector('.wrap'); let sh=0;
+  const sv=setInterval(()=>{ app.classList.remove('app-shake'); void app.offsetWidth; app.classList.add('app-shake');
+    sfx('hit',0.5); if(++sh>=4) clearInterval(sv); }, 520); hpTimers.push(sv);
+}
+function stopCelebration(){
+  coinsOff=true;
+  hpTimers.forEach(t=>clearInterval(t)); hpTimers=[];
+  cancelAnimationFrame(hpRAF); hpRAF=0;
+  $('scrim-handpay').classList.remove('flash');
+  document.body.classList.remove('noscroll');
+  const app=document.querySelector('.wrap'); if(app) app.classList.remove('app-shake');
+}
+
+// ---------- last play recall ----------
+function recordPlay(res, bet, free){
+  run.lastPlays.unshift({
+    t:new Date().toLocaleTimeString([], {hour:'2-digit',minute:'2-digit',second:'2-digit'}),
+    reels:res.center.map(s=>SY[s].e).join(''),
+    bet:free?'FREE':bet, win:res.win, sym:res.symbolWon?SY[res.symbolWon].name:'—', run:res.wins?res.wins.length:0,
+    bankAfter:run.bank
+  });
+  if(run.lastPlays.length>5) run.lastPlays.pop();
+}
+function showRecall(){
+  const b=$('recall-body');
+  if(!run || run.lastPlays.length===0){ b.innerHTML='<p style="color:var(--dim)">No plays yet.</p>'; }
+  else{
+    b.innerHTML = run.lastPlays.map((p,i)=>(
+      '<div style="border-bottom:1px solid rgba(255,215,0,.18);padding:7px 0">'+
+      '<b>#'+(run.lastPlays.length-i)+'</b> &middot; '+p.t+'<br>'+
+      '<span style="font-size:1.2rem">'+p.reels+'</span><br>'+
+      'bet '+p.bet+' &middot; '+(p.win>0?('WIN +'+fmt(p.win)+' caps ('+p.run+' pattern'+(p.run===1?'':'s')+')'):'no win')+
+      ' &middot; caps after: '+fmt(p.bankAfter)+'</div>'
+    )).join('');
+  }
+  openOnly('scrim-recall');
+}
+
+// ---------- paytable + info ----------
+function buildPaytable(){
+  const t=$('paytable-tbl');
+  let html='<tr><th>Sym</th><th></th><th>Value</th></tr>';
+  ['ATOM','ROBOT','DIAMOND','CAPS','ACE','BELL','CHERRY'].forEach(sym=>{
+    html+='<tr><td class="sym">'+SY[sym].e+'</td><td class="nm">'+SY[sym].name+'</td>'+
+      '<td>'+SYMVAL[sym]+'</td></tr>';
+  });
+  html+='<tr><th colspan="3" style="padding-top:8px">Patterns Board — base multiplier</th></tr>';
+  const board=[['VER / HOR / DIAG','×1'],['HOR-L (4 across)','×2'],['HOR-XL (5 across)','×3'],
+    ['ZIG / ZAG','×4'],['ABOVE / BELOW','×7'],['EYE','×8'],['JACKPOT (full grid)','×10']];
+  board.forEach(b=>{ html+='<tr><td class="nm" colspan="2">'+b[0]+'</td><td>'+b[1]+'</td></tr>'; });
+  t.innerHTML=html;
+}
+function buildInfo(){
+  $('info-body').innerHTML =
+    '<p><b>How it works.</b> A 5×3 grid. Wins are <b>Patterns</b> — shapes of matching symbols: columns (VER), rows (HOR / HOR-L / HOR-XL), diagonals, ZIG/ZAG, ABOVE/BELOW, EYE, and the full-grid JACKPOT. '+
+    'No wilds — every cell in a shape must match. Each pattern has a base multiplier (×1 up to ×10). A smaller pattern doesn\'t score if a bigger one contains it — <i>except the Jackpot</i>, which lets every pattern under it score too (the mega-combo). Every winning pattern lights up and tallies, smallest first.</p><br>'+
+    '<p><b>Scoring (the combo engine).</b> Each scored pattern pays<br>'+
+    '<b>Symbol Value × Pattern base × Symbol Multiplier × Pattern Multiplier × your bet</b>.<br>'+
+    'Symbol &amp; Pattern Multipliers are global and start at ×1. Charms raise them — Symbol Mult in big chunks, Pattern Mult rarely — and because they <i>multiply</i>, stacking them makes payouts explode. <b>Luck</b> forces matching symbols onto the grid; enough Luck forces the Jackpot.</p><br>'+
+    '<p><b>The debt (one currency).</b> Caps are everything. Win them on the machine, then <b>cash out</b> to pay the round\'s <b>debt</b> out of your balance — the surplus carries to the next round and is also your shop money. '+
+    'Miss the debt and you\'re foreclosed. Push past a safe cash-out for a bigger buffer (the risk), or bank it and move on. Charm offers get rarer and more powerful as the debt climbs. '+
+    'Base return-to-player is <b>91.1%</b> (a loss) until your multipliers take over. The debt grows geometrically, so you have to keep stacking.</p><br>'+
+    '<div class="plate"><b>Compliance theatre (flavour only):</b> This cabinet pretends to meet the ANZ Gaming Machine '+
+    'National Standard Rev 12.1 — RNG is a CSPRNG with unbiased rejection sampling (§8.14–8.15), it shows a 12-hour clock, '+
+    'stores the last 5 plays (Reg 7), and flashes MALFUNCTION VOIDS ALL PAYS AND PLAYS (Reg 5.30). Then Mr. House tampered with '+
+    'the near-miss weighting (Reg 3.12) and every charm you draft is a fresh violation. For amusement only. No real money. Don\'t submit this to a regulator.</div>';
+}
+
+// ---------- fx: confetti ----------
+const fx=$('fx'); const fxc=fx.getContext('2d'); let parts=[]; let fxRAF=null;
+function fxResize(){ fx.width=innerWidth; fx.height=innerHeight; }
+addEventListener('resize',fxResize); fxResize();
+function confetti(scale){
+  scale=scale||1; const n=Math.floor(80*scale);
+  const colors=['#ffd700','#ffb300','#53e0ff','#39ff88','#ff4d6d','#fff'];
+  for(let i=0;i<n;i++) parts.push({x:innerWidth/2+(Math.random()-.5)*160, y:innerHeight*0.40,
+    vx:(Math.random()-.5)*12, vy:-Math.random()*13-4, g:0.3+Math.random()*0.2,
+    s:4+Math.random()*6, c:colors[RNG.bounded(colors.length)], life:60+Math.random()*45, rot:Math.random()*6, rv:(Math.random()-.5)*.4});
+  if(!fxRAF) fxRAF=requestAnimationFrame(fxStep);
+}
+let coinsOff=false;
+function coinRain(ms){
+  coinsOff=false; const end=performance.now()+ms;
+  const spawn=()=>{
+    if(coinsOff || performance.now()>end) return;
+    for(let i=0;i<4;i++) parts.push({x:Math.random()*innerWidth, y:-24, vx:(Math.random()-.5)*2.5,
+      vy:2+Math.random()*4, g:0.14+Math.random()*0.16, s:20+Math.random()*18,
+      emoji:(Math.random()<.5?'💰':'🪙'), life:200, rot:0, rv:(Math.random()-.5)*.25, fall:true});
+    if(!fxRAF) fxRAF=requestAnimationFrame(fxStep);
+    hpTimers.push(setTimeout(spawn, 55));
+  };
+  spawn();
+}
+function fxStep(){
+  fxc.clearRect(0,0,fx.width,fx.height);
+  parts=parts.filter(p=>p.life>0 && p.y<fx.height+80);
+  parts.forEach(p=>{ p.vy+=p.g; p.x+=p.vx; p.y+=p.vy; p.life--; p.rot+=(p.rv||0.2);
+    fxc.save(); fxc.translate(p.x,p.y); fxc.rotate(p.rot);
+    fxc.globalAlpha = p.fall ? Math.max(0,Math.min(1,p.life/30)) : Math.max(0,p.life/40);
+    if(p.emoji){ fxc.font=p.s+'px serif'; fxc.textAlign='center'; fxc.textBaseline='middle'; fxc.fillText(p.emoji,0,0); }
+    else { fxc.fillStyle=p.c; fxc.fillRect(-p.s/2,-p.s/2,p.s,p.s); }
+    fxc.restore(); });
+  if(parts.length) fxRAF=requestAnimationFrame(fxStep); else { fxRAF=null; fxc.clearRect(0,0,fx.width,fx.height); }
+}
+
+// ---------- sound (file + WebAudio fallback) ----------
+const sounds={}; let filesOk={}; let audioUnlocked=false; let AC=null;
+['PULL','HIT','JACKPOT','NEXT'].forEach(n=>{
+  try{ const a=new Audio('static/'+n+'.wav'); a.preload='auto';
+    a.addEventListener('canplaythrough',()=>filesOk[n]=true,{once:true});
+    a.addEventListener('error',()=>filesOk[n]=false,{once:true});
+    sounds[n]=a; }catch(e){ filesOk[n]=false; }
+});
+function ac(){ if(!AC){ try{ AC=new (window.AudioContext||window.webkitAudioContext)(); }catch(e){} } return AC; }
+function beep(freq,dur,type,vol){ const c=ac(); if(!c) return; const o=c.createOscillator(),g=c.createGain();
+  o.type=type||'square'; o.frequency.value=freq; g.gain.value=(vol||0.08);
+  o.connect(g); g.connect(c.destination); const t=c.currentTime;
+  g.gain.setValueAtTime(g.gain.value,t); g.gain.exponentialRampToValueAtTime(0.0001,t+dur);
+  o.start(t); o.stop(t+dur); }
+function synth(name,vol){
+  switch(name){
+    case 'pull': beep(180,0.12,'sawtooth',0.07); setTimeout(()=>beep(120,0.1,'sawtooth',0.06),60); break;
+    case 'tick': beep(900,0.03,'square',0.03*(vol||1)); break;
+    case 'hit': beep(660,0.08,'square',0.08); setTimeout(()=>beep(880,0.1,'square',0.08),80); break;
+    case 'jackpot': [523,659,784,1047].forEach((f,i)=>setTimeout(()=>beep(f,0.14,'square',0.09),i*90)); break;
+    case 'next': beep(440,0.08,'triangle',0.07); setTimeout(()=>beep(620,0.12,'triangle',0.07),90); break;
+    case 'miss': beep(200,0.18,'sine',0.06); setTimeout(()=>beep(140,0.22,'sine',0.06),120); break;
+  }
+}
+const FILEMAP={pull:'PULL',hit:'HIT',jackpot:'JACKPOT',next:'NEXT'};
+function sfx(name,vol){
+  const fn=FILEMAP[name];
+  if(fn && sounds[fn] && filesOk[fn]){
+    try{ const a=sounds[fn]; a.currentTime=0; a.volume=vol||1; a.play().catch(()=>synth(name,vol)); return; }catch(e){}
+  }
+  synth(name,vol);
+}
+function unlockAudio(){
+  if(audioUnlocked) return; audioUnlocked=true;
+  const c=ac(); if(c && c.state==='suspended') c.resume();
+  Object.values(sounds).forEach(s=>{ try{ s.muted=true; s.play().then(()=>{s.pause();s.currentTime=0;s.muted=false;}).catch(()=>{s.muted=false;}); }catch(e){} });
+}
+document.addEventListener('touchstart',unlockAudio,{once:false});
+document.addEventListener('click',unlockAudio,{once:false});
+
+// ---------- toast ----------
+let toastT=null;
+function toast(msg){ const t=$('toast'); t.textContent=msg; t.classList.add('on'); clearTimeout(toastT); toastT=setTimeout(()=>t.classList.remove('on'),2200); }
+
+// ---------- overlays ----------
+function openOnly(id){ document.querySelectorAll('.scrim').forEach(s=>s.classList.remove('on')); $(id).classList.add('on'); }
+function closeAll(){ document.querySelectorAll('.scrim').forEach(s=>s.classList.remove('on')); }
+
+// ---------- clock (reg: 12h local time) ----------
+function tickClock(){ const d=new Date(); let h=d.getHours(); const m=d.getMinutes();
+  const ap=h>=12?'PM':'AM'; h=h%12; if(h===0)h=12;
+  $('clock').textContent=(h<10?'0':'')+h+':'+(m<10?'0':'')+m+' '+ap; }
+setInterval(tickClock,1000); tickClock();
+
+// ---------- save/load ----------
+function save(){ try{ localStorage.setItem(SAVE_KEY, JSON.stringify(run)); }catch(e){} }
+function load(){ try{ const s=localStorage.getItem(SAVE_KEY); if(!s) return false; run=JSON.parse(s); return true; }catch(e){ return false; } }
+
+// ---------- fullscreen ----------
+function toggleFS(){ const d=document.documentElement;
+  if(!document.fullscreenElement){ (d.requestFullscreen||d.webkitRequestFullscreen||d.mozRequestFullScreen||function(){}).call(d); }
+  else{ (document.exitFullscreen||document.webkitExitFullscreen||function(){}).call(document); } }
+
+// ========================================================
+//  wire up
+// ========================================================
+buildPaytable(); buildInfo();
+$('start-btn').onclick=()=>{ unlockAudio(); startRun(); };
+$('again-btn').onclick=()=>{ startRun(); };
+$('lever').onclick=()=>{ unlockAudio(); pull(); };
+$('next-round-btn').onclick=()=>{ nextRound(); };
+$('hp-collect').onclick=()=>{ stopCelebration(); closeAll(); const cb=hpCb; hpCb=null; if(cb) cb(); };
+$('fs-btn').onclick=toggleFS;
+$('pay-btn').onclick=()=>openOnly('scrim-pay');
+$('info-btn').onclick=()=>openOnly('scrim-info');
+$('recall-btn').onclick=showRecall;
+$('save-btn').onclick=()=>{ if(busy){ toast('Finishing spin…'); return; } save(); toast('Saved'); };
+$('load-btn').onclick=()=>{ if(busy){ toast('Finishing spin…'); return; } if(load()){ hideCashout(); rebuildStrips(); if(run.phase==='play'){ buildReels(); renderHUD(); closeAll(); busy=false; $('lever').disabled=false; } else if(run.phase==='shop'){ openShop(0);} else if(run.phase==='dead'){ foreclose(); } else { closeAll(); } toast('Loaded'); } else toast('No save found'); };
+$('reset-btn').onclick=()=>{ if(busy){ toast('Finishing spin…'); return; } if(confirm('Start a new run? Current progress is lost.')) startRun(); };
+document.querySelectorAll('[data-close]').forEach(b=> b.onclick=()=>$(b.dataset.close).classList.remove('on'));
+
+// boot
+if(load() && run && run.phase && run.phase!=='title'){
+  rebuildStrips(); buildReels(); renderHUD();
+  if(run.phase==='play'){ closeAll(); $('lever').disabled=false; busy=false; }
+  else if(run.phase==='shop'){ openShop(0); }
+  else if(run.phase==='dead'){ foreclose(); }
+  else openOnly('scrim-title');
+} else {
+  run=freshRun(); buildReels(); renderHUD(); openOnly('scrim-title');
+}
+
+})();
+</script>
+</body>
+</html>
