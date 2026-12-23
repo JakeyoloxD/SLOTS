@@ -604,7 +604,7 @@ const CHARMS = {
   interest:    {e:'📈', name:'Compound Interest', rar:'uncommon', price:18, interest:(s)=>0.2*s,
     desc:'On clearing a round, gain +20% of your caps (stacks).'},
   high_roller: {e:'🎩', name:'High Roller', rar:'rare', price:24, bettier:1,
-    desc:'Every bet pays +25%. Unlocks a bigger bet tier and +1 High Stakes pull a round (all stack).'},
+    desc:'Every bet pays +25%, High Stakes included. Also unlocks a bigger bet tier (both stack).'},
   insurance:   {e:'🛡️', name:'Jackpot Insurance', rar:'rare', price:24, insure:true,
     desc:'When you would be foreclosed, get 5 free spins instead. One use per copy.'},
   scatter_caps:{e:'🪙', name:'Caps Scatter', rar:'uncommon', price:18,
@@ -629,7 +629,7 @@ function freshRun(){
     quota: quotaFor(1), spinsLeft: BASE_SPINS,
     bet: 2, charms: {}, lastPlays: [], totalWon: 0, bestWin: 0, phase: 'title',
     mulliganUsed:false, firstDone:false, freeSpins:0, insUsed:0, shop:null,
-    boost:{}, valx:{}, perk:{}, store:null, hsUsed:0
+    boost:{}, valx:{}, perk:{}, store:null
   };
 }
 
@@ -678,20 +678,17 @@ function applyLuck(grid){
 function payUp(x){ return Math.min(1e300, Math.max(1, Math.round(x))); }
 function rollerPay(){ return 1 + 0.25*(run.charms.high_roller||0); }
 
-// ---------- HIGH STAKES: bet half or all of your caps on one pull ----------
+// ---------- HIGH STAKES: bet half or all of your caps, as often as you like ----------
 // These spin on Mr. House's own standard reels: about 40% of pulls hit whatever you have built, Luck included.
 // A plain line doubles the stake or better, bigger shapes pay far more, and Symbol/Pattern charms add a little on top.
 const HS_WEIGHT={1:1, 2:3, 3:8, 4:10, 7:25, 8:30, 10:250};
-const HS_BASE=3;
-function hsUnit(){ return 2*hsPower(); }       // what one plain line of 3 pays, as a multiple of the stake
+function hsUnit(){ return 2*hsPower()*rollerPay(); }       // what one plain line of 3 pays, as a multiple of the stake
 let hsReel=null;
 function hsGrid(){
   if(!hsReel){ hsReel=[]; ORDER.forEach(s=>{ for(let i=0;i<BASE_COUNTS[s];i++) hsReel.push(s); }); }
   return [0,1,2,3,4].map(()=>[0,1,2].map(()=>hsReel[RNG.bounded(hsReel.length)]));
 }
 function hsPower(){ return 1 + 0.25*Math.log10(symbolMultG()*patternMultG()*patternRepeats()*patternBaseMul()); }
-function hsMax(){ return HS_BASE + (run.charms.high_roller||0); }
-function hsLeft(){ return Math.max(0, hsMax()-(run.hsUsed||0)); }
 function hsStake(kind){ return kind==='all' ? run.bank : Math.ceil(run.bank/2); }
 
 function doSpin(bet, stakes){
@@ -912,10 +909,10 @@ function renderBets(){
     row.appendChild(b);
   });
   const box=document.createElement('div'); box.className='hsrow'; row.appendChild(box);
-  const left=hsLeft(), lab=document.createElement('span'); lab.className='lab'; lab.textContent='HIGH STAKES '+left+' LEFT'; box.appendChild(lab);
+  const lab=document.createElement('span'); lab.className='lab'; lab.textContent='HIGH STAKES'; box.appendChild(lab);
   [['half','🔥 HALF'],['all','💀 ALL IN']].forEach(k=>{
     const b=document.createElement('button'); b.className='betbtn hs'+(armed===k[0]?' sel':'');
-    b.textContent=k[1]; b.disabled=busy || run.phase!=='play' || left<1 || run.bank<2 || run.spinsLeft<1;
+    b.textContent=k[1]; b.disabled=busy || run.phase!=='play' || run.bank<2 || run.spinsLeft<1;
     b.onclick=()=>{ if(busy) return; armed = armed===k[0] ? null : k[0]; refreshControls(); sfx('tick');
       banner(armed ? 'A line pays ×'+hsUnit().toFixed(1)+', bigger shapes up to ×'+Math.round(hsUnit()*250)+'. Miss = gone.' : '', armed?'hsinfo':''); };
     box.appendChild(b);
@@ -1034,7 +1031,7 @@ function startRun(){
   openDraft(true, 0);        // pick one charm before the first pull
 }
 function startRound(){
-  run.phase='play'; armed=null; run.hsUsed=0; run.mulliganUsed=false; run.firstDone=false; run.freeSpins=0;
+  run.phase='play'; armed=null; run.mulliganUsed=false; run.firstDone=false; run.freeSpins=0;
   run._shrooms=0; run._pentacle=0;   // round-scoped combo buffs reset each round
   run.quota=quotaFor(run.round);
   run.spinsLeft=BASE_SPINS+extraSpins();
@@ -1046,8 +1043,9 @@ function startRound(){
 function refreshControls(){
   const play=run.phase==='play', met=play && run.bank>=run.quota, lever=$('lever'), cash=$('cash-btn');
   lever.disabled = !play; lever.classList.toggle('busy',busy);      // stays tappable mid-spin: tapping speeds it up
+  if(!busy && run.bank<2) armed=null;              // nothing left to stake
   lever.classList.toggle('armed',!!armed);
-  lever.innerHTML = armed ? (armed==='all'?'ALL IN':'HALF')+'<small>'+fmt(hsStake(armed))+' on the line</small>' : 'PULL'+(met?'<small>risk it, '+run.spinsLeft+' left</small>':' LEVER');
+  lever.innerHTML = armed ? (armed==='all'?'ALL IN':'HALF')+'<small>'+(busy ? 'riding' : fmt(hsStake(armed))+' on the line')+'</small>' : 'PULL'+(met?'<small>risk it, '+run.spinsLeft+' left</small>':' LEVER');
   cash.hidden = !met; cash.disabled = busy;
   $('store-btn').disabled = busy || !play;
   cash.innerHTML = 'CASH OUT<small>pay '+fmt(run.quota)+'</small>';
@@ -1067,7 +1065,7 @@ function banner(txt, cls){ const b=$('banner'); b.textContent=txt; b.className='
 
 function pull(){
   if(busy || run.phase!=='play' || run.spinsLeft<=0) return;
-  const hs = armed && hsLeft()>0 && run.bank>=2 ? armed : null; armed=null;   // disarms after every pull, so mashing never goes all in by accident
+  const hs = armed && run.bank>=2 ? armed : null;   // stays armed until switched off or the round ends
   const free = !hs && freeNow();
   const bet = hs ? hsStake(hs) : free ? run.bet : Math.min(run.bet, Math.floor(run.bank));  // bet what you can afford
   if(bet < 1) return;
@@ -1075,7 +1073,7 @@ function pull(){
   if(!free) run.bank -= bet;
   else if(hasFreeFirst() && !run.firstDone){ /* House Comp covers this one */ }
   else run.freeSpins--;
-  if(hs) run.hsUsed=(run.hsUsed||0)+1; else run.firstDone=true;
+  if(!hs) run.firstDone=true;
   run.spinsLeft--;
   refreshControls(); banner(hs?(hs==='all'?'ALL IN: ':'HALF: ')+fmt(bet)+' ON THE LINE':free?'FREE SPIN':'', hs?'miss':'');
   $('machine').classList.toggle('stakes', !!hs);
@@ -1351,7 +1349,7 @@ function buildInfo(){
     '<b>Symbol Value × Pattern base × Symbol Multiplier × Pattern Multiplier × your bet</b>.<br>'+
     'Symbol &amp; Pattern Multipliers are global and start at ×1. Charms raise them — Symbol Mult in big chunks, Pattern Mult rarely — and because they <i>multiply</i>, stacking them makes payouts explode. <b>Luck</b> forces matching symbols onto the grid; enough Luck forces the Jackpot.</p><br>'+
     '<p><b>The debt (one currency).</b> Caps are everything. Win them on the machine, then <b>cash out</b> to pay the round\'s <b>debt</b> out of your balance — the surplus carries to the next round and is also your store money. '+
-    '<b>High Stakes</b> puts half or all of your caps on one pull, a few times a round. It spins on Mr. House\'s own reels, so your Luck and loaded reels do not count: about 40% of pulls hit and the rest lose the lot. A line at least doubles your stake, bigger shapes pay far more, and your multipliers add a little on top. '+
+    '<b>High Stakes</b> puts half or all of your caps on every pull until you switch it off. No limit. It spins on Mr. House\'s own reels, so your Luck and loaded reels do not count: about 40% of pulls hit and the rest lose the lot. A line at least doubles your stake, bigger shapes pay far more, and your multipliers add a little on top. '+
     'Mash space or the lever to speed up a spin; results are decided before the reels move, so it never changes the odds. The <b>store</b> is open between any two spins: buy charms, extra spins, or a better chance of any symbol. Clear a round and you also pick a free charm and a <b>phone call</b> perk that lasts the whole run. '+
     'Miss the debt and you\'re foreclosed. Push past a safe cash-out for a bigger buffer (the risk), or bank it and move on. Charm offers get rarer and more powerful as the debt climbs. '+
     'Base return-to-player is <b>roughly 85% to 96%</b> depending on bet (a loss) until your multipliers take over. From round 7 the debt climbs faster every round, so you have to keep stacking.</p><br>'+
@@ -1484,7 +1482,7 @@ function load(){
   }catch(e){ return false; }
 }
 function resume(){
-  rebuildStrips(); clearLights(); buildReels(); banner('',''); busy=false;
+  rebuildStrips(); clearLights(); buildReels(); banner('',''); busy=false; armed=null;
   if(run.phase==='dead'){ showDead(); return; }
   if(!run.store) newStore();                       // saves from before the store existed
   if(run.phase==='shop' && run.shop){
