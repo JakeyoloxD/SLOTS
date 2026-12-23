@@ -109,6 +109,16 @@ body{
   color:#1b0636;background:linear-gradient(180deg,var(--gold),var(--gold2));border:none;border-radius:12px;
   box-shadow:0 5px 0 #a87800,0 8px 18px rgba(0,0,0,.5);transition:transform .05s,box-shadow .05s}
 .lever:active{transform:translateY(4px);box-shadow:0 1px 0 #a87800}
+.lever{touch-action:manipulation;user-select:none;-webkit-user-select:none}
+.lever small{pointer-events:none}
+.lever.busy{filter:brightness(.72)}
+.lever.armed{background:linear-gradient(180deg,#ff8a7a,#ff2d3d 55%,#a80018);color:#fff}
+.hsrow{display:flex;align-items:center;gap:6px;justify-content:center}
+.betbtn.hs{border-color:#ff4d6d;color:#ff9aa8}
+.betbtn.hs.sel{background:#ff2d3d;color:#fff}
+.banner.hsinfo{font-size:.72rem;color:#ff9aa8;letter-spacing:0}
+#machine.stakes{border-color:#ff2d3d;box-shadow:0 0 34px rgba(255,45,61,.75)}
+.scrim.fresh *{pointer-events:none!important}
 .lever:disabled{opacity:.55;cursor:not-allowed;filter:grayscale(.4)}
 .minirow{display:flex;gap:7px;justify-content:center;flex-wrap:wrap;margin-top:2px}
 .mini{background:rgba(0,0,0,.4);border:1px solid var(--gold2);color:var(--gold2);font-size:.6rem;
@@ -529,17 +539,22 @@ const START_BANK = 45;
 const BASE_SPINS = 10;
 // bet tiers scale with the round so late-game stakes (and powers) climb
 const BET_TIERS = [ [1,2,3], [2,3,5], [3,5,10], [5,10,25], [10,25,60], [25,60,150] ];
-function betTierIndex(round){ return round<2?0 : round<3?1 : round<5?2 : round<8?3 : round<12?4 : 5; }
-function betOptions(round){ return BET_TIERS[betTierIndex(round)]; }
-function allBets(){                 // this round's bets plus any tiers High Roller unlocks
+function betTierIndex(round){ return round<2?0 : round<3?1 : round<5?2 : round<8?3 : round<12?4 : 5+Math.floor((round-12)/3); }
+function tierBets(t){                  // past the table, every tier is 2.5x the last
+  if(t<BET_TIERS.length) return BET_TIERS[t];
+  return BET_TIERS[5].map(v=>{ const x=v*Math.pow(2.5,t-5), p=Math.pow(10,Math.floor(Math.log10(x))-1); return Math.round(x/p)*p; });
+}
+function betOptions(round){ return tierBets(betTierIndex(round)); }
+function allBets(){                 // this round's bets plus one more tier per High Roller
   const i=betTierIndex(run.round), out=[];
-  for(let t=i; t<=Math.min(BET_TIERS.length-1, i+betTierBonus()); t++) BET_TIERS[t].forEach(v=>{ if(out.indexOf(v)<0) out.push(v); });
-  return out.sort((a,b)=>a-b);
+  for(let t=i; t<=i+betTierBonus(); t++) tierBets(t).forEach(v=>{ if(out.indexOf(v)<0) out.push(v); });
+  out.sort((a,b)=>a-b);
+  return out.length>6 ? [out[0]].concat(out.slice(-5)) : out;     // keep the smallest and the five biggest
 }
 function quotaFor(round){
   // Gentle ramp to round 6, then each step grows faster than the last so stacked charms never outrun the debt for good
   const table=[25,45,80,140,240,400]; let d=table[Math.min(round,6)-1];
-  for(let r=7;r<=round;r++) d*=1.55+0.6*(r-6);
+  for(let r=7;r<=round;r++) d*=1.55+0.85*(r-6);
   if(round<=6) return d;
   const p=Math.pow(10,Math.max(0,Math.floor(Math.log10(d))-1)); return Math.min(1e300,Math.round(d/p)*p);
 }
@@ -589,7 +604,7 @@ const CHARMS = {
   interest:    {e:'📈', name:'Compound Interest', rar:'uncommon', price:18, interest:(s)=>0.2*s,
     desc:'On clearing a round, gain +20% of your caps (stacks).'},
   high_roller: {e:'🎩', name:'High Roller', rar:'rare', price:24, bettier:1,
-    desc:'Unlocks the next bet tier. +25% payout on your two biggest bets (stacks).'},
+    desc:'Every bet pays +25%. Unlocks a bigger bet tier and +1 High Stakes pull a round (all stack).'},
   insurance:   {e:'🛡️', name:'Jackpot Insurance', rar:'rare', price:24, insure:true,
     desc:'When you would be foreclosed, get 5 free spins instead. One use per copy.'},
   scatter_caps:{e:'🪙', name:'Caps Scatter', rar:'uncommon', price:18,
@@ -606,7 +621,7 @@ const CHARM_IDS = Object.keys(CHARMS);
 
 // ---------- state ----------
 const SAVE_KEY = 'mrhouse_lucky38_v1';
-let run = null, strips = null, busy = false;
+let run = null, strips = null, busy = false, armed = null;
 
 function freshRun(){
   return {
@@ -614,7 +629,7 @@ function freshRun(){
     quota: quotaFor(1), spinsLeft: BASE_SPINS,
     bet: 2, charms: {}, lastPlays: [], totalWon: 0, bestWin: 0, phase: 'title',
     mulliganUsed:false, firstDone:false, freeSpins:0, insUsed:0, shop:null,
-    boost:{}, valx:{}, perk:{}, store:null
+    boost:{}, valx:{}, perk:{}, store:null, hsUsed:0
   };
 }
 
@@ -661,12 +676,30 @@ function applyLuck(grid){
 }
 // Nearest whole cap, at least 1. Rounding up handed 1-cap bets a 118% return.
 function payUp(x){ return Math.min(1e300, Math.max(1, Math.round(x))); }
-function doSpin(bet){
-  const grid=spinGrid();
-  applyLuck(grid);
+function rollerPay(){ return 1 + 0.25*(run.charms.high_roller||0); }
+
+// ---------- HIGH STAKES: bet half or all of your caps on one pull ----------
+// These spin on Mr. House's own standard reels: about 40% of pulls hit whatever you have built, Luck included.
+// A plain line doubles the stake or better, bigger shapes pay far more, and Symbol/Pattern charms add a little on top.
+const HS_WEIGHT={1:1, 2:3, 3:8, 4:10, 7:25, 8:30, 10:250};
+const HS_BASE=3;
+function hsUnit(){ return 2*hsPower(); }       // what one plain line of 3 pays, as a multiple of the stake
+let hsReel=null;
+function hsGrid(){
+  if(!hsReel){ hsReel=[]; ORDER.forEach(s=>{ for(let i=0;i<BASE_COUNTS[s];i++) hsReel.push(s); }); }
+  return [0,1,2,3,4].map(()=>[0,1,2].map(()=>hsReel[RNG.bounded(hsReel.length)]));
+}
+function hsPower(){ return 1 + 0.25*Math.log10(symbolMultG()*patternMultG()*patternRepeats()*patternBaseMul()); }
+function hsMax(){ return HS_BASE + (run.charms.high_roller||0); }
+function hsLeft(){ return Math.max(0, hsMax()-(run.hsUsed||0)); }
+function hsStake(kind){ return kind==='all' ? run.bank : Math.ceil(run.bank/2); }
+
+function doSpin(bet, stakes){
+  const grid=stakes ? hsGrid() : spinGrid();
+  if(!stakes) applyLuck(grid);
+  const unit = stakes ? hsUnit() : 0;
   const sMult=symbolMultG(), pMult=patternMultG(), reps=patternRepeats(), pbm=patternBaseMul();
-  const opts=allBets(); const highBet = bet >= opts[opts.length-2];
-  const hr = highBet ? 1 + 0.25*(run.charms.high_roller||0) : 1;
+  const hr = rollerPay();
   // which patterns trigger, and on what symbol
   const trig=[];
   PATTERNS.forEach(p=>{ const sym=patternSymbol(grid,p); if(sym!==null) trig.push({p,sym}); });
@@ -678,11 +711,11 @@ function doSpin(bet){
     for(const u of trig){ const q=u.p; if(q===p||q.jack) continue;
       if((p.mask & q.mask)===p.mask && p.mask!==q.mask){ supp=true; break; } }
     if(supp) return;
-    const caps = payUp( effSymVal(t.sym) * (p.mult*pbm*shapePerk(p)) * sMult * pMult * bet * hr * reps );
+    const caps = stakes ? payUp(bet*unit*HS_WEIGHT[p.mult]) : payUp( effSymVal(t.sym) * (p.mult*pbm*shapePerk(p)) * sMult * pMult * bet * hr * reps );
     if(caps>0) wins.push({kind:'line', label:p.name, hue:p.hue, symbol:t.sym, cells:p.cells, caps, size:p.cells.length, tier:p.mult});
   });
   // scatter: 4+ CAPS anywhere, scaled by symbol multiplier
-  if(has('scatter_caps')){
+  if(has('scatter_caps') && !stakes){
     const marks=[]; grid.forEach((col,reel)=>col.forEach((x,row)=>{ if(x==='CAPS') marks.push({reel,row}); }));
     if(marks.length>=4){
       const st=run.charms['scatter_caps'];
@@ -734,7 +767,7 @@ function freeNow(){ return run.freeSpins>0 || (hasFreeFirst() && !run.firstDone)
 function insuranceLeft(){ return (run.charms.insurance||0) - (run.insUsed||0); }
 function hasFreeFirst(){ for(const id in run.charms) if(CHARMS[id].freefirst) return true; return false; }
 function interestRate(){ return sumHook('interest'); }
-function betTierBonus(){ let b=0; for(const id in run.charms){ const c=CHARMS[id]; if(c.bettier) b+=c.bettier; } return b; }
+function betTierBonus(){ let b=0; for(const id in run.charms){ const c=CHARMS[id]; if(c.bettier) b+=c.bettier*run.charms[id]; } return b; }
 
 // How many offers are on the table. Grows as the run goes on.
 function offerCount(){ return Math.min(12, 6+2*Math.floor(run.round/3)); }   // 6, 8 from R3, 10 from R6, 12 from R9
@@ -847,6 +880,7 @@ function renderMultbar(){
   html+='<span class="mpill sym">SYMBOL ×'+sm+'</span>';
   if(pm>1) html+='<span class="mpill pat">PATTERN ×'+pm+'</span>';
   if(rep>1) html+='<span class="mpill">REPEAT ×'+rep+'</span>';
+  if(rollerPay()>1) html+='<span class="mpill">🎩 PAYS ×'+rollerPay()+'</span>';
   if(lk>0) html+='<span class="mpill luck">🍀 LUCK '+lk+'</span>';
   if(run&&run._shrooms) html+='<span class="mpill">🍄 ×'+Math.pow(2,run._shrooms)+' this round</span>';
   el.innerHTML=html;
@@ -872,10 +906,19 @@ function renderBets(){
   opts.forEach(v=>{
     const b=document.createElement('button');
     b.className='betbtn'+(v===run.bet?' sel':'');
-    b.textContent=v;
     b.disabled=busy;
-    b.onclick=()=>{ if(busy)return; run.bet=v; renderHUD(); sfx('tick'); };
+    b.textContent=fmt(v);
+    b.onclick=()=>{ if(busy)return; run.bet=v; armed=null; refreshControls(); sfx('tick'); };
     row.appendChild(b);
+  });
+  const box=document.createElement('div'); box.className='hsrow'; row.appendChild(box);
+  const left=hsLeft(), lab=document.createElement('span'); lab.className='lab'; lab.textContent='HIGH STAKES '+left+' LEFT'; box.appendChild(lab);
+  [['half','🔥 HALF'],['all','💀 ALL IN']].forEach(k=>{
+    const b=document.createElement('button'); b.className='betbtn hs'+(armed===k[0]?' sel':'');
+    b.textContent=k[1]; b.disabled=busy || run.phase!=='play' || left<1 || run.bank<2 || run.spinsLeft<1;
+    b.onclick=()=>{ if(busy) return; armed = armed===k[0] ? null : k[0]; refreshControls(); sfx('tick');
+      banner(armed ? 'A line pays ×'+hsUnit().toFixed(1)+', bigger shapes up to ×'+Math.round(hsUnit()*250)+'. Miss = gone.' : '', armed?'hsinfo':''); };
+    box.appendChild(b);
   });
 }
 
@@ -901,6 +944,25 @@ function clearLights(){
   const pill=$('combopill'); if(pill) pill.classList.remove('on');
 }
 
+// ---------- mash to go faster ----------
+// The result is worked out before the reels move, so speed only ever changes the animation.
+// Each extra tap inside the last 0.9s doubles the speed, up to 64x, and it eases off by itself.
+let taps=[], lastTap=-1e9;
+function speed(){ const t=performance.now(); while(taps.length && t-taps[0]>900) taps.shift(); return taps.length<2 ? 1 : Math.min(64, Math.pow(2,taps.length-1)); }
+function tap(){ lastTap=performance.now(); taps.push(lastTap); if(!busy) pull(); }
+const mashing=()=>performance.now()-lastTap<600;
+// One clock for the whole spin. Steps always run in order, several per frame if need be, so nothing is skipped or doubled.
+let vNow=0, vLast=0, vRAF=0, tasks=[];
+function after(ms,fn){ tasks.push({t:vNow+ms,fn}); if(!vRAF){ vLast=performance.now(); vRAF=requestAnimationFrame(vStep); } }
+function vStep(now){
+  vRAF=requestAnimationFrame(vStep);
+  const end=vNow+Math.max(0,Math.min(100,now-vLast))*speed(); vLast=now;
+  for(;;){ let b=-1; for(let i=0;i<tasks.length;i++) if(tasks[i].t<=end && (b<0 || tasks[i].t<tasks[b].t)) b=i;
+    if(b<0) break; const k=tasks.splice(b,1)[0]; vNow=Math.max(vNow,k.t); k.fn(); }
+  vNow=end;
+  if(!tasks.length){ cancelAnimationFrame(vRAF); vRAF=0; }
+}
+
 // spin blur then stop staggered; then onStopped()
 function animateSpin(result, onStopped){
   clearLights();
@@ -909,11 +971,13 @@ function animateSpin(result, onStopped){
   for(let r=0;r<5;r++){
     const cells=$('reels').children[r].querySelector('.col').children;
     let ticks=10+r*5;
-    const iv=setInterval(()=>{
+    const step=()=>{
+      if(speed()>=8) ticks=1;                      // too fast to see the blur, so go straight to the stop
+      ticks--; if(ticks<=0){ setReel(r, result.grid[r]); stopped++; if(stopped===5) onStopped(); return; }
       for(let k=0;k<3;k++) cells[k].textContent=SY[randSym()].e;
-      sfx('tick',0.22); ticks--;
-      if(ticks<=0){ clearInterval(iv); setReel(r, result.grid[r]); stopped++; if(stopped===5) onStopped(); }
-    },55);
+      sfx('tick',0.22); after(55,step);
+    };
+    after(55,step);
   }
 }
 // CloverPit chain reveal: shapes light up small -> big, combo counter climbs, score ratchets up
@@ -922,7 +986,7 @@ function presentWins(res, done){
   const pill=$('combopill');
   let i=0, tally=0, combo=0;
   const step=()=>{
-    if(i>=res.wins.length){ setTimeout(()=>{ pill.classList.remove('on'); done(tally); }, 420); return; }
+    if(i>=res.wins.length){ after(420,()=>{ pill.classList.remove('on'); done(tally); }); return; }
     const w=res.wins[i++]; if(w.kind==='line') combo++;
     const tier=w.tier||1;
     // light + pop this shape's cells
@@ -936,7 +1000,7 @@ function presentWins(res, done){
     $('cp-combo').textContent = combo>1 ? ('COMBO ×'+combo) : 'WIN';
     $('cp-score').textContent = '+'+fmt(tally);
     pill.classList.remove('bump'); void pill.offsetWidth; pill.classList.add('bump');
-    floatWin(w, '+'+fmt(w.caps));
+    if(speed()<8) floatWin(w, '+'+fmt(w.caps)); else if(i===res.wins.length) floatWin(w, '+'+fmt(tally));   // mashing: one total, not a pile-up
     // escalate the juice with the shape tier and chain length
     if(tier>=7 || combo>=4){ shakeApp(); }
     sfx(w.label==='JACKPOT'?'jackpot':'hit', Math.min(1, 0.38 + combo*0.07 + tier*0.035));
@@ -944,7 +1008,7 @@ function presentWins(res, done){
     const many=res.wins.length;
     const base = many>12 ? 120 : many>7 ? 200 : 300;
     const delay = Math.max(70, base - combo*8) + (tier>=7?140:0);
-    setTimeout(step, delay);
+    after(delay, step);
   };
   step();
 }
@@ -970,7 +1034,7 @@ function startRun(){
   openDraft(true, 0);        // pick one charm before the first pull
 }
 function startRound(){
-  run.phase='play'; run.mulliganUsed=false; run.firstDone=false; run.freeSpins=0;
+  run.phase='play'; armed=null; run.hsUsed=0; run.mulliganUsed=false; run.firstDone=false; run.freeSpins=0;
   run._shrooms=0; run._pentacle=0;   // round-scoped combo buffs reset each round
   run.quota=quotaFor(run.round);
   run.spinsLeft=BASE_SPINS+extraSpins();
@@ -981,8 +1045,9 @@ function startRound(){
 // One place decides what the player can press, so no button survives from an earlier state
 function refreshControls(){
   const play=run.phase==='play', met=play && run.bank>=run.quota, lever=$('lever'), cash=$('cash-btn');
-  lever.disabled = busy || !play;
-  lever.innerHTML = 'PULL'+(met?'<small>risk it, '+run.spinsLeft+' left</small>':' LEVER');
+  lever.disabled = !play; lever.classList.toggle('busy',busy);      // stays tappable mid-spin: tapping speeds it up
+  lever.classList.toggle('armed',!!armed);
+  lever.innerHTML = armed ? (armed==='all'?'ALL IN':'HALF')+'<small>'+fmt(hsStake(armed))+' on the line</small>' : 'PULL'+(met?'<small>risk it, '+run.spinsLeft+' left</small>':' LEVER');
   cash.hidden = !met; cash.disabled = busy;
   $('store-btn').disabled = busy || !play;
   cash.innerHTML = 'CASH OUT<small>pay '+fmt(run.quota)+'</small>';
@@ -1002,39 +1067,44 @@ function banner(txt, cls){ const b=$('banner'); b.textContent=txt; b.className='
 
 function pull(){
   if(busy || run.phase!=='play' || run.spinsLeft<=0) return;
-  const free = freeNow();
-  const bet = free ? run.bet : Math.min(run.bet, Math.floor(run.bank));  // bet what you can afford
+  const hs = armed && hsLeft()>0 && run.bank>=2 ? armed : null; armed=null;   // disarms after every pull, so mashing never goes all in by accident
+  const free = !hs && freeNow();
+  const bet = hs ? hsStake(hs) : free ? run.bet : Math.min(run.bet, Math.floor(run.bank));  // bet what you can afford
   if(bet < 1) return;
   busy=true;
   if(!free) run.bank -= bet;
   else if(hasFreeFirst() && !run.firstDone){ /* House Comp covers this one */ }
   else run.freeSpins--;
-  run.firstDone=true; run.spinsLeft--;
-  refreshControls(); banner(free?'FREE SPIN':'','');
+  if(hs) run.hsUsed=(run.hsUsed||0)+1; else run.firstDone=true;
+  run.spinsLeft--;
+  refreshControls(); banner(hs?(hs==='all'?'ALL IN: ':'HALF: ')+fmt(bet)+' ON THE LINE':free?'FREE SPIN':'', hs?'miss':'');
+  $('machine').classList.toggle('stakes', !!hs);
   sfx('pull');
 
-  const first=doSpin(bet); let res=first, respin=false;
-  if(first.win<=0 && hasReroll() && !run.mulliganUsed){ run.mulliganUsed=true; respin=true; res=doSpin(bet); }
+  const first=doSpin(bet,!!hs); let res=first, respin=false;
+  if(first.win<=0 && hasReroll() && !run.mulliganUsed){ run.mulliganUsed=true; respin=true; res=doSpin(bet,!!hs); }
   // The result is fixed now, so save it settled. Reloading mid-spin cannot undo a bad pull or lose a win.
   const before=run.bank;
   run.bank=Math.min(1e300, run.bank+res.win); run.totalWon=Math.min(1e300, run.totalWon+res.win);
   if(res.win>run.bestWin) run.bestWin=res.win;
   recordPlay(res, bet, free); save();
-  const after=run.bank; run.bank=before;         // the screen catches up once the reveal finishes
+  const banked=run.bank; run.bank=before;         // the screen catches up once the reveal finishes
 
   const finish=()=>{
-    run.bank=after; renderHUD();
+    run.bank=banked; renderHUD(); $('machine').classList.remove('stakes');
+    if(hs && res.win<=0){ banner((hs==='all'?'OBLITERATED':'BURNED')+' -'+fmt(bet)+' caps','miss'); shakeApp(); sfx('miss');
+      after(hs==='all'?900:300, settle); return; }
     if(res.win<=0){ banner(free?'FREE SPIN — no win':'NO WIN','miss'); settle(); return; }
     if(res.jackpot){               // ONLY a real jackpot (full grid) gets the takeover
       banner('JACKPOT!!! +'+fmt(res.win)+' caps','big'); confetti(2);
       showJackpot(res.win, settle); return;
     }
-    banner('WIN +'+fmt(res.win)+' caps','win');
-    if(res.win>=run.quota*0.5) confetti(0.6);
+    banner((hs?'×'+(res.win/bet).toFixed(1)+' ':'WIN ')+'+'+fmt(res.win)+' caps','win');
+    if(hs){ confetti(1.2); cannon(-1,40); cannon(1,40); shakeApp(); } else if(res.win>=run.quota*0.5 && speed()<8) confetti(0.6);
     settle();
   };
   const reveal=()=>presentWins(res, finish);
-  if(respin) animateSpin(first, ()=>{ toast('♻️ Mulligan re-spins a dead pull'); setTimeout(()=>animateSpin(res, reveal), 500); });
+  if(respin) animateSpin(first, ()=>{ toast('♻️ Mulligan re-spins a dead pull'); after(500,()=>animateSpin(res, reveal)); });
   else animateSpin(res, reveal);
 }
 
@@ -1188,7 +1258,7 @@ function nextRound(){
 }
 
 // ---------- JACKPOT takeover (only when the full-grid JACKPOT pattern hits) ----------
-let hpCb=null, hpTimers=[], hpRAF=0;
+let hpCb=null, hpTimers=[], hpRAF=0, hpDone=0;
 function showJackpot(amount, cb){
   hpCb=cb;
   const sc=$('scrim-handpay'); sc.classList.add('flash');
@@ -1199,10 +1269,10 @@ function showJackpot(amount, cb){
   openOnly('scrim-handpay');
   bigCelebration();
   // count the number up fast
-  const dur=1500, t0=performance.now(); let last=0;
-  const up=(now)=>{ const k=Math.min(1,(now-t0)/dur);
+  const dur=1500; let last=0, prev=performance.now(), el=0; hpDone=0;
+  const up=(now)=>{ el+=Math.max(0,now-prev)*speed(); prev=now; const k=Math.min(1,el/dur);
     if(k>=1){                                    // the number lands: ring, slam, both cannons
-      amtEl.textContent='+'+fmt(amount); amtEl.classList.add('slam');
+      hpDone=performance.now(); amtEl.textContent='+'+fmt(amount); amtEl.classList.add('slam');
       const g=$('jp-ring'); g.classList.remove('go'); void g.offsetWidth; g.classList.add('go');
       sfx('hit',1); cannon(-1,55); cannon(1,55); return; }
     if(now-last>=60){ last=now; amtEl.textContent='+'+fmt(Math.floor(amount*(1-Math.pow(1-k,3)))); sfx('tick',0.45); }
@@ -1281,7 +1351,8 @@ function buildInfo(){
     '<b>Symbol Value × Pattern base × Symbol Multiplier × Pattern Multiplier × your bet</b>.<br>'+
     'Symbol &amp; Pattern Multipliers are global and start at ×1. Charms raise them — Symbol Mult in big chunks, Pattern Mult rarely — and because they <i>multiply</i>, stacking them makes payouts explode. <b>Luck</b> forces matching symbols onto the grid; enough Luck forces the Jackpot.</p><br>'+
     '<p><b>The debt (one currency).</b> Caps are everything. Win them on the machine, then <b>cash out</b> to pay the round\'s <b>debt</b> out of your balance — the surplus carries to the next round and is also your store money. '+
-    'The <b>store</b> is open between any two spins: buy charms, extra spins, or a better chance of any symbol. Clear a round and you also pick a free charm and a <b>phone call</b> perk that lasts the whole run. '+
+    '<b>High Stakes</b> puts half or all of your caps on one pull, a few times a round. It spins on Mr. House\'s own reels, so your Luck and loaded reels do not count: about 40% of pulls hit and the rest lose the lot. A line at least doubles your stake, bigger shapes pay far more, and your multipliers add a little on top. '+
+    'Mash space or the lever to speed up a spin; results are decided before the reels move, so it never changes the odds. The <b>store</b> is open between any two spins: buy charms, extra spins, or a better chance of any symbol. Clear a round and you also pick a free charm and a <b>phone call</b> perk that lasts the whole run. '+
     'Miss the debt and you\'re foreclosed. Push past a safe cash-out for a bigger buffer (the risk), or bank it and move on. Charm offers get rarer and more powerful as the debt climbs. '+
     'Base return-to-player is <b>roughly 85% to 96%</b> depending on bet (a loss) until your multipliers take over. From round 7 the debt climbs faster every round, so you have to keep stacking.</p><br>'+
     '<div class="plate"><b>Compliance theatre (flavour only):</b> This cabinet pretends to meet the ANZ Gaming Machine '+
@@ -1367,7 +1438,11 @@ function synth(name,vol){
   }
 }
 const FILEMAP={pull:'PULL',hit:'HIT',jackpot:'JACKPOT',next:'NEXT'};
+const sfxAt={};
 function sfx(name,vol){
+  const t=performance.now(), sp=speed();           // while mashing, thin out repeats so the audio stays clean
+  if(sp>1){ if(name==='tick' && sp>2) return; if(t-(sfxAt[name]||0)<70) return; }
+  sfxAt[name]=t;
   const fn=FILEMAP[name];
   if(fn && sounds[fn] && filesOk[fn]){
     try{ const a=sounds[fn]; a._used=true; a.muted=false; a.currentTime=0; a.volume=vol||1; a.play().catch(()=>synth(name,vol)); return; }catch(e){}
@@ -1388,7 +1463,7 @@ function toast(msg){ const t=$('toast'); t.textContent=msg; t.classList.add('on'
 
 // ---------- overlays ----------
 function setInert(){ document.querySelector('.wrap').inert = !!document.querySelector('.scrim.on'); }   // no tabbing to buttons behind a panel
-function openOnly(id){ document.querySelectorAll('.scrim').forEach(s=>s.classList.remove('on')); $(id).classList.add('on'); const p=$(id).querySelector('.panel'); if(p) p.scrollTop=0; setInert(); }
+function openOnly(id){ document.querySelectorAll('.scrim').forEach(s=>s.classList.remove('on')); const sc=$(id); sc.classList.add('on'); if(mashing()){ sc.classList.add('fresh'); setTimeout(()=>sc.classList.remove('fresh'),450); } const p=$(id).querySelector('.panel'); if(p) p.scrollTop=0; setInert(); }
 function closeAll(){ document.querySelectorAll('.scrim').forEach(s=>s.classList.remove('on')); setInert(); }
 
 // ---------- clock (reg: 12h local time) ----------
@@ -1431,7 +1506,18 @@ function toggleFS(){ const d=document.documentElement;
 buildInfo();
 $('start-btn').onclick=()=>{ unlockAudio(); startRun(); };
 $('again-btn').onclick=()=>{ startRun(); };
-$('lever').onclick=()=>{ unlockAudio(); pull(); };
+$('lever').onclick=()=>{ unlockAudio(); tap(); };
+// Space pulls. Mash it to speed up. Holding it down does nothing extra.
+const scrimOn=()=>document.querySelector('.scrim.on');
+document.addEventListener('keydown',e=>{
+  if(e.code!=='Space' || e.ctrlKey || e.metaKey || e.altKey) return;
+  const s=scrimOn();
+  if(!s){ e.preventDefault(); if(!e.repeat && run.phase==='play'){ unlockAudio(); tap(); } return; }
+  if(s.id==='scrim-handpay'){ e.preventDefault(); if(e.repeat) return;
+    if(hpDone && performance.now()-hpDone>700) $('hp-collect').click(); else { lastTap=performance.now(); taps.push(lastTap); } return; }
+  if(mashing()) e.preventDefault();                  // leftover taps must not press buttons in a panel that just opened
+});
+document.addEventListener('keyup',e=>{ if(e.code==='Space' && (!scrimOn() || mashing() || scrimOn().id==='scrim-handpay')) e.preventDefault(); });
 $('next-round-btn').onclick=nextRound;
 $('cash-btn').onclick=roundClear;
 $('store-btn').onclick=openStore; $('store-close').onclick=closeStore;
