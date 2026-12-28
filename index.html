@@ -245,13 +245,21 @@ body.noscroll .wrap{visibility:hidden}      /* nothing behind the takeover needs
 .cell.morph{animation:morph .34s ease}
 @keyframes morph{0%{transform:scale(.3) rotate(-50deg);background:hsla(var(--m,115),95%,60%,.75)}60%{transform:scale(1.25)}100%{transform:none}}
 [data-theme=freezer] .cell{cursor:pointer}
-.track{display:grid;grid-template-columns:repeat(8,1fr);gap:0;margin:2px 0 3px;position:relative}
-.track::before{content:'';position:absolute;left:6%;right:6%;top:23px;height:2px;background:rgba(255,255,255,.18)}
-.tnode{position:relative;display:flex;flex-direction:column;align-items:center;cursor:help} .tnode em{font-style:normal;font-size:.72rem;height:14px;line-height:14px;color:var(--green);white-space:nowrap}
-.tnode b{min-width:20px;height:19px;line-height:17px;border-radius:10px;text-align:center;font-size:.62rem;padding:0 4px;background:#160a26;border:1px solid rgba(255,255,255,.3);color:#b9a7d6}
-.tnode.past b{border-color:var(--green);color:var(--green);opacity:.7} .tnode.mile b{border-color:var(--cyan);color:var(--cyan)}
-.tnode.here b{background:var(--gold);border-color:var(--gold);color:#1a0b00;transform:scale(1.25);box-shadow:0 0 12px var(--gold)}
-.nextup{text-align:center;font-size:.64rem;letter-spacing:.5px;color:#cbbbe4;margin-bottom:7px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis} .nextup b{color:var(--cyan)} .nextup b.ready{color:var(--green)}
+.roundline{display:block;margin:0 auto 8px;background:none;border:0;font-family:inherit;font-size:.74rem;letter-spacing:2px;color:var(--gold2);cursor:pointer} .roundline b{color:var(--gold);font-size:1rem}
+.tabs{display:flex;gap:8px;margin-bottom:12px} .tab{flex:1;font-family:inherit;font-weight:bold;font-size:.82rem;letter-spacing:1px;padding:11px 6px;border-radius:9px;border:2px solid #5b4a80;background:rgba(0,0,0,.4);color:#a797c6;cursor:pointer} .tab.on{background:var(--gold);border-color:var(--gold);color:#1a0b00}
+#scrim-pay .panel{max-width:min(760px,100%)} .panel h3{margin:0 0 8px;font-size:.78rem;letter-spacing:1px;color:var(--cyan)} .psec{margin-bottom:18px}
+.pstats{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;margin-bottom:16px} .pstats div{border:1px solid var(--gold2);border-radius:9px;padding:8px 2px;text-align:center;font-size:.54rem;letter-spacing:.5px;color:#b9a7d6} .pstats b{display:block;font-size:1.25rem;color:#fff}
+.cabs{display:grid;grid-template-columns:repeat(6,1fr);gap:6px} .cabs.sizes{grid-template-columns:repeat(4,1fr)} .cb{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:4px;padding:8px 2px;border:1px solid #453466;border-radius:9px;font-size:.6rem;text-align:center;color:#a797c6;opacity:.75} .cb small{font-size:.54rem;color:#8d7bb0} .cb.ok{border-color:var(--green);opacity:1} .cb.ok small{color:var(--green)} .cb.here{border:2px solid var(--gold);color:#fff;opacity:1;box-shadow:0 0 14px rgba(255,200,0,.35)} .cb.here small{color:var(--gold);font-weight:bold}
+.sw{width:34px;height:42px;border-radius:6px;border:6px solid transparent;background:linear-gradient(#12061f,#12061f) padding-box,var(--s) border-box} [data-sw='0']{--s:linear-gradient(125deg,#6b5a4b,#96501f 45%,#3f322b)} [data-sw='1']{--s:repeating-linear-gradient(135deg,#a33a2c 0 6px,#7a281e 6px 12px)} [data-sw='2']{--s:linear-gradient(115deg,#7f909e,#f4faff 40%,#75858f 70%,#f7fcff)} [data-sw='3']{--s:conic-gradient(#ff2fb9,#7a3cff,#19d3ff,#7a3cff,#ff2fb9)} [data-sw='4']{--s:linear-gradient(115deg,#9b6a00,#ffe98a 30%,#d79a00 55%,#fff6c4 75%,#8f6000)} [data-sw='5']{--s:linear-gradient(115deg,#ffd24a,#fff 25%,#9fe8ff 50%,#c9b0ff 75%,#fff)}
+.mg{display:grid;gap:2px} .mg i{width:7px;height:7px;border-radius:1px;background:currentColor;opacity:.75}
+.road{border-left:3px solid #453466;margin-left:15px;padding:2px 0} .stop{position:relative;display:flex;gap:12px;align-items:flex-start;padding:6px 0 6px 25px;min-height:36px} .sn{position:absolute;left:-16px;top:5px;width:29px;height:25px;line-height:23px;border-radius:13px;text-align:center;font-size:.7rem;font-weight:bold;background:#160a26;border:1px solid var(--cyan);color:var(--cyan)}
+.stop em{font-style:normal;font-size:.6rem;color:#a797c6;margin-right:8px} .stop.past .sn{border-color:var(--green);color:var(--green)} .stop.here .sn{background:var(--gold);border-color:var(--gold);color:#1a0b00;box-shadow:0 0 12px var(--gold)} .stop.here em{color:var(--gold);font-weight:bold} .stop>div{padding-top:4px;line-height:1.9}
+.un{display:inline-block;font-size:.66rem;line-height:1.35;padding:3px 8px;margin-right:5px;border-radius:12px;border:1px solid #5b4a80;color:#dcd0f0} .un.ok{border-color:var(--green);color:var(--green)} .un.ready{border-color:var(--gold);color:#1a0b00;background:var(--gold);font-weight:bold}
+.pbar{height:9px;border-radius:5px;background:rgba(255,255,255,.12);overflow:hidden;margin:4px 0} .pbar div{height:100%;border-radius:5px}
+.prow{display:flex;gap:10px;align-items:center;padding:6px 8px;border:1px solid #453466;border-radius:9px;margin-bottom:6px;font-size:.72rem} .prow>div{flex:1;min-width:0} .prow.ok{border-color:var(--green);background:rgba(57,255,136,.1)} .pe{font-size:1.5rem} .prow b{color:var(--gold)} .prow em{font-style:normal;font-size:.62rem;color:#dcd0f0} .prow small{font-size:.62rem;color:#b9a7d6;line-height:1.35;display:block}
+.chips{display:grid;grid-template-columns:1fr 1fr;gap:6px} .pch{border:1px solid #453466;border-radius:9px;padding:6px 8px;font-size:.62rem;line-height:1.4;color:#b9a7d6} .pch b{display:block;color:var(--gold);font-size:.68rem} .pch.ok{border-color:var(--green);color:#fff;background:rgba(57,255,136,.1)}
+.ovr{font-size:.68rem;margin-bottom:6px;color:#dcd0f0} .ovr b{display:inline-block;min-width:52px;color:#ffb84d} .ovr.ok{color:var(--green)}
+.ccard .cstack{font-size:.64rem;color:#dcd0f0;line-height:1.35} .ccard .cstack b{color:var(--green)!important} .charm-chip .stk{white-space:nowrap}
 .storebtn.glow{border-color:var(--green)!important;color:var(--green)!important;box-shadow:0 0 14px rgba(57,255,136,.4)}
 .steps{display:flex;justify-content:center;align-items:center;gap:7px;margin:0 0 10px;font-size:.68rem;font-weight:bold} .steps:empty,.sechead:empty{display:none} .steps i{font-style:normal;color:#776699}
 .steps span{white-space:nowrap;padding:4px 9px;border-radius:14px;border:1px solid #5b4a80;color:#a797c6} .steps .done{border-color:var(--green);color:var(--green)} .steps .now{background:var(--gold);border-color:var(--gold);color:#1a0b00}
@@ -381,7 +389,7 @@ body[data-room='3']{background:radial-gradient(circle at 50% 20%,#4b0d63,#0a0216
   .combopill{padding:6px 20px}
   .combopill .cp-combo{font-size:.82rem}
   .combopill .cp-score{font-size:2rem}
-  .banner{font-size:1.35rem} .bannerrow{min-height:46px} .nextup{font-size:.8rem} .tnode b{font-size:.74rem;height:22px;line-height:20px;min-width:26px} .tnode em{font-size:.85rem;height:17px;line-height:17px} .track::before{top:28px} .donbtn{font-size:.86rem;padding:10px 16px} .meltbar{height:17px} .meltbar span{font-size:.64rem}
+  .banner{font-size:1.35rem} .bannerrow{min-height:46px} .roundline{font-size:.86rem} .roundline b{font-size:1.2rem} .donbtn{font-size:.86rem;padding:10px 16px} .meltbar{height:17px} .meltbar span{font-size:.64rem}
   .controls{gap:11px}
   .betbtn{min-width:56px;font-size:1.1rem;padding:8px 15px}
   .betrow .lab{font-size:.76rem}
@@ -408,7 +416,7 @@ body[data-room='3']{background:radial-gradient(circle at 50% 20%,#4b0d63,#0a0216
 
     <h1 class="title">MR. HOUSE</h1>
 
-    <div class="track" id="track"></div><div class="nextup" id="nextup"></div>
+    <button class="roundline" id="roundline" title="See your progress"></button>
 
     <div class="hud">
       <div class="stat"><div class="k">CAPS</div><div class="v" id="bank">40</div></div>
@@ -517,10 +525,11 @@ body[data-room='3']{background:radial-gradient(circle at 50% 20%,#4b0d63,#0a0216
 
 <div class="scrim" id="scrim-pay">
   <div class="panel">
-    <h2>PAYTABLE</h2>
+    <div class="tabs"><button class="tab" data-tab="progress">📈 PROGRESS</button><button class="tab" data-tab="symbols">🎰 SYMBOLS</button></div>
+    <div id="tab-progress"></div><div id="tab-symbols" hidden>
     <p class="lead">Match one symbol across any shape below, in any row, column or diagonal. Chance and value include your charms, calls and boosts.</p>
     <table class="ptable" id="paytable-tbl"></table>
-    <div class="plate">On a fresh 5×3 with no charms, about 55% of spins hit something. A bare full-grid Jackpot is so rare you will never see one by accident. Build it with Luck, mutation and frozen symbols.</div>
+    <div class="plate">On a fresh 5×3 with no charms, about 55% of spins hit something. A bare full-grid Jackpot is so rare you will never see one by accident. Build it with Luck, mutation and frozen symbols.</div></div>
     <div class="closew"><button class="shopbtn" data-close="scrim-pay">CLOSE</button></div>
   </div>
 </div>
@@ -699,6 +708,20 @@ function cnt(id){ return run.charms[id]||0; }
 function finN(id,f){ return (run.fin[id]&&run.fin[id][f])||0; }
 function stk(id){ const n=cnt(id); if(!n) return 0; const s=n+finN(id,'ghost')+2*finN(id,'glass'), m=CHARMS[id].max; return m?Math.min(m,s):s; }
 function has(id){ return cnt(id)>0; }
+// What s effective copies add up to, in plain words. Shown on cards and chips, and tested against the scoring.
+const X=v=>'×'+fmtX(v);
+const STACK = {
+  overclock:s=>'+'+3*s, snowball:s=>'+'+2*s+' per win', power_surge:s=>X(1+2*s), lucky_seven:s=>X(7*s), last_call:s=>X(1+2*s), middle_man:s=>X(1+1.5*s),
+  loner:s=>X(1+3*s), full_house:s=>X(1+3*s), corner_store:s=>X(1+7*s), mirror:s=>s>1?'2 reels':'1 reel', holy_pattern:s=>'+'+s, echo_call:s=>'+'+s+' pay'+(s>1?'s':''),
+  big_shapes:s=>X(Math.pow(2,s)), securitron:s=>(1+s)+' per bite', diamond_cut:s=>'-'+s+' 💎, '+X(Math.pow(1.5,s)), atom_infusion:s=>'+'+s+' mutation'+(s>1?'s':'')+', '+X(Math.pow(1.5,s)),
+  cherry_bomb:s=>'+'+2*s+' bunch, +'+s+' value', scatter_caps:s=>X(Math.pow(3,s)), four_leaf:s=>'+'+2*s+' Luck', rabbit_foot:s=>'+'+4*s+' Luck', atom_surplus:s=>'+'+s+' ☢️',
+  loaded:s=>s+' swap'+(s>1?'s':''), deadline:s=>'+'+3*s+' spins', mulligan:s=>s+' re-spin'+(s>1?'s':''), comp:s=>s+' free spin'+(s>1?'s':''), interest:s=>20*s+'%',
+  high_roller:s=>'+'+25*s+'%, '+s+' tier'+(s>1?'s':''), insurance:s=>s+' save'+(s>1?'s':''), lucky_cat:s=>X(1+.5*s), shrooms:s=>X(Math.pow(2,s)), pentacle:s=>'+'+s
+};
+function stackNow(id){ return STACK[id](stk(id)); }
+function stackLine(o){                       // what taking this offer would do
+  const id=offId(o), f=offFin(o), n=stk(id), add=f==='ghost'?2:f==='glass'?3:1, m=CHARMS[id].max, to=m?Math.min(m,n+add):n+add;
+  return n ? 'You have '+STACK[id](n)+' → <b>'+STACK[id](to)+'</b>' : add>1 ? 'Gives <b>'+STACK[id](to)+'</b>' : ''; }
 function takeCharm(o){ const id=offId(o), f=offFin(o); run.charms[id]=cnt(id)+1;
   if(f){ run.fin[id]=run.fin[id]||{}; run.fin[id][f]=finN(id,f)+1; } rebuildStrips(); return checkFusions(); }
 
@@ -1119,13 +1142,35 @@ function renderHUD(){
   renderCharms(); renderMultbar(); renderBets(); applyTheme(); fit();
 }
 function renderTrack(){
-  const R=run.round, M=milestones(), from=Math.max(1,R-1), el=$('track'); el.innerHTML='';
-  for(let r=from;r<from+8;r++){ const ms=M.filter(m=>m.at===r && !m.open), d=document.createElement('div'); d.className='tnode'+(r<R?' past':r===R?' here':'')+(ms.length?' mile':'');
-    d.innerHTML='<em>'+(ms.length?ms.map(m=>m.e).filter((x,i,a)=>a.indexOf(x)===i).join(''):r<R?'✓':'')+'</em><b>'+r+'</b>';
-    d.onclick=()=>toast('Round '+r+(ms.length?': '+ms.map(m=>m.e+' '+m.name+'. '+m.desc).join('. '):r===R?': you are here':'')); el.appendChild(d); }
-  const now=M.filter(m=>m.open), nx=M.find(m=>!m.open && m.at>R) || M.find(m=>!m.open), b=getBest();
-  $('nextup').innerHTML = (now.length ? '<b class="ready">'+(now.length>1?now.map(m=>m.e).join(' '):now[0].e+' '+now[0].name)+' READY</b>'+(nx?' &middot; ':'') : '')+(nx ? 'NEXT: <b>'+nx.e+' '+nx.name+'</b> '+(nx.at-R<=0?'when you clear this':'in '+(nx.at-R)+' round'+(nx.at-R>1?'s':'')) : '')+(b>1?' &middot; BEST '+b:'');
+  const b=getBest(); $('roundline').innerHTML='ROUND <b>'+run.round+'</b>'+(b>1?' &middot; BEST '+Math.max(b,run.round):'');
   $('store-btn').textContent='🛒 STORE'+(growOpen()?' · '+nextGrow().name.toUpperCase()+' READY':''); $('store-btn').classList.toggle('glow',!!growOpen());
+}
+// ---------- the progress page ----------
+function showTab(t){ $('tab-progress').hidden=t!=='progress'; $('tab-symbols').hidden=t!=='symbols';
+  document.querySelectorAll('.tab').forEach(b=>b.classList.toggle('on',b.dataset.tab===t)); if(t==='progress') buildProgress(); else buildPaytable(); const p=document.querySelector('#scrim-pay .panel'); if(p) p.scrollTop=0; }
+function miniGrid(c,r){ let g=''; for(let i=0;i<c*r;i++) g+='<i></i>'; return '<span class="mg" style="grid-template-columns:repeat('+c+',7px)">'+g+'</span>'; }
+function buildProgress(){
+  const R=run.round, tier=cabTier(R), b=Math.max(getBest(),R), sec=(t,x)=>'<div class="psec"><h3>'+t+'</h3>'+x+'</div>', bar=(v,h)=>'<div class="pbar"><div style="width:'+Math.max(0,Math.min(100,v*100))+'%'+(h!=null?';background:'+hsl(h,55):'')+'"></div></div>';
+  // the road: every unlock in the game, in order
+  const road=[]; CABS.forEach((c,i)=>{ if(i) road.push({at:c.at,e:'✨',t:c.name+' cabinet',ok:R>=c.at}); });
+  [[3,8,4],[6,10,5],[9,12,5]].forEach(x=>road.push({at:x[0],e:'🃏',t:x[1]+' charms, '+x[2]+' callers',ok:R>=x[0]}));
+  GROW.forEach((g,i)=>road.push({at:g.at,e:'🎰',t:g.name,ok:run.grown>i,ready:run.grown===i&&R>=g.at,wait:run.grown<i&&R>=g.at}));
+  const burnR=R+burnAt()-run.er; road.push({at:Math.max(burnR,1),e:'🔥',t:'Burn It Down'+(run.burns?' #'+(run.burns+1):''),ready:burnR<=R}); road.push({at:POISON_FROM,e:'☣️',t:'Poisons',ok:R>=POISON_FROM});
+  road.sort((x,y)=>x.at-y.at); const stops={}; road.forEach(x=>{ (stops[x.at]=stops[x.at]||[]).push(x); }); if(!stops[R]) stops[R]=[];
+  const line=Object.keys(stops).map(Number).sort((x,y)=>x-y).map(r=>'<div class="stop'+(r<R?' past':r===R?' here':'')+'"><span class="sn">'+r+'</span><div>'+(r===R?'<em>YOU ARE HERE</em>':r>R?'<em>in '+(r-R)+' round'+(r-R>1?'s':'')+'</em>':'')+
+    stops[r].map(x=>'<span class="un'+(x.ready?' ready':x.ok?' ok':'')+'">'+x.e+' '+x.t+(x.ready?(x.e==='🎰'?': buy it in the store':': ready when you clear a round'):x.wait?': buy the one before it first':x.ok?' ✓':'')+'</span>').join('')+'</div></div>').join('');
+  const won=run.roundWon/run.quota, ov=[10,100,1000].map((k,i)=>'<div class="ovr'+(won>=k?' ok':'')+'"><b>'+k+'×</b>'+['Upgrade a charm to Gold or Ghost','Everything pays ×1.25 forever','A free legendary'][i]+bar(Math.log10(Math.max(1,won))/Math.log10(k),28)+'</div>').join('');
+  $('tab-progress').innerHTML =
+    '<div class="pstats"><div><b>'+R+'</b>ROUND</div><div><b>'+b+'</b>BEST</div><div><b>'+run.burns+'</b>BURNS</div><div><b>'+Object.keys(run.leg).length+'/'+Object.keys(LEGENDS).length+'</b>LEGENDARIES</div></div>'+
+    sec('Cabinet','<div class="cabs">'+CABS.map((c,i)=>'<div class="cb'+(i===tier?' here':i<tier?' ok':'')+'"><span class="sw" data-sw="'+i+'"></span>'+c.name+'<small>'+(i<tier?'✓':i===tier?'NOW':'Round '+c.at)+'</small></div>').join('')+'</div>')+
+    sec('Machine size','<div class="cabs sizes">'+[[5,3,1]].concat(GROW.map(g=>[g.c,g.r,g.at])).map((g,i)=>'<div class="cb'+(i===run.grown?' here':i<run.grown?' ok':'')+'">'+miniGrid(g[0],g[1])+g[0]+'×'+g[1]+'<small>'+(i<run.grown?'✓':i===run.grown?'NOW':i===run.grown+1&&R>=g[2]?'IN STORE':'Round '+g[2])+'</small></div>').join('')+'</div>')+
+    sec('Road ahead','<div class="road">'+line+'</div>')+
+    sec('Callers',CALLER_IDS.map(id=>{ const c=CALLERS[id], L=lvl(id); return '<div class="prow" style="--h:'+c.hue+'"><span class="pe">'+c.e+'</span><div><b>'+c.name+'</b> <em>LV '+L+(run.perma[id]?' 🔒':'')+'</em>'+bar(L/5,c.hue)+'<small>'+(L>=5?c.ult:L>=3?'Level 5: '+c.ult:'Level 3 opens pair bonuses. Level 5: '+c.ult.split(':')[0])+'</small></div></div>'; }).join(''))+
+    sec('Pair bonuses: both callers at level 3','<div class="chips">'+Object.keys(PAIRS).map(k=>{ const x=k.split('+'), p=PAIRS[k], on=pair(x[0],x[1]); return '<div class="pch'+(on?' ok':'')+'"><b>'+CALLERS[x[0]].e+CALLERS[x[1]].e+' '+p.name+(on?' ✓':'')+'</b>'+p.desc+'</div>'; }).join('')+'</div>')+
+    sec('Fusions: own the charms, keep the charms',Object.keys(LEGENDS).map(k=>{ const l=LEGENDS[k], ids=Object.keys(l.need), have=ids.reduce((a,x)=>a+Math.min(cnt(x),l.need[x]),0), tot=ids.reduce((a,x)=>a+l.need[x],0), on=run.leg[k];
+      return '<div class="prow'+(on?' ok':'')+'"><span class="pe">'+l.e+'</span><div><b>'+l.name+(on?' ✓':'')+'</b> <em>'+ids.map(x=>CHARMS[x].e+' '+CHARMS[x].name+' '+Math.min(cnt(x),l.need[x])+'/'+l.need[x]).join(', ')+'</em>'+bar(on?1:have/tot,300)+'<small>'+l.desc+'</small></div></div>'; }).join(''))+
+    sec('Overkill this round: won '+(won<10?won.toFixed(1):fmt(won))+'× the debt',ov)+
+    sec('How stacking works','<p class="infotext">Copies add up, and every card shows what you have now and what one more makes it. A <b>Ghost</b> copy counts as 2 and a <b>Glass</b> copy as 3, for every charm. Fusions count real copies only.</p>');
 }
 // Shrink the cabinet just enough that everything stays on screen, whatever the window height
 function fit(){
@@ -1176,7 +1221,8 @@ function renderCharms(){
   legs.forEach(id=>{ const l=LEGENDS[id]; chip(l.e,'legend','!'+id,l.e+' '+l.name+': '+l.desc); });
   ids.forEach(id=>{ const c=CHARMS[id], f=['glass','ghost','gold'].filter(x=>finN(id,x)>0);
     let badge=cnt(id)>1?'x'+cnt(id):''; if(id==='lucky_seven') badge=(7-run.spinNo%7)+''; if(id==='power_surge') badge=(3-run.spinNo%3)+'';
-    chip(c.e,(c.rar==='rare'?'rare ':'')+(f[0]?'f-'+f[0]:''),id,c.e+' '+c.name+(cnt(id)>1?' x'+cnt(id):'')+': '+c.desc+(f.length?' '+f.map(x=>finN(id,x)+' '+FINISH[x].name).join(', ')+'.':''),badge); });
+    if(id==='mulligan') badge=''+(stk(id)-run.mulls); if(id==='comp') badge=Math.max(0,stk(id)-run.freeUsed); if(id==='insurance') badge=Math.max(0,insuranceLeft());
+    chip(c.e,(c.rar==='rare'?'rare ':'')+(f[0]?'f-'+f[0]:''),id,c.e+' '+c.name+(cnt(id)>1?' x'+cnt(id):'')+': '+c.desc+' Right now: '+stackNow(id)+'.'+(f.length?' '+f.map(x=>finN(id,x)+' '+FINISH[x].name).join(', ')+'.':''),badge); });
 }
 function renderBets(){
   const row=$('betrow'); row.innerHTML='<span class="lab">BET</span>';
@@ -1395,8 +1441,8 @@ function pull(){
   $('machine').classList.toggle('stakes', !!hs); sfx('pull');
 
   const iced=run.locks.slice(), go=()=>{ const x=hs?doStakes(bet):doSpin(bet); x.iced=iced; return x; };
-  const first=go(); let res=first, respins=0;
-  while(res.win<=0 && run.mulls<stk('mulligan')){ run.mulls++; respins++; res=go(); }
+  const tries=[go()]; let res=tries[0];
+  while(res.win<=0 && run.mulls<stk('mulligan')){ run.mulls++; res=go(); tries.push(res); }     // every re-spin gets shown
   // The result is fixed now, so save it settled. Reloading mid-spin cannot undo a bad pull or lose a win.
   const before=run.bank; let refund=0, skull=0, phoenix=false;
   gain(res.win); if(res.win>0 && !res.jackpot) run.don=res.win;
@@ -1422,8 +1468,11 @@ function pull(){
     settle();
   };
   const reveal=()=>presentWins(res, finish);
-  if(respins) animateSpin(first, ()=>{ toast('♻️ Mulligan re-spins a dead pull'); after(400,()=>animateSpin(res, reveal)); });
-  else animateSpin(res, reveal);
+  const used0=run.mulls-(tries.length-1), total=stk('mulligan'); let k=0;
+  const show=()=>animateSpin(tries[k], ()=>{ if(++k>=tries.length){ reveal(); return; }
+    const chip=document.querySelector('[data-id="mulligan"]'); if(chip){ chip.classList.remove('zap'); void chip.offsetWidth; chip.classList.add('zap'); }
+    banner('♻️ MULLIGAN '+(used0+k)+' / '+total,'win'); sfx('morph'); after(450,show); });
+  show();
 }
 
 function doubleUp(){
@@ -1545,7 +1594,7 @@ function charmCard(o, priceLabel){
   card.className='ccard'+(c.rar==='rare'?' rare':'')+(f?' f-'+f:'');
   card.innerHTML='<div class="ce">'+c.e+'</div><div class="crar">'+(f?FINISH[f].name.toUpperCase()+' ':'')+c.rar.toUpperCase()+'</div><div class="cn">'+(f?FINISH[f].name+' ':'')+c.name+'</div>'+
     '<div class="cd">'+c.desc+(f?' <b>'+FINISH[f].name+': '+FINISH[f].desc+'.</b>':'')+'</div>'+
-    (h?'<div class="cfuse">'+h+'</div>':'')+(n?'<div class="cown">owned x'+n+'</div>':'')+'<div class="cown tag">'+priceLabel+'</div>';
+    (stackLine(o)?'<div class="cstack">'+stackLine(o)+'</div>':'')+(h?'<div class="cfuse">'+h+'</div>':'')+(n?'<div class="cown">owned x'+n+'</div>':'')+'<div class="cown tag">'+priceLabel+'</div>';
   return card;
 }
 function fitCards(el,n){ el.style.setProperty('--c', n<=4 ? n : n<=6 ? 3 : n<=8 ? 4 : n<=10 ? 5 : 6); }
@@ -1699,19 +1748,15 @@ function buildPaytable(){
   patternsFor(C,RR).forEach(p=>{ if(seen[p.name]) return; seen[p.name]=1;
     let g=''; for(let y=0;y<RR;y++) for(let c=0;c<C;c++) g+='<i'+(p.mask>>(c*RR+y)&1?' class="on"':'')+'></i>';
     html+='<tr><td colspan="3"><span class="shape" style="grid-template-columns:repeat('+C+',9px)">'+g+'</span></td><td>×'+p.mult+'</td></tr>'; });
-  html+='<tr><th colspan="4">Fusions: own the ingredients and it appears</th></tr>';
-  for(const k in LEGENDS){ const l=LEGENDS[k]; html+='<tr'+(run.leg[k]?' class="own"':'')+'><td class="sym">'+l.e+'</td><td colspan="2">'+Object.keys(l.need).map(x=>CHARMS[x].e+' '+Math.min(cnt(x),l.need[x])+'/'+l.need[x]).join('<br>')+'</td><td class="nm"><b>'+l.name+'</b> '+l.desc+'</td></tr>'; }
-  html+='<tr><th colspan="4">Caller pairs: both at level 3</th></tr>';
-  for(const k in PAIRS){ const x=k.split('+'), p=PAIRS[k]; html+='<tr'+(pair(x[0],x[1])?' class="own"':'')+'><td class="sym">'+CALLERS[x[0]].e+CALLERS[x[1]].e+'</td><td colspan="3" class="nm"><b>'+p.name+'</b> '+p.desc+'</td></tr>'; }
   $('paytable-tbl').innerHTML=html;
 }
 function buildInfo(){
   const P=(t,x)=>'<p><b>'+t+'</b> '+x+'</p><br>';
   $('info-body').innerHTML =
     P('The debt.','Win caps, then CASH OUT to pay the round\'s debt. What is left carries over, up to '+CARRY+' times the next debt, so spend big in the store. Miss the debt and you are foreclosed. There is no final round.')+
-    P('The road.','The numbered track at the top shows every round and what opens when: 🃏 more choices, 🎰 a bigger machine, 🔥 burning, ☣️ poisons. Tap a stop to read it.')+
+    P('Progress.','Tap ▤ or the round number for the progress page: your cabinet, machine, callers, fusions, and every unlock still ahead.')+
     P('The cabinet.','It starts as junk and gets better the deeper you go: '+CABS.map(c=>c.name+' (round '+c.at+')').join(', ')+'. Looks only.')+
-    P('The symbols act.','When the reels stop, symbols change each other before anything pays. ♠️ copies, ☢️ mutates, 🤖 eats. The paytable (▤) says what each one does.')+
+    P('The symbols act.','When the reels stop, symbols change each other before anything pays. ♠️ copies, ☢️ mutates, 🤖 eats. The Symbols page (▤) says what each one does.')+
     P('Scoring.','Matching symbols in any shape pay. A smaller shape inside a bigger one does not count, except under the Jackpot. Then every charm fires in turn and multiplies the lot.')+
     P('Callers.','Each round you take one call. The same caller again means a higher level, stronger powers and more of their colour on the machine. Two callers at level 3 unlock a pair bonus. Level 5 unlocks something big.')+
     P('Finishes and fusions.','Gold, Ghost and Glass charms carry a bonus. Own the right charms and they fuse into a legendary, and you keep the ingredients.')+
@@ -1898,7 +1943,8 @@ $('cash-btn').onclick=()=>{ if(busy) return; if(lastChance()){ run.don=0; settle
 $('store-btn').onclick=openStore; $('don-btn').onclick=doubleUp; $('store-close').onclick=closeStore;
 $('hp-collect').onclick=()=>{ stopCelebration(); closeAll(); const cb=hpCb; hpCb=null; if(cb) cb(); };
 $('fs-btn').onclick=toggleFS;
-$('pay-btn').onclick=()=>{ buildPaytable(); openOnly('scrim-pay'); };
+$('pay-btn').onclick=$('roundline').onclick=()=>{ showTab('progress'); openOnly('scrim-pay'); };
+document.querySelectorAll('.tab').forEach(b=>{ b.onclick=()=>{ showTab(b.dataset.tab); sfx('tick'); }; });
 $('info-btn').onclick=()=>{ buildInfo(); openOnly('scrim-info'); };
 $('recall-btn').onclick=()=>{ if(busy){ toast('Finishing spin…'); return; } showRecall(); };
 $('save-btn').onclick=()=>{ if(busy){ toast('Finishing spin…'); return; } save(); toast('Saved'); };
