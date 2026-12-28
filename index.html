@@ -26,7 +26,7 @@ body{
 
 .cabinet{
   background:linear-gradient(180deg,var(--purp2) 0%,#15052b 100%);
-  border:6px solid var(--gold); border-radius:18px; padding:16px 16px 20px;
+  border:6px solid var(--edge,var(--gold)); border-radius:18px; padding:16px 16px 20px; transition:border-color .6s;
   box-shadow:0 0 50px rgba(255,215,0,.22), inset 0 0 36px rgba(0,0,0,.6); position:relative;
 }
 .topbar{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px}
@@ -66,10 +66,10 @@ body{
 /* reels */
 .machine{background:linear-gradient(180deg,#0a0016,#1b0636);border:3px solid var(--gold2);
   border-radius:12px;padding:10px;margin-bottom:10px;box-shadow:inset 0 0 24px #000}
-.reels{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;position:relative}
-.reel{background:#05000c;border:2px solid #3a2a00;border-radius:8px;overflow:hidden;height:168px;position:relative}
+.reels{display:grid;grid-template-columns:repeat(var(--cols,5),1fr);gap:6px;position:relative}
+.reel{background:#05000c;border:2px solid #3a2a00;border-radius:8px;overflow:hidden;position:relative}
 .reel .col{display:flex;flex-direction:column;position:absolute;left:0;right:0;top:0;will-change:transform}
-.cell{height:56px;display:flex;align-items:center;justify-content:center;font-size:2rem;
+.cell{height:var(--cell,56px);display:flex;align-items:center;justify-content:center;font-size:calc(var(--cell,56px)*.57);position:relative;
   border-bottom:1px solid rgba(255,215,0,.08)}
 .payline{position:absolute;left:4px;right:4px;top:56px;height:56px;border:2px solid rgba(255,77,109,.0);
   border-radius:6px;pointer-events:none;transition:border-color .2s}
@@ -219,7 +219,7 @@ body.noscroll .wrap{visibility:hidden}      /* nothing behind the takeover needs
 /* toast */
 .toast{position:fixed;left:50%;bottom:16px;transform:translateX(-50%) translateY(120%);
   background:#1b0636;border:2px solid var(--gold);color:var(--gold);padding:9px 16px;border-radius:10px;
-  font-size:.72rem;z-index:80;opacity:0;pointer-events:none;transition:transform .3s,opacity .3s;max-width:90%;text-align:center}
+  font-size:.72rem;z-index:80;opacity:0;pointer-events:none;transition:transform .3s,opacity .3s;width:max-content;max-width:min(90vw,460px);text-align:center;line-height:1.45}
 .toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
 
 /* confetti canvas */
@@ -237,6 +237,53 @@ body.noscroll .wrap{visibility:hidden}      /* nothing behind the takeover needs
 
 /* ===== Desktop: hide the redundant hint line (the Info panel covers it) so short laptops fit ===== */
 @media (min-width:1024px){ .hint{display:none} }
+.machine[data-rows='4']{--cell:47px} .machine[data-rows='5']{--cell:41px}
+.cell{cursor:default} .cell.off{background:repeating-linear-gradient(45deg,#0a0512 0 5px,#140a22 5px 10px);opacity:.5}
+.cell.ice{background:linear-gradient(160deg,rgba(160,235,255,.42),rgba(80,170,255,.16));box-shadow:inset 0 0 0 2px #9fe8ff;border-radius:6px}
+.cell.ice::after{content:attr(data-left);position:absolute;right:4px;bottom:1px;font-size:.58rem;font-weight:bold;color:#dff7ff}
+.cell.held{background:radial-gradient(circle,rgba(150,255,60,.42),rgba(60,160,0,.12));box-shadow:inset 0 0 0 2px #a6ff3c;border-radius:6px}
+.cell.morph{animation:morph .34s ease}
+@keyframes morph{0%{transform:scale(.3) rotate(-50deg);background:hsla(var(--m,115),95%,60%,.75)}60%{transform:scale(1.25)}100%{transform:none}}
+[data-theme=freezer] .cell{cursor:pointer}
+.meltbar{position:relative;height:13px;margin-top:8px;border-radius:7px;background:rgba(0,0,0,.65);border:1px solid #6fbf2a;overflow:hidden}
+.meltfill{position:absolute;inset:0;background:linear-gradient(90deg,#2f7d00,#b6ff3c);transform-origin:left;transform:scaleX(0);transition:transform .3s}
+.meltbar span{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:.52rem;letter-spacing:1px;color:#fff;text-shadow:0 0 3px #000,0 0 3px #000}
+.meltbar.ready{animation:readyp .7s ease-in-out infinite} @keyframes readyp{50%{opacity:.6}}
+.lever.melt{background:linear-gradient(180deg,#e4ff9a,#8ee000 55%,#3d8a00);color:#0c2400}
+#machine.meltdown{border-color:#a6ff3c;box-shadow:0 0 44px rgba(140,255,40,.8)}
+.bannerrow{display:flex;align-items:center;gap:8px;position:relative;min-height:38px;margin:2px 0 8px} .bannerrow .banner{flex:1;margin:0;height:auto;min-height:0;min-width:0}
+.donbtn{flex:0 1 auto;font-family:inherit;font-size:.68rem;font-weight:bold;padding:8px 11px;border-radius:9px;border:2px solid #ffb84d;background:#2b1500;color:#ffd08a;cursor:pointer;letter-spacing:.5px}
+.donbtn[hidden]{display:none} .donbtn b{color:#fff}
+.coin{position:absolute;left:50%;top:-70px;font-size:3.4rem;opacity:0;pointer-events:none;z-index:8}
+.coin.flip{animation:flip .75s ease-in-out} @keyframes flip{0%{opacity:1;transform:translate(-50%,40px) rotateX(0)}50%{opacity:1;transform:translate(-50%,-70px) rotateX(900deg)}100%{opacity:1;transform:translate(-50%,40px) rotateX(1800deg)}}
+.cash.quit{border-color:#777;background:linear-gradient(180deg,#999,#555);color:#111;box-shadow:none}
+.floaty{position:fixed;transform:translate(-50%,0);font-weight:bold;font-size:1.3rem;text-shadow:0 0 6px #000,0 0 3px #000;z-index:75;pointer-events:none;animation:floaty .86s ease-out forwards}
+@keyframes floaty{to{transform:translate(-50%,-46px);opacity:0}}
+.zap{animation:zap .34s ease} @keyframes zap{40%{transform:translateY(-9px) scale(1.4)}}
+.combopill.fire{border-color:#ff8a00;background:linear-gradient(0deg,#a01800,#3a0600);box-shadow:0 0 34px #ff6a00}
+.combopill{white-space:nowrap}
+.charm-chip.legend{border-color:#fff;background:linear-gradient(135deg,#ff4d6d88,#ffd70088,#39ff8888,#53e0ff88)}
+.f-gold{border-color:#ffd24a!important;background:linear-gradient(135deg,#6b4a00,#d9a514 45%,#6b4a00)!important}
+.f-ghost{border-color:#cdb8ff!important;background:linear-gradient(135deg,#2a2050,#8f7ad6aa 50%,#2a2050)!important}
+.f-glass{border-color:#aef4ff!important;background:linear-gradient(135deg,#0c3a44,#7fe9ff99 40%,#0c3a44 60%,#7fe9ff66)!important}
+.ccard.f-gold .cd,.ccard.f-gold .cn,.ccard.f-ghost .cd,.ccard.f-glass .cd{color:#fff;text-shadow:0 0 3px #000,0 0 3px #000}
+.ccard.f-gold *{color:#fff!important;text-shadow:0 0 3px #000,0 0 4px #000,0 0 2px #000} #next-round-btn.need{background:linear-gradient(180deg,#8d7bb0,#5b4a80);color:#fff}
+.ccard .cd b{color:#fff} .ccard .cfuse{font-size:.6rem;color:#ffb8f0} .ccard .tag{color:var(--gold);margin-top:auto}
+.multbar .mpill.pair,.multbar .mpill.all{border-color:#fff;color:#fff} .multbar .mpill.hot{border-color:#ff7a3c;color:#ff9a6a} .multbar .mpill.curse{border-color:#9fdc5a;color:#9fdc5a}
+.multbar .mpill{white-space:nowrap;cursor:help}
+.callcard{align-items:flex-start} .callcard em{font-style:normal;font-size:.62rem;color:#fff;opacity:.85} .callcard i{font-style:normal;color:#ff9aa8} .callcard u{text-decoration:none;color:#fff;font-weight:bold} .callcard .gift{color:var(--green)}
+.callcard.caller{border-color:hsl(var(--h),90%,55%);background:linear-gradient(160deg,hsla(var(--h),90%,30%,.5),rgba(0,0,0,.55))} .callcard.caller b{color:hsl(var(--h),95%,72%)}
+.callcard.poison{border-color:#7ea83a} .callcard.selected{border-color:var(--green)!important}
+.overline{border:2px solid #ff8a00;background:linear-gradient(90deg,#5a1e00,#2b0a00);border-radius:9px;padding:8px 12px;margin-bottom:8px;font-size:.72rem;text-align:center;color:#ffe0b8} .overline b{color:#ffb84d}
+.burnbtn,.growbtn{width:100%;font-family:inherit;font-weight:bold;font-size:1rem;letter-spacing:1px;padding:12px;border-radius:11px;cursor:pointer;margin:12px 0 0}
+.burnbtn{border:2px solid #ff7a3c;color:#fff;background:linear-gradient(0deg,#ff4a00,#8a0f00 60%,#3a0500)} .burnbtn small{display:block;font-weight:normal;font-size:.66rem;letter-spacing:0;line-height:1.5;margin-top:4px}
+.burnhint{text-align:center;font-size:.64rem;color:#ff9a6a;margin-top:10px}
+.growbtn{margin:0 0 12px;border:2px solid var(--cyan);color:var(--cyan);background:#06202b;font-size:.82rem} .growbtn small{font-weight:normal;opacity:.85} .growbtn .pr{color:var(--green)} .growbtn:disabled{opacity:.5;cursor:default}
+.ptable tr.own td{background:rgba(57,255,136,.14)} .ptable td.nm b{color:var(--gold)}
+[data-heat=mid] .cabinet,[data-heat=max] .cabinet{background:linear-gradient(180deg,hsl(var(--th),60%,15%),#0b0418)}
+[data-heat=max] .title{animation:titleglow 1.6s ease-in-out infinite} @keyframes titleglow{50%{transform:scale(1.03)}}
+[data-heat=mid] .title,[data-heat=max] .title{text-shadow:0 0 16px var(--gold)}
+[data-heat=mid] .machine,[data-heat=max] .machine{border-color:var(--edge)}
 .pullrow{display:flex;gap:9px;width:100%;min-height:62px}
 #scrim-shop .panel,#scrim-store .panel{max-width:min(1020px,100%)}
 .panel #store-close,.panel #next-round-btn{position:sticky;bottom:0;z-index:2;box-shadow:0 -8px 10px 2px #0f0120,0 20px 0 4px #0f0120}
@@ -260,6 +307,7 @@ body.noscroll .wrap{visibility:hidden}      /* nothing behind the takeover needs
   .title{font-size:1.7rem} .subtitle{margin-bottom:6px} .round-pill{margin-bottom:6px}
   .charms{flex-wrap:nowrap;overflow-x:auto;justify-content:safe center;padding-bottom:5px} .charm-chip{flex:0 0 auto}
   .multbar{flex-wrap:nowrap;overflow-x:auto;justify-content:safe center} .multbar .mpill{flex:0 0 auto}
+  .callcard{font-size:.62rem} .banner{font-size:.9rem;letter-spacing:0} .donbtn{font-size:.6rem;padding:7px 8px}
   .ccard{padding:7px 5px;gap:1px} .ccard .ce{font-size:1.25rem;line-height:1.15} .ccard .crar{display:none} .ccard .cd{line-height:1.3}
   .callcard{padding:6px 7px;gap:7px} .callcard .ce{font-size:1.15rem}
 }
@@ -293,12 +341,11 @@ body.noscroll .wrap{visibility:hidden}      /* nothing behind the takeover needs
   .multbar{margin-bottom:13px}
   .multbar .mpill{font-size:.7rem;padding:4px 12px}
   .machine{padding:13px;margin-bottom:12px}
-  .reel{height:234px}
-  .cell{height:78px;font-size:2.9rem}
+  .machine{--cell:78px} .machine[data-rows='4']{--cell:62px} .machine[data-rows='5']{--cell:52px}
   .combopill{padding:6px 20px}
   .combopill .cp-combo{font-size:.82rem}
   .combopill .cp-score{font-size:2rem}
-  .banner{font-size:1.45rem;height:38px;min-height:38px;margin:6px 0 10px}
+  .banner{font-size:1.35rem} .bannerrow{min-height:46px} .donbtn{font-size:.86rem;padding:10px 16px} .meltbar{height:17px} .meltbar span{font-size:.64rem}
   .controls{gap:11px}
   .betbtn{min-width:56px;font-size:1.1rem;padding:8px 15px}
   .betrow .lab{font-size:.76rem}
@@ -344,11 +391,12 @@ body.noscroll .wrap{visibility:hidden}      /* nothing behind the takeover needs
     <div class="machine" id="machine">
       <div class="reels" id="reels"></div>
       <div class="payline" id="payline"></div>
+      <div class="meltbar" id="melt"><div class="meltfill" id="meltfill"></div><span id="meltlabel">MELTDOWN 0%</span></div>
       <div class="combopill" id="combopill"><div class="cp-combo" id="cp-combo">COMBO ×1</div><div class="cp-score" id="cp-score">+0</div></div>
     </div>
 
 
-    <div class="banner" id="banner"></div>
+    <div class="bannerrow"><span class="coin" id="coin">🪙</span><div class="banner" id="banner"></div><button class="donbtn" id="don-btn" hidden></button></div>
 
     <div class="controls">
       <div class="betrow" id="betrow"><span class="lab">BET</span></div>
@@ -364,7 +412,7 @@ body.noscroll .wrap{visibility:hidden}      /* nothing behind the takeover needs
 
     <div class="complabel">
       <span class="mal">MALFUNCTION VOIDS ALL PAYS AND PLAYS</span><br>
-      BASE RTP ~90% (TAMPERED) &middot; this machine is for amusement only &middot; no real money
+      HEAVILY TAMPERED &middot; this machine is for amusement only &middot; no real money
     </div>
   </div>
   <div class="hint">One currency: caps. Win caps, then CASH OUT to pay the DEBT before your spins run out — surplus carries to the next round. Push for a bigger buffer or bank it safe. Charms stack into a broken machine.</div>
@@ -375,7 +423,7 @@ body.noscroll .wrap{visibility:hidden}      /* nothing behind the takeover needs
   <div class="panel" style="text-align:center">
     <h2>MR. HOUSE</h2>
     <p class="lead">Welcome to the Lucky 38. You're in debt to Mr.&nbsp;House and the only way out is through the machine.<br><br>
-    Each round you owe Mr. House a <b>debt</b>. Win caps on the machine, then cash out to pay it — whatever's left carries over. Miss it and you're foreclosed. The debt grows fast, and the charm offers get rarer and stronger as it does. Cash out often, or risk a few more pulls for a bigger buffer.</p>
+    Win caps, pay the <b>debt</b>, take a charm and a call. Five callers want your loyalty, and whoever you side with takes over the machine. Miss the debt and you're foreclosed.<br><br>There is no last round. See how far you can push it.</p>
     <button class="go" id="start-btn">SIT DOWN</button>
     <div class="plate" style="margin-top:16px">
       RobCo Industries &middot; Lucky 38 Gaming Device &middot; Serial RB-777-NV<br>
@@ -388,8 +436,11 @@ body.noscroll .wrap{visibility:hidden}      /* nothing behind the takeover needs
   <div class="panel">
     <h2 id="shop-title">DEBT PAID</h2>
     <p class="lead" id="shop-lead">Mr. House takes his cut. Pick a charm for the road ahead.</p>
+    <div id="overbox"></div>
     <div class="cardgrid" id="draft"></div>
-    <div id="callbox" hidden><div class="sechead">📞 Mr. House is calling</div><div class="calls" id="calls"></div></div>
+    <div id="callbox" hidden><div class="sechead">📞 The phone is ringing: who do you side with?</div><div class="calls" id="calls"></div></div>
+    <div id="poisonbox" hidden><div class="sechead" style="color:var(--red)">☣️ Pick your poison: permanent, and it pays</div><div class="calls" id="poisons"></div></div>
+    <div id="burnbox"></div>
     <div class="shoprow" id="shoprow"></div>
     <button class="go" id="next-round-btn">NEXT ROUND &#9654;</button>
   </div>
@@ -399,6 +450,7 @@ body.noscroll .wrap{visibility:hidden}      /* nothing behind the takeover needs
   <div class="panel">
     <h2>STORE</h2>
     <p class="lead" id="store-lead"></p>
+    <div id="growbox"></div>
     <div class="cardgrid" id="store-charms"></div>
     <div class="sechead">Symbol odds: add one to every reel, for the whole run</div>
     <div class="odds" id="store-odds"></div>
@@ -430,9 +482,9 @@ body.noscroll .wrap{visibility:hidden}      /* nothing behind the takeover needs
 <div class="scrim" id="scrim-pay">
   <div class="panel">
     <h2>PAYTABLE</h2>
-    <p class="lead">Match one symbol across any shape below. Lines can sit in any row, column or diagonal. No wilds. Every winning pattern lights up and tallies, smallest first. Chance and value include your charms, calls and boosts.</p>
+    <p class="lead">Match one symbol across any shape below, in any row, column or diagonal. Chance and value include your charms, calls and boosts.</p>
     <table class="ptable" id="paytable-tbl"></table>
-    <div class="plate">Base odds, no charms: about 40% of spins hit something. A natural full-grid Jackpot is roughly 1 in 15 billion, so you build one with Luck. Base return is about 85% to 96% depending on bet size, because wins round to whole caps.</div>
+    <div class="plate">On a fresh 5×3 with no charms, about 55% of spins hit something. A bare full-grid Jackpot is so rare you will never see one by accident. Build it with Luck, mutation and frozen symbols.</div>
     <div class="closew"><button class="shopbtn" data-close="scrim-pay">CLOSE</button></div>
   </div>
 </div>
@@ -480,465 +532,645 @@ const RNG = (function(){
 
 // ---------- symbols ----------
 const SY = {
-  ATOM:   {e:'☢️', name:'Atom'},
-  ROBOT:  {e:'🤖', name:'Securitron'},
-  DIAMOND:{e:'💎', name:'Diamond'},
-  CAPS:   {e:'💰', name:'Caps'},
-  ACE:    {e:'♠️', name:'Ace'},
-  BELL:   {e:'🔔', name:'Bell'},
-  CHERRY: {e:'🍒', name:'Cherry'}
+  ATOM:   {e:'☢️', name:'Atom',       does:'Half the time, mutates a neighbour into ☢️'},
+  ROBOT:  {e:'🤖', name:'Securitron', does:'Eats a 🍒 next to it. Each one adds 2% to its value for the rest of the run'},
+  DIAMOND:{e:'💎', name:'Diamond',    does:'Worth more the fewer you have on your reels'},
+  CAPS:   {e:'💰', name:'Caps',       does:'Enough of them anywhere spill a payout, no shape needed (4 on a 5×3)'},
+  ACE:    {e:'♠️', name:'Ace',        does:'1 in 4 chance to copy the symbol on its left'},
+  BELL:   {e:'🔔', name:'Bell',       does:'Each 🔔 shape rings: every other shape in the spin pays +50%'},
+  CHERRY: {e:'🍒', name:'Cherry',     does:'Explodes in bunches: ×2 at 5 on the grid, then doubles every 3 more'},
+  // these never match anything
+  ASH:    {e:'🌫️', name:'Ash', dead:true},
+  SKULL:  {e:'💀', name:'Skull', dead:true},
+  BROKEN: {e:'🚫', name:'Broken', dead:true}
 };
 const ORDER = ['ATOM','ROBOT','DIAMOND','CAPS','ACE','BELL','CHERRY'];
+const BASE_COUNTS = {ATOM:2,ROBOT:3,DIAMOND:4,CAPS:4,ACE:5,BELL:6,CHERRY:6};   // one reel, 30 stops
+const SYMVAL = {ATOM:5, ROBOT:3.5, DIAMOND:2.5, CAPS:1.6, ACE:1.3, BELL:1, CHERRY:1};
 
-// base strip composition (30 stops, no blanks) ; base RTP and hit rate measured from this code, see Info
-const BASE_COUNTS = {ATOM:2,ROBOT:3,DIAMOND:4,CAPS:4,ACE:5,BELL:6,CHERRY:6};
-
-// CloverPit four-part score: payout = SymbolValue × SymbolMult × PatternValue × PatternMult.
-// SymbolMult / PatternMult are GLOBAL and raised by charms (that's what makes combos insane).
-// per-symbol base VALUE (CloverPit uses fractional values; tuned so the pattern board ~90% base RTP)
-const SYMVAL = {ATOM:7, ROBOT:5, DIAMOND:3, CAPS:2, ACE:1.5, BELL:1.2, CHERRY:1.2};
-
-// ----- Patterns Board (CloverPit). 5 cols x 3 rows. Each shape has a base multiplier. -----
-// A pattern triggers if all its cells share one symbol (no wild). Payout per pattern =
-//   SymbolValue × PatternBaseMult × (global Symbol Mult) × (global Pattern Mult) × bet.
-// Containment: a pattern is NOT scored if a larger triggered pattern contains it — EXCEPT the
-// Jackpot, which lets every pattern beneath it score too (that's the mega-combo).
-const HUE_FOR_MULT = {1:205, 2:175, 3:140, 4:50, 7:28, 8:320, 10:0};
-let PATTERNS = [];
-function cellIdx(reel,row){ return reel*3+row; }           // 0..14 for the bitmask
-function mkPat(name,mult,cells){
-  let mask=0; const marks=[];
-  cells.forEach(cr=>{ mask|=(1<<cellIdx(cr[0],cr[1])); marks.push({reel:cr[0],row:cr[1]}); });
-  return {name, mult, mask, cells:marks, hue:HUE_FOR_MULT[mult]||0, jack:false};
+// ---------- shapes, built for whatever size the machine is now ----------
+const HUE_FOR_MULT = {1:205, 2:175, 3:140, 4:50, 6:95, 7:28, 8:320, 12:285, 15:260};
+function mkPat(name,mult,cells,R){
+  let mask=0; cells.forEach(c=>{ mask|=(1<<(c[0]*R+c[1])); });
+  return {name, mult, mask, cells:cells.map(c=>({reel:c[0],row:c[1]})), hue:HUE_FOR_MULT[mult]||0, jack:false};
 }
-function buildPatterns(){
-  const P=[];
-  for(let c=0;c<5;c++) P.push(mkPat('VER',1,[[c,0],[c,1],[c,2]]));            // 5 columns
-  for(let r=0;r<3;r++){
-    for(let st=0;st<=2;st++) P.push(mkPat('HOR',1,[[st,r],[st+1,r],[st+2,r]]));
-    for(let st=0;st<=1;st++) P.push(mkPat('HOR-L',2,[[st,r],[st+1,r],[st+2,r],[st+3,r]]));
-    P.push(mkPat('HOR-XL',3,[[0,r],[1,r],[2,r],[3,r],[4,r]]));
+const PEAK=[[0,2],[1,1],[2,0],[3,1],[4,2]], VEE=[[0,0],[1,1],[2,2],[3,1],[4,0]];
+const PAT_CACHE={};
+function patternsFor(C,R){
+  const key=C+'x'+R; if(PAT_CACHE[key]) return PAT_CACHE[key];
+  const P=[], add=(n,m,cells)=>P.push(mkPat(n,m,cells,R));
+  const line=(n,c,r,dc,dr,len,m)=>{ const x=[]; for(let i=0;i<len;i++){ const a=c+dc*i,b=r+dr*i; if(a<0||a>=C||b<0||b>=R) return; x.push([a,b]); } add(n,m,x); };
+  const at=(shape,c,r)=>shape.map(x=>[x[0]+c,x[1]+r]);
+  for(let c=0;c<C;c++) for(let r=0;r<R;r++){
+    [3,4,5,6].forEach(len=>{ line('HOR'+len,c,r,1,0,len,len-2); });
+    [3,4,5].forEach(len=>{ line('VER'+len,c,r,0,1,len,len-2); });
+    [3,4,5].forEach(len=>{ line('DIAG'+len,c,r,1,1,len,len-2); line('DIAG'+len,c,r,1,-1,len,len-2); });
   }
-  for(let c=0;c<=2;c++) P.push(mkPat('DIAG',1,[[c,0],[c+1,1],[c+2,2]]));
-  for(let c=2;c<=4;c++) P.push(mkPat('DIAG',1,[[c,0],[c-1,1],[c-2,2]]));
-  // big shapes, matched to the published CloverPit pattern grids
-  const peak=[[0,2],[1,1],[2,0],[3,1],[4,2]], vee=[[0,0],[1,1],[2,2],[3,1],[4,0]];
-  P.push(mkPat('ZIG',4,peak));
-  P.push(mkPat('ZAG',4,vee));
-  P.push(mkPat('ABOVE',7,peak.concat([[1,2],[2,2],[3,2]])));                    // peak standing on a full bottom row
-  P.push(mkPat('BELOW',7,vee.concat([[1,0],[2,0],[3,0]])));                     // vee hanging off a full top row
-  P.push(mkPat('EYE',8,[[1,0],[2,0],[3,0],[0,1],[1,1],[3,1],[4,1],[1,2],[2,2],[3,2]]));
-  { const cells=[]; for(let c=0;c<5;c++)for(let r=0;r<3;r++) cells.push([c,r]);
-    const p=mkPat('JACKPOT',10,cells); p.jack=true; P.push(p); }
-  return P;
+  for(let c=0;c+5<=C;c++) for(let r=0;r+3<=R;r++){            // the CloverPit big five, anywhere they fit
+    add('ZIG',4,at(PEAK,c,r)); add('ZAG',4,at(VEE,c,r));
+    add('ABOVE',7,at(PEAK.concat([[1,2],[2,2],[3,2]]),c,r));
+    add('BELOW',7,at(VEE.concat([[1,0],[2,0],[3,0]]),c,r));
+    add('EYE',8,at([[1,0],[2,0],[3,0],[0,1],[1,1],[3,1],[4,1],[1,2],[2,2],[3,2]],c,r));
+  }
+  if(R>=4){                                                   // new shapes a bigger machine unlocks
+    for(let c=0;c+3<=C;c++) for(let r=0;r+3<=R;r++){
+      add('CROSS',3,at([[1,0],[0,1],[1,1],[2,1],[1,2]],c,r));
+      add('BLOCK',6,at([[0,0],[1,0],[2,0],[0,1],[1,1],[2,1],[0,2],[1,2],[2,2]],c,r));
+    }
+    const f=[]; for(let c=0;c<C;c++) for(let r=0;r<R;r++) if(!c||!r||c===C-1||r===R-1) f.push([c,r]);
+    add('FRAME',15,f);
+  }
+  if(R>=5) for(let c=0;c+5<=C;c++){ const x=[]; for(let i=0;i<5;i++){ x.push([c+i,i]); if(i!==2) x.push([c+4-i,i]); } add('X',12,x); }
+  const all=[]; for(let c=0;c<C;c++) for(let r=0;r<R;r++) all.push([c,r]);
+  const j=mkPat('JACKPOT',10*Math.pow(2,(C*R-15)/3|0),all,R); j.jack=true; j.hue=0; P.push(j);
+  return PAT_CACHE[key]=P;
 }
-PATTERNS = buildPatterns();
 
-// ---------- economy (single currency: caps. Pay the quota out of your balance; surplus carries.) ----------
-const START_BANK = 45;
-const BASE_SPINS = 10;
-// bet tiers scale with the round so late-game stakes (and powers) climb
+// ---------- growing the machine ----------
+const GROW=[ {c:5,r:4,at:7,name:'4th row'}, {c:6,r:4,at:11,name:'6th reel'}, {c:6,r:5,at:15,name:'5th row'} ];
+function nextGrow(){ return GROW[run.grown]||null; }
+
+// ---------- economy: one currency, caps ----------
+const START_BANK = 45, BASE_SPINS = 10;
 const BET_TIERS = [ [1,2,3], [2,3,5], [3,5,10], [5,10,25], [10,25,60], [25,60,150] ];
 function betTierIndex(round){ return round<2?0 : round<3?1 : round<5?2 : round<8?3 : round<12?4 : 5+Math.floor((round-12)/3); }
-function tierBets(t){                  // past the table, every tier is 2.5x the last
+function tierBets(t){
   if(t<BET_TIERS.length) return BET_TIERS[t];
   return BET_TIERS[5].map(v=>{ const x=v*Math.pow(2.5,t-5), p=Math.pow(10,Math.floor(Math.log10(x))-1); return Math.round(x/p)*p; });
 }
 function betOptions(round){ return tierBets(betTierIndex(round)); }
-function allBets(){                 // this round's bets plus one more tier per High Roller
-  const i=betTierIndex(run.round), out=[];
-  for(let t=i; t<=i+betTierBonus(); t++) tierBets(t).forEach(v=>{ if(out.indexOf(v)<0) out.push(v); });
+function allBets(){
+  const i=betTierIndex(run.er), out=[];
+  for(let t=i; t<=i+stk('high_roller'); t++) tierBets(t).forEach(v=>{ if(out.indexOf(v)<0) out.push(v); });
   out.sort((a,b)=>a-b);
-  return out.length>6 ? [out[0]].concat(out.slice(-5)) : out;     // keep the smallest and the five biggest
+  return out.length>6 ? [out[0]].concat(out.slice(-5)) : out;
 }
-function quotaFor(round){
-  // Gentle ramp to round 6, then each step grows faster than the last so stacked charms never outrun the debt for good
-  const table=[25,45,80,140,240,400]; let d=table[Math.min(round,6)-1];
-  for(let r=7;r<=round;r++) d*=1.55+0.85*(r-6);
-  if(round<=6) return d;
-  const p=Math.pow(10,Math.max(0,Math.floor(Math.log10(d))-1)); return Math.min(1e300,Math.round(d/p)*p);
+// er = rounds since the last burn. Every burn makes the climb steeper.
+function quotaFor(er){
+  const table=[20,38,65,115,195,330]; let d=table[Math.min(er,6)-1];
+  for(let r=7;r<=er;r++) d*=1.55+DEBT_K*(1+0.8*run.burns)*(r-6);
+  d*=BURN_DEBT**run.burns*(run.px.debt||1)*(run.anger||1); if(lvl('banker')>=5) d*=0.75;
+  if(d<1000) return Math.round(d);
+  const p=Math.pow(10,Math.floor(Math.log10(d))-1); return Math.min(1e300,Math.round(d/p)*p);
 }
+const DEBT_K=1, BURN_DEBT=25;
 
-// ---------- charms (CloverPit-style multiplicative levers) ----------
+// ---------- charms ----------
+// s is always the effective number of copies: a Ghost copy counts as 2, a Glass copy as 3.
 const CHARMS = {
-  // --- SYMBOL MULTIPLIER: global, common, big chunks. The main combo engine. ---
-  overclock:   {e:'⚡', name:'Overclock', rar:'common', price:14, symMult:(s)=>3*s,
-    desc:'Symbol Multiplier +3 (stacks). Multiplies every pattern.'},
-  power_surge: {e:'🔋', name:'Power Surge', rar:'uncommon', price:24, symMult:(s)=>6*s,
-    desc:'Symbol Multiplier +6 (stacks).'},
-  // --- PATTERN MULTIPLIER: global, rare, small — multiplies the whole spin again. ---
-  holy_pattern:{e:'🎯', name:'Holy Pattern', rar:'rare', price:32, patMult:(s)=>1*s,
-    desc:'Pattern Multiplier +1 (stacks). Rare and brutal: every pattern ×(1+n).'},
-  // --- PATTERN REPEAT ---
-  echo_call:   {e:'🔁', name:'Echo Call', rar:'rare', price:30, repeat:(s)=>1*s,
-    desc:'Every winning pattern pays one extra time (stacks).'},
-  // --- SYMBOL VALUE boosts (compound with the multipliers) ---
-  securitron:  {e:'🤖', name:'Securitron Overcharge', rar:'uncommon', price:18, valMul:{ROBOT:2},
-    desc:'🤖 Securitron value ×2 (stacks).'},
-  diamond_cut: {e:'💎', name:'Diamond Cut', rar:'uncommon', price:18, valMul:{DIAMOND:2},
-    desc:'💎 Diamond value ×2 (stacks).'},
-  atom_infusion:{e:'☢️', name:'Atom Infusion', rar:'rare', price:26, valMul:{ATOM:3},
-    desc:'☢️ Atom value ×3 (stacks). Atom is the top symbol — patterns of it pay enormous.'},
-  cherry_bomb: {e:'🍒', name:'Cherry Bomb', rar:'common', price:10, valAdd:{CHERRY:2},
-    desc:'🍒 Cherry value +2 (stacks). Cheap and reliable.'},
-  big_shapes:  {e:'📐', name:'Big Shapes', rar:'uncommon', price:22, patBaseMul:(s)=>Math.pow(1.5,s),
-    desc:'Every shape\'s base multiplier ×1.5 (stacks). The bigger the shape, the harder it hits.'},
-  // --- LUCK: forces matching symbols onto the grid → more & bigger patterns. ---
-  four_leaf:   {e:'🍀', name:'Four-Leaf Clover', rar:'uncommon', price:20, luck:(s)=>2*s,
-    desc:'Luck +2: forces 2 extra matching symbols onto the grid each spin.'},
-  rabbit_foot: {e:'🐇', name:"Rabbit's Foot", rar:'rare', price:28, luck:(s)=>4*s,
-    desc:'Luck +4: forces 4 extra matching symbols each spin. 15 Luck = guaranteed jackpot.'},
-  // --- WEIGHTS / strip ---
-  atom_surplus:{e:'🧪', name:'Atom Surplus', rar:'uncommon', price:20,
-    desc:'+1 ☢️ Atom on every reel. More of the top symbol on the grid.', strip:(c,s)=>{ c.ATOM += s; }},
-  loaded:      {e:'🛠️', name:'Loaded Reels', rar:'uncommon', price:18,
-    desc:'Shifts reels toward high symbols (+Diamond, +Securitron, −low).',
-    strip:(c,s)=>{ c.DIAMOND+=s; c.ROBOT+=s; c.BELL=Math.max(0,c.BELL-s); c.CHERRY=Math.max(0,c.CHERRY-s); }},
-  // --- ECONOMY / UTILITY ---
-  deadline:    {e:'⏱️', name:'Deadline Extension', rar:'common', price:14, spins:(s)=>3*s,
-    desc:'+3 spins every round (stacks).'},
-  mulligan:    {e:'♻️', name:'Mulligan', rar:'uncommon', price:16, reroll:true,
-    desc:'Once per round, a dead spin is re-spun for free.'},
-  comp:        {e:'🎟️', name:'House Comp', rar:'common', price:12, freefirst:true,
-    desc:'First spin each round is free.'},
-  interest:    {e:'📈', name:'Compound Interest', rar:'uncommon', price:18, interest:(s)=>0.2*s,
-    desc:'On clearing a round, gain +20% of your caps (stacks).'},
-  high_roller: {e:'🎩', name:'High Roller', rar:'rare', price:24, bettier:1,
-    desc:'Every bet pays +25%, High Stakes included. Also unlocks a bigger bet tier (both stack).'},
-  insurance:   {e:'🛡️', name:'Jackpot Insurance', rar:'rare', price:24, insure:true,
-    desc:'When you would be foreclosed, get 5 free spins instead. One use per copy.'},
-  scatter_caps:{e:'🪙', name:'Caps Scatter', rar:'uncommon', price:18,
-    desc:'4+ 💰 anywhere: each one pays 2 × bet × Symbol Multiplier (stacks).'},
-  // --- COMBO charms (reward long chains: 3+ / 5+ patterns in one spin) ---
-  lucky_cat:   {e:'🐱', name:'Lucky Cat', rar:'common', price:14, combo:3,
-    desc:'When 3+ patterns hit in one spin, bonus caps: 8 + 4 per round (stacks).'},
-  shrooms:     {e:'🍄', name:'Shrooms', rar:'uncommon', price:22, combo:3,
-    desc:'When 3+ patterns hit in one spin, ALL symbol values ×2 for the rest of the round, starting next spin.'},
-  pentacle:    {e:'⭐', name:'Pentacle', rar:'rare', price:30, combo:5,
-    desc:'When 5+ patterns hit in one spin, +1 Pattern Multiplier for the rest of the round, starting next spin.'}
+  overclock:   {e:'⚡', name:'Overclock', rar:'common', price:14, desc:'Symbol Multiplier +3.'},
+  snowball:    {e:'☃️', name:'Snowball', rar:'common', price:14, desc:'Every win in a row adds +2 Symbol Multiplier. One miss melts it.'},
+  power_surge: {e:'🔋', name:'Power Surge', rar:'uncommon', price:24, desc:'Every 3rd spin pays ×3.'},
+  lucky_seven: {e:'7️⃣', name:'Lucky Seven', rar:'uncommon', price:20, desc:'Every 7th spin pays ×7.'},
+  last_call:   {e:'🌙', name:'Last Call', rar:'uncommon', price:20, desc:'Your last 3 spins each round pay ×3.'},
+  middle_man:  {e:'➖', name:'Middle Man', rar:'uncommon', price:20, desc:'Shapes that miss the middle row pay nothing. The rest pay ×2.5.'},
+  loner:       {e:'🐺', name:'Loner', rar:'uncommon', price:18, desc:'A spin with exactly one shape pays ×4.'},
+  full_house:  {e:'🎪', name:'Full House', rar:'rare', price:26, desc:'Score with 3 different symbols in one spin: it pays ×4.'},
+  corner_store:{e:'🏪', name:'Corner Store', rar:'uncommon', price:18, desc:'All 4 corners match: the spin pays ×8.'},
+  mirror:      {e:'🪞', name:'Mirror', rar:'rare', price:30, desc:'The last reel copies the first. Two copies: the reel next to it copies the second.', max:2},
+  holy_pattern:{e:'🎯', name:'Holy Pattern', rar:'rare', price:32, desc:'Pattern Multiplier +1. Every shape pays that many times over.'},
+  echo_call:   {e:'🔁', name:'Echo Call', rar:'rare', price:30, desc:'Your biggest shape each spin pays one extra time.'},
+  big_shapes:  {e:'📐', name:'Big Shapes', rar:'uncommon', price:22, desc:'Shapes of 5+ symbols pay ×2.'},
+  securitron:  {e:'🦾', name:'Hungry Bots', rar:'uncommon', price:18, desc:'🤖 also eats 🔔, and every bite counts for one more.'},
+  diamond_cut: {e:'💠', name:'Diamond Cut', rar:'uncommon', price:18, desc:'Takes one 💎 off every reel, and 💎 is worth ×1.5.'},
+  atom_infusion:{e:'⚗️', name:'Atom Infusion', rar:'rare', price:26, desc:'Each ☢️ mutates one more neighbour, and ☢️ is worth ×1.5.'},
+  cherry_bomb: {e:'🧨', name:'Cherry Bomb', rar:'common', price:10, desc:'🍒 bunches count 2 bigger than they are, and 🍒 is worth +1.'},
+  scatter_caps:{e:'🪙', name:'Caps Scatter', rar:'uncommon', price:18, desc:'💰 spills with one fewer, and pays ×3.'},
+  four_leaf:   {e:'🍀', name:'Four-Leaf Clover', rar:'uncommon', price:20, desc:'Luck +2: forces 2 more matching symbols each spin.'},
+  rabbit_foot: {e:'🐇', name:"Rabbit's Foot", rar:'rare', price:28, desc:'Luck +4. Luck can force up to half the grid.'},
+  atom_surplus:{e:'🧪', name:'Atom Surplus', rar:'uncommon', price:20, desc:'+1 ☢️ on every reel.'},
+  loaded:      {e:'🛠️', name:'Loaded Reels', rar:'uncommon', price:18, desc:'Swaps one 🔔 and one 🍒 on every reel for a 🤖 and a 💎.'},
+  deadline:    {e:'⏱️', name:'Deadline Extension', rar:'common', price:14, desc:'+3 spins every round.'},
+  mulligan:    {e:'♻️', name:'Mulligan', rar:'uncommon', price:16, desc:'A dead spin is re-spun for free. Once per copy, each round.'},
+  comp:        {e:'🎟️', name:'House Comp', rar:'common', price:12, desc:'Your first spin each round is free. One spin per copy.'},
+  interest:    {e:'📈', name:'Compound Interest', rar:'uncommon', price:18, desc:'Clear a round: gain 20% of the caps you keep.'},
+  high_roller: {e:'🎩', name:'High Roller', rar:'rare', price:24, desc:'Every bet pays +25%, High Stakes included, and you unlock a bigger bet tier.'},
+  insurance:   {e:'🛡️', name:'Jackpot Insurance', rar:'rare', price:24, desc:'When you would be foreclosed, get 5 free spins instead. One use per copy.'},
+  lucky_cat:   {e:'🐱', name:'Lucky Cat', rar:'common', price:14, desc:'3+ shapes in one spin: it pays ×1.5.'},
+  shrooms:     {e:'🍄', name:'Shrooms', rar:'uncommon', price:22, desc:'3+ shapes in one spin: every symbol is worth ×2 for the rest of the round.'},
+  pentacle:    {e:'⭐', name:'Pentacle', rar:'rare', price:30, desc:'5+ shapes in one spin: Pattern Multiplier +1 for the rest of the round.'}
 };
 const CHARM_IDS = Object.keys(CHARMS);
+const FINISH = {
+  gold:  {name:'Gold',  desc:'makes every win pay +15%'},
+  ghost: {name:'Ghost', desc:'counts as 2 copies'},
+  glass: {name:'Glass', desc:'counts as 3 copies, but each win has a 1 in 25 chance to shatter it'}
+};
+// offers are 'id' or 'id:finish'
+const offId=o=>o.split(':')[0], offFin=o=>o.split(':')[1]||'';
+function cnt(id){ return run.charms[id]||0; }
+function finN(id,f){ return (run.fin[id]&&run.fin[id][f])||0; }
+function stk(id){ const n=cnt(id); if(!n) return 0; const s=n+finN(id,'ghost')+2*finN(id,'glass'), m=CHARMS[id].max; return m?Math.min(m,s):s; }
+function has(id){ return cnt(id)>0; }
+function takeCharm(o){ const id=offId(o), f=offFin(o); run.charms[id]=cnt(id)+1;
+  if(f){ run.fin[id]=run.fin[id]||{}; run.fin[id][f]=finN(id,f)+1; } rebuildStrips(); return checkFusions(); }
+
+// ---------- fusions: own the ingredients and the legendary appears. You keep the ingredients. ----------
+const LEGENDS = {
+  supernova: {e:'🌋', name:'Supernova',       need:{overclock:3,power_surge:2},  desc:'Everything pays ×3.'},
+  cathedral: {e:'⛪', name:'Cathedral',       need:{holy_pattern:2,big_shapes:2}, desc:'Shapes of 5+ symbols use your Pattern Multiplier twice.'},
+  juicer:    {e:'🧃', name:'Juicer',          need:{cherry_bomb:2,securitron:2},  desc:'When 🤖 eats something, it leaves another 🤖 behind.'},
+  third_eye: {e:'👁️', name:'Third Eye',       need:{shrooms:2,pentacle:1},        desc:'Shrooms and Pentacle never wear off.'},
+  infinity:  {e:'♾️', name:'Infinity Mirror', need:{mirror:1,echo_call:2},        desc:'Every shape pays twice.'},
+  loaded_god:{e:'🎰', name:'The Fix Is In',   need:{four_leaf:2,rabbit_foot:2},   desc:'Luck can force three quarters of the grid. Jackpots pay ×5.'},
+  bailout:   {e:'🏦', name:'Too Big To Fail', need:{insurance:1,interest:2},      desc:'Once every 5 rounds, foreclosure gives you 10 free spins instead.'}
+};
+function checkFusions(){ const got=[]; for(const id in LEGENDS){ if(run.leg[id]) continue; const n=LEGENDS[id].need;
+  if(Object.keys(n).every(k=>cnt(k)>=n[k])){ run.leg[id]=1; got.push(id); } } return got; }
+function fuseHint(id){ for(const l in LEGENDS){ const n=LEGENDS[l].need; if(n[id] && !run.leg[l]) return LEGENDS[l].e+' '+Object.keys(n).map(k=>CHARMS[k].e+Math.min(cnt(k),n[k])+'/'+n[k]).join(' '); } return ''; }
+
+// ---------- the phone: five callers ----------
+const CALLERS = {
+  reactor: {e:'☢️', name:'The Reactor', hue:115, tag:'Mutation',
+    gain:L=>'+1 ☢️ on every reel. ☢️ worth ×'+(1+.5*L)+(L%2===0?', and mutates '+(L>>1)+' more neighbour'+(L>3?'s':''):'')+'.',
+    price:'8% of mutations leave dead ash.', ult:'CHAIN REACTION: fresh ☢️ mutate too.'},
+  arsonist:{e:'🔥', name:'The Arsonist', hue:8, tag:'Risk',
+    gain:L=>'High Stakes pay +'+20*L+'%. Each miss stores Heat (max 5). Your next win pays +'+20*L+'% per Heat.',
+    price:'Any bet below your biggest pays 25% less.', ult:'PHOENIX: once a round, going broke leaves you half the debt in caps.'},
+  freezer: {e:'❄️', name:'The Freezer', hue:195, tag:'Control',
+    gain:L=>'Freeze up to '+Math.min(6,L)+' symbol'+(L>1?'s':'')+' in place for 3 spins. Tap symbols to choose, or it picks for you.',
+    price:'1 fewer spin a round for every 2 levels.', ult:'SHATTER: shapes using a frozen symbol pay ×2.'},
+  banker:  {e:'🏦', name:'The Banker', hue:46, tag:'Greed',
+    gain:L=>'Wins pay +'+15*L+'% each time your caps double past the debt. +'+5*L+'% interest when you clear a round.',
+    price:'The store costs 10% more per level.', ult:'CREDIT LINE: the debt drops by 25%.'},
+  mechanic:{e:'🔧', name:'The Mechanic', hue:215, tag:'Combos',
+    gain:L=>'Each extra shape in a spin pays +'+20*L+'% more than the last. '+Math.min(90,10*L)+'% chance a shape arcs and pays again.',
+    price:'Spins with only one shape pay 30% less.', ult:'OVERLOAD: arcs can arc again, up to 5 times.'}
+};
+const CALLER_IDS=Object.keys(CALLERS), MAXL=5;
+function lvl(id){ return (run.callers[id]||0)+(run.perma[id]||0); }
+const PAIRS = {
+  'arsonist+freezer': {e:'♨️', name:'Steam', desc:'Heat builds twice as fast.'},
+  'freezer+reactor':  {e:'🧊', name:'Cold Fusion', desc:'Frozen symbols last 5 spins.'},
+  'arsonist+reactor': {e:'🌪️', name:'Wildfire', desc:'Every Heat turns a random symbol into ☢️.'},
+  'arsonist+banker':  {e:'🧾', name:'Insurance Fraud', desc:'A High Stakes miss refunds 20%.'},
+  'arsonist+mechanic':{e:'💥', name:'Short Circuit', desc:'Each Heat adds 5% arc chance.'},
+  'banker+freezer':   {e:'🏔️', name:'Cold Storage', desc:'Interest is doubled.'},
+  'banker+mechanic':  {e:'⚙️', name:'Dividends', desc:'Arcs pay double.'},
+  'banker+reactor':   {e:'💣', name:'Dirty Bomb', desc:'☢️ shapes pay ×2 while you can afford the debt.'},
+  'freezer+mechanic': {e:'🧲', name:'Superconductor', desc:'Shapes using a frozen symbol always arc.'},
+  'mechanic+reactor': {e:'🔆', name:'Fusion Core', desc:'Each mutation adds 5% to the whole spin.'}
+};
+function pair(a,b){ return lvl(a)>=3 && lvl(b)>=3; }
+function activePairs(){ return Object.keys(PAIRS).filter(k=>{ const x=k.split('+'); return pair(x[0],x[1]); }); }
+// each call also comes with a small gift, so the same caller is a different choice every time
+const GIFTS = {
+  low:   {t:'🍒 and 🔔 worth ×1.5', go:()=>valUp(['CHERRY','BELL'],1.5)},
+  mid:   {t:'♠️ and 💰 worth ×1.5', go:()=>valUp(['ACE','CAPS'],1.5)},
+  high:  {t:'💎 and 🤖 worth ×1.5', go:()=>valUp(['DIAMOND','ROBOT'],1.5)},
+  small: {t:'3-symbol lines pay ×1.5', go:()=>{ run.perk.small=(run.perk.small||0)+1; }},
+  big:   {t:'shapes of 5+ pay ×1.5', go:()=>{ run.perk.big=(run.perk.big||0)+1; }},
+  luck:  {t:'+1 Luck', go:()=>{ run.perk.luck=(run.perk.luck||0)+1; }},
+  spins: {t:'+1 spin every round', go:()=>{ run.perk.spins=(run.perk.spins||0)+1; }},
+  trim:  {t:'one less 🍒 and 🔔 on every reel', go:()=>{ addBoost('CHERRY',-1); addBoost('BELL',-1); }},
+  loan:  {t:()=>fmt(loanAmt())+' caps now', go:()=>{ run.bank+=loanAmt(); }},
+  charm: {t:'a random charm', go:()=>{ const o=rollDraft(1)[0]; takeCharm(o); return CHARMS[offId(o)].e+' '+CHARMS[offId(o)].name; }}
+};
+ORDER.forEach(s=>{ GIFTS['more_'+s]={t:'+1 '+SY[s].e+' on every reel', go:()=>addBoost(s,1)}; });
+function valUp(a,m){ a.forEach(s=>{ run.valx[s]=(run.valx[s]||1)*m; }); }
+function loanAmt(){ return Math.ceil(quotaFor(run.er+1)*0.4); }
+function rollCall(){
+  const n=run.round<3?3:run.round<6?4:5, ids=shuffle(CALLER_IDS.filter(id=>(run.callers[id]||0)<MAXL)), g=shuffle(Object.keys(GIFTS));
+  const out=ids.slice(0,n).map((c,i)=>({c,g:g[i]}));
+  return out.length ? out : [{c:null,g:g[0]},{c:null,g:g[1]},{c:null,g:g[2]}];     // everyone maxed: gifts only
+}
+function takeCall(o){ if(o.c) run.callers[o.c]=(run.callers[o.c]||0)+1; const got=GIFTS[o.g].go(); rebuildStrips(); return got; }
+function shuffle(a){ a=a.slice(); for(let i=a.length-1;i>0;i--){ const j=RNG.bounded(i+1), t=a[i]; a[i]=a[j]; a[j]=t; } return a; }
+
+// ---------- pick your poison: from round 12, one curse with a prize every round. Burning cures them. ----------
+const POISON_FROM=12;
+const POISONS = {
+  rust:     {e:'🦠', name:'Rust',        bad:'1 fewer spin every round',              good:'everything pays ×1.6', go:p=>{ p.spins=(p.spins||0)-1; p.pay*=1.6; }},
+  skulls:   {e:'💀', name:'Skulls',      bad:'a 💀 on every reel. 3 in a spin eat half your caps', good:'everything pays ×2.5', go:p=>{ p.skull=(p.skull||0)+1; p.pay*=2.5; }},
+  inflation:{e:'🎈', name:'Inflation',   bad:'the store costs 50% more',              good:'Pattern Multiplier +1', go:p=>{ p.price=(p.price||1)*1.5; p.pat=(p.pat||0)+1; }},
+  crack:    {e:'🚫', name:'Cracked Glass', bad:'one spot on the machine breaks for good', good:'everything pays ×2', go:p=>{ breakCell(); p.pay*=2; }, ok:()=>run.px.broken.length<4},
+  taxman:   {e:'🧛', name:'The Taxman',  bad:'lose 15% of your caps every round',     good:'+3 spins every round', go:p=>{ p.tax=1-(1-(p.tax||0))*.85; p.spins=(p.spins||0)+3; }},
+  jinx:     {e:'🐈‍⬛', name:'Jinx',        bad:'Luck -2',                               good:'Symbol Multiplier +10', go:p=>{ p.luck=(p.luck||0)-2; p.sym=(p.sym||0)+10; }},
+  shark:    {e:'🦈', name:'Loan Shark',  bad:'the debt is 40% bigger',                good:'everything pays ×2', go:p=>{ p.debt=(p.debt||1)*1.4; p.pay*=2; }},
+  blight:   {e:'🥀', name:'Blight',      bad:'🍒 is worth half',                      good:'☢️ and 🤖 are worth ×2', go:()=>{ valUp(['CHERRY'],.5); valUp(['ATOM','ROBOT'],2); }}
+};
+function rollPoison(){ return shuffle(Object.keys(POISONS).filter(k=>!POISONS[k].ok||POISONS[k].ok())).slice(0,3); }
+function breakCell(){ const free=[]; for(let c=0;c<run.cols;c++) for(let r=0;r<run.rows;r++) if(!run.px.broken.some(b=>b[0]===c&&b[1]===r)) free.push([c,r]);
+  run.px.broken.push(free[RNG.bounded(free.length)]); }
 
 // ---------- state ----------
 const SAVE_KEY = 'mrhouse_lucky38_v1';
 let run = null, strips = null, busy = false, armed = null;
-
+function freshPx(){ return {pay:1, broken:[]}; }
 function freshRun(){
   return {
-    round: 1, bank: START_BANK,
-    quota: quotaFor(1), spinsLeft: BASE_SPINS,
-    bet: 2, charms: {}, lastPlays: [], totalWon: 0, bestWin: 0, phase: 'title',
-    mulliganUsed:false, firstDone:false, freeSpins:0, insUsed:0, shop:null,
-    boost:{}, valx:{}, perk:{}, store:null
+    v:2, round:1, er:1, burns:0, bank:START_BANK, quota:20, spinsLeft:BASE_SPINS,
+    bet:2, charms:{}, fin:{}, leg:{}, callers:{}, perma:{}, px:freshPx(), lastPlays:[], totalWon:0, bestWin:0, phase:'title',
+    mulls:0, freeUsed:0, freeSpins:0, insUsed:0, bailAt:-9, phoenix:false, shop:null, store:null,
+    boost:{}, valx:{}, perk:{}, fed:0, heat:0, streak:0, spinNo:0, locks:[], autoLock:true, melt:0, don:0, over:0, roundWon:0, anger:1,
+    grown:0, cols:5, rows:3, grid:null, _shrooms:0, _pentacle:0
   };
 }
 
-// ---------- strips ----------
+// ---------- reels ----------
 function rebuildStrips(){
-  const counts = Object.assign({}, BASE_COUNTS);
-  for(const k in run.boost) counts[k]=Math.max(0,(counts[k]||0)+run.boost[k]);   // store boosts and phone perks
-  for(const id in run.charms){ const c=CHARMS[id]; if(c.strip) c.strip(counts, run.charms[id]); }
-  for(const k in counts) counts[k]=Math.max(0,counts[k]);
-  const base = [];
-  ORDER.forEach(sym=>{ for(let i=0;i<(counts[sym]||0);i++) base.push(sym); });
-  // 5 identical virtual reels
-  strips = [0,1,2,3,4].map(()=>base.slice());
-  return counts;
+  const c=Object.assign({}, BASE_COUNTS), add=(s,n)=>{ c[s]=Math.max(0,(c[s]||0)+n); };
+  for(const k in run.boost) add(k,run.boost[k]);
+  add('ATOM', stk('atom_surplus')+lvl('reactor'));
+  if(has('diamond_cut')) c.DIAMOND=Math.max(1,c.DIAMOND-stk('diamond_cut'));
+  const l=stk('loaded'); if(l){ add('ROBOT',l); add('DIAMOND',l); add('BELL',-l); add('CHERRY',-l); }
+  if(run.px.skull) c.SKULL=run.px.skull;
+  const base=[]; for(const s in c) for(let i=0;i<c[s];i++) base.push(s);
+  strips=base; return c;
 }
-
-// ---------- evaluation (multi-line, CloverPit-style) ----------
-function pickStop(reelIdx){ const st=strips[reelIdx]; return st[ RNG.bounded(st.length) ]; }
-function spinGrid(){
-  const grid=[];                      // grid[reel] = [top,mid,bot]
-  for(let r=0;r<5;r++) grid.push([pickStop(r),pickStop(r),pickStop(r)]);
-  return grid;
-}
-// the common symbol of a pattern's cells, or null if not all identical (no wild — CloverPit accurate)
-function patternSymbol(grid,p){
-  let req=null;
-  for(const m of p.cells){ const x=grid[m.reel][m.row];
-    if(req===null) req=x; else if(x!==req) return null; }
-  return req;
-}
-// Luck forces matching symbols onto the grid before scoring (CloverPit: more Luck -> more matches; 15 -> jackpot)
-function applyLuck(grid){
-  const L=luckLevel(); if(L<=0) return;
-  const counts={}; grid.forEach(col=>col.forEach(x=>{ counts[x]=(counts[x]||0)+1; }));
-  let target=null,bestScore=-1;
-  for(const sym in counts){
-    const sc=counts[sym]*(SYMVAL[sym]||1); if(sc>bestScore){ bestScore=sc; target=sym; } }
-  if(!target) target='ROBOT';
-  const open=[];
-  grid.forEach((col,c)=>col.forEach((x,r)=>{ if(x!==target) open.push([c,r]); }));
-  for(let i=open.length-1;i>0;i--){ const j=RNG.bounded(i+1); const t=open[i]; open[i]=open[j]; open[j]=t; }
-  const n=Math.min(L, open.length);
-  for(let i=0;i<n;i++){ const p=open[i]; grid[p[0]][p[1]]=target; }
-}
-// Nearest whole cap, at least 1. Rounding up handed 1-cap bets a 118% return.
-function payUp(x){ return Math.min(1e300, Math.max(1, Math.round(x))); }
-function rollerPay(){ return 1 + 0.25*(run.charms.high_roller||0); }
-
-// ---------- HIGH STAKES: bet half or all of your caps, as often as you like ----------
-// These spin on Mr. House's own standard reels: about 40% of pulls hit whatever you have built, Luck included.
-// A plain line doubles the stake or better, bigger shapes pay far more, and Symbol/Pattern charms add a little on top.
-const HS_WEIGHT={1:1, 2:3, 3:8, 4:10, 7:25, 8:30, 10:250};
-function hsUnit(){ return 2*hsPower()*rollerPay(); }       // what one plain line of 3 pays, as a multiple of the stake
-let hsReel=null;
-function hsGrid(){
-  if(!hsReel){ hsReel=[]; ORDER.forEach(s=>{ for(let i=0;i<BASE_COUNTS[s];i++) hsReel.push(s); }); }
-  return [0,1,2,3,4].map(()=>[0,1,2].map(()=>hsReel[RNG.bounded(hsReel.length)]));
-}
-function hsPower(){ return 1 + 0.25*Math.log10(symbolMultG()*patternMultG()*patternRepeats()*patternBaseMul()); }
-function hsStake(kind){ return kind==='all' ? run.bank : Math.ceil(run.bank/2); }
-
-function doSpin(bet, stakes){
-  const grid=stakes ? hsGrid() : spinGrid();
-  if(!stakes) applyLuck(grid);
-  const unit = stakes ? hsUnit() : 0;
-  const sMult=symbolMultG(), pMult=patternMultG(), reps=patternRepeats(), pbm=patternBaseMul();
-  const hr = rollerPay();
-  // which patterns trigger, and on what symbol
-  const trig=[];
-  PATTERNS.forEach(p=>{ const sym=patternSymbol(grid,p); if(sym!==null) trig.push({p,sym}); });
-  const wins=[];
-  trig.forEach(t=>{
-    const p=t.p;
-    // containment: skip if a larger NON-jackpot triggered pattern contains this one
-    let supp=false;
-    for(const u of trig){ const q=u.p; if(q===p||q.jack) continue;
-      if((p.mask & q.mask)===p.mask && p.mask!==q.mask){ supp=true; break; } }
-    if(supp) return;
-    const caps = stakes ? payUp(bet*unit*HS_WEIGHT[p.mult]) : payUp( effSymVal(t.sym) * (p.mult*pbm*shapePerk(p)) * sMult * pMult * bet * hr * reps );
-    if(caps>0) wins.push({kind:'line', label:p.name, hue:p.hue, symbol:t.sym, cells:p.cells, caps, size:p.cells.length, tier:p.mult});
-  });
-  // scatter: 4+ CAPS anywhere, scaled by symbol multiplier
-  if(has('scatter_caps') && !stakes){
-    const marks=[]; grid.forEach((col,reel)=>col.forEach((x,row)=>{ if(x==='CAPS') marks.push({reel,row}); }));
-    if(marks.length>=4){
-      const st=run.charms['scatter_caps'];
-      const caps=payUp(marks.length*2*st*sMult*bet);
-      wins.push({kind:'scatter', label:'Caps Scatter', hue:45, symbol:'CAPS', cells:marks, caps, size:marks.length, tier:2});
-    }
-  }
-  const jackpot = wins.some(w=>w.label==='JACKPOT');
-  const comboCount = wins.filter(w=>w.kind==='line').length;
-  applyComboCharms(comboCount, bet, wins, sMult);
-  // reveal order: small shape -> big shape, left-to-right within a tier (CloverPit chain feel)
-  wins.sort((a,b)=> (a.size-b.size) || (a.tier-b.tier) || (leftCol(a)-leftCol(b)) || (a.caps-b.caps));
-  const total=wins.reduce((a,w)=>a+w.caps,0);
-  return { grid, wins, win:total, comboCount, jackpot };
-}
-function leftCol(w){ let m=99; (w.cells||[]).forEach(c=>{ if(c.reel<m) m=c.reel; }); return m; }
-// CloverPit combo-threshold charms (fire on 3+/5+ patterns in one spin)
-function applyComboCharms(n, bet, wins, sMult){
-  if(n>=3 && has('lucky_cat')){
-    const st=run.charms['lucky_cat'];
-    const bonus=Math.ceil((8 + run.round*4) * st);
-    wins.push({kind:'bonus', label:'Lucky Cat', hue:95, symbol:'CAPS', cells:[], caps:bonus, size:14, tier:9});
-  }
-  if(n>=3 && has('shrooms')){ run._shrooms = Math.max(run._shrooms||0, run.charms['shrooms']); } // symbol values x2 rest of round
-  if(n>=5 && has('pentacle')){ run._pentacle = (run._pentacle||0) + run.charms['pentacle']; }     // +1 pattern mult/round
-}
-
-// ---------- charm helpers ----------
-function has(id){ return (run.charms[id]||0) > 0; }
-function sumHook(key){ let x=0; for(const id in run.charms){ const c=CHARMS[id]; if(c[key]) x+=c[key](run.charms[id]); } return x; }
-// global multipliers (CloverPit four-part score)
-function symbolMultG(){ return 1 + sumHook('symMult'); }
-function patternMultG(){ return 1 + sumHook('patMult') + (run._pentacle||0); }  // Pentacle: round-scoped
-function patternRepeats(){ return 1 + sumHook('repeat'); }
-function luckLevel(){ return sumHook('luck') + (run.perk.luck||0); }
-function patternBaseMul(){ let m=1; for(const id in run.charms){ const c=CHARMS[id]; if(c.patBaseMul) m*=c.patBaseMul(run.charms[id]); } return m; }
-function effSymVal(sym){
-  let v=SYMVAL[sym]||0;
-  for(const id in run.charms){ const c=CHARMS[id]; const st=run.charms[id]; if(c.valAdd&&c.valAdd[sym]!=null) v+=c.valAdd[sym]*st; }
-  for(const id in run.charms){ const c=CHARMS[id]; const st=run.charms[id]; if(c.valMul&&c.valMul[sym]!=null) v*=Math.pow(c.valMul[sym], st); }
-  v *= run.valx[sym]||1;                              // phone perks
-  if(run._shrooms) v *= Math.pow(2, run._shrooms);   // Shrooms: round-scoped x2 symbol values
-  return v;
-}
-// utility getters
-function extraSpins(){ return sumHook('spins') + (run.perk.spins||0); }
-function hasReroll(){ for(const id in run.charms) if(CHARMS[id].reroll) return true; return false; }
-function freeNow(){ return run.freeSpins>0 || (hasFreeFirst() && !run.firstDone); }
-function insuranceLeft(){ return (run.charms.insurance||0) - (run.insUsed||0); }
-function hasFreeFirst(){ for(const id in run.charms) if(CHARMS[id].freefirst) return true; return false; }
-function interestRate(){ return sumHook('interest'); }
-function betTierBonus(){ let b=0; for(const id in run.charms){ const c=CHARMS[id]; if(c.bettier) b+=c.bettier*run.charms[id]; } return b; }
-
-// How many offers are on the table. Grows as the run goes on.
-function offerCount(){ return Math.min(12, 6+2*Math.floor(run.round/3)); }   // 6, 8 from R3, 10 from R6, 12 from R9
-function callCount(){ return run.round<3 ? 4 : 6; }
-function stockCount(){ return Math.min(8, offerCount()); }
-function rollDraft(n){
-  // as the debt climbs, offers get rarer and more powerful: rare weight rises, common falls
-  const r = run ? run.round : 1;
-  const weight = {
-    common:   Math.max(1, 6 - Math.floor(r/2)),
-    uncommon: 3 + Math.floor(r/4),
-    rare:     1 + Math.floor(r/3)
-  };
-  const pool=CHARM_IDS.filter(id=>!((id==='mulligan'||id==='comp') && has(id))); const pick=[];   // a second copy of these does nothing
-  while(pick.length<n && pool.length){
-    const expanded=[];
-    pool.forEach(id=>{ const w=weight[CHARMS[id].rar]; for(let i=0;i<w;i++) expanded.push(id); });
-    const id=expanded[RNG.bounded(expanded.length)];
-    pick.push(id); pool.splice(pool.indexOf(id),1);
-  }
-  return pick;
-}
-
-// ---------- symbol odds ----------
-function symChance(sym, extra){             // real odds from the real reels, so charms that trim a symbol are counted
+function rollSym(){ return strips[RNG.bounded(strips.length)]; }
+function symChance(sym, extra){
   const was=run.boost[sym]||0; run.boost[sym]=was+(extra||0);
   const c=rebuildStrips(); run.boost[sym]=was; rebuildStrips();
-  let t=0; for(const k in c) t+=c[k]; return c[sym]/t; }
+  let t=0; for(const k in c) t+=c[k]; return (c[sym]||0)/t; }
 const pctTxt=x=>(x*100).toFixed(1)+'%';
 function addBoost(sym,n){ run.boost[sym]=(run.boost[sym]||0)+n; rebuildStrips(); }
-function shapePerk(p){ return Math.pow(2, (p.cells.length>=5 ? run.perk.big : p.cells.length===3 ? run.perk.small : 0)||0); }
+const ACE_COPY=.25, MUTATE=.5;
+const dead=s=>!!(SY[s]&&SY[s].dead);
+function luckLevel(){ return Math.max(0, 2*stk('four_leaf')+4*stk('rabbit_foot')+(run.perk.luck||0)+(run.px.luck||0)); }
+function luckCap(){ return Math.floor(run.cols*run.rows*(run.leg.loaded_god?.75:.5)); }
+function maxLocks(){ return Math.min(6,lvl('freezer')); }
 
-// ---------- the phone: one permanent perk per round cleared ----------
-const CALLS = {
-  low:   {e:'🍒', w:2, name:'Fruit and Bells', desc:'🍒 and 🔔 are worth ×2', go:()=>valUp(['CHERRY','BELL'])},
-  mid:   {e:'💰', w:2, name:'Dirty Money', desc:'♠️ and 💰 are worth ×2', go:()=>valUp(['ACE','CAPS'])},
-  high:  {e:'💎', w:2, name:'High Society', desc:'💎 and 🤖 are worth ×2', go:()=>valUp(['DIAMOND','ROBOT'])},
-  small: {e:'📏', w:2, name:'Short Lines', desc:'Every 3-symbol line pays ×2', go:()=>{ run.perk.small=(run.perk.small||0)+1; }},
-  big:   {e:'🔺', w:2, name:'Think Big', desc:'Every shape of 5+ symbols pays ×2', go:()=>{ run.perk.big=(run.perk.big||0)+1; }},
-  luck:  {e:'🍀', w:2, name:'House Favour', desc:'+1 Luck, for good', go:()=>{ run.perk.luck=(run.perk.luck||0)+1; }},
-  spins: {e:'⏱️', w:2, name:'Extended Hours', desc:'+2 spins every round', go:()=>{ run.perk.spins=(run.perk.spins||0)+2; }},
-  trim:  {e:'✂️', w:2, name:'Trim the Fat', desc:'Take one 🍒 and one 🔔 off every reel', go:()=>{ addBoost('CHERRY',-1); addBoost('BELL',-1); }},
-  loan:  {e:'💵', w:2, name:'Cash Advance', desc:()=>'Get '+fmt(loanAmt())+' caps now', go:()=>{ run.bank+=loanAmt(); }},
-  gift:  {e:'🎁', w:2, name:'Care Package', desc:'A random charm, on top of your draft pick', go:()=>{ const id=rollDraft(1)[0]; takeCharm(id); return CHARMS[id].e+' '+CHARMS[id].name; }}
-};
-ORDER.forEach(sym=>{ CALLS['more_'+sym]={e:SY[sym].e, w:1, name:'More '+SY[sym].name,
-  desc:()=>'+2 '+SY[sym].e+' on every reel ('+pctTxt(symChance(sym))+' → '+pctTxt(symChance(sym,2))+')', go:()=>addBoost(sym,2)}; });
-function valUp(a){ a.forEach(s=>{ run.valx[s]=(run.valx[s]||1)*2; }); }
-function loanAmt(){ return Math.ceil(quotaFor(run.round+1)*0.4); }
-function rollCall(){
-  const ids=Object.keys(CALLS), pick=[];
-  while(pick.length<callCount()){ const x=[]; ids.forEach(id=>{ if(pick.indexOf(id)<0) for(let i=0;i<CALLS[id].w;i++) x.push(id); }); pick.push(x[RNG.bounded(x.length)]); }
+// The grid you see when the reels stop: random stops, then Mirror, Luck and anything frozen.
+function rollGrid(){
+  const C=run.cols,R=run.rows,g=[]; for(let c=0;c<C;c++){ g.push([]); for(let r=0;r<R;r++) g[c].push(rollSym()); }
+  const m=stk('mirror'); if(m>=1) g[C-1]=g[0].slice(); if(m>=2) g[C-2]=g[1].slice();
+  run.locks.forEach(l=>{ g[l.c][l.r]=l.s; });
+  run.px.broken.forEach(b=>{ g[b[0]][b[1]]='BROKEN'; });
+  const L=Math.min(luckLevel(),luckCap()); if(L>0) applyLuck(g,L);
+  return g;
+}
+function applyLuck(g,L){
+  const n={}; g.forEach(col=>col.forEach(x=>{ if(!dead(x)) n[x]=(n[x]||0)+1; }));
+  let t='ROBOT',best=-1; for(const s in n){ const v=n[s]*SYMVAL[s]; if(v>best){ best=v; t=s; } }
+  let open=[]; g.forEach((col,c)=>col.forEach((x,r)=>{ if(x!==t && x!=='BROKEN' && !isLocked(c,r)) open.push([c,r]); }));
+  shuffle(open).slice(0,L).forEach(p=>{ g[p[0]][p[1]]=t; });
+}
+function isLocked(c,r){ return run.locks.some(l=>l.c===c&&l.r===r); }
+function around(c,r){ return [[c-1,r],[c+1,r],[c,r-1],[c,r+1]].filter(p=>p[0]>=0&&p[0]<run.cols&&p[1]>=0&&p[1]<run.rows); }
+
+// Symbols act on each other. Returns steps for the screen: [{fx, cells:[{c,r,s}]}]
+function react(g){
+  const steps=[], C=run.cols, R=run.rows; let mutations=0;
+  const open=(c,r)=>g[c][r]!=='BROKEN' && !isLocked(c,r);
+  let ch=[];
+  for(let c=1;c<C;c++) for(let r=0;r<R;r++) if(g[c][r]==='ACE' && open(c,r) && !dead(g[c-1][r]) && g[c-1][r]!=='ACE' && RNG.chance(ACE_COPY)){ g[c][r]=g[c-1][r]; ch.push({c,r,s:g[c][r]}); }
+  if(ch.length) steps.push({fx:'ace',cells:ch});
+  const LR=lvl('reactor'), extra=stk('atom_infusion')+(LR>>1);
+  const mutate=(src)=>{ const out=[]; src.forEach(p=>{ shuffle(around(p[0],p[1]).filter(q=>open(q[0],q[1])&&g[q[0]][q[1]]!=='ATOM'&&!dead(g[q[0]][q[1]]))).slice(0,extra+(RNG.chance(MUTATE)?1:0)).forEach(q=>{
+      const s = LR && RNG.chance(.08) ? 'ASH' : 'ATOM'; g[q[0]][q[1]]=s; out.push({c:q[0],r:q[1],s}); if(s==='ATOM') mutations++; }); }); return out; };
+  let atoms=[]; for(let c=0;c<C;c++) for(let r=0;r<R;r++) if(g[c][r]==='ATOM') atoms.push([c,r]);
+  ch=mutate(atoms); if(ch.length) steps.push({fx:'atom',cells:ch});
+  if(LR>=5 && ch.length){ const more=mutate(ch.filter(x=>x.s==='ATOM').map(x=>[x.c,x.r])); if(more.length) steps.push({fx:'atom',cells:more}); }
+  if(pair('arsonist','reactor') && run.heat>0){ const all=[]; for(let c=0;c<C;c++) for(let r=0;r<R;r++) if(open(c,r)&&g[c][r]!=='ATOM') all.push([c,r]);
+    const f=shuffle(all).slice(0,run.heat).map(p=>{ g[p[0]][p[1]]='ATOM'; mutations++; return {c:p[0],r:p[1],s:'ATOM'}; }); if(f.length) steps.push({fx:'fire',cells:f}); }
+  const bots=[]; for(let c=0;c<C;c++) for(let r=0;r<R;r++) if(g[c][r]==='ROBOT') bots.push([c,r]);
+  const bite=stk('securitron'); ch=[];
+  bots.forEach(p=>{ const t=shuffle(around(p[0],p[1]).filter(q=>open(q[0],q[1])&&(g[q[0]][q[1]]==='CHERRY'||(bite&&g[q[0]][q[1]]==='BELL')))).slice(0,1);
+    t.forEach(q=>{ run.fed+=1+bite; g[q[0]][q[1]]=run.leg.juicer?'ROBOT':rollSym(); ch.push({c:q[0],r:q[1],s:g[q[0]][q[1]]}); }); });
+  if(ch.length) steps.push({fx:'robot',cells:ch});
+  return {steps,mutations};
+}
+
+// ---------- what things are worth ----------
+function cherryBunch(n){ n+=2*stk('cherry_bomb'); return n<5 ? 1 : Math.pow(2,1+Math.floor((n-5)/3)); }
+function symVal(sym, nCherry){
+  let v=SYMVAL[sym]||0;
+  if(sym==='CHERRY') v=(v+stk('cherry_bomb'))*cherryBunch(nCherry||0);
+  if(sym==='ROBOT') v*=1+.02*run.fed;
+  if(sym==='DIAMOND'){ const n=Math.max(1,strips.filter(x=>x==='DIAMOND').length); v*=Math.max(.4,4/n)*Math.pow(1.5,stk('diamond_cut')); }
+  if(sym==='ATOM') v*=(1+.5*lvl('reactor'))*Math.pow(1.5,stk('atom_infusion'));
+  return v*(run.valx[sym]||1)*Math.pow(2,run._shrooms||0);
+}
+function patternMultG(){ return 1+stk('holy_pattern')+(run._pentacle||0)+(run.px.pat||0); }
+function symbolMultG(){ return 1+3*stk('overclock')+2*stk('snowball')*run.streak+(run.px.sym||0); }
+function steadyMult(){ return symbolMultG()*patternMultG()*run.px.pay*Math.pow(1.25,run.over)*Math.pow(3,run.burns)*(run.leg.supernova?3:1); }   // multipliers that are always on
+function rollerPay(){ return 1+.25*stk('high_roller'); }
+function payUp(x){ return Math.min(1e300, Math.max(1, Math.round(x))); }
+
+// Score a finished grid. Each shape has a base; then every charm, caller and curse multiplies the lot, one at a time.
+function score(g, bet, o){
+  o=o||{}; const C=run.cols,R=run.rows,P=patternsFor(C,R), trig=[];
+  let nCh=0,nCap=[],nSk=0; g.forEach((col,c)=>col.forEach((x,r)=>{ if(x==='CHERRY') nCh++; if(x==='CAPS') nCap.push({reel:c,row:r}); if(x==='SKULL') nSk++; }));
+  P.forEach(p=>{ const f=p.cells[0], s=g[f.reel][f.row]; if(dead(s)) return; for(const m of p.cells) if(g[m.reel][m.row]!==s) return; trig.push({p,sym:s}); });
+  let shapes=trig.filter(t=>!trig.some(u=>u.p!==t.p && !u.p.jack && (t.p.mask&u.p.mask)===t.p.mask && u.p.mask!==t.p.mask));
+  const mid=Math.floor(R/2); if(has('middle_man')) shapes=shapes.filter(t=>t.p.cells.some(m=>m.row===mid));
+  const bells=shapes.filter(t=>t.sym==='BELL').length, pm=patternMultG(), afford=run.bank>=run.quota;
+  let wins=shapes.map(t=>{ const p=t.p, n=p.cells.length, frozen=!o.melt && p.cells.some(m=>isLocked(m.reel,m.row)); let b=symVal(t.sym,nCh)*p.mult*bet;
+    if(n>=5) b*=Math.pow(2,stk('big_shapes'))*Math.pow(1.5,run.perk.big||0); else if(n===3) b*=Math.pow(1.5,run.perk.small||0);
+    if(n>=5 && run.leg.cathedral) b*=pm;
+    if(bells && t.sym!=='BELL') b*=1+.5*bells;
+    if(t.sym==='ATOM' && afford && pair('banker','reactor')) b*=2;
+    if(frozen && lvl('freezer')>=5) b*=2;
+    if(p.jack && run.leg.loaded_god) b*=5;
+    return {kind:'line',label:p.name,hue:p.hue,symbol:t.sym,cells:p.cells,base:b,size:n,tier:p.mult,frozen}; });
+  wins.sort((a,b)=>(a.size-b.size)||(a.tier-b.tier)||(leftCol(a)-leftCol(b)));
+  const nShapes=wins.length, LM=lvl('mechanic');
+  if(nShapes && has('echo_call')){ const w=wins[nShapes-1]; for(let i=0;i<stk('echo_call');i++) wins.push(Object.assign({},w,{kind:'echo'})); }
+  if(LM){ const arc=Math.min(.9,.1*LM)+(pair('arsonist','mechanic')?.05*run.heat:0), out=[];
+    wins.forEach((w,i)=>{ w.base*=1+.2*LM*Math.min(i,20); out.push(w); const lim=LM>=5?5:1;
+      for(let k=0;k<lim;k++){ if(!((k===0&&w.frozen&&pair('freezer','mechanic'))||RNG.chance(arc))) break;
+        out.push(Object.assign({},w,{kind:'arc',base:w.base*(pair('banker','mechanic')?2:1)})); } }); wins=out; }
+  const need=spillAt();
+  if(nCap.length>=need) wins.push({kind:'scatter',label:'Spill',hue:45,symbol:'CAPS',cells:nCap,base:nCap.length*.25*bet*Math.pow(3,stk('scatter_caps')),size:nCap.length,tier:1});
+  // the multiplier chain
+  const F=[], add=(e,id,label,mul)=>{ if(Math.abs(mul-1)>1e-9) F.push({e,id,label,mul}); };
+  if(wins.length){
+    let s=1; const sy=(e,id,n)=>{ if(n>0){ add(e,id,'+'+n,(s+n)/s); s+=n; } };
+    sy('⚡','overclock',3*stk('overclock')); sy('☃️','snowball',2*stk('snowball')*run.streak); sy('🐈‍⬛','',run.px.sym||0);
+    let q=1; const pt=(e,id,n)=>{ if(n>0){ add(e,id,'+'+n+' PATTERN',(q+n)/q); q+=n; } };
+    pt('🎯','holy_pattern',stk('holy_pattern')); pt('⭐','pentacle',run._pentacle||0); pt('🎈','',run.px.pat||0);
+    add('🎩','high_roller','×'+rollerPay(),rollerPay());
+    if(has('power_surge') && run.spinNo%3===0) add('🔋','power_surge','×'+(1+2*stk('power_surge')),1+2*stk('power_surge'));
+    if(has('lucky_seven') && run.spinNo%7===0) add('7️⃣','lucky_seven','×'+7*stk('lucky_seven'),7*stk('lucky_seven'));
+    if(has('last_call') && run.spinsLeft<3 && !o.melt) add('🌙','last_call','×'+(1+2*stk('last_call')),1+2*stk('last_call'));
+    if(has('middle_man') && nShapes) add('➖','middle_man','×'+(1+1.5*stk('middle_man')),1+1.5*stk('middle_man'));
+    if(has('loner') && nShapes===1) add('🐺','loner','×'+(1+3*stk('loner')),1+3*stk('loner'));
+    if(has('full_house') && new Set(shapes.map(t=>t.sym)).size>=3) add('🎪','full_house','×'+(1+3*stk('full_house')),1+3*stk('full_house'));
+    if(has('corner_store')){ const k=g[0][0]; if(!dead(k)&&g[0][R-1]===k&&g[C-1][0]===k&&g[C-1][R-1]===k) add('🏪','corner_store','×'+(1+7*stk('corner_store')),1+7*stk('corner_store')); }
+    if(has('lucky_cat') && nShapes>=3) add('🐱','lucky_cat','×'+(1+.5*stk('lucky_cat')),1+.5*stk('lucky_cat'));
+    let gold=0; for(const id in run.fin) gold+=finN(id,'gold'); if(gold) add('🥇','','×'+(1+.15*gold).toFixed(2),1+.15*gold);
+    const LA=lvl('arsonist'), LB=lvl('banker');
+    if(LA && run.heat>0) add('🔥','@arsonist','×'+(1+.2*LA*run.heat).toFixed(1),1+.2*LA*run.heat);
+    if(LA && !o.melt && bet<allBets().slice(-1)[0]) add('🔥','@arsonist','×0.75',.75);
+    if(LB && run.bank>run.quota){ const m=1+.15*LB*Math.log2(run.bank/run.quota); add('🏦','@banker','×'+m.toFixed(1),m); }
+    if(LM && nShapes===1) add('🔧','@mechanic','×0.7',.7);
+    if(o.mut && pair('mechanic','reactor')) add('🔆','@mechanic','×'+(1+.05*o.mut).toFixed(2),1+.05*o.mut);
+    add('🦠','','×'+fmtX(run.px.pay),run.px.pay);
+    add('💫','','×'+fmtX(Math.pow(1.25,run.over)),Math.pow(1.25,run.over));
+    add('🌅','','×'+Math.pow(3,run.burns),Math.pow(3,run.burns));
+    if(run.leg.supernova) add('🌋','!supernova','×3',3);
+    if(run.leg.infinity) add('♾️','!infinity','×2',2);
+  }
+  let M=1; F.forEach(f=>{ M*=f.mul; f.cum=M; });
+  let baseSum=0; wins.forEach(w=>{ baseSum+=w.base; w.caps=payUp(w.base*M); });
+  const res={grid:g, wins, stages:F, base:baseSum, comboCount:nShapes, jackpot:wins.some(w=>w.label==='JACKPOT'), skulls:nSk};
+  res.win=Math.min(1e300,wins.reduce((a,w)=>a+w.caps,0));
+  if(nShapes>=3 && has('shrooms')) run._shrooms=Math.max(run._shrooms||0,stk('shrooms'));
+  if(nShapes>=5 && has('pentacle')) run._pentacle=Math.min(200,(run._pentacle||0)+stk('pentacle'));
+  return res;
+}
+function fmtX(x){ return x>=100?fmt(x):String(Math.round(x*100)/100); }
+function spillAt(){ return Math.max(4,Math.ceil(run.cols*run.rows*.26))-(has('scatter_caps')?1:0); }
+function leftCol(w){ let m=99; (w.cells||[]).forEach(c=>{ if(c.reel<m) m=c.reel; }); return m; }
+
+function doSpin(bet){
+  const raw=rollGrid(), g=raw.map(c=>c.slice()), re=react(g), res=score(g,bet,{mut:re.mutations});
+  res.raw=raw; res.steps=re.steps; return res;
+}
+// ---------- HIGH STAKES: half or all of your caps, on Mr. House's own classic 5x3 ----------
+const HS_WEIGHT={1:1, 2:3, 3:8, 4:10, 7:25, 8:30, 10:250};
+let hsReel=null;
+function hsPower(){ return 1+.25*Math.log10(Math.max(1,steadyMult())); }
+function hsUnit(){ return 2*hsPower()*rollerPay()*(1+.2*lvl('arsonist')); }
+function hsStake(kind){ return kind==='all' ? run.bank : Math.ceil(run.bank/2); }
+function hsGrid(){ if(!hsReel){ hsReel=[]; ORDER.forEach(s=>{ for(let i=0;i<BASE_COUNTS[s];i++) hsReel.push(s); }); }
+  return [0,1,2,3,4].map(()=>[0,1,2].map(()=>hsReel[RNG.bounded(hsReel.length)])); }
+function doStakes(stake){
+  const g=hsGrid(), P=patternsFor(5,3), trig=[], unit=hsUnit()*(1+.1*lvl('arsonist')*run.heat);
+  P.forEach(p=>{ const f=p.cells[0], s=g[f.reel][f.row]; for(const m of p.cells) if(g[m.reel][m.row]!==s) return; trig.push({p,sym:s}); });
+  const wins=trig.filter(t=>!trig.some(u=>u.p!==t.p&&!u.p.jack&&(t.p.mask&u.p.mask)===t.p.mask&&u.p.mask!==t.p.mask)).map(t=>{ const b=stake*unit*HS_WEIGHT[t.p.mult];
+    return {kind:'line',label:t.p.name,hue:t.p.hue,symbol:t.sym,cells:t.p.cells,base:b,caps:payUp(b),size:t.p.cells.length,tier:t.p.mult}; });
+  wins.sort((a,b)=>(a.size-b.size)||(a.tier-b.tier)||(leftCol(a)-leftCol(b)));
+  return {grid:g, raw:g, steps:[], stages:[], wins, comboCount:wins.length, win:Math.min(1e300,wins.reduce((a,w)=>a+w.caps,0)), base:0, skulls:0, jackpot:wins.some(w=>w.label==='JACKPOT'), classic:true};
+}
+// ---------- MELTDOWN: winners lock, the rest respin until nothing new lands ----------
+const MELT_SPINS=5;
+function meltReady(){ return run.melt>=100; }
+function meltSpin(bet){
+  const C=run.cols,R=run.rows,P=patternsFor(C,R), held={}, frames=[];
+  const saved=run.locks; run.locks=[]; let g=rollGrid();
+  const cap=C*R<=15?12:C*R<=20?4:3;
+  for(let k=0;k<40 && !P.some(p=>{ const s=g[p.cells[0].reel][p.cells[0].row]; return !dead(s) && p.cells.every(m=>g[m.reel][m.row]===s); });k++) g=rollGrid();   // a Meltdown spin always starts hot
+  for(let k=0;k<cap;k++){
+    frames.push({grid:g.map(c=>c.slice()), held:Object.keys(held)});
+    let grew=false; P.forEach(p=>{ const f=p.cells[0], s=g[f.reel][f.row]; if(dead(s)||p.jack) return; for(const m of p.cells) if(g[m.reel][m.row]!==s) return;
+      p.cells.forEach(m=>{ const x=m.reel+','+m.row; if(!held[x]){ held[x]=1; grew=true; } }); });
+    if(!grew || Object.keys(held).length>=C*R) break;
+    for(let c=0;c<C;c++) for(let r=0;r<R;r++) if(!held[c+','+r] && g[c][r]!=='BROKEN') g[c][r]=rollSym();
+  }
+  const res=score(g,bet,{melt:true}); run.locks=saved; res.frames=frames; res.skulls=0; return res;
+}
+
+// ---------- after a normal pull: heat, streaks, meter, glass ----------
+function afterMath(res, hs){
+  const won=res.win>0, LA=lvl('arsonist');
+  if(won){ run.heat=0; if(!hs) run.streak++; run.melt=Math.min(100,run.melt+3+Math.min(9,res.comboCount)); }
+  else { if(LA) run.heat=Math.min(5,run.heat+(pair('arsonist','freezer')?2:1)); if(!hs) run.streak=0; }
+  res.shattered=[];
+  if(won) for(const id in run.fin){ for(let i=finN(id,'glass');i>0;i--) if(RNG.bounded(25)===0){ run.fin[id].glass--; run.charms[id]--; res.shattered.push(id); } if(run.charms[id]<=0) delete run.charms[id]; }
+  if(res.shattered.length) rebuildStrips();
+  if(!hs){ run.locks.forEach(l=>{ l.left--; }); run.locks=run.locks.filter(l=>l.left>0); }
+}
+// Freezer picks for you: the symbol closest to a line, on its best row
+function autoFreeze(g){
+  const n=maxLocks(); if(!n || !run.autoLock || run.locks.length>=n) return;
+  let best=null; for(let r=0;r<run.rows;r++){ const by={}; for(let c=0;c<run.cols;c++){ const s=g[c][r]; if(!dead(s)) (by[s]=by[s]||[]).push(c); }
+    for(const s in by){ const kept=run.locks.filter(l=>l.r===r&&l.s===s).length, v=(Math.min(n,by[s].length)+kept*2)*10+symVal(s,5); if(!best||v>best.v) best={v,r,s,cs:by[s]}; } }
+  if(!best) return;
+  best.cs.forEach(c=>{ if(run.locks.length<n && !isLocked(c,best.r)) run.locks.push({c,r:best.r,s:best.s,left:lockLife()}); });
+}
+function lockLife(){ return pair('freezer','reactor')?5:3; }
+
+// ---------- small getters ----------
+function roundSpins(){ return Math.max(3, BASE_SPINS+3*stk('deadline')+(run.perk.spins||0)+(run.px.spins||0)-(lvl('freezer')>>1)); }
+function freeNow(){ return run.freeSpins>0 || stk('comp')>run.freeUsed; }
+function insuranceLeft(){ return stk('insurance')-(run.insUsed||0); }
+function interestRate(){ return (.2*stk('interest')+.05*lvl('banker'))*(pair('banker','freezer')?2:1); }
+
+// ---------- offers ----------
+function offerCount(){ return Math.min(12, 6+2*Math.floor(run.round/3)); }
+function stockCount(){ return Math.min(8, offerCount()); }
+function finishChance(){ return Math.min(.35, .05+.015*run.round); }
+function rollDraft(n){
+  const r=run.round, w={common:Math.max(1,6-Math.floor(r/2)), uncommon:3+Math.floor(r/4), rare:1+Math.floor(r/3)};
+  const pool=CHARM_IDS.filter(id=>!(CHARMS[id].max && stk(id)>=CHARMS[id].max)), pick=[];
+  while(pick.length<n && pool.length){
+    let t=0; pool.forEach(id=>{ t+=w[CHARMS[id].rar]; }); let x=RNG.bounded(t), i=0; while((x-=w[CHARMS[pool[i]].rar])>=0) i++;
+    const id=pool.splice(i,1)[0]; pick.push(id+(RNG.chance(finishChance()) ? ':'+['gold','gold','gold','ghost','ghost','glass','glass'][RNG.bounded(7)] : ''));
+  }
   return pick;
 }
-function takeCharm(id){ run.charms[id]=(run.charms[id]||0)+1; rebuildStrips(); }
 
-// ---------- the store: open between any two spins, and at round end ----------
-// Restocks free each round. Prices follow the debt you are working toward and climb with each buy, then reset.
-function newStore(){ run.store={stock:rollDraft(stockCount()), buys:0, boosts:0, restocks:0, spins:0}; }
-function storeDebt(){ return quotaFor(run.phase==='shop' && !(run.shop&&run.shop.starter) ? run.round+1 : run.round); }
-const BOOST_COST={ATOM:.30,ROBOT:.24,DIAMOND:.20,CAPS:.16,ACE:.14,BELL:.12,CHERRY:.12};
-function storePrice(kind,id){
-  const d=storeDebt(), s=run.store;
-  if(kind==='charm'){ const c=CHARMS[id]; return Math.ceil(Math.max(c.price, d*({common:.25,uncommon:.4,rare:.65})[c.rar])*Math.pow(1.6,s.buys)); }
-  if(kind==='boost') return Math.ceil(Math.max(50*BOOST_COST[id], d*BOOST_COST[id])*Math.pow(1.5,s.boosts));
-  if(kind==='restock') return Math.ceil(Math.max(5, d*.06)*Math.pow(1.5,s.restocks));
-  return Math.ceil(Math.max(12, d*.2)*Math.pow(2,s.spins));
+// ---------- overkill: caps won in ONE round, measured against the debt ----------
+const ANGER=.5;
+function overkill(){                     // applied when you pay up; returns what you got
+  const x=run.roundWon/run.quota, got=[];
+  if(x>10) run.anger=Math.min(1e200,(run.anger||1)*Math.pow(x/10,ANGER));   // the House notices: big overkills make every later debt bigger
+  if(x>=10){ const ids=Object.keys(run.charms).filter(id=>!CHARMS[id].max && cnt(id)>['gold','ghost','glass'].reduce((a,f)=>a+finN(id,f),0));
+    if(ids.length){ const id=ids[RNG.bounded(ids.length)], f=RNG.chance(.5)?'ghost':'gold'; run.fin[id]=run.fin[id]||{}; run.fin[id][f]=finN(id,f)+1; got.push(['10×',CHARMS[id].e+' '+CHARMS[id].name+' turns '+FINISH[f].name]); } }
+  if(x>=100){ run.over++; got.push(['100×','Everything pays ×1.25 forever. Survives burning']); }
+  if(x>=1000){ const l=Object.keys(LEGENDS).filter(k=>!run.leg[k]); if(l.length){ const k=l[RNG.bounded(l.length)]; run.leg[k]=1; got.push(['1000×',LEGENDS[k].e+' '+LEGENDS[k].name+', no ingredients needed']); } }
+  rebuildStrips(); return got;
 }
-// always leave one cap to bet with, so a purchase can never end the run by itself
+
+// ---------- burn it down ----------
+function burnAt(){ return 8+2*run.burns; }        // each burn has to go two rounds deeper than the last
+function canBurn(){ return run.phase==='shop' && run.shop && !run.shop.starter && run.er>=burnAt() && !!topCaller(); }
+function topCaller(){ let b=null; CALLER_IDS.forEach(id=>{ if((run.callers[id]||0)>0 && (!b || run.callers[id]>run.callers[b])) b=id; }); return b; }
+function burnDown(keep){
+  run.perma[keep]=(run.perma[keep]||0)+(run.callers[keep]||0); run.callers={};
+  run.charms={}; run.fin={}; run.leg={}; run.boost={}; run.valx={}; run.perk={}; run.px=freshPx();
+  run.fed=0; run.heat=0; run.streak=0; run.locks=[]; run.melt=0; run.insUsed=0; run._shrooms=0; run._pentacle=0;
+  run.burns++; run.er=0; run.anger=1; run.bank=Math.round(START_BANK*Math.pow(3,run.burns)); rebuildStrips();
+}
+
+// ---------- the store ----------
+function newStore(){ run.store={stock:rollDraft(stockCount()), buys:0, boosts:0, restocks:0, spins:0}; }
+function storeDebt(){ return quotaFor(run.phase==='shop' && !(run.shop&&run.shop.starter) ? run.er+1 : run.er); }
+const BOOST_COST={ATOM:.30,ROBOT:.24,DIAMOND:.20,CAPS:.16,ACE:.14,BELL:.12,CHERRY:.12};
+function ladder(b,n){ return Math.pow(b,n*(n+1)/2); }      // each buy costs more than the last, and the steps get bigger
+function priceMul(){ return (run.px.price||1)*(1+.1*lvl('banker')); }
+function storePrice(kind,id){
+  const d=storeDebt(), s=run.store, m=priceMul(), up=x=>Math.min(1e300,Math.ceil(x*m));
+  if(kind==='charm'){ const c=CHARMS[offId(id)]; return up(Math.max(c.price, d*({common:.35,uncommon:.6,rare:1})[c.rar])*ladder(1.9,s.buys)*(offFin(id)?1.5:1)); }
+  if(kind==='boost') return up(Math.max(50*BOOST_COST[id], d*BOOST_COST[id])*ladder(1.4,s.boosts));
+  if(kind==='restock') return up(Math.max(5, d*.06)*ladder(1.6,s.restocks));
+  if(kind==='grow') return up(d*.8);
+  if(kind==='reroll') return up(Math.max(6,d*.08)*ladder(1.5,run.shop.rerolls));
+  return up(Math.max(12, d*.2)*ladder(2,s.spins));
+}
+function growOpen(){ const g=nextGrow(); return g && run.round+(run.phase==='shop'?1:0)>=g.at ? g : null; }
+function growNow(){ const g=nextGrow(); run.cols=g.c; run.rows=g.r; run.grown++; run.locks=[]; }
+// You can only walk away with so much. Spend the rest in the store before you leave.
+const CARRY=8;
+function carryCap(){ return quotaFor(run.er+1)*CARRY; }
 function canBuy(p){ return run.bank-p >= 1; }
 
 // ========================================================
 //  UI
 // ========================================================
 const $ = id=>document.getElementById(id);
+const UNITS=['K','M','B','T','Qa','Qi','Sx','Sp','Oc','No','Dc'];
 const fmt = n=>{ n=Math.round(n); if(n<100000) return n.toLocaleString();
-  const u=['K','M','B','T','Qa','Qi','Sx','Sp','Oc','No','Dc']; let i=-1;
-  while(n>=1000 && i<u.length-1){ n/=1000; i++; }
-  return n>=1000 ? (n*Math.pow(10,33)).toExponential(1).replace('+','') : (Math.floor(n*100)/100)+u[i]; };
+  let i=-1; if(n>=1e36){ const e=Math.floor(Math.log10(n)); return (n/Math.pow(10,e)).toFixed(2)+'e'+e; }
+  while(n>=1000 && i<UNITS.length-1){ n/=1000; i++; }
+  return (Math.floor(n*100)/100)+UNITS[i]; };
+const hsl=(h,l)=>'hsl('+h+',95%,'+(l||62)+'%)';
 
 function renderHUD(){
   $('round').textContent = run.round;
   $('bank').textContent = fmt(run.bank);
   $('quota').textContent = fmt(run.quota);
   $('spins').textContent = run.spinsLeft;
-  $('betv').textContent = run.bet;
-  const met = run.bank >= run.quota;         // you have enough caps to pay the debt
+  $('betv').textContent = fmt(run.bet);
+  const met = run.bank >= run.quota;
   $('quota-stat').classList.toggle('met', met);
   $('spins-stat').classList.toggle('low', run.spinsLeft<=3 && !met);
-  const pct = Math.min(100, run.bank/run.quota*100);
-  $('qfill').style.width = pct+'%';
+  $('qfill').style.width = Math.min(100, run.bank/run.quota*100)+'%';
   $('qbar').classList.toggle('met', met);
-  $('qlabel').textContent = met ? 'CAN PAY: cash out, or push for more' : (fmt(run.bank)+' / '+fmt(run.quota)+' to clear');
-  renderCharms();
-  renderMultbar();
-  renderBets();
-  fit();
+  const x=run.roundWon/run.quota;
+  $('qlabel').textContent = !met ? fmt(run.bank)+' / '+fmt(run.quota)+' to clear'
+    : x>=10 ? 'OVERKILL '+fmt(Math.floor(x))+'×' + (x<100?' (next prize at 100×)':x<1000?' (next prize at 1000×)':' MAXED') : 'CAN PAY: cash out, or push for 10× OVERKILL';
+  $('meltfill').style.transform='scaleX('+run.melt/100+')'; $('melt').classList.toggle('ready',meltReady());
+  $('meltlabel').textContent = meltReady() ? 'MELTDOWN READY' : 'MELTDOWN '+run.melt+'%';
+  renderCharms(); renderMultbar(); renderBets(); applyTheme(); fit();
 }
 // Shrink the cabinet just enough that everything stays on screen, whatever the window height
 function fit(){
   const w=document.querySelector('.wrap'); let z=1; w.style.zoom=1;
   for(let i=0;i<3;i++){ const h=w.getBoundingClientRect().height; if(h<=innerHeight) break;
-    z=Math.max(0.68, z*innerHeight/h*0.998); w.style.zoom=z; }
+    z=Math.max(0.6, z*innerHeight/h*0.998); w.style.zoom=z; }
 }
 addEventListener('resize',()=>{ if(run) fit(); });
+
+// ---------- the look: your strongest caller repaints the machine ----------
+function lead(){ let b=null; CALLER_IDS.forEach(id=>{ if(lvl(id)>0 && (!b||lvl(id)>lvl(b))) b=id; }); return b; }
+function applyTheme(){
+  const id=lead(), w=document.querySelector('.wrap'), L=id?lvl(id):0, cab=document.querySelector('.cabinet');
+  w.dataset.theme=id||''; w.dataset.heat = L>=5?'max':L>=3?'mid':L?'low':'';
+  if(id){ const h=CALLERS[id].hue; w.style.setProperty('--edge',hsl(h,58)); w.style.setProperty('--th',h);
+    if(L>=3){ w.style.setProperty('--gold',hsl(h,68)); w.style.setProperty('--gold2',hsl(h,56)); } else { w.style.removeProperty('--gold'); w.style.removeProperty('--gold2'); } }
+  else ['--edge','--th','--gold','--gold2'].forEach(k=>w.style.removeProperty(k));
+  // one ring for every caller you have burned into the machine
+  const rings=Object.keys(run.perma).map((k,i)=>'inset 0 0 0 '+(i+1)*4+'px '+hsl(CALLERS[k].hue,50));
+  cab.style.boxShadow = rings.length ? rings.join(',')+', 0 0 50px '+hsl(CALLERS[id||Object.keys(run.perma)[0]].hue,40) : '';
+}
 function renderMultbar(){
-  const el=$('multbar'); if(!el) return;
-  const sm=symbolMultG(), pm=patternMultG(), rep=patternRepeats(), lk=luckLevel();
-  let html='';
-  html+='<span class="mpill sym">SYMBOL ×'+sm+'</span>';
-  if(pm>1) html+='<span class="mpill pat">PATTERN ×'+pm+'</span>';
-  if(rep>1) html+='<span class="mpill">REPEAT ×'+rep+'</span>';
-  if(rollerPay()>1) html+='<span class="mpill">🎩 PAYS ×'+rollerPay()+'</span>';
-  if(lk>0) html+='<span class="mpill luck">🍀 LUCK '+lk+'</span>';
-  if(run&&run._shrooms) html+='<span class="mpill">🍄 ×'+Math.pow(2,run._shrooms)+' this round</span>';
-  el.innerHTML=html;
+  const el=$('multbar'), pills=[], add=(t,cls,id,tip)=>pills.push({t,cls,id,tip});
+  CALLER_IDS.forEach(id=>{ const L=lvl(id); if(!L) return; const c=CALLERS[id];
+    add(c.e+' '+L+(run.perma[id]?'🔒':''),'caller','@'+id, c.name+' level '+L+'. '+c.gain(L)+' Price: '+c.price+(L>=5?' '+c.ult:'')); });
+  activePairs().forEach(k=>add(PAIRS[k].e+' '+PAIRS[k].name,'pair','',PAIRS[k].name+': '+PAIRS[k].desc));
+  if(run.heat) add('🔥 HEAT '+run.heat,'hot','','Your next win pays +'+20*lvl('arsonist')*run.heat+'%');
+  add('SYMBOL ×'+fmtX(symbolMultG()),'sym');
+  if(patternMultG()>1) add('PATTERN ×'+patternMultG(),'pat');
+  if(rollerPay()>1) add('🎩 ×'+rollerPay(),'');
+  if(luckLevel()>0) add('🍀 '+Math.min(luckLevel(),luckCap())+(luckLevel()>=luckCap()?' MAX':''),'luck','','Luck '+luckLevel()+'. The most it can force right now is '+luckCap()+' symbols.');
+  if(run.fed) add('🤖 fed '+run.fed,'','','Every 🤖 is worth ×'+fmtX(1+.02*run.fed));
+  if(run._shrooms) add('🍄 ×'+fmtX(Math.pow(2,run._shrooms)),'');
+  const all=run.px.pay*Math.pow(1.25,run.over)*Math.pow(3,run.burns)*(run.leg.supernova?3:1); if(all>1) add('ALL ×'+fmtX(all),'all','','Poisons, Overkill, burns and Supernova combined');
+  if(run.px.list&&run.px.list.length) add('☣️ '+run.px.list.length,'curse','','Curses: '+Object.entries(run.px.list.reduce((a,k)=>(a[k]=(a[k]||0)+1,a),{})).map(x=>POISONS[x[0]].e+' '+POISONS[x[0]].bad+(x[1]>1?' (x'+x[1]+')':'')).join('; '));
+  el.innerHTML='';
+  pills.forEach(p=>{ const s=document.createElement('span'); s.className='mpill '+(p.cls||''); s.textContent=p.t; if(p.id) s.dataset.id=p.id;
+    if(p.id&&p.id[0]==='@'){ const h=CALLERS[p.id.slice(1)].hue; s.style.borderColor=s.style.color=hsl(h,68); }
+    if(p.tip){ s.title=p.tip; s.onclick=()=>toast(p.tip); } el.appendChild(s); });
 }
 function renderCharms(){
-  const el=$('charms'); const ids=Object.keys(run.charms); el.classList.toggle('many', ids.length>8);
-  if(ids.length===0){ el.innerHTML='<span class="charm-empty">no charms yet</span>'; return; }
+  const el=$('charms'), ids=Object.keys(run.charms).filter(has), legs=Object.keys(run.leg); el.classList.toggle('many', ids.length+legs.length>8);
+  if(!ids.length && !legs.length){ el.innerHTML='<span class="charm-empty">no charms yet</span>'; return; }
   el.innerHTML='';
-  ids.forEach(id=>{
-    const c=CHARMS[id];
-    const chip=document.createElement('div');
-    chip.className='charm-chip'+(c.rar==='rare'?' rare':'');
-    chip.textContent=c.e;
-    chip.title=c.name+': '+c.desc; chip.onclick=()=>toast(c.e+' '+c.name+': '+c.desc);
-    if(run.charms[id]>1){ const s=document.createElement('span'); s.className='stk'; s.textContent='x'+run.charms[id]; chip.appendChild(s); }
-    el.appendChild(chip);
-  });
+  const chip=(e,cls,id,tip,n)=>{ const d=document.createElement('div'); d.className='charm-chip '+cls; d.textContent=e; d.dataset.id=id; d.title=tip; d.onclick=()=>toast(tip);
+    if(n){ const s=document.createElement('span'); s.className='stk'; s.textContent=n; d.appendChild(s); } el.appendChild(d); };
+  legs.forEach(id=>{ const l=LEGENDS[id]; chip(l.e,'legend','!'+id,l.e+' '+l.name+': '+l.desc); });
+  ids.forEach(id=>{ const c=CHARMS[id], f=['glass','ghost','gold'].filter(x=>finN(id,x)>0);
+    let badge=cnt(id)>1?'x'+cnt(id):''; if(id==='lucky_seven') badge=(7-run.spinNo%7)+''; if(id==='power_surge') badge=(3-run.spinNo%3)+'';
+    chip(c.e,(c.rar==='rare'?'rare ':'')+(f[0]?'f-'+f[0]:''),id,c.e+' '+c.name+(cnt(id)>1?' x'+cnt(id):'')+': '+c.desc+(f.length?' '+f.map(x=>finN(id,x)+' '+FINISH[x].name).join(', ')+'.':''),badge); });
 }
 function renderBets(){
   const row=$('betrow'); row.innerHTML='<span class="lab">BET</span>';
-  const opts=allBets();
+  const opts=allBets(), off=busy||run.phase!=='play';
   if(opts.indexOf(run.bet)<0) run.bet=opts[0];
   opts.forEach(v=>{
-    const b=document.createElement('button');
-    b.className='betbtn'+(v===run.bet?' sel':'');
-    b.disabled=busy;
-    b.textContent=fmt(v);
-    b.onclick=()=>{ if(busy)return; run.bet=v; armed=null; refreshControls(); sfx('tick'); };
-    row.appendChild(b);
-  });
+    const b=document.createElement('button'); b.className='betbtn'+(v===run.bet?' sel':''); b.disabled=off; b.textContent=fmt(v);
+    b.onclick=()=>{ if(busy)return; run.bet=v; armed=null; refreshControls(); sfx('tick'); }; row.appendChild(b); });
   const box=document.createElement('div'); box.className='hsrow'; row.appendChild(box);
   const lab=document.createElement('span'); lab.className='lab'; lab.textContent='HIGH STAKES'; box.appendChild(lab);
   [['half','🔥 HALF'],['all','💀 ALL IN']].forEach(k=>{
     const b=document.createElement('button'); b.className='betbtn hs'+(armed===k[0]?' sel':'');
-    b.textContent=k[1]; b.disabled=busy || run.phase!=='play' || run.bank<2 || run.spinsLeft<1;
+    b.textContent=k[1]; b.disabled=off || run.bank<2 || run.spinsLeft<1 || meltReady();
     b.onclick=()=>{ if(busy) return; armed = armed===k[0] ? null : k[0]; refreshControls(); sfx('tick');
-      banner(armed ? 'A line pays ×'+hsUnit().toFixed(1)+', bigger shapes up to ×'+Math.round(hsUnit()*250)+'. Miss = gone.' : '', armed?'hsinfo':''); };
-    box.appendChild(b);
-  });
+      const u=hsUnit()*(1+.1*lvl('arsonist')*run.heat);
+      banner(armed ? 'A line pays ×'+u.toFixed(1)+', bigger shapes up to ×'+Math.round(u*250)+'. Miss = gone.' : '', armed?'hsinfo':''); };
+    box.appendChild(b); });
 }
 
-// build reel DOM (every cell is a real symbol; no blanks)
+// ---------- reels ----------
+let shown=null, shownClassic=false;            // what is on screen right now
 function randSym(){ return ORDER[ RNG.bounded(ORDER.length) ]; }
 function buildReels(){
-  const reels=$('reels'); reels.innerHTML='';
-  for(let r=0;r<5;r++){
-    const reel=document.createElement('div'); reel.className='reel'; reel.dataset.i=r;
-    const col=document.createElement('div'); col.className='col';
-    for(let k=0;k<3;k++){ const cell=document.createElement('div');
-      cell.className='cell'+(k===1?' mid':''); cell.dataset.reel=r; cell.dataset.row=k;
-      cell.textContent=SY[randSym()].e; col.appendChild(cell); }
-    reel.appendChild(col); reels.appendChild(reel);
+  const reels=$('reels'), m=$('machine'); reels.innerHTML=''; m.dataset.rows=run.rows; m.style.setProperty('--cols',run.cols);
+  const ok=run.grid && run.grid.length===run.cols && run.grid[0].length===run.rows;
+  shown=ok ? run.grid.map(c=>c.slice()) : Array.from({length:run.cols},()=>Array.from({length:run.rows},randSym)); shownClassic=false;
+  run.px.broken.forEach(b=>{ if(shown[b[0]]) shown[b[0]][b[1]]='BROKEN'; });
+  for(let c=0;c<run.cols;c++){
+    const reel=document.createElement('div'); reel.className='reel';
+    for(let r=0;r<run.rows;r++){ const cell=document.createElement('div'); cell.className='cell'; cell.textContent=SY[shown[c][r]].e;
+      cell.onclick=()=>toggleLock(c,r); reel.appendChild(cell); }
+    reels.appendChild(reel);
   }
+  renderLocks();
 }
-function cellAt(reel,row){ return $('reels').children[reel].querySelector('.col').children[row]; }
-function setReel(r, syms){ const cells=$('reels').children[r].querySelector('.col').children;
-  for(let k=0;k<3;k++) cells[k].textContent=SY[syms[k]].e; }
+function cellAt(c,r){ const x=$('reels').children[c]; return x&&x.children[r]; }
+function setCell(c,r,s){ const e=cellAt(c,r); if(!e) return; e.textContent=s?SY[s].e:''; e.classList.toggle('off',!s); if(s) shown[c][r]=s; }
+function setReel(c,g){ for(let r=0;r<run.rows;r++) setCell(c,r,g[c]?g[c][r]:null); }
+function renderLocks(){
+  document.querySelectorAll('.cell.ice').forEach(e=>{ e.classList.remove('ice'); delete e.dataset.left; });
+  if(!run) return;
+  run.locks.forEach(l=>{ const e=cellAt(l.c,l.r); if(!e) return; setCell(l.c,l.r,l.s); e.classList.add('ice'); e.dataset.left=l.left; });
+}
+function toggleLock(c,r){
+  if(!lvl('freezer') || busy || run.phase!=='play') return;
+  const i=run.locks.findIndex(l=>l.c===c&&l.r===r); run.autoLock=false;     // your picks from here until the next round
+  if(i>=0) run.locks.splice(i,1);
+  else{ if(shownClassic){ toast('Those are Mr. House\'s reels. Spin your own first'); return; }
+    if(dead(shown[c][r])) return;
+    if(run.locks.length>=maxLocks()){ toast('You can freeze '+maxLocks()+' at once'); return; }
+    run.locks.push({c,r,s:shown[c][r],left:lockLife()}); }
+  sfx('tick'); renderLocks(); save();
+}
 function clearLights(){
-  document.querySelectorAll('.cell.lit,.cell.pop').forEach(c=>{ c.classList.remove('lit','pop'); c.style.boxShadow=''; c.style.borderColor=''; });
-  $('payline').classList.remove('on');
-  const pill=$('combopill'); if(pill) pill.classList.remove('on');
+  document.querySelectorAll('.cell.lit,.cell.pop,.cell.held').forEach(c=>{ c.classList.remove('lit','pop','held'); c.style.boxShadow=''; c.style.borderColor=''; });
+  $('combopill').className='combopill';
 }
 
 // ---------- mash to go faster ----------
@@ -960,260 +1192,317 @@ function vStep(now){
   if(!tasks.length){ cancelAnimationFrame(vRAF); vRAF=0; }
 }
 
-// spin blur then stop staggered; then onStopped()
-function animateSpin(result, onStopped){
-  clearLights();
+// Spin blur, reels stop one by one, then the symbols act on each other
+function animateSpin(res, done){
+  clearLights(); shownClassic=!!res.classic;
   $('machine').classList.add('shake'); setTimeout(()=>$('machine').classList.remove('shake'),400);
+  const C=run.cols, ice={}; if(!res.classic) (res.iced||[]).forEach(l=>{ ice[l.c+','+l.r]=1; });
+  document.querySelectorAll('.cell.ice').forEach(e=>{ if(res.classic) e.classList.remove('ice'); });
   let stopped=0;
-  for(let r=0;r<5;r++){
-    const cells=$('reels').children[r].querySelector('.col').children;
-    let ticks=10+r*5;
+  for(let c=0;c<C;c++){
+    let ticks=9+c*4;
     const step=()=>{
-      if(speed()>=8) ticks=1;                      // too fast to see the blur, so go straight to the stop
-      ticks--; if(ticks<=0){ setReel(r, result.grid[r]); stopped++; if(stopped===5) onStopped(); return; }
-      for(let k=0;k<3;k++) cells[k].textContent=SY[randSym()].e;
+      if(speed()>=8) ticks=1;
+      if(--ticks<=0){ setReel(c,res.raw); if(++stopped===C) runSteps(res,done); return; }
+      for(let r=0;r<run.rows;r++) if(!ice[c+','+r] && !(res.classic&&(c>4||r>2)) && res.raw[c] && res.raw[c][r]!=='BROKEN') cellAt(c,r).textContent=SY[randSym()].e;
       sfx('tick',0.22); after(55,step);
     };
     after(55,step);
   }
 }
-// CloverPit chain reveal: shapes light up small -> big, combo counter climbs, score ratchets up
+const FXHUE={ace:230,atom:115,fire:12,robot:195};
+function runSteps(res,done){
+  let i=0; const go=()=>{
+    if(i>=res.steps.length){ done(); return; }
+    const s=res.steps[i++];
+    s.cells.forEach(x=>{ setCell(x.c,x.r,x.s); const e=cellAt(x.c,x.r); e.classList.remove('morph'); void e.offsetWidth; e.style.setProperty('--m',FXHUE[s.fx]); e.classList.add('morph'); });
+    sfx('morph',.5); after(260,go);
+  };
+  after(res.steps.length?120:0,go);
+}
+// Shapes light up small to big, then every charm fires in turn and multiplies the total
 function presentWins(res, done){
-  if(!res.wins.length){ done(0); return; }
-  const pill=$('combopill');
-  let i=0, tally=0, combo=0;
+  if(!res.wins.length){ done(); return; }
+  const pill=$('combopill'), many=res.wins.length; let i=0, tally=0, combo=0;
+  const bump=()=>{ pill.classList.remove('bump'); void pill.offsetWidth; pill.classList.add('bump'); };
   const step=()=>{
-    if(i>=res.wins.length){ after(420,()=>{ pill.classList.remove('on'); done(tally); }); return; }
-    const w=res.wins[i++]; if(w.kind==='line') combo++;
-    const tier=w.tier||1;
-    // light + pop this shape's cells
-    (w.cells||[]).forEach(m=>{ const c=cellAt(m.reel,m.row); if(!c) return;
+    if(i>=many){ after(res.stages.length?160:0, ()=>fireStages(res,tally,bump,()=>{ after(420,()=>{ pill.classList.remove('on'); done(); }); })); return; }
+    const w=res.wins[i++]; if(w.kind==='line'||w.kind==='echo'||w.kind==='arc') combo++;
+    w.cells.forEach(m=>{ const c=cellAt(m.reel,m.row); if(!c) return;
       c.classList.add('lit'); c.classList.remove('pop'); void c.offsetWidth; c.classList.add('pop');
-      c.style.boxShadow='0 0 16px hsl('+w.hue+',90%,62%), inset 0 0 14px hsl('+w.hue+',95%,55%)';
-      c.style.borderColor='hsl('+w.hue+',95%,66%)'; });
-    tally+=w.caps;
-    // combo pill + ratcheting score
+      c.style.boxShadow='0 0 16px hsl('+w.hue+',90%,62%), inset 0 0 14px hsl('+w.hue+',95%,55%)'; });
+    tally+=res.stages.length ? w.base : w.caps;
     pill.classList.add('on'); pill.style.setProperty('--h', w.hue);
-    $('cp-combo').textContent = combo>1 ? ('COMBO ×'+combo) : 'WIN';
-    $('cp-score').textContent = '+'+fmt(tally);
-    pill.classList.remove('bump'); void pill.offsetWidth; pill.classList.add('bump');
-    if(speed()<8) floatWin(w, '+'+fmt(w.caps)); else if(i===res.wins.length) floatWin(w, '+'+fmt(tally));   // mashing: one total, not a pile-up
-    // escalate the juice with the shape tier and chain length
-    if(tier>=7 || combo>=4){ shakeApp(); }
-    sfx(w.label==='JACKPOT'?'jackpot':'hit', Math.min(1, 0.38 + combo*0.07 + tier*0.035));
-    // accelerate as the chain grows (a building rush); big shapes still get a beat of anticipation
-    const many=res.wins.length;
-    const base = many>12 ? 120 : many>7 ? 200 : 300;
-    const delay = Math.max(70, base - combo*8) + (tier>=7?140:0);
-    after(delay, step);
+    $('cp-combo').textContent = w.kind==='arc'?'⚡ ARC ×'+combo : w.kind==='echo'?'🔁 ECHO ×'+combo : combo>1 ? 'COMBO ×'+combo : 'WIN';
+    $('cp-score').textContent = '+'+fmt(tally); bump();
+    if(speed()<8) { if(many<=16||i%3===0) floatWin(w.cells,w.hue,'+'+fmt(res.stages.length?w.base:w.caps)); shapeFX(w); }
+    if(w.tier>=7 || combo===4){ shakeApp(); }
+    sfx(w.label==='JACKPOT'?'jackpot':'hit', Math.min(1, 0.38 + combo*0.07 + w.tier*0.035));
+    const base = many>24 ? 45 : many>12 ? 110 : many>7 ? 190 : 300;
+    after(Math.max(30, base - combo*8) + (w.tier>=7&&many<=12?140:0), step);
   };
   step();
 }
-function shakeApp(){ const a=document.querySelector('.wrap'); if(!a) return; a.classList.remove('app-shake'); void a.offsetWidth; a.classList.add('app-shake'); setTimeout(()=>a.classList.remove('app-shake'),500); }
-function floatWin(w, amt){
-  let rect;
-  if(w.cells && w.cells.length){ const m=w.cells[Math.floor(w.cells.length/2)]; const c=cellAt(m.reel,m.row);
-    if(!c) return; rect=c.getBoundingClientRect(); }
-  else { const mc=$('reels').getBoundingClientRect(); rect={left:mc.left+mc.width/2-20, top:mc.top+mc.height/2-20, width:40, height:40}; }
-  const el=document.createElement('div');
-  el.textContent=amt;
-  el.style.cssText='position:fixed;left:'+(rect.left+rect.width/2)+'px;top:'+(rect.top)+'px;'+
-    'transform:translate(-50%,0);font-weight:bold;font-size:1.35rem;color:hsl('+w.hue+',95%,74%);'+
-    'text-shadow:0 0 8px #000,0 0 4px #000;z-index:75;pointer-events:none;transition:all .85s ease-out';
-  document.body.appendChild(el);
-  requestAnimationFrame(()=>{ el.style.top=(rect.top-46)+'px'; el.style.opacity='0'; });
-  setTimeout(()=>el.remove(),870);
+function fireStages(res, tally, bump, done){
+  const F=res.stages, pill=$('combopill'); let i=0;
+  if(!F.length){ if(res.win>=run.quota && !res.classic) ignite(); done(); return; }
+  const go=()=>{
+    const f=F[i++], last=i===F.length, now = last ? res.win : tally*f.cum;
+    const chip=f.id && document.querySelector('[data-id="'+f.id+'"]');
+    if(chip){ chip.classList.remove('zap'); void chip.offsetWidth; chip.classList.add('zap'); }
+    if(speed()<8) floatAt(chip||pill, f.label, 48);
+    $('cp-combo').textContent=f.e+' '+f.label; $('cp-score').textContent='+'+fmt(now); bump();
+    note(i); if(now>=run.quota && !pill.classList.contains('fire')) ignite();
+    if(last){ done(); return; } after(Math.max(45,270-i*24), go);
+  };
+  go();
+}
+function ignite(){ const p=$('combopill'); p.classList.add('fire'); const r=p.getBoundingClientRect(); if(speed()<8) embers(r.left+r.width/2,r.top+r.height/2,r.width,26); }
+function shakeApp(){ const a=document.querySelector('.wrap'); a.classList.remove('app-shake'); void a.offsetWidth; a.classList.add('app-shake'); setTimeout(()=>a.classList.remove('app-shake'),500); }
+function floatWin(cells, hue, amt){ const m=cells[Math.floor(cells.length/2)]; floatAt(m&&cellAt(m.reel,m.row)||$('reels'), amt, hue); }
+function floatAt(target, txt, hue){
+  const r=target.getBoundingClientRect(), el=document.createElement('div'); el.className='floaty'; el.textContent=txt;
+  el.style.left=Math.max(30,Math.min(innerWidth-30,r.left+r.width/2))+'px'; el.style.top=r.top+'px'; el.style.color='hsl('+hue+',95%,74%)';
+  document.body.appendChild(el); setTimeout(()=>el.remove(),870);
+}
+function mid(m){ const r=cellAt(m.reel,m.row).getBoundingClientRect(); return [r.left+r.width/2, r.top+r.height/2]; }
+// each caller has its own win effect, stronger with level
+function shapeFX(w){
+  const id=lead(); if(!id) return; const L=Math.min(5,lvl(id)), pts=w.cells.filter(m=>cellAt(m.reel,m.row)).map(mid); if(!pts.length) return;
+  if(id==='mechanic'){ bolts.push({pts,life:14,c:hsl(200,80)}); fxGo(); return; }
+  pts.forEach(p=>{ for(let k=0;k<Math.ceil(L/2);k++){ const a=Math.random()*6.28, v=1+Math.random()*3;
+    if(id==='reactor') bit(p[0]+(Math.random()-.5)*30,p[1]+12,0,.4+Math.random(),.09,hsl(110+Math.random()*20,55),7,46);
+    else if(id==='arsonist') bit(p[0]+(Math.random()-.5)*30,p[1],(Math.random()-.5)*1.4,-1-Math.random()*2.6,-.05,hsl(10+Math.random()*35,58),6,38);
+    else if(id==='freezer') bit(p[0],p[1],Math.cos(a)*v*1.7,Math.sin(a)*v*1.7,.05,hsl(190+Math.random()*15,82),7,30);
+    else bit(p[0],p[1],Math.cos(a)*v,-2-Math.random()*4,.3,hsl(46,58),7,44); } });
+  fxGo();
 }
 
 // ---------- flow ----------
-function startRun(){
-  run=freshRun(); rebuildStrips(); clearLights();
-  openDraft(true, 0);        // pick one charm before the first pull
-}
+function startRun(){ run=freshRun(); rebuildStrips(); clearLights(); openDraft(true,{}); }
 function startRound(){
-  run.phase='play'; armed=null; run.mulliganUsed=false; run.firstDone=false; run.freeSpins=0;
-  run._shrooms=0; run._pentacle=0;   // round-scoped combo buffs reset each round
-  run.quota=quotaFor(run.round);
-  run.spinsLeft=BASE_SPINS+extraSpins();
+  run.phase='play'; armed=null; run.mulls=0; run.freeUsed=0; run.freeSpins=0; run.phoenix=false; run.streak=0; run.locks=[]; run.autoLock=true; run.don=0; run.roundWon=0;
+  if(!run.leg.third_eye){ run._shrooms=0; run._pentacle=0; }
+  run.quota=quotaFor(run.er); run.spinsLeft=roundSpins(); rebuildStrips();
   const opts=allBets(); if(opts.indexOf(run.bet)<0) run.bet=opts[Math.min(1,opts.length-1)];
   clearLights(); buildReels();
   banner('ROUND '+run.round+' — DEBT '+fmt(run.quota), '');
 }
-// One place decides what the player can press, so no button survives from an earlier state
+// last spin gone, debt not met, but you just won something: flip for it or give up
+function lastChance(){ return run.phase==='play' && run.spinsLeft<=0 && run.bank<run.quota && run.don>0 && !meltReady(); }
 function refreshControls(){
-  const play=run.phase==='play', met=play && run.bank>=run.quota, lever=$('lever'), cash=$('cash-btn');
-  lever.disabled = !play; lever.classList.toggle('busy',busy);      // stays tappable mid-spin: tapping speeds it up
-  if(!busy && run.bank<2) armed=null;              // nothing left to stake
-  lever.classList.toggle('armed',!!armed);
-  lever.innerHTML = armed ? (armed==='all'?'ALL IN':'HALF')+'<small>'+(busy ? 'riding' : fmt(hsStake(armed))+' on the line')+'</small>' : 'PULL'+(met?'<small>risk it, '+run.spinsLeft+' left</small>':' LEVER');
-  cash.hidden = !met; cash.disabled = busy;
-  $('store-btn').disabled = busy || !play;
-  cash.innerHTML = 'CASH OUT<small>pay '+fmt(run.quota)+'</small>';
-  renderHUD();
+  const play=run.phase==='play', met=play && run.bank>=run.quota, lever=$('lever'), cash=$('cash-btn'), lc=!busy&&lastChance(), melt=meltReady();
+  lever.disabled = !play; lever.classList.toggle('busy',busy);
+  if(!busy && run.bank<2) armed=null;
+  const hot=armed&&!melt; lever.classList.toggle('armed',!!hot||lc); lever.classList.toggle('melt',melt);
+  lever.innerHTML = melt ? '☢️ MELTDOWN<small>5 free spins, winners lock</small>' : lc ? 'DOUBLE OR NOTHING<small>last chance</small>'
+    : hot ? (armed==='all'?'ALL IN':'HALF')+'<small>'+(busy ? 'riding' : fmt(hsStake(armed))+' on the line')+'</small>' : 'PULL'+(met?'<small>risk it, '+run.spinsLeft+' left</small>':' LEVER');
+  cash.hidden = !met && !lc; cash.disabled = busy; cash.classList.toggle('quit',lc);
+  cash.innerHTML = lc ? 'GIVE UP<small>face the House</small>' : 'CASH OUT<small>pay '+fmt(run.quota)+'</small>';
+  $('store-btn').disabled = busy || !play || lc;
+  const don=$('don-btn'); don.hidden = busy || !play || lc || !(run.don>0); don.innerHTML='🪙 DOUBLE OR NOTHING <b>'+fmt(Math.min(run.don,run.bank))+'</b>';
+  renderHUD(); renderLocks();
 }
 // Where a run stands between spins. Also used after loading a save.
 function settle(){
-  busy=false;
-  const met = run.bank >= run.quota;
-  if(run.phase==='play'){
-    if(run.spinsLeft<=0){ met ? roundClear() : foreclose(); return; }
-    if(!met && run.bank<1 && !freeNow()){ foreclose(); return; }   // broke and cannot pay
+  busy=false; const met = run.bank >= run.quota;
+  if(run.phase==='play' && !meltReady()){
+    if(run.spinsLeft<=0){ if(met){ roundClear(); return; } if(!lastChance()){ foreclose(); return; } }
+    else if(!met && run.bank<1 && !freeNow()){ foreclose(); return; }
   }
   refreshControls(); save();
 }
 function banner(txt, cls){ const b=$('banner'); b.textContent=txt; b.className='banner'+(cls?(' '+cls):''); }
+function gain(n){ run.bank=Math.min(1e300,run.bank+n); run.totalWon=Math.min(1e300,run.totalWon+n); run.roundWon=Math.min(1e300,run.roundWon+n); if(n>run.bestWin) run.bestWin=n; }
 
 function pull(){
-  if(busy || run.phase!=='play' || run.spinsLeft<=0) return;
-  const hs = armed && run.bank>=2 ? armed : null;   // stays armed until switched off or the round ends
+  if(busy || run.phase!=='play') return;
+  if(meltReady()){ meltdown(); return; }
+  if(lastChance()){ doubleUp(); return; }
+  if(run.spinsLeft<=0) return;
+  const hs = armed && run.bank>=2 ? armed : null;
   const free = !hs && freeNow();
-  const bet = hs ? hsStake(hs) : free ? run.bet : Math.min(run.bet, Math.floor(run.bank));  // bet what you can afford
+  const bet = hs ? hsStake(hs) : free ? run.bet : Math.min(run.bet, Math.floor(run.bank));
   if(bet < 1) return;
-  busy=true;
+  busy=true; run.don=0;
   if(!free) run.bank -= bet;
-  else if(hasFreeFirst() && !run.firstDone){ /* House Comp covers this one */ }
+  else if(stk('comp')>run.freeUsed) run.freeUsed++;
   else run.freeSpins--;
-  if(!hs) run.firstDone=true;
-  run.spinsLeft--;
+  run.spinsLeft--; if(!hs) run.spinNo++;
   refreshControls(); banner(hs?(hs==='all'?'ALL IN: ':'HALF: ')+fmt(bet)+' ON THE LINE':free?'FREE SPIN':'', hs?'miss':'');
-  $('machine').classList.toggle('stakes', !!hs);
-  sfx('pull');
+  $('machine').classList.toggle('stakes', !!hs); sfx('pull');
 
-  const first=doSpin(bet,!!hs); let res=first, respin=false;
-  if(first.win<=0 && hasReroll() && !run.mulliganUsed){ run.mulliganUsed=true; respin=true; res=doSpin(bet,!!hs); }
+  const iced=run.locks.slice(), go=()=>{ const x=hs?doStakes(bet):doSpin(bet); x.iced=iced; return x; };
+  const first=go(); let res=first, respins=0;
+  while(res.win<=0 && run.mulls<stk('mulligan')){ run.mulls++; respins++; res=go(); }
   // The result is fixed now, so save it settled. Reloading mid-spin cannot undo a bad pull or lose a win.
-  const before=run.bank;
-  run.bank=Math.min(1e300, run.bank+res.win); run.totalWon=Math.min(1e300, run.totalWon+res.win);
-  if(res.win>run.bestWin) run.bestWin=res.win;
+  const before=run.bank; let refund=0, skull=0, phoenix=false;
+  gain(res.win); if(res.win>0 && !res.jackpot) run.don=res.win;
+  if(hs && res.win<=0 && pair('arsonist','banker')){ refund=Math.floor(bet*.2); run.bank+=refund; }
+  if(res.skulls>=3){ skull=Math.floor(run.bank/2); run.bank-=skull; }
+  afterMath(res,!!hs); if(!hs){ run.grid=res.grid; autoFreeze(res.grid); }
+  if(run.bank<1 && lvl('arsonist')>=5 && !run.phoenix){ run.phoenix=true; phoenix=true; run.bank=Math.ceil(run.quota/2); }
   recordPlay(res, bet, free); save();
   const banked=run.bank; run.bank=before;         // the screen catches up once the reveal finishes
 
   const finish=()=>{
-    run.bank=banked; renderHUD(); $('machine').classList.remove('stakes');
-    if(hs && res.win<=0){ banner((hs==='all'?'OBLITERATED':'BURNED')+' -'+fmt(bet)+' caps','miss'); shakeApp(); sfx('miss');
+    run.bank=banked; $('machine').classList.remove('stakes');
+    res.shattered.forEach(id=>toast('💔 Glass '+CHARMS[id].name+' shattered'));
+    if(phoenix) toast('🔥 Phoenix! You rise with '+fmt(run.bank)+' caps');
+    if(skull){ toast('💀💀💀 The skulls eat '+fmt(skull)+' caps'); shakeApp(); sfx('miss'); }
+    renderHUD();
+    if(hs && res.win<=0){ banner((hs==='all'?'OBLITERATED':'BURNED')+' -'+fmt(bet-refund)+' caps','miss'); shakeApp(); sfx('miss');
       after(hs==='all'?900:300, settle); return; }
     if(res.win<=0){ banner(free?'FREE SPIN — no win':'NO WIN','miss'); settle(); return; }
-    if(res.jackpot){               // ONLY a real jackpot (full grid) gets the takeover
-      banner('JACKPOT!!! +'+fmt(res.win)+' caps','big'); confetti(2);
-      showJackpot(res.win, settle); return;
-    }
-    banner((hs?'×'+(res.win/bet).toFixed(1)+' ':'WIN ')+'+'+fmt(res.win)+' caps','win');
+    if(res.jackpot){ banner('JACKPOT!!! +'+fmt(res.win)+' caps','big'); confetti(2); showJackpot(res.win, settle); return; }
+    banner((hs?'×'+(res.win/bet).toFixed(1)+' ':'')+'+'+fmt(res.win)+' caps','win');
     if(hs){ confetti(1.2); cannon(-1,40); cannon(1,40); shakeApp(); } else if(res.win>=run.quota*0.5 && speed()<8) confetti(0.6);
     settle();
   };
   const reveal=()=>presentWins(res, finish);
-  if(respin) animateSpin(first, ()=>{ toast('♻️ Mulligan re-spins a dead pull'); after(500,()=>animateSpin(res, reveal)); });
+  if(respins) animateSpin(first, ()=>{ toast('♻️ Mulligan re-spins a dead pull'); after(400,()=>animateSpin(res, reveal)); });
   else animateSpin(res, reveal);
+}
+
+function doubleUp(){
+  if(busy || run.phase!=='play' || !(run.don>0)) return;
+  const a=Math.min(run.don,run.bank); if(a<1) return;
+  busy=true; const before=run.bank, won=RNG.bounded(2)===0;
+  if(won){ gain(a); run.don=a*2; } else { run.bank-=a; run.roundWon=Math.max(0,run.roundWon-a); run.don=0; }
+  save(); const banked=run.bank; run.bank=before; refreshControls();
+  banner('🪙 '+fmt(a)+' in the air...',''); const c=$('coin'); c.className='coin flip'; sfx('pull',.6);
+  after(750,()=>{ c.className='coin'; run.bank=banked;
+    if(won){ banner('DOUBLED! +'+fmt(a)+' caps','win'); confetti(1); sfx('hit'); } else { banner('NOTHING. -'+fmt(a)+' caps','miss'); shakeApp(); sfx('miss'); }
+    renderHUD(); after(won?150:450,settle); });
+}
+
+function meltdown(){
+  busy=true; run.melt=0; run.don=0; const bet=run.bet, S=[]; let total=0, jack=false;
+  const before=run.bank; for(let i=0;i<MELT_SPINS;i++){ const s=meltSpin(bet); S.push(s); total=Math.min(1e300,total+s.win); jack=jack||s.jackpot; }
+  gain(total); run.grid=S[MELT_SPINS-1].grid; run.locks=[]; save();
+  const banked=run.bank; run.bank=before; refreshControls();
+  const m=$('machine'); m.classList.add('meltdown'); shownClassic=false; sfx('jackpot'); shakeApp();
+  let i=0, sum=0;
+  const next=()=>{
+    if(i>=S.length){ m.classList.remove('meltdown'); clearLights(); run.bank=banked; renderHUD(); banner('MELTDOWN +'+fmt(total)+' caps','big'); cannon(-1,50); cannon(1,50);
+      if(jack) showJackpot(total,settle); else after(300,settle); return; }
+    const s=S[i++]; clearLights(); banner('MELTDOWN '+i+' / '+MELT_SPINS+(sum?'   +'+fmt(sum):''),'big');
+    let f=0; const frame=()=>{
+      const F=s.frames[f], held={}; F.held.forEach(k=>{ held[k]=1; const p=k.split(','), e=cellAt(+p[0],+p[1]); if(!e.classList.contains('held')){ e.classList.add('held'); } });
+      let t=speed()>=8?1:5; const tick=()=>{
+        if(--t<=0){ for(let c=0;c<run.cols;c++) for(let r=0;r<run.rows;r++) setCell(c,r,F.grid[c][r]);
+          sfx('hit',.3+f*.12); if(++f<s.frames.length) after(230,frame); else after(160,()=>presentWins(s,()=>{ sum+=s.win; after(120,next); })); return; }
+        for(let c=0;c<run.cols;c++) for(let r=0;r<run.rows;r++) if(!held[c+','+r] && F.grid[c][r]!=='BROKEN') cellAt(c,r).textContent=SY[randSym()].e;
+        sfx('tick',.25); after(50,tick); };
+      tick(); };
+    frame();
+  };
+  next();
 }
 
 function roundClear(){
   if(busy || run.phase!=='play' || run.bank<run.quota) return;
-  run.bank -= run.quota;                         // pay the debt out of your balance
-  const ir=interestRate();
-  const interest = ir>0 ? Math.ceil(run.bank*ir) : 0;   // compound interest on the surplus you carried
-  run.bank += interest;
-  sfx('next'); confetti(1);
-  openDraft(false, interest);
+  const over=overkill();
+  run.bank -= run.quota; let tax=0;
+  if(run.px.tax){ tax=Math.floor(run.bank*run.px.tax); run.bank-=tax; }
+  const interest = Math.ceil(run.bank*interestRate()); run.bank=Math.min(1e300,run.bank+interest);
+  sfx('next'); confetti(over.length?2:1);
+  openDraft(false, {interest,tax,over});
 }
-
 function foreclose(){
-  if(insuranceLeft()>0){
-    run.insUsed=(run.insUsed||0)+1; run.spinsLeft+=5; run.freeSpins=5;
-    toast('🛡️ Jackpot Insurance: 5 free spins');
-    banner('INSURED! 5 FREE SPINS','win');
-    refreshControls(); save(); return;
-  }
-  run.phase='dead'; save(); sfx('miss'); showDead();
+  if(insuranceLeft()>0){ run.insUsed++; run.spinsLeft+=5; run.freeSpins=5; toast('🛡️ Jackpot Insurance: 5 free spins'); banner('INSURED! 5 FREE SPINS','win'); refreshControls(); save(); return; }
+  if(run.leg.bailout && run.round-run.bailAt>=5){ run.bailAt=run.round; run.spinsLeft=10; run.freeSpins=10; toast('🏦 Too Big To Fail: 10 free spins'); banner('BAILED OUT! 10 FREE SPINS','win'); refreshControls(); save(); return; }
+  run.phase='dead'; run.don=0; save(); sfx('miss'); showDead();
 }
 function showDead(){
   refreshControls();
   $('dead-lead').textContent = 'You couldn\'t pay the debt. Mr. House doesn\'t do payment plans. The Securitrons escort you out of the Lucky 38 — permanently.';
-  $('dead-stats').innerHTML =
-    'Reached <b>Round '+run.round+'</b><br>'+
-    'Total won this run: <b>'+fmt(run.totalWon)+'</b> caps<br>'+
-    'Biggest single win: <b>'+fmt(run.bestWin)+'</b> caps<br>'+
-    'Charms collected: <b>'+Object.values(run.charms).reduce((a,b)=>a+b,0)+'</b>';
+  $('dead-stats').innerHTML = 'Reached <b>Round '+run.round+'</b>'+(run.burns?' after <b>'+run.burns+'</b> burn'+(run.burns>1?'s':''):'')+'<br>Total won this run: <b>'+fmt(run.totalWon)+'</b> caps<br>'+
+    'Biggest single win: <b>'+fmt(run.bestWin)+'</b> caps<br>Charms: <b>'+Object.values(run.charms).reduce((a,b)=>a+b,0)+'</b> &middot; Legendaries: <b>'+Object.keys(run.leg).length+'</b><br>'+
+    'Callers: '+(CALLER_IDS.filter(lvl).map(id=>CALLERS[id].e+lvl(id)).join(' ')||'none');
   openOnly('scrim-dead');
 }
 
-// ---------- shop / draft ----------
-// The offers live in the save, so a reload shows the same three cards
-function openDraft(starter, interest){
-  run.phase='shop';
-  run.shop={starter, interest, pool:rollDraft(offerCount()), selected:null, call:starter?null:rollCall(), callSel:null, rerolls:0, bonus:0};
-  newStore();
-  save(); showShop();
+// ---------- round end ----------
+function openDraft(starter, x){
+  run.phase='shop'; const poison = !starter && run.round+1>=POISON_FROM;
+  run.shop={starter, interest:x.interest||0, tax:x.tax||0, over:x.over||[], pool:rollDraft(offerCount()), selected:null, call:starter?null:rollCall(), callSel:null, poison:poison?rollPoison():null, poisonSel:null, rerolls:0, bonus:0};
+  newStore(); save(); showShop();
 }
-function showShop(){
-  refreshControls();
-  const s=run.shop;
-  $('shop-title').textContent = s.starter ? 'STARTING STAKE' : 'DEBT PAID';
-  renderShop(); openOnly('scrim-shop');
-}
+function showShop(){ refreshControls(); $('shop-title').textContent = run.shop.starter ? 'STARTING STAKE' : run.shop.burned ? 'FROM THE ASHES' : 'DEBT PAID'; renderShop(); openOnly('scrim-shop'); }
+function shopNeed(){ const s=run.shop; return !s.selected?'PICK A CHARM':(s.call&&s.callSel===null)?'PICK A CALL':(s.poison&&!s.poisonSel)?'PICK YOUR POISON':''; }
 function renderShop(){
-  const s=run.shop;
+  const s=run.shop, cap=carryCap();
   $('shop-lead').innerHTML = s.starter
     ? 'Before you sit down, Mr. House lets you pick one charm on the house. Tap to select. It locks in when you hit the button below.'
-    : 'You have <b>'+fmt(run.bank)+' caps</b>'+(s.interest>0?' (incl. <b>+'+fmt(s.interest)+'</b> interest)':'')+
-      '. Next debt is <b>'+fmt(quotaFor(run.round+1))+'</b>. Pick one charm and one call, both free.';
-  renderDraft(); renderCall(); renderShopRow();
-  const b=$('next-round-btn'), need = !s.selected ? 'PICK A CHARM' : (s.call && !s.callSel) ? 'PICK A CALL' : '';
-  b.disabled=!!need; b.textContent = need || (s.starter ? 'SIT DOWN & PLAY ▶' : 'NEXT ROUND ▶');
+    : 'You have <b>'+fmt(run.bank)+' caps</b>'+(s.interest>0?' (incl. <b>+'+fmt(s.interest)+'</b> interest)':'')+(s.tax>0?' (the Taxman took <b>'+fmt(s.tax)+'</b>)':'')+
+      '. Next debt is <b>'+fmt(quotaFor(run.er+1))+'</b>.'+(run.bank>cap?' <b style="color:var(--red)">You can only leave with '+fmt(cap)+'. Spend '+fmt(run.bank-cap)+' in the store or lose it.</b>':'');
+  $('overbox').innerHTML = s.over.map(o=>'<div class="overline"><b>OVERKILL '+o[0]+'</b> '+o[1]+'</div>').join('');
+  renderDraft(); renderCall(); renderPoison(); renderBurn(); renderShopRow();
+  const b=$('next-round-btn'), need=shopNeed(); b.disabled=false; b.classList.toggle('need',!!need); b.textContent = need ? need+' ↕' : (s.starter ? 'SIT DOWN & PLAY ▶' : 'NEXT ROUND ▶');
 }
+function pickCard(cls,sel,html,fn,hue){ const b=document.createElement('button'); b.className='callcard '+cls+(sel?' selected':''); b.innerHTML=html; if(hue!=null) b.style.setProperty('--h',hue); b.onclick=()=>{ fn(); save(); renderShop(); sfx('tick'); }; return b; }
+function giftText(g){ const t=GIFTS[g].t; return typeof t==='function'?t():t; }
 function renderCall(){
-  const s=run.shop, box=$('callbox'), el=$('calls'); box.hidden=!s.call; el.innerHTML=''; if(!s.call) return; fitCards(el, s.call.length===4 ? 2 : s.call.length);
-  s.call.forEach(id=>{
-    const c=CALLS[id], b=document.createElement('button'); b.className='callcard'+(s.callSel===id?' selected':'');
-    b.innerHTML='<span class="ce">'+c.e+'</span><span><b>'+c.name+'</b><br>'+(typeof c.desc==='function'?c.desc():c.desc)+'</span>';
-    b.onclick=()=>{ s.callSel=id; save(); renderShop(); sfx('tick'); };
-    el.appendChild(b);
-  });
+  const s=run.shop, box=$('callbox'), el=$('calls'); box.hidden=!s.call; el.innerHTML=''; if(!s.call) return;
+  fitCards(el, s.call.length===4 ? 2 : Math.min(3,s.call.length));
+  s.call.forEach((o,i)=>{ let html, hue=null;
+    if(o.c){ const c=CALLERS[o.c], L=lvl(o.c), n=L+1; hue=c.hue;
+      const pairs=CALLER_IDS.filter(k=>k!==o.c && lvl(k)>=3 && n===3).map(k=>PAIRS[[k,o.c].sort().join('+')]);
+      html='<span class="ce">'+c.e+'</span><span><b>'+c.name+'</b> <em>'+(L?'LV '+L+' → '+n:'NEW')+'</em><br>'+c.gain(n)+
+        (n===5?'<br><u>'+c.ult+'</u>':'')+pairs.map(p=>'<br><u>'+p.e+' '+p.name.toUpperCase()+': '+p.desc+'</u>').join('')+
+        '<br><i>'+c.price+'</i><br><span class="gift">🎁 '+giftText(o.g)+'</span></span>'; }
+    else html='<span class="ce">🎁</span><span><b>House Gift</b><br>'+giftText(o.g)+'</span>';
+    el.appendChild(pickCard('caller',s.callSel===i,html,()=>{ s.callSel=i; },hue)); });
 }
-function charmCard(id, priceLabel){
-  const c=CHARMS[id];
-  const card=document.createElement('div');
-  card.className='ccard'+(c.rar==='rare'?' rare':'');
-  const owned=run.charms[id]||0;
-  card.innerHTML='<div class="ce">'+c.e+'</div>'+
-    '<div class="crar">'+c.rar.toUpperCase()+'</div>'+
-    '<div class="cn">'+c.name+'</div>'+
-    '<div class="cd">'+c.desc+'</div>'+
-    (owned?'<div class="cown">owned x'+owned+'</div>':'')+
-    '<div class="cown" style="color:var(--gold)">'+priceLabel+'</div>';
+function renderPoison(){
+  const s=run.shop, box=$('poisonbox'), el=$('poisons'); box.hidden=!s.poison; el.innerHTML=''; if(!s.poison) return; fitCards(el,3);
+  s.poison.forEach(k=>{ const p=POISONS[k];
+    el.appendChild(pickCard('poison',s.poisonSel===k,'<span class="ce">'+p.e+'</span><span><b>'+p.name+'</b><br><i>'+p.bad+'</i><br><span class="gift">'+p.good+'</span></span>',()=>{ s.poisonSel=k; })); });
+}
+let burnArm=0;
+function renderBurn(){
+  const box=$('burnbox'), s=run.shop; box.innerHTML=''; if(s.starter || s.burned) return;
+  if(!canBurn()){ if(run.er>=burnAt()-3) box.innerHTML='<div class="burnhint">🔥 Burn It Down opens after round '+(run.round+burnAt()-run.er)+'</div>'; return; }
+  const id=topCaller(), c=CALLERS[id], b=document.createElement('button'); b.className='burnbtn';
+  b.innerHTML='🔥 BURN IT DOWN<small>'+(burnArm&&Date.now()-burnArm<4000 ? 'TAP AGAIN. There is no undo.' :
+    'Lose every charm, legendary, boost, curse and cap. Keep the bigger machine and '+c.e+' '+c.name+' at level '+(run.callers[id]+(run.perma[id]||0))+' for good. Everything pays ×3. The debt drops, then climbs faster.')+'</small>';
+  b.onclick=()=>{ if(!(burnArm&&Date.now()-burnArm<4000)){ burnArm=Date.now(); renderBurn(); setTimeout(()=>{ if(burnArm&&run.phase==='shop'&&run.shop&&!run.shop.burned){ burnArm=0; renderBurn(); } },4100); return; }
+    burnArm=0; burnDown(id); openDraft(false,{}); run.shop.poison=null; run.shop.burned=true; save(); showShop(); shakeApp(); sfx('jackpot'); embers(innerWidth/2,innerHeight,innerWidth,110); toast('Everything burns. '+c.e+' '+c.name+' stays'); };
+  box.appendChild(b);
+}
+function charmCard(o, priceLabel){
+  const id=offId(o), f=offFin(o), c=CHARMS[id], card=document.createElement('div'), n=cnt(id), h=fuseHint(id);
+  card.className='ccard'+(c.rar==='rare'?' rare':'')+(f?' f-'+f:'');
+  card.innerHTML='<div class="ce">'+c.e+'</div><div class="crar">'+(f?FINISH[f].name.toUpperCase()+' ':'')+c.rar.toUpperCase()+'</div><div class="cn">'+(f?FINISH[f].name+' ':'')+c.name+'</div>'+
+    '<div class="cd">'+c.desc+(f?' <b>'+FINISH[f].name+': '+FINISH[f].desc+'.</b>':'')+'</div>'+
+    (h?'<div class="cfuse">'+h+'</div>':'')+(n?'<div class="cown">owned x'+n+'</div>':'')+'<div class="cown tag">'+priceLabel+'</div>';
   return card;
 }
-// Columns follow the number of cards, and a short last row stretches, so there is never an empty slot
 function fitCards(el,n){ el.style.setProperty('--c', n<=4 ? n : n<=6 ? 3 : n<=8 ? 4 : n<=10 ? 5 : 6); }
 function renderDraft(){
   const el=$('draft'), s=run.shop; el.innerHTML=''; fitCards(el,s.pool.length);
-  s.pool.forEach(id=>{
-    const card=charmCard(id, s.selected===id ? '✓ SELECTED' : 'FREE DRAFT');
-    if(s.selected===id) card.classList.add('selected');
-    card.onclick=()=>{ s.selected=id; save(); renderShop(); sfx('tick'); };   // select or switch; nothing is applied yet
-    el.appendChild(card);
-  });
+  s.pool.forEach(o=>{ const card=charmCard(o, s.selected===o ? '✓ SELECTED' : 'FREE DRAFT'); if(s.selected===o) card.classList.add('selected');
+    card.onclick=()=>{ s.selected=o; save(); renderShop(); sfx('tick'); }; el.appendChild(card); });
 }
 function shopBtn(row,label,price,off,fn){
-  const b=document.createElement('button'); b.className='shopbtn';
-  b.innerHTML=label+(price===null?'':' <span class="pr">'+fmt(price)+'</span>');
+  const b=document.createElement('button'); b.className='shopbtn'; b.innerHTML=label+(price===null?'':' <span class="pr">'+fmt(price)+'</span>');
   b.disabled = off || (price!==null && !canBuy(price));
-  b.onclick=()=>{ if(off || (price!==null && !canBuy(price))) return; if(price!==null) run.bank-=price; fn(); };
-  row.appendChild(b); return b;
+  b.onclick=()=>{ if(b.disabled) return; if(price!==null) run.bank-=price; fn(); }; row.appendChild(b); return b;
 }
 function renderShopRow(){
   const s=run.shop, row=$('shoprow'); row.innerHTML=''; if(s.starter) return;
-  const p=Math.ceil(Math.max(6, quotaFor(run.round+1)*0.08)*Math.pow(1.5,s.rerolls));
-  const re=fn=>()=>{ s.rerolls++; fn(); sfx('tick'); save(); renderHUD(); renderShop(); };
+  const p=storePrice('reroll'), re=fn=>()=>{ s.rerolls++; fn(); sfx('tick'); save(); renderHUD(); renderShop(); };
   shopBtn(row,'🎲 New charms',p,false,re(()=>{ s.pool=rollDraft(offerCount()); s.selected=null; }));
-  shopBtn(row,'📞 New call',p,false,re(()=>{ s.call=rollCall(); s.callSel=null; }));
+  shopBtn(row,'📞 New calls',p,false,re(()=>{ s.call=rollCall(); s.callSel=null; }));
   shopBtn(row,'🛒 Store',null,false,openStore);
 }
+function announce(l){ l.forEach(id=>{ const g=LEGENDS[id]; toast('✨ FUSION! '+g.e+' '+g.name+': '+g.desc); confetti(2); sfx('jackpot'); }); }
 
 // ---------- store panel ----------
 function openStore(){
-  if(busy || (run.phase!=='play' && run.phase!=='shop')) return;
-  if(!run.store) newStore();
-  renderStore(); openOnly('scrim-store'); sfx('tick');
+  if(busy || lastChance() || (run.phase!=='play' && run.phase!=='shop')) return;
+  if(!run.store) newStore(); renderStore(); openOnly('scrim-store'); sfx('tick');
 }
 function closeStore(){ if(run.phase==='shop') showShop(); else { closeAll(); refreshControls(); } }
 function bought(msg){ toast(msg); sfx('hit'); save(); refreshControls(); renderStore(); }
@@ -1221,23 +1510,24 @@ function renderStore(){
   const s=run.store, d=storeDebt(), left=run.bank-d, inPlay=run.phase==='play';
   $('store-lead').innerHTML='You have <b>'+fmt(run.bank)+' caps</b>. '+(inPlay?'Debt':'Next debt')+' is <b>'+fmt(d)+'</b>: '+
     (left>=0 ? '<b style="color:var(--green)">'+fmt(left)+' to spare</b>' : '<b style="color:var(--red)">'+fmt(-left)+' short</b>')+'.';
-  const g=$('store-charms'); g.innerHTML=''; s.stock=s.stock.filter(Boolean); fitCards(g,s.stock.length||1);
-  if(!s.stock.length) g.innerHTML='<div class="ccard sold">SOLD OUT. Restock below.</div>';
-  s.stock.forEach((id,i)=>{
-    const p=storePrice('charm',id), card=charmCard(id,'💰 '+fmt(p)); if(!canBuy(p)) card.classList.add('poor');
-    card.onclick=()=>{ if(!canBuy(p)) return; run.bank-=p; s.buys++; s.stock.splice(i,1); takeCharm(id);
-      // spin charms bought mid-round count straight away
-      if(inPlay && CHARMS[id].spins) run.spinsLeft+=CHARMS[id].spins(1);
-      bought('Bought '+CHARMS[id].e+' '+CHARMS[id].name); };
-    g.appendChild(card);
-  });
+  const gb=$('growbox'), g=nextGrow(), open=growOpen(); gb.innerHTML='';
+  if(g){ const p=storePrice('grow'), b=document.createElement('button'); b.className='growbtn'; b.disabled=!open||!canBuy(p);
+    b.innerHTML='🎰 GROW THE MACHINE: '+g.name.toUpperCase()+' <small>'+run.cols+'×'+run.rows+' → '+g.c+'×'+g.r+(g.r>run.rows||g.c>run.cols?', '+(patternsFor(g.c,g.r).length-patternsFor(run.cols,run.rows).length)+' more ways to win':'')+'</small> <span class="pr">'+(open?fmt(p):'opens round '+g.at)+'</span>';
+    b.onclick=()=>{ if(b.disabled) return; run.bank-=p; growNow(); run.grid=null; buildReels(); confetti(1.5); bought('The machine is now '+run.cols+'×'+run.rows); }; gb.appendChild(b); }
+  const el=$('store-charms'); el.innerHTML=''; fitCards(el,s.stock.length||1);
+  if(!s.stock.length) el.innerHTML='<div class="ccard sold">SOLD OUT. Restock below.</div>';
+  s.stock.forEach((o,i)=>{
+    const p=storePrice('charm',o), card=charmCard(o,'💰 '+fmt(p)), id=offId(o); if(!canBuy(p)) card.classList.add('poor');
+    card.onclick=()=>{ if(!canBuy(p)) return; run.bank-=p; s.buys++; s.stock.splice(i,1); const was=roundSpins(), fused=takeCharm(o);
+      if(inPlay) run.spinsLeft+=Math.max(0,roundSpins()-was);           // spin charms bought mid-round count straight away
+      bought('Bought '+CHARMS[id].e+' '+CHARMS[id].name); announce(fused); };
+    el.appendChild(card); });
   const o=$('store-odds'); o.innerHTML='';
   ORDER.forEach(sym=>{
-    const p=storePrice('boost',sym), b=document.createElement('button'); b.className='oddsbtn'; b.disabled=!canBuy(p);
+    const p=storePrice('boost',sym), b=document.createElement('button'); b.className='oddsbtn'; b.disabled=!canBuy(p); b.title=SY[sym].does;
     b.innerHTML='<span class="ce">'+SY[sym].e+'</span><span>'+pctTxt(symChance(sym))+'<br><i>→ '+pctTxt(symChance(sym,1))+'</i></span><span class="pr">'+fmt(p)+'</span>';
     b.onclick=()=>{ if(!canBuy(p)) return; run.bank-=p; s.boosts++; addBoost(sym,1); bought(SY[sym].e+' now lands '+pctTxt(symChance(sym))+' of the time'); };
-    o.appendChild(b);
-  });
+    o.appendChild(b); });
   $('store-close').textContent = inPlay ? 'BACK TO THE MACHINE' : 'BACK TO YOUR PICKS';
   const row=$('store-row'); row.innerHTML='';
   shopBtn(row,'🔄 Restock charms',storePrice('restock'),false,()=>{ s.restocks++; s.stock=rollDraft(stockCount()); bought('Fresh stock'); });
@@ -1245,14 +1535,17 @@ function renderStore(){
 }
 
 function nextRound(){
-  const s=run.shop; if(run.phase!=='shop' || !s || !s.selected || (s.call && !s.callSel)) return;
-  takeCharm(s.selected); toast('Locked in '+CHARMS[s.selected].name); sfx('hit');
-  if(s.callSel){ const c=CALLS[s.callSel], got=c.go(); toast('📞 '+c.name+(got?': '+got:' locked in')); }
-  if(!s.starter) run.round++;   // starter draft doesn't advance past round 1
-  run.shop=null;
-  startRound(); run.spinsLeft+=s.bonus;
-  if(run.bank<1 && !freeNow()){ run.bank=5*betOptions(run.round)[0]; toast('Broke. Mr. House fronts you '+run.bank+' caps'); }
-  closeAll(); settle();
+  const s=run.shop; if(run.phase!=='shop' || !s) return;
+  const need=shopNeed(); if(need){ $(need.includes('CHARM')?'draft':need.includes('CALL')?'callbox':'poisonbox').scrollIntoView({behavior:'smooth',block:'start'}); return; }   // take you to what is missing
+  const fused=takeCharm(s.selected); let msg='Locked in '+CHARMS[offId(s.selected)].name;
+  if(s.call){ const o=s.call[s.callSel], had=activePairs(), got=takeCall(o); msg='📞 '+(o.c?CALLERS[o.c].name+' is now level '+lvl(o.c):'Gift')+(got?'. '+got:'');
+    activePairs().filter(k=>had.indexOf(k)<0).forEach(k=>{ toast(PAIRS[k].e+' '+PAIRS[k].name.toUpperCase()+' unlocked: '+PAIRS[k].desc); confetti(2); }); }
+  if(s.poison){ POISONS[s.poisonSel].go(run.px); (run.px.list=run.px.list||[]).push(s.poisonSel); }
+  run.bank=Math.min(run.bank,carryCap());
+  if(!s.starter){ run.round++; run.er++; }
+  run.shop=null; startRound(); run.spinsLeft+=s.bonus;
+  if(run.bank<1 && !freeNow()){ run.bank=5*betOptions(run.er)[0]; msg='Broke. Mr. House fronts you '+run.bank+' caps'; }
+  toast(msg); sfx('hit'); closeAll(); announce(checkFusions().concat(fused)); settle();
 }
 
 // ---------- JACKPOT takeover (only when the full-grid JACKPOT pattern hits) ----------
@@ -1304,8 +1597,8 @@ function stopCelebration(){
 function recordPlay(res, bet, free){
   run.lastPlays.unshift({
     t:new Date().toLocaleTimeString([], {hour:'2-digit',minute:'2-digit',second:'2-digit'}),
-    reels:[0,1,2].map(k=>res.grid.map(c=>SY[c[k]].e).join('')).join('<br>'),
-    bet:free?'FREE':bet, win:res.win, run:res.comboCount,
+    reels:res.grid[0].map((_,k)=>res.grid.map(c=>SY[c[k]].e).join('')).join('<br>'),
+    bet:free?'FREE':fmt(bet), win:res.win, run:res.comboCount,
     bankAfter:run.bank
   });
   if(run.lastPlays.length>5) run.lastPlays.pop();
@@ -1318,7 +1611,7 @@ function showRecall(){
       '<div style="border-bottom:1px solid rgba(255,215,0,.18);padding:7px 0">'+
       '<b>#'+(run.lastPlays.length-i)+'</b> &middot; '+p.t+'<br>'+
       '<span style="font-size:1.2rem">'+p.reels+'</span><br>'+
-      'bet '+p.bet+' &middot; '+(p.win>0?('WIN +'+fmt(p.win)+' caps ('+p.run+' pattern'+(p.run===1?'':'s')+')'):'no win')+
+      'bet '+p.bet+' &middot; '+(p.win>0?('WIN +'+fmt(p.win)+' caps ('+p.run+' shape'+(p.run===1?'':'s')+')'):'no win')+
       ' &middot; caps after: '+fmt(p.bankAfter)+'</div>'
     )).join('');
   }
@@ -1328,35 +1621,36 @@ function showRecall(){
 // ---------- paytable + info ----------
 const fmtVal=v=> v>=1000 ? fmt(v) : String(Math.round(v*10)/10);
 function buildPaytable(){
-  const t=$('paytable-tbl');
-  let html='<tr><th>Sym</th><th>Chance</th><th>Value</th></tr>';
-  ['ATOM','ROBOT','DIAMOND','CAPS','ACE','BELL','CHERRY'].forEach(sym=>{
-    html+='<tr><td class="sym">'+SY[sym].e+'</td><td>'+pctTxt(symChance(sym))+'</td>'+
-      '<td>'+fmtVal(effSymVal(sym))+'</td></tr>';
-  });
-  html+='<tr><th colspan="3" style="padding-top:8px">Patterns Board: base multiplier</th></tr>';
-  const seen={};
-  PATTERNS.forEach(p=>{ if(seen[p.name]) return; seen[p.name]=1;
-    let g=''; for(let r=0;r<3;r++) for(let c=0;c<5;c++) g+='<i'+(p.mask>>cellIdx(c,r)&1?' class="on"':'')+'></i>';
-    html+='<tr><td colspan="2"><span class="shape">'+g+'</span></td><td>×'+p.mult+'</td></tr>'; });
-  t.innerHTML=html;
+  let html='<tr><th>Sym</th><th>Chance</th><th>Value</th><th>What it does</th></tr>';
+  ORDER.forEach(s=>{ html+='<tr><td class="sym">'+SY[s].e+'</td><td>'+pctTxt(symChance(s))+'</td><td>'+fmtVal(symVal(s,0))+'</td><td class="nm">'+SY[s].does+(s==='CAPS'?'. Right now it takes '+spillAt():'')+'</td></tr>'; });
+  html+='<tr><th colspan="4">Shapes on your '+run.cols+'×'+run.rows+' machine</th></tr>';
+  const seen={}, C=run.cols, RR=run.rows;
+  patternsFor(C,RR).forEach(p=>{ if(seen[p.name]) return; seen[p.name]=1;
+    let g=''; for(let y=0;y<RR;y++) for(let c=0;c<C;c++) g+='<i'+(p.mask>>(c*RR+y)&1?' class="on"':'')+'></i>';
+    html+='<tr><td colspan="3"><span class="shape" style="grid-template-columns:repeat('+C+',9px)">'+g+'</span></td><td>×'+p.mult+'</td></tr>'; });
+  html+='<tr><th colspan="4">Fusions: own the ingredients and it appears</th></tr>';
+  for(const k in LEGENDS){ const l=LEGENDS[k]; html+='<tr'+(run.leg[k]?' class="own"':'')+'><td class="sym">'+l.e+'</td><td colspan="2">'+Object.keys(l.need).map(x=>CHARMS[x].e+' '+Math.min(cnt(x),l.need[x])+'/'+l.need[x]).join('<br>')+'</td><td class="nm"><b>'+l.name+'</b> '+l.desc+'</td></tr>'; }
+  html+='<tr><th colspan="4">Caller pairs: both at level 3</th></tr>';
+  for(const k in PAIRS){ const x=k.split('+'), p=PAIRS[k]; html+='<tr'+(pair(x[0],x[1])?' class="own"':'')+'><td class="sym">'+CALLERS[x[0]].e+CALLERS[x[1]].e+'</td><td colspan="3" class="nm"><b>'+p.name+'</b> '+p.desc+'</td></tr>'; }
+  $('paytable-tbl').innerHTML=html;
 }
 function buildInfo(){
+  const P=(t,x)=>'<p><b>'+t+'</b> '+x+'</p><br>';
   $('info-body').innerHTML =
-    '<p><b>How it works.</b> A 5×3 grid. Match one symbol across a shape: a line of 3, 4 or 5, a column, a diagonal, or one of the big shapes in the paytable. '+
-    'No wilds. Each shape has a base multiplier from ×1 up to ×10. A smaller shape doesn\'t score if a bigger one contains it, <i>except under the Jackpot</i>, which pays last, on top of the biggest shapes beneath it. Every winning shape lights up and tallies, smallest first.</p><br>'+
-    '<p><b>Scoring (the combo engine).</b> Each scored pattern pays<br>'+
-    '<b>Symbol Value × Pattern base × Symbol Multiplier × Pattern Multiplier × your bet</b>.<br>'+
-    'Symbol &amp; Pattern Multipliers are global and start at ×1. Charms raise them — Symbol Mult in big chunks, Pattern Mult rarely — and because they <i>multiply</i>, stacking them makes payouts explode. <b>Luck</b> forces matching symbols onto the grid; enough Luck forces the Jackpot.</p><br>'+
-    '<p><b>The debt (one currency).</b> Caps are everything. Win them on the machine, then <b>cash out</b> to pay the round\'s <b>debt</b> out of your balance — the surplus carries to the next round and is also your store money. '+
-    '<b>High Stakes</b> puts half or all of your caps on every pull until you switch it off. No limit. It spins on Mr. House\'s own reels, so your Luck and loaded reels do not count: about 40% of pulls hit and the rest lose the lot. A line at least doubles your stake, bigger shapes pay far more, and your multipliers add a little on top. '+
-    'Mash space or the lever to speed up a spin; results are decided before the reels move, so it never changes the odds. The <b>store</b> is open between any two spins: buy charms, extra spins, or a better chance of any symbol. Clear a round and you also pick a free charm and a <b>phone call</b> perk that lasts the whole run. '+
-    'Miss the debt and you\'re foreclosed. Push past a safe cash-out for a bigger buffer (the risk), or bank it and move on. Charm offers get rarer and more powerful as the debt climbs. '+
-    'Base return-to-player is <b>roughly 85% to 96%</b> depending on bet (a loss) until your multipliers take over. From round 7 the debt climbs faster every round, so you have to keep stacking.</p><br>'+
-    '<div class="plate"><b>Compliance theatre (flavour only):</b> This cabinet pretends to meet the ANZ Gaming Machine '+
-    'National Standard Rev 12.1 — RNG is a CSPRNG with unbiased rejection sampling (§8.14–8.15), it shows a 12-hour clock, '+
-    'stores the last 5 plays (Reg 7), and flashes MALFUNCTION VOIDS ALL PAYS AND PLAYS (Reg 5.30). '+
-    'Every charm you draft is a fresh violation. For amusement only. No real money. Don\'t submit this to a regulator.</div>';
+    P('The debt.','Win caps, then CASH OUT to pay the round\'s debt. What is left carries over, up to '+CARRY+' times the next debt, so spend big in the store. Miss the debt and you are foreclosed. There is no final round.')+
+    P('The symbols act.','When the reels stop, symbols change each other before anything pays. ♠️ copies, ☢️ mutates, 🤖 eats. The paytable (▤) says what each one does.')+
+    P('Scoring.','Matching symbols in any shape pay. A smaller shape inside a bigger one does not count, except under the Jackpot. Then every charm fires in turn and multiplies the lot.')+
+    P('Callers.','Each round you take one call. The same caller again means a higher level, stronger powers and more of their colour on the machine. Two callers at level 3 unlock a pair bonus. Level 5 unlocks something big.')+
+    P('Finishes and fusions.','Gold, Ghost and Glass charms carry a bonus. Own the right charms and they fuse into a legendary, and you keep the ingredients.')+
+    P('Meltdown.','Wins fill the bar. At 100% your next pull is 5 free spins where winners lock and the rest respin.')+
+    P('High Stakes.','Half or all of your caps on Mr. House\'s own 5×3 reels, as often as you like. About 40% of pulls hit and the rest lose the lot. A line at least doubles your stake.')+
+    P('Double or nothing.','After a win you can flip a fair coin for it, as many times as you dare. If your last spin leaves you short, that flip is your last chance.')+
+    P('Overkill.','Win 10, 100 or 1000 times the debt in one round for prizes you can\'t get any other way. But past 10 times, the House gets angry and every later debt grows.')+
+    P('Poison.','From round '+POISON_FROM+' you must take one permanent curse a round. Each one pays you for it.')+
+    P('Burn It Down.','From round '+burnAt()+' of a climb you can burn everything. You keep the bigger machine and your top caller, everything pays ×3, and the debt starts over. Then it climbs faster. Each burn needs two more rounds than the last.')+
+    P('Speed.','Mash space or the lever. The result is decided before the reels move, so speed never changes the odds. D flips the coin.')+
+    '<div class="plate"><b>Compliance theatre (flavour only):</b> This cabinet pretends to meet the ANZ Gaming Machine National Standard Rev 12.1: the RNG is a CSPRNG with unbiased rejection sampling (§8.14–8.15), it shows a 12-hour clock, '+
+    'stores the last 5 plays (Reg 7), and flashes MALFUNCTION VOIDS ALL PAYS AND PLAYS (Reg 5.30). Every charm you draft is a fresh violation. For amusement only. No real money. Don\'t submit this to a regulator.</div>';
 }
 
 // ---------- fx: confetti ----------
@@ -1378,6 +1672,12 @@ function cannon(side,n){                         // confetti fired up and inward
   for(let i=0;i<n;i++) piece(x, innerHeight*0.95, -side*(3+Math.random()*(9+14*w)), -(12+Math.random()*16)*k);
   fxGo();
 }
+function bit(x,y,vx,vy,g,c,s,life){ if(parts.length<fxCap) parts.push({x,y,vx,vy,g,s,c,life,rot:Math.random()*6,rv:(Math.random()-.5)*.2}); }
+function embers(x,y,w,n){ for(let i=0;i<n;i++) bit(x+(Math.random()-.5)*w,y,(Math.random()-.5)*1.6,-1.5-Math.random()*5,-.03,hsl(8+Math.random()*40,58),7,50+Math.random()*30); fxGo(); }
+let bolts=[];
+function drawBolts(f){ if(!bolts.length) return; fxc.setTransform(1,0,0,1,0,0); fxc.lineJoin='round';
+  bolts=bolts.filter(b=>(b.life-=f)>0); bolts.forEach(b=>{ fxc.globalAlpha=Math.min(1,b.life/8); fxc.strokeStyle=b.c; fxc.lineWidth=3; fxc.beginPath();
+    b.pts.forEach((p,i)=>{ if(!i){ fxc.moveTo(p[0],p[1]); return; } const q=b.pts[i-1]; for(let k=1;k<4;k++) fxc.lineTo(q[0]+(p[0]-q[0])*k/4+(Math.random()-.5)*18,q[1]+(p[1]-q[1])*k/4+(Math.random()-.5)*18); fxc.lineTo(p[0],p[1]); }); fxc.stroke(); }); }
 // Coins are drawn from emoji once, then stamped as images
 let coinSpr=null;
 function coins(){ if(!coinSpr) coinSpr=['💰','🪙'].map(e=>{ const c=document.createElement('canvas'); c.width=c.height=48;
@@ -1407,8 +1707,8 @@ function fxStep(now){
     fxc.setTransform(c,s,-s,c,p.x,p.y); fxc.globalAlpha=Math.min(1,p.life/(p.spr?30:40));
     if(p.spr) fxc.drawImage(p.spr,-p.s/2,-p.s/2,p.s,p.s);
     else { fxc.fillStyle=p.c; fxc.fillRect(-p.s/2,-p.s/4,p.s,p.s/2); } }
-  parts.length=n;
-  if(n) fxRAF=requestAnimationFrame(fxStep); else { fxRAF=null; fxc.setTransform(1,0,0,1,0,0); fxc.clearRect(0,0,fx.width,fx.height); }
+  parts.length=n; drawBolts(f);
+  if(n||bolts.length) fxRAF=requestAnimationFrame(fxStep); else { fxRAF=null; fxc.setTransform(1,0,0,1,0,0); fxc.clearRect(0,0,fx.width,fx.height); }
 }
 
 // ---------- sound (file + WebAudio fallback) ----------
@@ -1432,6 +1732,7 @@ function synth(name,vol){
     case 'hit': beep(660,0.08,'square',0.08); setTimeout(()=>beep(880,0.1,'square',0.08),80); break;
     case 'jackpot': [523,659,784,1047].forEach((f,i)=>setTimeout(()=>beep(f,0.14,'square',0.09),i*90)); break;
     case 'next': beep(440,0.08,'triangle',0.07); setTimeout(()=>beep(620,0.12,'triangle',0.07),90); break;
+    case 'morph': beep(320,0.07,'sine',0.06); setTimeout(()=>beep(520,0.08,'sine',0.05),50); break;
     case 'miss': beep(200,0.18,'sine',0.06); setTimeout(()=>beep(140,0.22,'sine',0.06),120); break;
   }
 }
@@ -1447,6 +1748,7 @@ function sfx(name,vol){
   }
   synth(name,vol);
 }
+function note(i){ if(speed()>4) return; beep(330*Math.pow(2,Math.min(i,30)/12),0.09,'triangle',0.09); }      // each charm fires a semitone higher
 function unlockAudio(){
   if(audioUnlocked) return; audioUnlocked=true;
   const c=ac(); if(c && c.state==='suspended') c.resume();
@@ -1456,8 +1758,10 @@ document.addEventListener('touchstart',unlockAudio,{once:false});
 document.addEventListener('click',unlockAudio,{once:false});
 
 // ---------- toast ----------
-let toastT=null;
-function toast(msg){ const t=$('toast'); t.textContent=msg; t.classList.add('on'); clearTimeout(toastT); toastT=setTimeout(()=>t.classList.remove('on'),2200); }
+let toastT=null, toastQ=[];
+function toast(msg){ if(toastQ[toastQ.length-1]===msg) return; toastQ.push(msg); if(toastQ.length>5) toastQ.splice(1,1); if(!toastT) nextToast(); }
+function nextToast(){ const t=$('toast'), m=toastQ[0]; if(!m){ t.classList.remove('on'); toastT=null; return; }
+  t.textContent=m; t.classList.add('on'); toastT=setTimeout(()=>{ toastQ.shift(); nextToast(); }, toastQ.length>1?1500:Math.min(5000,1600+m.length*22)); }
 
 // ---------- overlays ----------
 function setInert(){ document.querySelector('.wrap').inert = !!document.querySelector('.scrim.on'); }   // no tabbing to buttons behind a panel
@@ -1476,8 +1780,10 @@ function load(){
   try{
     const s=JSON.parse(localStorage.getItem(SAVE_KEY)); if(!s || !s.phase || s.phase==='title') return false;
     const r=Object.assign(freshRun(), s);
-    for(const id in r.charms) if(!CHARMS[id]) delete r.charms[id];
-    ['bank','quota','spinsLeft','round','totalWon','bestWin'].forEach(k=>{ if(!isFinite(r[k]) || r[k]===null) throw 0; });
+    if(s.v!==2){ r.v=2; r.er=r.round; r.grid=null; r.lastPlays=[]; }                 // runs from before callers existed carry on as they were
+    for(const id in r.charms) if(!CHARMS[id] || !(r.charms[id]>0)) delete r.charms[id];
+    ['bank','quota','spinsLeft','round','er','totalWon','bestWin','roundWon'].forEach(k=>{ if(!isFinite(r[k]) || r[k]===null) throw 0; });
+    r.px=Object.assign(freshPx(), r.px);
     run=r; return true;
   }catch(e){ return false; }
 }
@@ -1485,11 +1791,9 @@ function resume(){
   rebuildStrips(); clearLights(); buildReels(); banner('',''); busy=false; armed=null;
   if(run.phase==='dead'){ showDead(); return; }
   if(!run.store) newStore();                       // saves from before the store existed
-  if(run.phase==='shop' && run.shop){
-    const p=run.shop.pool; rollDraft(CHARM_IDS.length).forEach(id=>{ if(p.length<offerCount() && p.indexOf(id)<0) p.push(id); });
-    const c=run.shop.call; if(c) while(c.length<callCount()) rollCall().forEach(id=>{ if(c.length<callCount() && c.indexOf(id)<0) c.push(id); });
-  }
-  if(run.phase==='shop'){ if(run.shop){ if(!run.shop.starter && !run.shop.call) run.shop.call=rollCall(); showShop(); } else openDraft(false,0); return; }   // saves from before shops were stored
+  run.store.stock=run.store.stock.filter(o=>o && CHARMS[offId(o)]);
+  if(run.phase==='shop'){ const s=run.shop;
+    if(!s || !Array.isArray(s.over) || (s.call && typeof s.call[0]==='string')) openDraft(!!(s&&s.starter), {interest:s?s.interest:0}); else showShop(); return; }
   closeAll(); settle();
 }
 
@@ -1501,13 +1805,13 @@ function toggleFS(){ const d=document.documentElement;
 // ========================================================
 //  wire up
 // ========================================================
-buildInfo();
 $('start-btn').onclick=()=>{ unlockAudio(); startRun(); };
 $('again-btn').onclick=()=>{ startRun(); };
 $('lever').onclick=()=>{ unlockAudio(); tap(); };
 // Space pulls. Mash it to speed up. Holding it down does nothing extra.
 const scrimOn=()=>document.querySelector('.scrim.on');
 document.addEventListener('keydown',e=>{
+  if(e.code==='KeyD' && !e.repeat && !e.ctrlKey && !e.metaKey && !scrimOn() && run.phase==='play'){ doubleUp(); return; }
   if(e.code!=='Space' || e.ctrlKey || e.metaKey || e.altKey) return;
   const s=scrimOn();
   if(!s){ e.preventDefault(); if(!e.repeat && run.phase==='play'){ unlockAudio(); tap(); } return; }
@@ -1517,12 +1821,12 @@ document.addEventListener('keydown',e=>{
 });
 document.addEventListener('keyup',e=>{ if(e.code==='Space' && (!scrimOn() || mashing() || scrimOn().id==='scrim-handpay')) e.preventDefault(); });
 $('next-round-btn').onclick=nextRound;
-$('cash-btn').onclick=roundClear;
-$('store-btn').onclick=openStore; $('store-close').onclick=closeStore;
+$('cash-btn').onclick=()=>{ if(busy) return; if(lastChance()){ run.don=0; settle(); } else roundClear(); };
+$('store-btn').onclick=openStore; $('don-btn').onclick=doubleUp; $('store-close').onclick=closeStore;
 $('hp-collect').onclick=()=>{ stopCelebration(); closeAll(); const cb=hpCb; hpCb=null; if(cb) cb(); };
 $('fs-btn').onclick=toggleFS;
 $('pay-btn').onclick=()=>{ buildPaytable(); openOnly('scrim-pay'); };
-$('info-btn').onclick=()=>openOnly('scrim-info');
+$('info-btn').onclick=()=>{ buildInfo(); openOnly('scrim-info'); };
 $('recall-btn').onclick=()=>{ if(busy){ toast('Finishing spin…'); return; } showRecall(); };
 $('save-btn').onclick=()=>{ if(busy){ toast('Finishing spin…'); return; } save(); toast('Saved'); };
 $('load-btn').onclick=()=>{ if(busy){ toast('Finishing spin…'); return; } if(load()){ resume(); toast('Loaded'); } else toast('No save found'); };
