@@ -187,7 +187,7 @@ body.noscroll .wrap{visibility:hidden}      /* nothing behind the takeover needs
 .jackpot-scrim.on .jp-rays{animation:spin360 14s linear infinite}
 @keyframes spin360{to{transform:rotate(360deg)}}
 .jp-ring{position:absolute;left:50%;top:44%;width:60vmin;height:60vmin;margin:-30vmin 0 0 -30vmin;border-radius:50%;border:10px solid #ffe27a;opacity:0;pointer-events:none}
-.jp-ring.go{animation:ring .7s ease-out}
+.jp-ring.pulse{animation:ring .7s ease-out}
 @keyframes ring{0%{transform:scale(.1);opacity:1}100%{transform:scale(3.4);opacity:0}}
 .jp-inner{position:relative;z-index:2;text-align:center;padding:14px;max-width:96vw}
 .jp-title{position:relative;font-size:clamp(2rem,9vw,4.4rem);font-weight:bold;letter-spacing:3px;line-height:1.05;
@@ -289,6 +289,29 @@ body.noscroll .wrap{visibility:hidden}      /* nothing behind the takeover needs
 .cabinet.upgrade{animation:upg .8s cubic-bezier(.2,1.6,.4,1)} @keyframes upg{0%{transform:scale(.94);filter:brightness(2.6)}100%{transform:none;filter:none}}
 body[data-room='0']{background:radial-gradient(circle at 50% 20%,#2a211b,#0c0908)} body[data-room='1']{background:radial-gradient(circle at 50% 20%,#232a33,#090b0f)} body[data-room='2']{background:radial-gradient(circle at 50% 20%,#1d3148,#070c14)}
 body[data-room='3']{background:radial-gradient(circle at 50% 20%,#4b0d63,#0a0216)} body[data-room='4']{background:radial-gradient(circle at 50% 20%,#5a3a06,#120901)} body[data-room='5']{background:radial-gradient(circle at 50% 20%,#24507e,#050a1a)}
+.pstats{grid-template-columns:repeat(5,1fr)!important} .cabs.sups{grid-template-columns:repeat(7,1fr)} .sup2{font-size:1.5rem}
+.supers{display:grid;grid-template-columns:1fr;gap:7px} @media(min-width:700px){.supers{grid-template-columns:repeat(3,1fr)} .superbtn.big{grid-column:1/-1}}
+.superbtn{font-family:inherit;color:var(--ink);text-align:left;background:linear-gradient(120deg,rgba(255,255,255,.07),rgba(0,0,0,.5));border:2px solid #b98cff;border-radius:10px;padding:8px 10px;display:flex;align-items:center;gap:10px;font-size:.64rem;line-height:1.4;cursor:pointer}
+.superbtn .ce{font-size:1.35rem;white-space:nowrap} .superbtn u{text-decoration:none;font-size:.8rem;opacity:.7;margin:0 2px} .superbtn b{color:#e3ccff;font-size:.74rem} .superbtn .pr{margin-left:auto;color:var(--gold);font-weight:bold;font-size:.72rem;text-align:right;min-width:52px}
+.superbtn:disabled{opacity:.5;cursor:default} .superbtn.own{opacity:1;border-color:var(--green)} .superbtn.own .pr{color:var(--green)}
+.superbtn.big{border-color:#ff8a1c;background:repeating-linear-gradient(135deg,rgba(255,190,0,.13) 0 12px,rgba(0,0,0,.45) 12px 24px)} .superbtn.big b{color:#ffb84d;font-size:.86rem}
+.cell[data-sup]{z-index:0} .cell[data-sup]::before{content:'';position:absolute;inset:3px;border-radius:7px;z-index:-1;opacity:.5;background:radial-gradient(circle,var(--sg),transparent 72%)} .cell[data-sup].lit:not(.dim)::before{animation:supg .5s ease-in-out infinite alternate}
+@keyframes supg{from{opacity:.5;transform:scale(.9)}to{opacity:1;transform:scale(1.12)}}
+[data-sup=CHERRY]{--sg:#ff5a00} [data-sup=BELL]{--sg:#ffe14a} [data-sup=ACE]{--sg:#ff2f6d} [data-sup=CAPS]{--sg:#ffc400} [data-sup=DIAMOND]{--sg:#9d4dff} [data-sup=ROBOT]{--sg:#ff3b1f} [data-sup=ATOM]{--sg:#a6ff00}
+.cell.buzz{animation:buzz .32s linear} @keyframes buzz{0%,100%{transform:none}20%{transform:translateX(-4px) scale(1.08)}40%{transform:translateX(4px) scale(1.12)}60%{transform:translateX(-3px) scale(1.1)}80%{transform:translateX(3px) scale(1.05)}}
+.jackpot-scrim[data-jp]:not([data-jp='']) .jp-title{color:var(--j2);text-shadow:0 0 22px var(--j1),0 3px 0 #000} .jackpot-scrim[data-jp]:not([data-jp='']) .jp-title::after{color:var(--j3);text-shadow:0 0 22px var(--j3)}
+.jackpot-scrim[data-jp]:not([data-jp='']) .jp-amt{text-shadow:0 0 20px var(--j1),0 3px 0 #000} .jackpot-scrim[data-jp]:not([data-jp='']) .jp-ring{border-color:var(--j3)} .jackpot-scrim[data-jp]:not([data-jp='']) .jp-sub{color:var(--j3)} .jackpot-scrim[data-jp]:not([data-jp=''])::before{background:var(--j2)}
+.jackpot-scrim[data-jp=CAPS] .jp-inner::after{content:'';position:absolute;inset:-30vh -50vw;background:linear-gradient(105deg,transparent 44%,rgba(255,255,255,.55) 50%,transparent 56%);animation:shine 1.3s ease-in-out infinite;pointer-events:none;will-change:transform} @keyframes shine{0%{transform:translateX(-70%)}100%{transform:translateX(70%)}}
+.nuke{position:absolute;inset:0;pointer-events:none;overflow:hidden;visibility:hidden} .nuke.boom{visibility:visible} .nuke i{position:absolute;left:50%;display:block}
+.nuke .nk-flash{inset:0;left:0;background:#fffdf0;opacity:0} .nuke.boom .nk-flash{animation:nkf 1.5s ease-out forwards} @keyframes nkf{0%,18%{opacity:1}100%{opacity:0}}
+.nuke canvas{position:absolute;left:50%}
+.nk-glow{bottom:-34vh;width:100vw;height:110vh;margin-left:-50vw;background:radial-gradient(ellipse at 50% 72%,rgba(255,190,90,.95),rgba(230,70,10,.6) 28%,rgba(110,14,0,.35) 48%,transparent 66%)} .nuke.boom .nk-glow{animation:nkg 5s ease-out forwards} @keyframes nkg{0%{opacity:1;transform:scale(1.5)}100%{opacity:.8;transform:none}}
+.nk-stem{bottom:-4vh;width:calc(62vh*.54);height:62vh;margin-left:calc(62vh*-.27);transform-origin:50% 100%} .nuke.boom .nk-stem{animation:nks 2.6s cubic-bezier(.1,.7,.3,1) forwards} @keyframes nks{0%{transform:scale(.5,0)}100%{transform:none}}
+.nk-cap{bottom:43vh;width:min(120vw,88vh);height:calc(min(120vw,88vh)*.583);margin-left:calc(min(120vw,88vh)*-.5)} .nuke.boom .nk-cap{animation:nkc 6s cubic-bezier(.08,.75,.25,1) forwards} @keyframes nkc{0%{transform:translateY(46vh) scale(.08)}60%{transform:none}100%{transform:scale(1.06)}}
+.nk-wave{bottom:4vh;width:60vmin;height:16vmin;margin-left:-30vmin;border-radius:50%;border:8px solid #fff3c4} .nuke.boom .nk-wave{animation:nkw 1.7s ease-out forwards} @keyframes nkw{0%{transform:scale(.1);opacity:1}100%{transform:scale(6);opacity:0}}
+.jackpot-scrim.nuking .jp-rays{display:none} body:has(.jackpot-scrim.on) .toast{visibility:hidden} .fallout{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;max-width:520px;margin:0 auto} .fallout span{font-size:1.7rem;width:44px;height:44px;line-height:40px;border-radius:9px;background:rgba(0,0,0,.65);border:2px solid #b6ff3c} .nuking .jp-sub{animation:none;font-size:clamp(.85rem,3.4vw,1.3rem);font-weight:bold} .fallout+p{margin:12px 0 0}
+.jackpot-scrim.nuking .jp-title,.jackpot-scrim.nuking .jp-amt,.jackpot-scrim.nuking .jp-sub{text-shadow:0 0 14px #000,0 0 26px #000,0 4px 0 #000!important} .jackpot-scrim.nuking .jp-title{color:#fff3a0!important}
+@media (max-width:600px){.cabs.sups{grid-template-columns:repeat(4,1fr)}}
 .jackpot-scrim{transition:opacity .2s} .jackpot-scrim.bye{opacity:0}
 .meltbar{position:relative;height:13px;margin-top:8px;border-radius:7px;background:rgba(0,0,0,.65);border:1px solid #6fbf2a;overflow:hidden}
 .meltfill{position:absolute;inset:0;background:linear-gradient(90deg,#2f7d00,#b6ff3c);transform-origin:left;transform:scaleX(0);transition:transform .3s}
@@ -485,7 +508,7 @@ body[data-room='3']{background:radial-gradient(circle at 50% 20%,#4b0d63,#0a0216
     <div id="overbox"></div><div id="newbox"></div><div class="sechead" id="h-charm"></div>
     <div class="cardgrid" id="draft"></div>
     <div id="callbox" hidden><div class="sechead" id="h-call"></div><div class="calls" id="calls"></div></div>
-    <div id="poisonbox" hidden><div class="sechead" style="color:var(--red)">3 of 3 · ☣️ Pick your poison: permanent, and it pays</div><div class="calls" id="poisons"></div></div>
+    <div id="poisonbox" hidden><div class="sechead" style="color:var(--red)">3 of 3 · 🐍 Pick your poison: permanent, and it pays</div><div class="calls" id="poisons"></div></div>
     <div id="burnbox"></div>
     <div class="shoprow" id="shoprow"></div>
     <button class="go" id="next-round-btn">NEXT ROUND &#9654;</button>
@@ -498,6 +521,8 @@ body[data-room='3']{background:radial-gradient(circle at 50% 20%,#4b0d63,#0a0216
     <p class="lead" id="store-lead"></p>
     <div id="growbox"></div>
     <div class="cardgrid" id="store-charms"></div>
+    <div class="sechead">Super symbols: one upgrade a round, for the whole run</div>
+    <div class="supers" id="store-super"></div>
     <div class="sechead">Symbol odds: add one to every reel, for the whole run</div>
     <div class="odds" id="store-odds"></div>
     <div class="shoprow" id="store-row"></div>
@@ -517,6 +542,7 @@ body[data-room='3']{background:radial-gradient(circle at 50% 20%,#4b0d63,#0a0216
 <div class="scrim jackpot-scrim" id="scrim-handpay">
   <canvas class="jp-rays" id="jp-rays" width="512" height="512"></canvas>
   <div class="jp-ring" id="jp-ring"></div>
+  <div class="nuke" id="nuke"><i class="nk-glow"></i><canvas class="nk-stem" id="nk-stem" width="300" height="560"></canvas><canvas class="nk-cap" id="nk-cap" width="720" height="420"></canvas><i class="nk-wave"></i><i class="nk-flash"></i></div>
   <div class="jp-inner">
     <div class="jp-title" id="jp-title">BIG WIN</div>
     <div class="jp-amt" id="hp-amt">+0</div>
@@ -576,15 +602,30 @@ const RNG = (function(){
   return { bounded, chance:(p)=>bounded(1000000) < p*1000000 };
 })();
 
+let run = null, strips = null, busy = false, armed = null;      // the run in progress
 // ---------- symbols ----------
+// Every symbol has a super form, bought in the store. Upgrading swaps the whole symbol for the rest of the run.
+const SUPER = {
+  CHERRY: {e:'🌶️', name:'Chilli',       cost:.8, power:'Bunches explode from 3 on the grid instead of 5'},
+  BELL:   {e:'💡', name:'Bright Spark', cost:.8, power:'Rings every other shape for +100% instead of +50%'},
+  ACE:    {e:'♥️', name:'Heart',        cost:1, power:'Copies its left neighbour half the time, not a quarter'},
+  CAPS:   {e:'🪙', name:'Gold Coin',    cost:1, power:'Fills the Meltdown bar twice as fast'},
+  DIAMOND:{e:'🔮', name:'Crystal Ball', cost:1.3,power:'Always as rare as if you had 2, however many you own'},
+  ROBOT:  {e:'💣', name:'Bomb',         cost:1.6,power:'Explodes. Each symbol around it can turn into another 💣'},
+  ATOM:   {e:'☣️', name:'The Nuke',     cost:4,  power:'Always mutates a neighbour. Fill the grid with ☣️ for a NUKE'}
+};
+const sup=s=>!!(run && run.sup && run.sup[s]);
+function mkSym(id,e,name,does){ return { base:e, get e(){ return sup(id)?SUPER[id].e:e; }, get name(){ return sup(id)?SUPER[id].name:name; }, get does(){ return sup(id)?SUPER[id].power:does; } }; }
+// game text is written with the plain symbols; this swaps in the ones you have upgraded
+function sx(t){ if(run&&run.sup) for(const k in run.sup) if(SUPER[k]) t=t.split(SY[k].base).join(SUPER[k].e); return t; }
 const SY = {
-  ATOM:   {e:'☢️', name:'Atom',       does:'Half the time, mutates a neighbour into ☢️'},
-  ROBOT:  {e:'🤖', name:'Securitron', does:'Eats a 🍒 next to it. Each one adds 2% to its value for the rest of the run'},
-  DIAMOND:{e:'💎', name:'Diamond',    does:'Worth more the fewer you have on your reels'},
-  CAPS:   {e:'💰', name:'Caps',       does:'Every 💰 shape fills the Meltdown bar an extra 6%'},
-  ACE:    {e:'♠️', name:'Ace',        does:'1 in 4 chance to copy the symbol on its left'},
-  BELL:   {e:'🔔', name:'Bell',       does:'Each 🔔 shape rings: every other shape in the spin pays +50%'},
-  CHERRY: {e:'🍒', name:'Cherry',     does:'Explodes in bunches: ×2 at 5 on the grid, then doubles every 3 more'},
+  ATOM:   mkSym('ATOM','☢️','Atom','Half the time, mutates a neighbour into ☢️'),
+  ROBOT:  mkSym('ROBOT','🤖','Securitron','Eats a 🍒 next to it. Each one adds 2% to its value for the rest of the run'),
+  DIAMOND:mkSym('DIAMOND','💎','Diamond','Worth more the fewer you have on your reels'),
+  CAPS:   mkSym('CAPS','💰','Caps','Every 💰 shape fills the Meltdown bar an extra 6%'),
+  ACE:    mkSym('ACE','♠️','Ace','1 in 4 chance to copy the symbol on its left'),
+  BELL:   mkSym('BELL','🔔','Bell','Each 🔔 shape rings: every other shape in the spin pays +50%'),
+  CHERRY: mkSym('CHERRY','🍒','Cherry','Explodes in bunches: ×2 at 5 on the grid, then doubles every 3 more'),
   SHROOM: {e:'🍄', name:'Shroom',     does:'Grown by the Shrooms charm out of your worst symbol. Gone when the round ends'},
   // these never match anything
   ASH:    {e:'⚱️', name:'Ash', dead:true, does:'Burnt out by The Reactor. Matches nothing'},
@@ -769,7 +810,7 @@ const PAIRS = {
   'arsonist+mechanic':{e:'💥', name:'Short Circuit', desc:'Each Heat adds 5% arc chance.'},
   'banker+freezer':   {e:'🏔️', name:'Cold Storage', desc:'Interest is doubled.'},
   'banker+mechanic':  {e:'⚙️', name:'Dividends', desc:'Arcs pay double.'},
-  'banker+reactor':   {e:'💣', name:'Dirty Bomb', desc:'☢️ shapes pay ×2 while you can afford the debt.'},
+  'banker+reactor':   {e:'☠️', name:'Dirty Bomb', desc:'☢️ shapes pay ×2 while you can afford the debt.'},
   'freezer+mechanic': {e:'🧲', name:'Superconductor', desc:'Shapes using a frozen symbol always arc.'},
   'mechanic+reactor': {e:'🔆', name:'Fusion Core', desc:'Each mutation adds 5% to the whole spin.'}
 };
@@ -788,7 +829,7 @@ const GIFTS = {
   loan:  {t:()=>fmt(loanAmt())+' caps now', go:()=>{ run.bank+=loanAmt(); }},
   charm: {t:'a random charm', go:()=>{ const o=rollDraft(1)[0]; takeCharm(o); return CHARMS[offId(o)].e+' '+CHARMS[offId(o)].name; }}
 };
-ORDER.forEach(s=>{ GIFTS['more_'+s]={t:'+1 '+SY[s].e+' on every reel', go:()=>addBoost(s,1)}; });
+ORDER.forEach(s=>{ GIFTS['more_'+s]={t:'+1 '+SY[s].base+' on every reel', go:()=>addBoost(s,1)}; });
 function valUp(a,m){ a.forEach(s=>{ run.valx[s]=(run.valx[s]||1)*m; }); }
 function loanAmt(){ return Math.ceil(quotaFor(run.er+1)*0.4); }
 function rollCall(){
@@ -807,7 +848,7 @@ const POISONS = {
   inflation:{e:'🎈', name:'Inflation',   bad:'the store costs 50% more',              good:'Pattern Multiplier +1', go:p=>{ p.price=(p.price||1)*1.5; p.pat=(p.pat||0)+1; }},
   crack:    {e:'🚫', name:'Cracked Glass', bad:'one spot on the machine breaks for good', good:'everything pays ×2', go:p=>{ breakCell(); p.pay*=2; }, ok:()=>run.px.broken.length<4},
   taxman:   {e:'🧛', name:'The Taxman',  bad:'lose 15% of your caps every round',     good:'+3 spins every round', go:p=>{ p.tax=1-(1-(p.tax||0))*.85; p.spins=(p.spins||0)+3; }},
-  jinx:     {e:'🔮', name:'Jinx',        bad:'Luck -2',                               good:'Symbol Multiplier +10', go:p=>{ p.luck=(p.luck||0)-2; p.sym=(p.sym||0)+10; }},
+  jinx:     {e:'🕷️', name:'Jinx',        bad:'Luck -2',                               good:'Symbol Multiplier +10', go:p=>{ p.luck=(p.luck||0)-2; p.sym=(p.sym||0)+10; }},
   shark:    {e:'🦈', name:'Loan Shark',  bad:'the debt is 40% bigger',                good:'everything pays ×2', go:p=>{ p.debt=(p.debt||1)*1.4; p.pay*=2; }},
   blight:   {e:'🥀', name:'Blight',      bad:'🍒 is worth half',                      good:'☢️ and 🤖 are worth ×2', go:()=>{ valUp(['CHERRY'],.5); valUp(['ATOM','ROBOT'],2); }}
 };
@@ -824,7 +865,8 @@ function milestones(){
   const m=[], R=run.round;
   for(let i=run.grown;i<GROW.length;i++) m.push({at:Math.max(R,GROW[i].at), e:'🎰', name:GROW[i].name, desc:'Buy a '+GROW[i].name+' in the store', open:i===run.grown&&R>=GROW[i].at});
   m.push({at:Math.max(R,R+burnAt()-run.er), e:'🔥', name:'Burn It Down', desc:'Torch your build for ×3 on everything and a fresh debt, when you clear the round', open:run.er>=burnAt()});
-  if(R<POISON_FROM) m.push({at:POISON_FROM, e:'☣️', name:'Poisons', desc:'A permanent curse every round, each with a big reward'});
+  if(R<POISON_FROM) m.push({at:POISON_FROM, e:'🐍', name:'Poisons', desc:'A permanent curse every round, each with a big reward'});
+  if(R<SUPER_FROM) m.push({at:SUPER_FROM, e:'🌶️', name:'Super symbols', desc:'Upgrade a symbol in the store: worth ×3, with a stronger power'});
   [[3,8,4],[6,10,5],[9,12,5]].forEach(x=>{ if(R<x[0]) m.push({at:x[0], e:'🃏', name:'More choices', desc:'Pick from '+x[1]+' charms and '+x[2]+' callers'}); });
   const nc=CABS[cabTier(R)+1]; if(nc) m.push({at:nc.at, e:'✨', name:nc.name+' cabinet', desc:'Your machine gets a new look'});
   return m.sort((a,b)=>a.at-b.at);
@@ -832,7 +874,6 @@ function milestones(){
 
 // ---------- state ----------
 const SAVE_KEY = 'mrhouse_lucky38_v1';
-let run = null, strips = null, busy = false, armed = null;
 function freshPx(){ return {pay:1, broken:[]}; }
 function freshRun(){
   return {
@@ -840,7 +881,7 @@ function freshRun(){
     bet:2, charms:{}, fin:{}, leg:{}, callers:{}, perma:{}, px:freshPx(), lastPlays:[], totalWon:0, bestWin:0, phase:'title',
     mulls:0, freeUsed:0, freeSpins:0, insUsed:0, bailAt:-9, phoenix:false, shop:null, store:null,
     boost:{}, valx:{}, perk:{}, fed:0, heat:0, streak:0, spinNo:0, locks:[], autoLock:true, melt:0, don:0, over:0, roundWon:0, anger:1,
-    grown:0, cols:5, rows:3, grid:null, _shrooms:0, _pentacle:0, shroomed:[]
+    grown:0, cols:5, rows:3, grid:null, _shrooms:0, _pentacle:0, shroomed:[], sup:{}, nukes:0, nukeWon:0, nukeAt:-9
   };
 }
 
@@ -869,7 +910,7 @@ function growShrooms(){
 }
 const pctTxt=x=>(x*100).toFixed(1)+'%';
 function addBoost(sym,n){ run.boost[sym]=(run.boost[sym]||0)+n; rebuildStrips(); }
-const ACE_COPY=.25, MUTATE=.5;
+const ACE_COPY=.25, MUTATE=.5, BLAST=.12, SUPER_VAL=3, NUKE_PAY=25;
 const dead=s=>!!(SY[s]&&SY[s].dead);
 function luckLevel(){ return Math.max(0, 2*stk('four_leaf')+4*stk('rabbit_foot')+(run.perk.luck||0)+(run.px.luck||0)); }
 function luckCap(){ return Math.floor(run.cols*run.rows*(run.leg.loaded_god?.75:.5)); }
@@ -898,10 +939,10 @@ function react(g){
   const steps=[], C=run.cols, R=run.rows; let mutations=0;
   const open=(c,r)=>g[c][r]!=='BROKEN' && !isLocked(c,r);
   let ch=[];
-  for(let c=1;c<C;c++) for(let r=0;r<R;r++) if(g[c][r]==='ACE' && open(c,r) && !dead(g[c-1][r]) && g[c-1][r]!=='ACE' && RNG.chance(ACE_COPY)){ g[c][r]=g[c-1][r]; ch.push({c,r,s:g[c][r]}); }
+  for(let c=1;c<C;c++) for(let r=0;r<R;r++) if(g[c][r]==='ACE' && open(c,r) && !dead(g[c-1][r]) && g[c-1][r]!=='ACE' && RNG.chance(sup('ACE')?.5:ACE_COPY)){ g[c][r]=g[c-1][r]; ch.push({c,r,s:g[c][r]}); }
   if(ch.length) steps.push({fx:'ace',cells:ch});
   const LR=lvl('reactor'), extra=stk('atom_infusion')+(LR>>1);
-  const mutate=(src)=>{ const out=[]; src.forEach(p=>{ shuffle(around(p[0],p[1]).filter(q=>open(q[0],q[1])&&g[q[0]][q[1]]!=='ATOM'&&!dead(g[q[0]][q[1]]))).slice(0,extra+(RNG.chance(MUTATE)?1:0)).forEach(q=>{
+  const mutate=(src)=>{ const out=[]; src.forEach(p=>{ shuffle(around(p[0],p[1]).filter(q=>open(q[0],q[1])&&g[q[0]][q[1]]!=='ATOM'&&!dead(g[q[0]][q[1]]))).slice(0,extra+(sup('ATOM')||RNG.chance(MUTATE)?1:0)).forEach(q=>{
       const s = LR && RNG.chance(.08) ? 'ASH' : 'ATOM'; g[q[0]][q[1]]=s; out.push({c:q[0],r:q[1],s}); if(s==='ATOM') mutations++; }); }); return out; };
   let atoms=[]; for(let c=0;c<C;c++) for(let r=0;r<R;r++) if(g[c][r]==='ATOM') atoms.push([c,r]);
   ch=mutate(atoms); if(ch.length) steps.push({fx:'atom',cells:ch});
@@ -910,6 +951,13 @@ function react(g){
     const f=shuffle(all).slice(0,run.heat).map(p=>{ g[p[0]][p[1]]='ATOM'; mutations++; return {c:p[0],r:p[1],s:'ATOM'}; }); if(f.length) steps.push({fx:'fire',cells:f}); }
   const bots=[]; for(let c=0;c<C;c++) for(let r=0;r<R;r++) if(g[c][r]==='ROBOT') bots.push([c,r]);
   const bite=stk('securitron'); ch=[];
+  if(sup('ROBOT')){                       // bombs go off: everything touching one might become one
+    const hit={}, chance=Math.min(.6,BLAST+.05*bite+(run.leg.juicer?.1:0));
+    bots.forEach(p=>{ for(let a=-1;a<2;a++) for(let b=-1;b<2;b++){ const c=p[0]+a,r=p[1]+b; if((!a&&!b)||c<0||r<0||c>=C||r>=R||hit[c+','+r]) continue;
+      if(open(c,r) && !dead(g[c][r]) && g[c][r]!=='ROBOT' && RNG.chance(chance)){ hit[c+','+r]=1; g[c][r]='ROBOT'; run.fed+=1+bite; ch.push({c,r,s:'ROBOT'}); } } });
+    if(bots.length) steps.push({fx:'bomb',cells:ch,src:bots});
+    return {steps,mutations};
+  }
   bots.forEach(p=>{ const t=shuffle(around(p[0],p[1]).filter(q=>open(q[0],q[1])&&(g[q[0]][q[1]]==='CHERRY'||(bite&&g[q[0]][q[1]]==='BELL')))).slice(0,1);
     t.forEach(q=>{ run.fed+=1+bite; g[q[0]][q[1]]=run.leg.juicer?'ROBOT':rollSym(); ch.push({c:q[0],r:q[1],s:g[q[0]][q[1]]}); }); });
   if(ch.length) steps.push({fx:'robot',cells:ch});
@@ -917,19 +965,20 @@ function react(g){
 }
 
 // ---------- what things are worth ----------
-function cherryBunch(n){ n+=2*stk('cherry_bomb'); return n<5 ? 1 : Math.pow(2,1+Math.floor((n-5)/3)); }
+function cherryBunch(n){ n+=2*stk('cherry_bomb')+(sup('CHERRY')?2:0); return n<5 ? 1 : Math.pow(2,1+Math.floor((n-5)/3)); }
 function symVal(sym, nCherry){
   let v=SYMVAL[sym]||0;
   if(sym==='CHERRY') v=(v+stk('cherry_bomb'))*cherryBunch(nCherry||0);
   if(sym==='ROBOT') v*=1+.02*run.fed;
-  if(sym==='DIAMOND'){ const n=Math.max(1,strips.filter(x=>x==='DIAMOND').length); v*=Math.max(.4,4/n)*Math.pow(1.5,stk('diamond_cut')); }
+  if(sym==='DIAMOND'){ const n0=Math.max(1,strips.filter(x=>x==='DIAMOND').length), n=sup('DIAMOND')?Math.min(2,n0):n0; v*=Math.max(.4,4/n)*Math.pow(1.5,stk('diamond_cut')); }
   if(sym==='CAPS') v*=Math.pow(2,stk('scatter_caps'));
   if(sym==='ATOM') v*=(1+.5*lvl('reactor'))*Math.pow(1.5,stk('atom_infusion'));
+  if(sup(sym)) v*=SUPER_VAL;
   return v*(run.valx[sym]||1)*Math.pow(2,run._shrooms||0);
 }
 function patternMultG(){ return 1+stk('holy_pattern')+(run._pentacle||0)+(run.px.pat||0); }
 function symbolMultG(){ return 1+3*stk('overclock')+2*stk('snowball')*run.streak+(run.px.sym||0); }
-function steadyMult(){ return symbolMultG()*patternMultG()*run.px.pay*Math.pow(1.25,run.over)*Math.pow(3,run.burns)*(run.leg.supernova?3:1); }   // multipliers that are always on
+function steadyMult(){ return symbolMultG()*patternMultG()*run.px.pay*Math.pow(1.25,run.over)*Math.pow(3,run.burns)*Math.pow(2,run.nukes)*(run.leg.supernova?3:1); }   // multipliers that are always on
 function rollerPay(){ return 1+.25*stk('high_roller'); }
 function payUp(x){ return Math.min(1e300, Math.max(1, Math.round(x))); }
 
@@ -944,10 +993,11 @@ function score(g, bet, o){
   let wins=shapes.map(t=>{ const p=t.p, n=p.cells.length, frozen=!o.melt && p.cells.some(m=>isLocked(m.reel,m.row)); let b=symVal(t.sym,nCh)*p.mult*bet;
     if(n>=5) b*=Math.pow(2,stk('big_shapes'))*Math.pow(1.5,run.perk.big||0); else if(n===3) b*=Math.pow(1.5,run.perk.small||0);
     if(n>=5 && run.leg.cathedral) b*=pm;
-    if(bells && t.sym!=='BELL') b*=1+.5*bells;
+    if(bells && t.sym!=='BELL') b*=1+(sup('BELL')?1:.5)*bells;
     if(t.sym==='ATOM' && afford && pair('banker','reactor')) b*=2;
     if(frozen && lvl('freezer')>=5) b*=2;
     if(p.jack && run.leg.loaded_god) b*=5;
+    if(p.jack && t.sym==='ATOM' && sup('ATOM')) b*=NUKE_PAY;
     return {kind:'line',label:p.name,hue:p.hue,symbol:t.sym,cells:p.cells,base:b,size:n,tier:p.mult,frozen}; });
   wins.sort((a,b)=>(a.size-b.size)||(a.tier-b.tier)||(leftCol(a)-leftCol(b)));
   const nShapes=wins.length, LM=lvl('mechanic');
@@ -960,7 +1010,7 @@ function score(g, bet, o){
   const F=[], add=(e,id,label,mul)=>{ if(Math.abs(mul-1)>1e-9) F.push({e,id,label,mul}); };
   if(wins.length){
     let s=1; const sy=(e,id,n)=>{ if(n>0){ add(e,id,'+'+n,(s+n)/s); s+=n; } };
-    sy('⚡','overclock',3*stk('overclock')); sy('☃️','snowball',2*stk('snowball')*run.streak); sy('🔮','',run.px.sym||0);
+    sy('⚡','overclock',3*stk('overclock')); sy('☃️','snowball',2*stk('snowball')*run.streak); sy('🕷️','',run.px.sym||0);
     let q=1; const pt=(e,id,n)=>{ if(n>0){ add(e,id,'+'+n+' PATTERN',(q+n)/q); q+=n; } };
     pt('🎯','holy_pattern',stk('holy_pattern')); pt('⭐','pentacle',run._pentacle||0); pt('🎈','',run.px.pat||0);
     add('🎩','high_roller','×'+rollerPay(),rollerPay());
@@ -982,6 +1032,7 @@ function score(g, bet, o){
     add('🦠','','×'+fmtX(run.px.pay),run.px.pay);
     add('💫','','×'+fmtX(Math.pow(1.25,run.over)),Math.pow(1.25,run.over));
     add('🌅','','×'+Math.pow(3,run.burns),Math.pow(3,run.burns));
+    if(run.nukes) add('☣️','','×'+Math.pow(2,run.nukes),Math.pow(2,run.nukes));
     if(run.leg.supernova) add('🌋','!supernova','×3',3);
     if(run.leg.infinity) add('♾️','!infinity','×2',2);
   }
@@ -1039,7 +1090,7 @@ function meltSpin(bet){
 // ---------- after a normal pull: heat, streaks, meter, glass ----------
 function afterMath(res, hs){
   const won=res.win>0, LA=lvl('arsonist');
-  if(won){ run.heat=0; if(!hs) run.streak++; run.melt=Math.min(100,run.melt+3+Math.min(9,res.comboCount)+res.wins.filter(w=>w.kind==='line'&&w.symbol==='CAPS').length*6*(1+stk('scatter_caps'))); }
+  if(won){ run.heat=0; if(!hs) run.streak++; run.melt=Math.min(100,run.melt+3+Math.min(9,res.comboCount)+res.wins.filter(w=>w.kind==='line'&&w.symbol==='CAPS').length*6*(1+stk('scatter_caps'))*(sup('CAPS')?2:1)); }
   else { if(LA) run.heat=Math.min(5,run.heat+(pair('arsonist','freezer')?2:1)); if(!hs) run.streak=0; }
   res.shattered=[];
   if(won) for(const id in run.fin){ for(let i=finN(id,'glass');i>0;i--) if(RNG.bounded(25)===0){ run.fin[id].glass--; run.charms[id]--; res.shattered.push(id); } if(run.charms[id]<=0) delete run.charms[id]; }
@@ -1080,7 +1131,8 @@ function rollDraft(n){
 const ANGER=.5;
 function overkill(){                     // applied when you pay up; returns what you got
   const x=run.roundWon/run.quota, got=[];
-  if(x>10) run.anger=Math.min(1e200,(run.anger||1)*Math.pow(x/10,ANGER));   // the House notices: big overkills make every later debt bigger
+  const xa=Math.max(0,run.roundWon-(run.nukeWon||0))/run.quota;           // nuke money is free: the House is too scared to raise the debt
+  if(xa>10) run.anger=Math.min(1e200,(run.anger||1)*Math.pow(xa/10,ANGER));   // the House notices: big overkills make every later debt bigger
   if(x>=10){ const ids=Object.keys(run.charms).filter(id=>!CHARMS[id].max && cnt(id)>['gold','ghost','glass'].reduce((a,f)=>a+finN(id,f),0));
     if(ids.length){ const id=ids[RNG.bounded(ids.length)], f=RNG.chance(.5)?'ghost':'gold'; run.fin[id]=run.fin[id]||{}; run.fin[id][f]=finN(id,f)+1; got.push(['10×',CHARMS[id].e+' '+CHARMS[id].name+' turns '+FINISH[f].name]); } }
   if(x>=100){ run.over++; got.push(['100×','Everything pays ×1.25 forever. Survives burning']); }
@@ -1095,12 +1147,38 @@ function topCaller(){ let b=null; CALLER_IDS.forEach(id=>{ if((run.callers[id]||
 function burnDown(keep){
   run.perma[keep]=(run.perma[keep]||0)+(run.callers[keep]||0); run.callers={};
   run.charms={}; run.fin={}; run.leg={}; run.boost={}; run.valx={}; run.perk={}; run.px=freshPx();
-  run.fed=0; run.heat=0; run.streak=0; run.locks=[]; run.melt=0; run.insUsed=0; run._shrooms=0; run._pentacle=0; run.shroomed=[];
+  run.fed=0; run.heat=0; run.streak=0; run.locks=[]; run.melt=0; run.insUsed=0; run._shrooms=0; run._pentacle=0; run.shroomed=[]; run.sup={};
   run.burns++; run.er=0; run.anger=1; run.bank=Math.round(START_BANK*Math.pow(3,run.burns)); rebuildStrips();
 }
 
+// ---------- the nuke ----------
+// Fill the grid with ☣️. It pays a fortune, everything pays double for good, and then the fallout scrambles your whole build.
+function isNuke(res){ return !!res.jackpot && sup('ATOM') && res.wins.some(w=>w.label==='JACKPOT' && w.symbol==='ATOM'); }
+function fallout(won){
+  run.nukes++; run.nukeAt=run.round; if(!run.nukeFirst) run.nukeFirst=run.round; run.nukeWon=Math.min(1e300,(run.nukeWon||0)+won);
+  delete run.sup.ATOM; if(run.boost.ATOM>0) run.boost.ATOM=0;                // the reels cool back down to ☢️
+  const n=Object.keys(run.charms).reduce((a,k)=>a+cnt(k),0), fins=[]; for(const id in run.fin) for(const f in run.fin[id]) for(let i=0;i<run.fin[id][f];i++) fins.push(f);
+  const legs=Object.keys(run.leg).length; run.charms={}; run.fin={}; run.leg={};
+  const pool=CHARM_IDS.filter(id=>!CHARMS[id].max);
+  for(let i=0;i<n;i++){ const id=pool[RNG.bounded(pool.length)]; run.charms[id]=cnt(id)+1; if(i<fins.length){ run.fin[id]=run.fin[id]||{}; run.fin[id][fins[i]]=finN(id,fins[i])+1; } }
+  shuffle(Object.keys(LEGENDS)).slice(0,legs).forEach(k=>{ run.leg[k]=1; });
+  const ids=Object.keys(run.callers).filter(k=>run.callers[k]>0), lv=ids.map(k=>run.callers[k]), to=shuffle(CALLER_IDS); run.callers={}; lv.forEach((v,i)=>{ run.callers[to[i]]=v; });
+  run.locks=[]; run.melt=0; run.heat=0; run.shroomed=[]; run._shrooms=0; run._pentacle=0;
+  rebuildStrips(); checkFusions();
+}
+const SUPER_ORDER=['CHERRY','BELL','ACE','CAPS','DIAMOND','ROBOT','ATOM'];
+const SUPER_FROM=4, NUKE_NEEDS=6, NUKE_COOL=4;
+function superOpen(sym){                    // '' when you can buy it, otherwise why not
+  if(sup(sym)) return 'OWNED'; const R=run.round+(run.phase==='shop'?1:0); if(R<SUPER_FROM) return 'opens round '+SUPER_FROM;
+  if(run.store&&run.store.supers) return 'one a round';
+  if(sym==='ATOM'){ const have=Object.keys(run.sup).filter(k=>k!=='ATOM').length; if(have<NUKE_NEEDS) return 'needs '+(NUKE_NEEDS-have)+' more super symbol'+(NUKE_NEEDS-have>1?'s':'');
+    if(R-run.nukeAt<NUKE_COOL) return 'cooling down until round '+(run.nukeAt+NUKE_COOL); }
+  return '';
+}
+function goSuper(sym){ run.sup[sym]=1; rebuildStrips(); }
+
 // ---------- the store ----------
-function newStore(){ run.store={stock:rollDraft(stockCount()), buys:0, boosts:0, restocks:0, spins:0}; }
+function newStore(){ run.store={stock:rollDraft(stockCount()), buys:0, boosts:0, restocks:0, spins:0, supers:0}; }
 function storeDebt(){ return quotaFor(run.phase==='shop' && !(run.shop&&run.shop.starter) ? run.er+1 : run.er); }
 const BOOST_COST={ATOM:.30,ROBOT:.24,DIAMOND:.20,CAPS:.16,ACE:.14,BELL:.12,CHERRY:.12};
 function ladder(b,n){ return Math.pow(b,n*(n+1)/2); }      // each buy costs more than the last, and the steps get bigger
@@ -1111,6 +1189,7 @@ function storePrice(kind,id){
   if(kind==='boost') return up(Math.max(50*BOOST_COST[id], d*BOOST_COST[id])*ladder(1.4,s.boosts));
   if(kind==='restock') return up(Math.max(5, d*.06)*ladder(1.6,s.restocks));
   if(kind==='grow') return up(d*.8);
+  if(kind==='super') return up(Math.max(40,d*SUPER[id].cost));
   if(kind==='reroll') return up(Math.max(6,d*.08)*ladder(1.5,run.shop.rerolls));
   return up(Math.max(12, d*.2)*ladder(2,s.spins));
 }
@@ -1163,17 +1242,19 @@ function buildProgress(){
   // the road: every unlock in the game, in order
   const road=[]; CABS.forEach((c,i)=>{ if(i) road.push({at:c.at,e:'✨',t:c.name+' cabinet',ok:R>=c.at}); });
   [[3,8,4],[6,10,5],[9,12,5]].forEach(x=>road.push({at:x[0],e:'🃏',t:x[1]+' charms, '+x[2]+' callers',ok:R>=x[0]}));
+  road.push({at:SUPER_FROM,e:'🌶️',t:'Super symbols',ok:R>=SUPER_FROM});
   GROW.forEach((g,i)=>road.push({at:g.at,e:'🎰',t:g.name,ok:run.grown>i,ready:run.grown===i&&R>=g.at,wait:run.grown<i&&R>=g.at}));
-  const burnR=R+burnAt()-run.er; road.push({at:Math.max(burnR,1),e:'🔥',t:'Burn It Down'+(run.burns?' #'+(run.burns+1):''),ready:burnR<=R}); road.push({at:POISON_FROM,e:'☣️',t:'Poisons',ok:R>=POISON_FROM});
+  const burnR=R+burnAt()-run.er; road.push({at:Math.max(burnR,1),e:'🔥',t:'Burn It Down'+(run.burns?' #'+(run.burns+1):''),ready:burnR<=R}); road.push({at:POISON_FROM,e:'🐍',t:'Poisons',ok:R>=POISON_FROM});
   road.sort((x,y)=>x.at-y.at); const stops={}; road.forEach(x=>{ (stops[x.at]=stops[x.at]||[]).push(x); }); if(!stops[R]) stops[R]=[];
   const line=Object.keys(stops).map(Number).sort((x,y)=>x-y).map(r=>'<div class="stop'+(r<R?' past':r===R?' here':'')+'"><span class="sn">'+r+'</span><div>'+(r===R?'<em>YOU ARE HERE</em>':r>R?'<em>in '+(r-R)+' round'+(r-R>1?'s':'')+'</em>':'')+
     stops[r].map(x=>'<span class="un'+(x.ready?' ready':x.ok?' ok':'')+'">'+x.e+' '+x.t+(x.ready?(x.e==='🎰'?': buy it in the store':': ready when you clear a round'):x.wait?': buy the one before it first':x.ok?' ✓':'')+'</span>').join('')+'</div></div>').join('');
   const won=run.roundWon/run.quota, ov=[10,100,1000].map((k,i)=>'<div class="ovr'+(won>=k?' ok':'')+'"><b>'+k+'×</b>'+['Upgrade a charm to Gold or Ghost','Everything pays ×1.25 forever','A free legendary'][i]+bar(Math.log10(Math.max(1,won))/Math.log10(k),28)+'</div>').join('');
   $('tab-progress').innerHTML =
-    '<div class="pstats"><div><b>'+R+'</b>ROUND</div><div><b>'+b+'</b>BEST</div><div><b>'+run.burns+'</b>BURNS</div><div><b>'+Object.keys(run.leg).length+'/'+Object.keys(LEGENDS).length+'</b>LEGENDARIES</div></div>'+
+    '<div class="pstats"><div><b>'+R+'</b>ROUND</div><div><b>'+b+'</b>BEST</div><div><b>'+run.burns+'</b>BURNS</div><div><b>'+run.nukes+'</b>NUKES</div><div><b>'+Object.keys(run.leg).length+'/'+Object.keys(LEGENDS).length+'</b>LEGENDARIES</div></div>'+
     sec('Cabinet','<div class="cabs">'+CABS.map((c,i)=>'<div class="cb'+(i===tier?' here':i<tier?' ok':'')+'"><span class="sw" data-sw="'+i+'"></span>'+c.name+'<small>'+(i<tier?'✓':i===tier?'NOW':'Round '+c.at)+'</small></div>').join('')+'</div>')+
     sec('Machine size','<div class="cabs sizes">'+[[5,3,1]].concat(GROW.map(g=>[g.c,g.r,g.at])).map((g,i)=>'<div class="cb'+(i===run.grown?' here':i<run.grown?' ok':'')+'">'+miniGrid(g[0],g[1])+g[0]+'×'+g[1]+'<small>'+(i<run.grown?'✓':i===run.grown?'NOW':i===run.grown+1&&R>=g[2]?'IN STORE':'Round '+g[2])+'</small></div>').join('')+'</div>')+
     sec('Road ahead','<div class="road">'+line+'</div>')+
+    sec('Super symbols: '+Object.keys(run.sup).length+' of 7. Own the other six to unlock ☣️','<div class="cabs sups">'+SUPER_ORDER.map(k=>'<div class="cb'+(sup(k)?' ok':'')+'"><span class="sup2">'+SUPER[k].e+'</span>'+SUPER[k].name+'<small>'+(sup(k)?'✓':'from '+SY[k].base)+'</small></div>').join('')+'</div>')+
     sec('Callers',CALLER_IDS.map(id=>{ const c=CALLERS[id], L=lvl(id); return '<div class="prow" style="--h:'+c.hue+'"><span class="pe">'+c.e+'</span><div><b>'+c.name+'</b> <em>LV '+L+(run.perma[id]?' 🔒':'')+'</em>'+bar(L/5,c.hue)+'<small>'+(L>=5?c.ult:L>=3?'Level 5: '+c.ult:'Level 3 opens pair bonuses. Level 5: '+c.ult.split(':')[0])+'</small></div></div>'; }).join(''))+
     sec('Pair bonuses: both callers at level 3','<div class="chips">'+Object.keys(PAIRS).map(k=>{ const x=k.split('+'), p=PAIRS[k], on=pair(x[0],x[1]); return '<div class="pch'+(on?' ok':'')+'"><b>'+CALLERS[x[0]].e+CALLERS[x[1]].e+' '+p.name+(on?' ✓':'')+'</b>'+p.desc+'</div>'; }).join('')+'</div>')+
     sec('Fusions: own the charms, keep the charms',Object.keys(LEGENDS).map(k=>{ const l=LEGENDS[k], ids=Object.keys(l.need), have=ids.reduce((a,x)=>a+Math.min(cnt(x),l.need[x]),0), tot=ids.reduce((a,x)=>a+l.need[x],0), on=run.leg[k];
@@ -1214,8 +1295,8 @@ function renderMultbar(){
   if(luckLevel()>0) add('🍀 '+Math.min(luckLevel(),luckCap())+(luckLevel()>=luckCap()?' MAX':''),'luck','','Luck '+luckLevel()+'. The most it can force right now is '+luckCap()+' symbols.');
   if(run.fed) add('🤖 fed '+run.fed,'','','Every 🤖 is worth ×'+fmtX(1+.02*run.fed));
   if(run._shrooms) add('🍄 ×'+fmtX(Math.pow(2,run._shrooms)),'');
-  const all=run.px.pay*Math.pow(1.25,run.over)*Math.pow(3,run.burns)*(run.leg.supernova?3:1); if(all>1) add('ALL ×'+fmtX(all),'all','','Poisons, Overkill, burns and Supernova combined');
-  if(run.px.list&&run.px.list.length) add('☣️ '+run.px.list.length,'curse','','Curses: '+Object.entries(run.px.list.reduce((a,k)=>(a[k]=(a[k]||0)+1,a),{})).map(x=>POISONS[x[0]].e+' '+POISONS[x[0]].bad+(x[1]>1?' (x'+x[1]+')':'')).join('; '));
+  const all=run.px.pay*Math.pow(1.25,run.over)*Math.pow(3,run.burns)*Math.pow(2,run.nukes)*(run.leg.supernova?3:1); if(all>1) add('ALL ×'+fmtX(all),'all','','Poisons, Overkill, burns, nukes and Supernova combined');
+  if(run.px.list&&run.px.list.length) add('🐍 '+run.px.list.length,'curse','','Curses: '+Object.entries(run.px.list.reduce((a,k)=>(a[k]=(a[k]||0)+1,a),{})).map(x=>POISONS[x[0]].e+' '+POISONS[x[0]].bad+(x[1]>1?' (x'+x[1]+')':'')).join('; '));
   el.innerHTML='';
   pills.forEach(p=>{ const s=document.createElement('span'); s.className='mpill '+(p.cls||''); s.textContent=p.t; if(p.id) s.dataset.id=p.id;
     if(p.id&&p.id[0]==='@'){ const h=CALLERS[p.id.slice(1)].hue; s.style.borderColor=s.style.color=hsl(h,68); }
@@ -1262,13 +1343,13 @@ function buildReels(){
   for(let c=0;c<run.cols;c++){
     const reel=document.createElement('div'); reel.className='reel';
     for(let r=0;r<run.rows;r++){ const cell=document.createElement('div'); cell.className='cell'+(dead(shown[c][r])?' deadsym':''); cell.textContent=SY[shown[c][r]].e;
-      cell.onclick=()=>toggleLock(c,r); reel.appendChild(cell); }
+      if(sup(shown[c][r])) cell.dataset.sup=shown[c][r]; cell.onclick=()=>toggleLock(c,r); reel.appendChild(cell); }
     reels.appendChild(reel);
   }
   renderLocks();
 }
 function cellAt(c,r){ const x=$('reels').children[c]; return x&&x.children[r]; }
-function setCell(c,r,s){ const e=cellAt(c,r); if(!e) return; e.textContent=s?SY[s].e:''; e.classList.toggle('off',!s); e.classList.toggle('deadsym',!!s&&dead(s)); if(s) shown[c][r]=s; }
+function setCell(c,r,s){ const e=cellAt(c,r); if(!e) return; e.textContent=s?SY[s].e:''; e.classList.toggle('off',!s); e.classList.toggle('deadsym',!!s&&dead(s)); if(s&&sup(s)) e.dataset.sup=s; else if(e.dataset.sup) delete e.dataset.sup; if(s) shown[c][r]=s; }
 function setReel(c,g){ for(let r=0;r<run.rows;r++) setCell(c,r,g[c]?g[c][r]:null); }
 function renderLocks(){
   document.querySelectorAll('.cell.ice').forEach(e=>{ e.classList.remove('ice'); delete e.dataset.left; });
@@ -1315,6 +1396,7 @@ function animateSpin(res, done){
   $('machine').classList.add('shake'); setTimeout(()=>$('machine').classList.remove('shake'),400);
   const C=run.cols, ice={}; if(!res.classic) (res.iced||[]).forEach(l=>{ ice[l.c+','+l.r]=1; });
   document.querySelectorAll('.cell.ice').forEach(e=>{ if(res.classic) e.classList.remove('ice'); });
+  document.querySelectorAll('.cell[data-sup]:not(.ice)').forEach(e=>{ delete e.dataset.sup; });
   let stopped=0;
   for(let c=0;c<C;c++){
     let ticks=9+c*4;
@@ -1327,11 +1409,12 @@ function animateSpin(res, done){
     after(55,step);
   }
 }
-const FXHUE={ace:230,atom:115,fire:12,robot:195};
+const FXHUE={bomb:22,ace:230,atom:115,fire:12,robot:195};
 function runSteps(res,done){
   let i=0; const go=()=>{
     if(i>=res.steps.length){ done(); return; }
     const s=res.steps[i++];
+    if(s.fx==='bomb'){ if(speed()<8){ s.src.forEach(p=>{ const q=mid({reel:p[0],row:p[1]}); blast(q[0],q[1],46,5); }); boomSfx(.12); } if(s.cells.length) vib(35); }
     s.cells.forEach(x=>{ setCell(x.c,x.r,x.s); const e=cellAt(x.c,x.r); e.classList.remove('morph'); void e.offsetWidth; e.style.setProperty('--m',FXHUE[s.fx]); e.classList.add('morph'); });
     sfx('morph',.5); after(260,go);
   };
@@ -1386,6 +1469,7 @@ function floatAt(target, txt, hue){
 function mid(m){ const r=cellAt(m.reel,m.row).getBoundingClientRect(); return [r.left+r.width/2, r.top+r.height/2]; }
 // each caller has its own win effect, stronger with level
 function shapeFX(w){
+  if(sup(w.symbol)){ superFX(w); return; }
   const id=lead(); if(!id) return; const L=Math.min(5,lvl(id)), pts=w.cells.filter(m=>cellAt(m.reel,m.row)).map(mid); if(!pts.length) return;
   if(id==='mechanic'){ bolts.push({pts,life:14,c:hsl(200,80)}); fxGo(); return; }
   pts.forEach(p=>{ for(let k=0;k<Math.ceil(L/2);k++){ const a=Math.random()*6.28, v=1+Math.random()*3;
@@ -1396,10 +1480,25 @@ function shapeFX(w){
   fxGo();
 }
 
+// a super symbol brings its own effect, whoever your caller is
+function superFX(w){
+  const pts=w.cells.map(mid), R=Math.random, k=w.symbol;
+  if(k==='BELL'){ bolts.push({pts,life:16,c:'#fff2a0'}); vib([18,18,18,18,18]); w.cells.forEach(m=>{ const e=cellAt(m.reel,m.row); e.classList.remove('buzz'); void e.offsetWidth; e.classList.add('buzz'); }); }
+  if(k==='ROBOT'){ pts.forEach(p=>blast(p[0],p[1],40,4)); vib(40); return; }
+  pts.forEach(p=>{ for(let i=0;i<4;i++){ const a=R()*6.28,v=1+R()*3;
+    if(k==='CHERRY') bit(p[0]+(R()-.5)*34,p[1]+8,(R()-.5)*1.4,-1.6-R()*3,-.05,hsl(6+R()*40,57),8,36);
+    else if(k==='BELL') bit(p[0],p[1],Math.cos(a)*v*1.6,Math.sin(a)*v*1.6,.08,i%2?'#fff6b0':'#7fe9ff',5,26);
+    else if(k==='ACE') bit(p[0]+(R()-.5)*30,p[1],(R()-.5)*1.5,-1-R()*2.2,-.02,i%3?'#ff5d8a':'#39ff88',7,42);
+    else if(k==='CAPS') bit(p[0]+(R()-.5)*44,p[1]+(R()-.5)*40,0,.2,.01,i%2?'#fffbe6':'#ffd24a',6,34);
+    else if(k==='DIAMOND') bit(p[0]+Math.cos(a)*22,p[1]+Math.sin(a)*22,-Math.sin(a)*2.4,Math.cos(a)*2.4,0,hsl(265+R()*55,68),6,40);
+    else bit(p[0]+(R()-.5)*30,p[1]+10,(R()-.5)*2,-1-R()*3,.02,i%2?'#b6ff3c':'#ffb000',8,40); } });
+  if(k==='ATOM') vib(25); fxGo();
+}
+
 // ---------- flow ----------
 function startRun(){ run=freshRun(); rebuildStrips(); clearLights(); openDraft(true,{}); }
 function startRound(){
-  run.phase='play'; armed=null; run.mulls=0; run.freeUsed=0; run.freeSpins=0; run.phoenix=false; run.streak=0; run.locks=[]; run.autoLock=true; run.don=0; run.roundWon=0;
+  run.phase='play'; armed=null; run.mulls=0; run.freeUsed=0; run.freeSpins=0; run.phoenix=false; run.streak=0; run.locks=[]; run.autoLock=true; run.don=0; run.roundWon=0; run.nukeWon=0;
   if(!run.leg.third_eye){ run._shrooms=0; run._pentacle=0; run.shroomed=[]; }
   run.quota=quotaFor(run.er); run.spinsLeft=roundSpins(); rebuildStrips();
   const opts=allBets(); if(opts.indexOf(run.bet)<0) run.bet=opts[Math.min(1,opts.length-1)];
@@ -1460,11 +1559,13 @@ function pull(){
   if(res.skulls>=3){ skull=Math.floor(run.bank/2); run.bank-=skull; }
   afterMath(res,!!hs); if(!hs){ run.grid=res.grid.map(c=>c.map(x=>isShroomed(x)?'SHROOM':x)); autoFreeze(run.grid); }
   if(run.bank<1 && lvl('arsonist')>=5 && !run.phoenix){ run.phoenix=true; phoenix=true; run.bank=Math.ceil(run.quota/2); }
-  recordPlay(res, bet, free); save();
+  recordPlay(res, bet, free);
+  const theme=jackTheme(res), nuke=isNuke(res) ? dropNuke(res.win) : null;
+  save(); if(nuke) nuke.rewind();
   const banked=run.bank; run.bank=before;         // the screen catches up once the reveal finishes
 
   const finish=()=>{
-    run.bank=banked; $('machine').classList.remove('stakes');
+    if(nuke) nuke.land(); run.bank=banked; $('machine').classList.remove('stakes');
     if(run.shroomed.length>shr0) sprout(run.shroomed.slice(shr0));
     res.shattered.forEach(id=>toast('💔 Glass '+CHARMS[id].name+' shattered'));
     if(phoenix) toast('🔥 Phoenix! You rise with '+fmt(run.bank)+' caps');
@@ -1473,7 +1574,7 @@ function pull(){
     if(hs && res.win<=0){ banner((hs==='all'?'OBLITERATED':'BURNED')+' -'+fmt(bet-refund)+' caps','miss'); shakeApp(); sfx('miss');
       after(hs==='all'?900:300, settle); return; }
     if(res.win<=0){ banner(free?'FREE SPIN — no win':'NO WIN','miss'); settle(); return; }
-    if(res.jackpot){ banner('JACKPOT!!! +'+fmt(res.win)+' caps','big'); confetti(2); showJackpot(res.win, settle); return; }
+    if(res.jackpot){ banner('JACKPOT!!! +'+fmt(res.win)+' caps','big'); if(!nuke) confetti(2); showJackpot(res.win, settle, theme, nuke); return; }
     banner((hs?'×'+(res.win/bet).toFixed(1)+' ':'')+'+'+fmt(res.win)+' caps','win');
     if(hs){ confetti(1.2); cannon(-1,40); cannon(1,40); shakeApp(); } else if(res.win>=run.quota*0.5 && speed()<8) confetti(0.6);
     settle();
@@ -1486,6 +1587,13 @@ function pull(){
   show();
 }
 
+function jackTheme(res){ const w=res&&res.jackpot&&res.wins.find(w=>w.label==='JACKPOT'); return w&&sup(w.symbol)?w.symbol:''; }
+// The fallout is saved straight away, but the screen keeps showing the old build until the bomb has gone off
+function charmRow(){ const a=[]; for(const k in run.charms) for(let i=0;i<cnt(k);i++) a.push(CHARMS[k].e); return a; }
+function dropNuke(won){
+  const pre=JSON.stringify(run), from=charmRow(); fallout(won); const post=run, to=charmRow();
+  return {from, to, bank:post.bank, rewind(){ run=JSON.parse(pre); rebuildStrips(); }, land(){ run=post; rebuildStrips(); buildReels(); }};
+}
 function sprout(list){                          // the worst symbol visibly turns into mushrooms
   toast('🍄 '+list.map(s=>SY[s].e).join(' and ')+' turned into 🍄 for the rest of the round'); sfx('morph');
   if(shown) shown.forEach((col,c)=>col.forEach((x,r)=>{ if(isShroomed(x)){ setCell(c,r,'SHROOM'); const e=cellAt(c,r); e.style.setProperty('--m',330); e.classList.remove('morph'); void e.offsetWidth; e.classList.add('morph'); } }));
@@ -1503,15 +1611,17 @@ function doubleUp(){
 }
 
 function meltdown(){
-  busy=true; run.melt=0; run.don=0; const bet=run.bet, S=[]; let total=0, jack=false;
-  const shr0=run.shroomed.length, before=run.bank; for(let i=0;i<MELT_SPINS;i++){ const s=meltSpin(bet); S.push(s); total=Math.min(1e300,total+s.win); jack=jack||s.jackpot; }
-  gain(total); run.grid=S[MELT_SPINS-1].grid.map(c=>c.map(x=>isShroomed(x)?'SHROOM':x)); run.locks=[]; save();
-  const banked=run.bank; run.bank=before; refreshControls();
+  busy=true; run.melt=0; run.don=0; const bet=run.bet, S=[]; let total=0, jack=null;
+  const shr0=run.shroomed.length, before=run.bank; for(let i=0;i<MELT_SPINS;i++){ const s=meltSpin(bet); S.push(s); total=Math.min(1e300,total+s.win); if(s.jackpot && !(jack&&isNuke(jack))) jack=s; }
+  gain(total); run.grid=S[MELT_SPINS-1].grid.map(c=>c.map(x=>isShroomed(x)?'SHROOM':x)); run.locks=[];
+  const theme=jackTheme(jack), nuke=jack&&isNuke(jack) ? dropNuke(total) : null;
+  save(); if(nuke) nuke.rewind();
+  const banked=nuke?nuke.bank:run.bank; run.bank=before; refreshControls();
   const m=$('machine'); m.classList.add('meltdown'); shownClassic=false; sfx('jackpot'); shakeApp();
   let i=0, sum=0;
   const next=()=>{
-    if(i>=S.length){ m.classList.remove('meltdown'); clearLights(); run.bank=banked; if(run.shroomed.length>shr0) sprout(run.shroomed.slice(shr0)); renderHUD(); banner('MELTDOWN +'+fmt(total)+' caps','big'); cannon(-1,50); cannon(1,50);
-      if(jack) showJackpot(total,settle); else after(300,settle); return; }
+    if(i>=S.length){ m.classList.remove('meltdown'); clearLights(); if(nuke) nuke.land(); run.bank=banked; if(run.shroomed.length>shr0) sprout(run.shroomed.slice(shr0)); renderHUD(); banner('MELTDOWN +'+fmt(total)+' caps','big'); cannon(-1,50); cannon(1,50);
+      if(jack) showJackpot(total,settle,theme,nuke); else after(300,settle); return; }
     const s=S[i++]; clearLights(); banner('MELTDOWN '+i+' / '+MELT_SPINS+(sum?'   +'+fmt(sum):''),'big');
     let f=0; const frame=()=>{
       const F=s.frames[f], held={}; F.held.forEach(k=>{ held[k]=1; const p=k.split(','), e=cellAt(+p[0],+p[1]); if(!e.classList.contains('held')){ e.classList.add('held'); } });
@@ -1545,7 +1655,7 @@ function saveBest(){ if(run.round>getBest()) try{ localStorage.setItem('mrhouse_
 function showDead(){
   refreshControls();
   $('dead-lead').textContent = 'You couldn\'t pay the debt. Mr. House doesn\'t do payment plans. The Securitrons escort you out of the Lucky 38 — permanently.';
-  $('dead-stats').innerHTML = (run.round>=getBest()&&run.round>1?'<b style="color:var(--green)">YOUR BEST RUN</b><br>':'Best: Round '+getBest()+'<br>')+'Reached <b>Round '+run.round+'</b>'+(run.burns?' after <b>'+run.burns+'</b> burn'+(run.burns>1?'s':''):'')+'<br>Total won this run: <b>'+fmt(run.totalWon)+'</b> caps<br>'+
+  $('dead-stats').innerHTML = (run.round>=getBest()&&run.round>1?'<b style="color:var(--green)">YOUR BEST RUN</b><br>':'Best: Round '+getBest()+'<br>')+'Reached <b>Round '+run.round+'</b>'+(run.burns?' after <b>'+run.burns+'</b> burn'+(run.burns>1?'s':''):'')+(run.nukes?' and <b>'+run.nukes+'</b> nuke'+(run.nukes>1?'s':''):'')+'<br>Total won this run: <b>'+fmt(run.totalWon)+'</b> caps<br>'+
     'Biggest single win: <b>'+fmt(run.bestWin)+'</b> caps<br>Charms: <b>'+Object.values(run.charms).reduce((a,b)=>a+b,0)+'</b> &middot; Legendaries: <b>'+Object.keys(run.leg).length+'</b><br>'+
     'Callers: '+(CALLER_IDS.filter(lvl).map(id=>CALLERS[id].e+lvl(id)).join(' ')||'none');
   openOnly('scrim-dead');
@@ -1575,23 +1685,23 @@ function renderShop(){
   const b=$('next-round-btn'), need=shopNeed(); b.disabled=false; b.classList.toggle('need',!!need); b.textContent = need ? need+' ↕' : (s.starter ? 'SIT DOWN & PLAY ▶' : 'NEXT ROUND ▶');
 }
 function pickCard(cls,sel,html,fn,hue){ const b=document.createElement('button'); b.className='callcard '+cls+(sel?' selected':''); b.innerHTML=html; if(hue!=null) b.style.setProperty('--h',hue); b.onclick=()=>{ fn(); save(); renderShop(); sfx('tick'); }; return b; }
-function giftText(g){ const t=GIFTS[g].t; return typeof t==='function'?t():t; }
+function giftText(g){ const t=GIFTS[g].t; return sx(typeof t==='function'?t():t); }
 function renderCall(){
   const s=run.shop, box=$('callbox'), el=$('calls'); box.hidden=!s.call; el.innerHTML=''; if(!s.call) return;
   fitCards(el, s.call.length===4 ? 2 : Math.min(3,s.call.length));
   s.call.forEach((o,i)=>{ let html, hue=null;
     if(o.c){ const c=CALLERS[o.c], L=lvl(o.c), n=L+1; hue=c.hue;
       const pairs=CALLER_IDS.filter(k=>k!==o.c && lvl(k)>=3 && n===3).map(k=>PAIRS[[k,o.c].sort().join('+')]);
-      html='<span class="ce">'+c.e+'</span><span><b>'+c.name+'</b> <em>'+(L?'LV '+L+' → '+n:'NEW')+'</em><br><span class="pips">'+[1,2,3,4,5].map(k=>'<s class="'+(k<=L?'on':k===n?'next':'')+'"></s>').join('')+'</span>'+c.gain(n)+
+      html='<span class="ce">'+c.e+'</span><span><b>'+c.name+'</b> <em>'+(L?'LV '+L+' → '+n:'NEW')+'</em><br><span class="pips">'+[1,2,3,4,5].map(k=>'<s class="'+(k<=L?'on':k===n?'next':'')+'"></s>').join('')+'</span>'+sx(c.gain(n))+
         (n===5?'<br><u>'+c.ult+'</u>':n<5?'<br><small>At level 5: '+c.ult.split(':')[0]+'</small>':'')+pairs.map(p=>'<br><u>'+p.e+' '+p.name.toUpperCase()+': '+p.desc+'</u>').join('')+
-        '<br><i>'+c.price+'</i><br><span class="gift">🎁 '+giftText(o.g)+'</span></span>'; }
+        '<br><i>'+sx(c.price)+'</i><br><span class="gift">🎁 '+giftText(o.g)+'</span></span>'; }
     else html='<span class="ce">🎁</span><span><b>House Gift</b><br>'+giftText(o.g)+'</span>';
     el.appendChild(pickCard('caller',s.callSel===i,html,()=>{ s.callSel=i; },hue)); });
 }
 function renderPoison(){
   const s=run.shop, box=$('poisonbox'), el=$('poisons'); box.hidden=!s.poison; el.innerHTML=''; if(!s.poison) return; fitCards(el,3);
   s.poison.forEach(k=>{ const p=POISONS[k];
-    el.appendChild(pickCard('poison',s.poisonSel===k,'<span class="ce">'+p.e+'</span><span><b>'+p.name+'</b><br><i>'+p.bad+'</i><br><span class="gift">'+p.good+'</span></span>',()=>{ s.poisonSel=k; })); });
+    el.appendChild(pickCard('poison',s.poisonSel===k,'<span class="ce">'+p.e+'</span><span><b>'+p.name+'</b><br><i>'+sx(p.bad)+'</i><br><span class="gift">'+p.good+'</span></span>',()=>{ s.poisonSel=k; })); });
 }
 let burnArm=0;
 function renderBurn(){
@@ -1599,7 +1709,7 @@ function renderBurn(){
   if(!canBurn()){ if(run.er>=burnAt()-3) box.innerHTML='<div class="burnhint">🔥 Burn It Down opens after round '+(run.round+burnAt()-run.er)+'</div>'; return; }
   const id=topCaller(), c=CALLERS[id], b=document.createElement('button'); b.className='burnbtn';
   b.innerHTML='🔥 BURN IT DOWN<small>'+(burnArm&&Date.now()-burnArm<4000 ? 'TAP AGAIN. There is no undo.' :
-    'Lose every charm, legendary, boost, curse and cap. Keep the bigger machine and '+c.e+' '+c.name+' at level '+(run.callers[id]+(run.perma[id]||0))+' for good. Everything pays ×3. The debt drops, then climbs faster.')+'</small>';
+    'Lose every charm, legendary, super symbol, boost, curse and cap. Keep the bigger machine and '+c.e+' '+c.name+' at level '+(run.callers[id]+(run.perma[id]||0))+' for good. Everything pays ×3. The debt drops, then climbs faster.')+'</small>';
   b.onclick=()=>{ if(!(burnArm&&Date.now()-burnArm<4000)){ burnArm=Date.now(); renderBurn(); setTimeout(()=>{ if(burnArm&&run.phase==='shop'&&run.shop&&!run.shop.burned){ burnArm=0; renderBurn(); } },4100); return; }
     burnArm=0; burnDown(id); openDraft(false,{}); run.shop.poison=null; run.shop.burned=true; save(); showShop(); shakeApp(); sfx('jackpot'); embers(innerWidth/2,innerHeight,innerWidth,110); toast('Everything burns. '+c.e+' '+c.name+' stays'); };
   box.appendChild(b);
@@ -1608,8 +1718,8 @@ function charmCard(o, priceLabel){
   const id=offId(o), f=offFin(o), c=CHARMS[id], card=document.createElement('div'), n=cnt(id), h=fuseHint(id);
   card.className='ccard'+(c.rar==='rare'?' rare':'')+(f?' f-'+f:'');
   card.innerHTML='<div class="ce">'+c.e+'</div><div class="crar">'+(f?FINISH[f].name.toUpperCase()+' ':'')+c.rar.toUpperCase()+'</div><div class="cn">'+(f?FINISH[f].name+' ':'')+c.name+'</div>'+
-    '<div class="cd">'+c.desc+(f?' <b>'+FINISH[f].name+': '+FINISH[f].desc+'.</b>':'')+'</div>'+
-    (stackLine(o)?'<div class="cstack">'+stackLine(o)+'</div>':'')+(h?'<div class="cfuse">'+h+'</div>':'')+(n?'<div class="cown">owned x'+n+'</div>':'')+'<div class="cown tag">'+priceLabel+'</div>';
+    '<div class="cd">'+sx(c.desc)+(f?' <b>'+FINISH[f].name+': '+FINISH[f].desc+'.</b>':'')+'</div>'+
+    (stackLine(o)?'<div class="cstack">'+sx(stackLine(o))+'</div>':'')+(h?'<div class="cfuse">'+h+'</div>':'')+(n?'<div class="cown">owned x'+n+'</div>':'')+'<div class="cown tag">'+priceLabel+'</div>';
   return card;
 }
 function fitCards(el,n){ el.style.setProperty('--c', n<=4 ? n : n<=6 ? 3 : n<=8 ? 4 : n<=10 ? 5 : 6); }
@@ -1655,6 +1765,13 @@ function renderStore(){
       if(inPlay) run.spinsLeft+=Math.max(0,roundSpins()-was);           // spin charms bought mid-round count straight away
       bought('Bought '+CHARMS[id].e+' '+CHARMS[id].name); announce(fused); };
     el.appendChild(card); });
+  const su=$('store-super'); su.innerHTML='';
+  SUPER_ORDER.forEach(sym=>{ const S=SUPER[sym], why=superOpen(sym), p=storePrice('super',sym), b=document.createElement('button');
+    b.className='superbtn'+(why==='OWNED'?' own':'')+(sym==='ATOM'?' big':''); b.disabled=!!why||!canBuy(p);
+    b.innerHTML='<span class="ce">'+SY[sym].base+'<u>→</u>'+S.e+'</span><span><b>'+S.name+'</b> worth ×3<br>'+S.power+'</span><span class="pr">'+(why||fmt(p))+'</span>';
+    b.onclick=()=>{ if(b.disabled) return; const had=Object.keys(run.sup).length; run.bank-=p; s.supers++; goSuper(sym); buildReels(); confetti(1.5); vib([40,40,90]); toast(SY[sym].base+' is now '+S.e+' '+S.name+'. '+S.power,true);
+      if(sym!=='ATOM'&&had===NUKE_NEEDS-1) toast('☣️ All six supers. The Nuke can be bought from next round',true); sfx('next'); save(); refreshControls(); renderStore(); };
+    su.appendChild(b); });
   const o=$('store-odds'); o.innerHTML='';
   ORDER.forEach(sym=>{
     const p=storePrice('boost',sym), b=document.createElement('button'); b.className='oddsbtn'; b.disabled=!canBuy(p); b.title=SY[sym].does;
@@ -1690,38 +1807,103 @@ function endJackpot(){                          // it closes itself; a tap once 
   setTimeout(()=>{ sc.classList.remove('bye'); stopCelebration(); closeAll(); cb(); }, 220);
 }
 function tapJackpot(){ if(hpDone && performance.now()-hpDone>250) endJackpot(); else { lastTap=performance.now(); taps.push(lastTap); } }
-function showJackpot(amount, cb){
-  hpCb=cb; const t0=performance.now(), quick=t0-lastJack<45000; lastJack=t0;      // back-to-back jackpots play faster
-  const sc=$('scrim-handpay'); sc.classList.add('flash');
-  document.body.classList.add('noscroll');
-  $('jp-title').textContent = amount>=run.quota*8 ? 'MEGA JACKPOT!!!' : amount>=run.quota*3 ? 'HUGE JACKPOT!!' : 'JACKPOT!';
-  $('jp-title').dataset.t=$('jp-title').textContent; drawRays();
-  const amtEl=$('hp-amt'); amtEl.textContent='+0'; amtEl.classList.remove('slam');
-  openOnly('scrim-handpay');
-  bigCelebration();
-  // count the number up fast
-  const dur=quick?700:1300; let last=0, prev=performance.now(), el=0; hpDone=0;
+// ---------- themed jackpots ----------
+// Every super symbol has its own. Same rules as before: DOM layers only move by transform or opacity, everything else is stamped on one canvas.
+const JP = {
+  CHERRY: {title:'FIRESTORM!', sub:'🌶️ FULL GRID OF CHILLI 🌶️', c:['#ff2a00','#ff7a00','#ffd000'], bg:'#8a1500,#2a0400 50%,#080000', spr:['🌶️','🔥'], fx:'fire', vib:[60,40,60,40,120]},
+  BELL:   {title:'BRIGHT IDEA!', sub:'💡 FULL GRID OF SPARK 💡', c:['#fff6b0','#ffe14a','#7fe9ff'], bg:'#8a7a10,#10203a 50%,#02040c', spr:['💡','⚡'], fx:'spark', vib:[30,30,30,30,30,30,30,30,30,30,200]},
+  ACE:    {title:'LUCKY HEARTS!', sub:'♥️ FULL GRID OF LUCK ♥️', c:['#ff4d7d','#ffb3c8','#39ff88'], bg:'#a01648,#3a0424 50%,#0c0008', spr:['♥️','🍀'], fx:'hearts', vib:[80,120,80,300,80,120,80]},
+  CAPS:   {title:'SOLID GOLD!', sub:'🪙 FULL GRID OF GOLD 🪙', c:['#ffe98a','#ffc400','#fff8d8'], bg:'#b07a00,#3a2400 50%,#0c0700', spr:['🪙','🏆'], fx:'gold', vib:[40,60,40,60,160]},
+  DIAMOND:{title:'I FORESAW THIS!', sub:'🔮 FULL GRID OF FATE 🔮', c:['#9d4dff','#dcb0ff','#ff9df5'], bg:'#5a189a,#1c0538 50%,#05000c', spr:['🔮','✨'], fx:'mystic', vib:[200,80,200]},
+  ROBOT:  {title:'KABOOM!!!', sub:'💣 FULL GRID OF BOMBS 💣', c:['#ffdd55','#ff6a00','#ff2d2d'], bg:'#7a2a00,#1c0c04 50%,#060201', spr:['💣','💥'], fx:'boom', vib:[120,60,160,60,200,60,300]},
+  ATOM:   {title:'NUKE!!!', sub:'☣️ TACTICAL NUKE ☣️', c:['#fff3a0','#ff8a1c','#b6ff3c'], bg:'#5a1200,#1a0500 50%,#040100', spr:['☣️','☢️'], fx:'nuke', vib:[]}
+};
+function vib(p){ try{ if(navigator.vibrate) navigator.vibrate(p); }catch(e){} }
+function emojiSpr(list){ return list.map(e=>EMO[e]=EMO[e]||(()=>{ const c=document.createElement('canvas'); c.width=c.height=48; const g=c.getContext('2d'); g.font='38px serif'; g.textAlign='center'; g.textBaseline='middle'; g.fillText(e,24,26); return c; })()); }
+const EMO={};
+// one fireball, drawn once and stamped at any size
+let ballSpr=null;
+function ball(){ if(!ballSpr){ ballSpr=document.createElement('canvas'); ballSpr.width=ballSpr.height=128; const g=ballSpr.getContext('2d'), q=g.createRadialGradient(64,64,4,64,64,64);
+  q.addColorStop(0,'#fffbe0'); q.addColorStop(.25,'#ffd24a'); q.addColorStop(.55,'rgba(255,90,0,.85)'); q.addColorStop(1,'rgba(80,0,0,0)'); g.fillStyle=q; g.fillRect(0,0,128,128); } return ballSpr; }
+let blasts=[];
+function blast(x,y,R,n){ blasts.push({x,y,R,t:0}); for(let i=0;i<n;i++){ const a=Math.random()*6.28,v=2+Math.random()*R/22; bit(x,y,Math.cos(a)*v,Math.sin(a)*v-2,.25,hsl(10+Math.random()*40,58),5+Math.random()*7,34+Math.random()*26); } fxGo(); }
+function drawBlasts(f){ blasts=blasts.filter(b=>(b.t+=f/22)<1); fxc.setTransform(1,0,0,1,0,0);
+  blasts.forEach(b=>{ const r=b.R*(.25+.75*Math.sqrt(b.t)); fxc.globalAlpha=1-b.t; fxc.drawImage(ball(),b.x-r,b.y-r,r*2,r*2);
+    fxc.strokeStyle='#ffe9a8'; fxc.lineWidth=Math.max(1,5*(1-b.t)); fxc.beginPath(); fxc.arc(b.x,b.y,r*1.15,0,6.3); fxc.stroke(); }); }
+function boomSfx(v){ const c=ac(); if(!c) return; try{ const t=c.currentTime, n=c.createBufferSource(), L=c.sampleRate*1.6|0, b=c.createBuffer(1,L,c.sampleRate), d=b.getChannelData(0);
+  for(let i=0;i<L;i++) d[i]=(Math.random()*2-1)*Math.pow(1-i/L,2.2); n.buffer=b; const f=c.createBiquadFilter(), g=c.createGain(); f.type='lowpass'; f.frequency.setValueAtTime(1400,t); f.frequency.exponentialRampToValueAtTime(60,t+1.4);
+  g.gain.value=v; n.connect(f); f.connect(g); g.connect(c.destination); n.start(t); beep(52,1.3,'sine',Math.min(.5,v)); }catch(e){} }
+function siren(){ const c=ac(); if(!c) return; try{ const o=c.createOscillator(), g=c.createGain(), t=c.currentTime; o.type='sawtooth'; o.frequency.setValueAtTime(320,t);
+  for(let i=0;i<3;i++){ o.frequency.linearRampToValueAtTime(720,t+.28+i*.55); o.frequency.linearRampToValueAtTime(320,t+.55+i*.55); } g.gain.setValueAtTime(.07,t); g.gain.linearRampToValueAtTime(.0001,t+1.7); o.connect(g); g.connect(c.destination); o.start(t); o.stop(t+1.7); }catch(e){} }
+const later=(ms,fn)=>hpTimers.push(setTimeout(fn,ms));
+function every(ms,n,fn){ let i=0; const iv=setInterval(()=>{ fn(i); if(++i>=n) clearInterval(iv); },ms); hpTimers.push(iv); fn(-1); }
+function themeFX(k,quick){
+  const W=innerWidth,H=innerHeight,cx=W/2,cy=H*.44,R=Math.random, n=quick?6:12;
+  if(k==='fire'){ every(170,n,()=>{ for(let i=0;i<20;i++) bit(R()*W,H+6,(R()-.5)*2,-5-R()*H/85,-.02,hsl(4+R()*42,56),8+R()*9,55+R()*30); fxGo(); }); }
+  else if(k==='spark'){ every(190,n,i=>{ for(let b=0;b<2;b++){ const x=R()*W, p=[[x,0]]; for(let j=1;j<5;j++) p.push([x+(R()-.5)*W*.35,H*j/5]); bolts.push({pts:p,life:11,c:b?'#7fe9ff':'#fff6b0'}); }
+      for(let q=0;q<9;q++){ const a=R()*6.28,v=4+R()*8; bit(cx,cy,Math.cos(a)*v,Math.sin(a)*v,.12,'#fff2a0',5,34); } fxGo(); beep(1500+R()*1600,.05,'square',.03); }); }
+  else if(k==='hearts'){ every(130,n+4,()=>{ const s=emojiSpr(JP.ACE.spr); for(let i=0;i<4&&parts.length<fxCap;i++) parts.push({x:R()*W,y:H+24,vx:(R()-.5)*1.6,vy:-4-R()*H/130,g:-.01,s:24+R()*30,spr:s[R()<.75?0:1],life:150,rot:0,rv:(R()-.5)*.05}); fxGo(); }); }
+  else if(k==='gold'){ every(150,n+2,()=>{ for(let i=0;i<14;i++) bit(R()*W,R()*H*.75,0,.3,.01,R()<.5?'#fff8d8':'#ffd24a',4+R()*6,26+R()*20); fxGo(); beep(1800+R()*1400,.06,'sine',.03); }); }
+  else if(k==='mystic'){ let a=0; every(60,quick?18:34,()=>{ for(let j=0;j<6;j++){ const t=a+j*1.047, r=Math.min(W,H)*(.16+.3*((a*.13)%1)); bit(cx+Math.cos(t)*r,cy+Math.sin(t)*r*.8,-Math.sin(t)*3.4,Math.cos(t)*3,0,hsl(262+R()*60,66),6+R()*6,38); } a+=.24; fxGo(); }); }
+  else if(k==='boom'){ every(230,quick?4:8,i=>{ const big=i>=6; blast(big?cx:R()*W,big?cy:R()*H*.85,Math.min(W,H)*(big?.7:.26+R()*.2),big?46:16); boomSfx(big?.6:.28); quake(); }); }
+}
+function quake(){ const b=document.querySelector('.jp-inner'); b.classList.remove('app-shake'); void b.offsetWidth; b.classList.add('app-shake'); }
+// The mushroom cloud: a few hundred soft puffs painted once onto a canvas, then only scaled
+let cloudDone=false;
+function paintCloud(){
+  if(cloudDone) return; cloudDone=true; const R=Math.random;
+  const puff=(g,x,y,r,hot)=>{ const q=g.createRadialGradient(x-r*.25,y-r*.35,r*.05,x,y,r), h=hot>.75?46:hot>.45?28:12, l=8+hot*62, s=hot>.3?95:45;
+    q.addColorStop(0,'hsla('+h+','+s+'%,'+Math.min(88,l+20)+'%,.95)'); q.addColorStop(.55,'hsla('+(h-6)+','+s+'%,'+l+'%,.7)'); q.addColorStop(1,'hsla('+(h-10)+','+s+'%,'+l*.4+'%,0)'); g.fillStyle=q; g.beginPath(); g.arc(x,y,r,0,6.3); g.fill(); };
+  let g=$('nk-stem').getContext('2d');                                         // 300 x 560
+  for(let i=0;i<190;i++){ const y=560-i/190*560, k=1-Math.abs(i/190-.45), w=46+70*Math.pow(y/560,4)+18*(1-y/560), a=(R()-.5)*2; puff(g,150+a*w,y,24+R()*26,Math.max(.08,(1-Math.abs(a))*.95-R()*.25)*(.65+.35*k)); }
+  g=$('nk-cap').getContext('2d');                                              // 720 x 420
+  for(let i=0;i<360;i++){ const a=R()*6.283, d=Math.sqrt(R()), x=360+Math.cos(a)*d*285, y=205+Math.sin(a)*d*(Math.sin(a)>0?105:150), under=(y-205)/105; puff(g,x,y,34+R()*40,Math.max(.05,.42-d*.34+Math.max(0,under)*.45*(1-d*.6)+(R()-.5)*.24)); }
+  for(let i=0;i<70;i++){ const a=Math.PI*(1+i/70); puff(g,360+Math.cos(a)*270+(R()-.5)*24,205+Math.sin(a)*140+(R()-.5)*20,30+R()*26,.2+R()*.3); }     // lit rim
+  for(let i=0;i<60;i++) puff(g,360+(R()-.5)*230,268+R()*40,26+R()*26,.72+R()*.28);                                                         // fire inside
+}
+// The nuke: siren and countdown, flash, mushroom cloud, the number, then your build gets scrambled in front of you
+function nukeShow(amount, info){
+  const sc=$('scrim-handpay'), t=$('jp-title'), amt=$('hp-amt'), sub=document.querySelector('.jp-sub'), box=$('nuke'), say=x=>{ t.textContent=x; t.dataset.t=x; };
+  paintCloud(); sc.classList.add('nuking'); say('TACTICAL NUKE'); amt.textContent='3'; sub.textContent='☣️ INCOMING ☣️'; siren(); vib(120);
+  [2,1].forEach((n,i)=>later(550*(i+1),()=>{ amt.textContent=n; quake(); vib(160); beep(880,.12,'square',.08); }));
+  later(1650,()=>{ box.classList.add('boom'); amt.textContent=''; say(''); sub.textContent=''; boomSfx(.9); vib([500,60,400,60,700,80,300,60,900]); sfx('jackpot');
+    const W=innerWidth,H=innerHeight; for(let i=0;i<120;i++){ const a=Math.random()*6.28,v=4+Math.random()*16; bit(W/2,H*.62,Math.cos(a)*v,Math.sin(a)*v-5,.2,hsl(8+Math.random()*50,60),6+Math.random()*8,60+Math.random()*50); } fxGo(); });
+  every(260,16,i=>{ if(i>5) quake(); });
+  later(2600,()=>{ say('NUKE!!!'); sub.textContent='EVERYTHING PAYS ×2 FOREVER'; countUp(amount,1300,()=>later(1100,()=>{
+      say('FALLOUT'); sub.innerHTML=''; amt.classList.remove('slam'); amt.textContent=''; const a=info.from, b=info.to, row=document.createElement('div'); row.className='fallout'; sub.appendChild(row);
+      const cells=b.slice(0,24).map((x,i)=>{ const s=document.createElement('span'); s.textContent=a[i]||x; row.appendChild(s); return s; }), note=document.createElement('p'); note.textContent='YOUR BUILD IS SCRAMBLED'; sub.appendChild(note);
+      const all=CHARM_IDS.map(k=>CHARMS[k].e); every(70,14,k=>{ cells.forEach((c,i)=>{ c.textContent = k>=13||k>4+i*.4 ? b[i] : all[Math.random()*all.length|0]; }); sfx('tick',.4); });
+      vib([60,50,60,50,60,50,200]); hpDone=performance.now()+600; later(2300,endJackpot); })); });
+}
+function countUp(amount,dur,done){
+  const amtEl=$('hp-amt'); let last=0, prev=performance.now(), el=0;
   const up=(now)=>{ el+=Math.max(0,now-prev)*speed(); prev=now; const k=Math.min(1,el/dur);
-    if(k>=1){                                    // the number lands: ring, slam, both cannons
-      hpDone=performance.now(); amtEl.textContent='+'+fmt(amount); amtEl.classList.add('slam');
-      const g=$('jp-ring'); g.classList.remove('go'); void g.offsetWidth; g.classList.add('go');
-      sfx('hit',1); cannon(-1,55); cannon(1,55); hpTimers.push(setTimeout(endJackpot, quick?650:1300)); return; }
+    if(k>=1){ amtEl.textContent='+'+fmt(amount); amtEl.classList.add('slam'); const g=$('jp-ring'); g.classList.remove('pulse'); void g.offsetWidth; g.classList.add('pulse'); sfx('hit',1); cannon(-1,55); cannon(1,55); done(); return; }
     if(now-last>=60){ last=now; amtEl.textContent='+'+fmt(Math.floor(amount*(1-Math.pow(1-k,3)))); sfx('tick',0.45); }
     hpRAF=requestAnimationFrame(up); };
   hpRAF=requestAnimationFrame(up);
 }
-let raysDrawn=false;
-function drawRays(){                             // drawn once at 512px, then the GPU stretches and spins it
-  if(raysDrawn) return; raysDrawn=true;
-  const c=$('jp-rays').getContext('2d'); c.fillStyle='rgba(255,215,0,.2)';
+function showJackpot(amount, cb, theme, info){
+  const J=JP[theme], t0=performance.now(), quick=t0-lastJack<45000; lastJack=t0; hpCb=cb; hpDone=0;      // back-to-back jackpots play faster
+  const sc=$('scrim-handpay'), sub=document.querySelector('.jp-sub'); document.body.classList.add('noscroll'); sc.dataset.jp=theme||'';
+  $('jp-title').textContent = J ? J.title : amount>=run.quota*8 ? 'MEGA JACKPOT!!!' : amount>=run.quota*3 ? 'HUGE JACKPOT!!' : 'JACKPOT!';
+  sub.textContent = J ? J.sub : '⭐ FULL GRID ⭐'; $('jp-title').dataset.t=$('jp-title').textContent;
+  sc.style.background = J ? 'radial-gradient(circle at 50% 44%,'+J.bg+')' : ''; ['--j1','--j2','--j3'].forEach((v,i)=>{ if(J) sc.style.setProperty(v,J.c[i]); else sc.style.removeProperty(v); });
+  drawRays(J?J.c[1]:'#ffd700'); const amtEl=$('hp-amt'); amtEl.textContent='+0'; amtEl.classList.remove('slam');
+  FXCUR = J ? J.c.concat('#fff') : FXCOL; openOnly('scrim-handpay');
+  if(theme==='ATOM' && info){ nukeShow(amount,info); return; }
+  sc.classList.add('flash'); bigCelebration(J); if(J){ themeFX(J.fx,quick); vib(J.vib); } else vib([60,40,120]);
+  countUp(amount, quick?700:1300, ()=>{ hpDone=performance.now(); later(quick?650:J?1700:1300, endJackpot); });
+}
+let raysC='';
+function drawRays(col){                          // drawn at 512px, then the GPU stretches and spins it
+  if(raysC===col) return; raysC=col; const c=$('jp-rays').getContext('2d'); c.clearRect(0,0,512,512); c.fillStyle=col; c.globalAlpha=.2;
   for(let i=0;i<20;i++){ const a=i*Math.PI/10; c.beginPath(); c.moveTo(256,256); c.arc(256,256,256,a,a+Math.PI/20); c.fill(); }
 }
-function bigCelebration(){
-  sfx('jackpot'); coinRain(3000);
-  let n=0; const iv=setInterval(()=>{ cannon(n%2?1:-1,40); if(++n>=6) clearInterval(iv); }, 260); hpTimers.push(iv);
-  const box=document.querySelector('.jp-inner'); let sh=0;
-  const sv=setInterval(()=>{ box.classList.remove('app-shake'); void box.offsetWidth; box.classList.add('app-shake');
-    sfx('hit',0.5); if(++sh>=3) clearInterval(sv); }, 480); hpTimers.push(sv);
+function bigCelebration(J){
+  sfx('jackpot'); if(!J||J.fx!=='hearts') coinRain(3000, J?J.spr:null);
+  let n=0; const iv=setInterval(()=>{ cannon(n%2?1:-1,J?26:40); if(++n>=6) clearInterval(iv); }, 260); hpTimers.push(iv);
+  let sh=0; const sv=setInterval(()=>{ quake(); sfx('hit',0.5); if(++sh>=3) clearInterval(sv); }, 480); hpTimers.push(sv);
 }
 function stopCelebration(){
   coinsOff=true;
@@ -1730,7 +1912,8 @@ function stopCelebration(){
   $('scrim-handpay').classList.remove('flash');
   document.body.classList.remove('noscroll');
   document.querySelector('.jp-inner').classList.remove('app-shake'); $('jp-ring').classList.remove('go');
-  parts=parts.filter(p=>!p.spr);                 // coins leave with the takeover
+  parts=parts.filter(p=>!p.spr); blasts=[]; bolts=[]; vib(0); FXCUR=FXCOL;                 // coins leave with the takeover
+  $('scrim-handpay').classList.remove('nuking'); $('nuke').classList.remove('boom'); $('jp-ring').classList.remove('pulse');
 }
 
 // ---------- last play recall ----------
@@ -1780,6 +1963,8 @@ function buildInfo(){
     P('Scoring.','Matching symbols in any shape pay. A smaller shape inside a bigger one does not count, except under the Jackpot. Then every charm fires in turn and multiplies the lot.')+
     P('Callers.','Each round you take one call. The same caller again means a higher level, stronger powers and more of their colour on the machine. Two callers at level 3 unlock a pair bonus. Level 5 unlocks something big.')+
     P('Finishes and fusions.','Gold, Ghost and Glass charms carry a bonus. Own the right charms and they fuse into a legendary, and you keep the ingredients.')+
+    P('Super symbols.','From round '+SUPER_FROM+' the store upgrades one symbol a round. A super symbol is worth ×3, has a stronger power and its own jackpot. Burning loses them.')+
+    P('The nuke.','Own the other six and you can buy ☣️. Fill the grid with it for a NUKE: '+NUKE_PAY+' times a normal jackpot, everything pays double for good, and the House does not get angry about it. Then the fallout rerolls every charm and legendary, shuffles your caller levels, and turns ☣️ back into ☢️.')+
     P('Meltdown.','Wins fill the bar. At 100% your next pull is 5 free spins where winners lock and the rest respin.')+
     P('High Stakes.','Half or all of your caps on Mr. House\'s own 5×3 reels, as often as you like. About 40% of pulls hit and the rest lose the lot. A line at least doubles your stake.')+
     P('Double or nothing.','After a win you can flip a fair coin for it, as many times as you dare. If your last spin leaves you short, that flip is your last chance.')+
@@ -1796,9 +1981,9 @@ const fx=$('fx'); const fxc=fx.getContext('2d'); let parts=[]; let fxRAF=null;
 function fxResize(){ fx.width=innerWidth; fx.height=innerHeight; }
 addEventListener('resize',fxResize); fxResize();
 const FXCOL=['#ffd700','#ffb300','#53e0ff','#39ff88','#ff4d6d','#fff'];
-let fxCap=320;                                   // most pieces alive at once; drops by itself on a slow machine
+let FXCUR=FXCOL, fxCap=320;                                   // most pieces alive at once; drops by itself on a slow machine
 function piece(x,y,vx,vy){ if(parts.length>=fxCap) return;
-  parts.push({x,y,vx,vy,g:0.3+Math.random()*0.2,s:5+Math.random()*7,c:FXCOL[Math.random()*FXCOL.length|0],life:60+Math.random()*45,rot:Math.random()*6,rv:(Math.random()-.5)*.4}); }
+  parts.push({x,y,vx,vy,g:0.3+Math.random()*0.2,s:5+Math.random()*7,c:FXCUR[Math.random()*FXCUR.length|0],life:60+Math.random()*45,rot:Math.random()*6,rv:(Math.random()-.5)*.4}); }
 function fxGo(){ if(!fxRAF){ fxLast=0; fxRAF=requestAnimationFrame(fxStep); } }
 function confetti(scale){
   const n=Math.floor(80*(scale||1));
@@ -1821,8 +2006,8 @@ let coinSpr=null;
 function coins(){ if(!coinSpr) coinSpr=['💰','💵'].map(e=>{ const c=document.createElement('canvas'); c.width=c.height=48;
     const g=c.getContext('2d'); g.font='38px serif'; g.textAlign='center'; g.textBaseline='middle'; g.fillText(e,24,26); return c; }); return coinSpr; }
 let coinsOff=false;
-function coinRain(ms){
-  coinsOff=false; const end=performance.now()+ms, sp=coins();
+function coinRain(ms,list){
+  coinsOff=false; const end=performance.now()+ms, sp=list?emojiSpr(list):coins();
   const spawn=()=>{
     if(coinsOff || performance.now()>end) return;
     for(let i=0;i<3 && parts.length<fxCap;i++) parts.push({x:Math.random()*innerWidth, y:-24, vx:(Math.random()-.5)*2.5,
@@ -1845,8 +2030,8 @@ function fxStep(now){
     fxc.setTransform(c,s,-s,c,p.x,p.y); fxc.globalAlpha=Math.min(1,p.life/(p.spr?30:40));
     if(p.spr) fxc.drawImage(p.spr,-p.s/2,-p.s/2,p.s,p.s);
     else { fxc.fillStyle=p.c; fxc.fillRect(-p.s/2,-p.s/4,p.s,p.s/2); } }
-  parts.length=n; drawBolts(f);
-  if(n||bolts.length) fxRAF=requestAnimationFrame(fxStep); else { fxRAF=null; fxc.setTransform(1,0,0,1,0,0); fxc.clearRect(0,0,fx.width,fx.height); }
+  parts.length=n; drawBolts(f); if(blasts.length) drawBlasts(f);
+  if(n||bolts.length||blasts.length) fxRAF=requestAnimationFrame(fxStep); else { fxRAF=null; fxc.setTransform(1,0,0,1,0,0); fxc.clearRect(0,0,fx.width,fx.height); }
 }
 
 // ---------- sound (file + WebAudio fallback) ----------
@@ -1897,7 +2082,7 @@ document.addEventListener('click',unlockAudio,{once:false});
 
 // ---------- toast ----------
 let toastT=null, toastQ=[];
-function toast(msg){ if(toastQ[toastQ.length-1]===msg) return; toastQ.push(msg); if(toastQ.length>5) toastQ.splice(1,1); if(!toastT) nextToast(); }
+function toast(msg,raw){ if(!raw) msg=sx(msg); if(toastQ[toastQ.length-1]===msg) return; toastQ.push(msg); if(toastQ.length>5) toastQ.splice(1,1); if(!toastT) nextToast(); }
 function nextToast(){ const t=$('toast'), m=toastQ[0]; if(!m){ t.classList.remove('on'); toastT=null; return; }
   t.textContent=m; t.classList.add('on'); toastT=setTimeout(()=>{ toastQ.shift(); nextToast(); }, toastQ.length>1?1500:Math.min(5000,1600+m.length*22)); }
 
