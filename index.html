@@ -363,6 +363,7 @@ body.rush .life i,body.rush .life svg,body.rush .monkey .swing2{animation-play-s
 @media(max-width:1099px){.zen #room .monkey{right:2%;width:96px;height:160px} .zen #room .fish{width:calc(var(--s)*1.5)}}
 .zen .wrap[data-tier]{--gold:#ffe9a8;--gold2:#e2c987} .zen #mname,.zen .iconbtn{color:#fff}
 #lights .blink{animation:lblink .35s ease-in-out 5 alternate} @keyframes lblink{0%{transform:none}100%{transform:scale(1.6)}}
+.mini.autobtn{border-color:var(--green);color:var(--green);font-weight:bold} .mini.autobtn.on{background:var(--green);color:#04210f}
 .jackpot-scrim{transition:opacity .2s} .jackpot-scrim.bye{opacity:0}
 .meltbar{position:relative;height:13px;margin-top:8px;border-radius:7px;background:rgba(0,0,0,.65);border:1px solid #6fbf2a;overflow:hidden}
 .meltfill{position:absolute;inset:0;background:linear-gradient(90deg,#2f7d00,#b6ff3c);transform-origin:left;transform:scaleX(0);transition:transform .3s}
@@ -529,6 +530,7 @@ body.rush .life i,body.rush .life svg,body.rush .monkey .swing2{animation-play-s
         <button class="mini storebtn" id="store-btn">🛒 STORE</button>
         <button class="mini" id="save-btn">SAVE</button>
         <button class="mini" id="load-btn">LOAD</button>
+        <button class="mini autobtn" id="auto-btn">▶ AUTO</button>
         <button class="mini" id="zen-btn">ZEN</button>
         <button class="mini" id="recall-btn">LAST PLAY</button>
         <button class="mini" id="reset-btn">NEW RUN</button>
@@ -569,7 +571,7 @@ body.rush .life i,body.rush .life svg,body.rush .monkey .swing2{animation-play-s
     <div class="cardgrid" id="draft"></div>
     <div id="callbox" hidden><div class="sechead" id="h-call"></div><div class="calls" id="calls"></div></div>
     <div id="partbox" hidden><div class="sechead" id="h-part"></div><div class="parts" id="parts-pick"></div></div>
-    <div id="poisonbox" hidden><div class="sechead" style="color:var(--red)">3 of 3 · 🐍 Pick your poison: permanent, and it pays</div><div class="calls" id="poisons"></div></div>
+    <div id="poisonbox" hidden><div class="sechead" style="color:var(--red)">3 of 3 · 🐍 Fancy a poison? Permanent, and it pays</div><div class="calls" id="poisons"></div></div>
     <div id="burnbox"></div>
     <div class="shoprow" id="shoprow"></div>
     <button class="go" id="next-round-btn">NEXT ROUND &#9654;</button>
@@ -591,7 +593,7 @@ body.rush .life i,body.rush .life svg,body.rush .monkey .swing2{animation-play-s
   </div>
 </div>
 
-<div class="scrim" id="scrim-win"><div class="winbox"><img id="win-img" alt="Your winning run: three nukes, caps won, round and build"><div class="winbtns"><button class="shopbtn" id="win-save">SAVE PICTURE</button><button class="shopbtn" id="win-more">KEEP PLAYING</button><button class="shopbtn" id="win-zen">🌙 ZEN MODE</button><button class="shopbtn" id="win-new">NEW RUN</button></div></div></div>
+<div class="scrim" id="scrim-win"><div class="winbox"><img id="win-img" alt="Your winning run: nukes, caps won, round and build"><div class="winbtns"><button class="shopbtn" id="win-save">SAVE PICTURE</button><button class="shopbtn" id="win-more">KEEP PLAYING</button><button class="shopbtn" id="win-zen">🌙 ZEN MODE</button><button class="shopbtn" id="win-new">NEW RUN</button></div></div></div>
 <div class="scrim" id="scrim-fs"><div class="panel" style="max-width:430px"><h2>FULL SCREEN</h2><div class="infotext fsbody" id="fs-body"></div><div class="closew"><button class="shopbtn" id="fs-close">GOT IT</button></div></div></div>
 <div class="scrim" id="scrim-dead">
   <div class="panel" style="text-align:center">
@@ -678,7 +680,7 @@ const SUPER = {
   CAPS:   {e:'🪙', name:'Gold Coin',    cost:1, power:'Fills the Meltdown bar twice as fast'},
   DIAMOND:{e:'🔮', name:'Crystal Ball', cost:1.3,power:'Always as rare as if you had 2, however many you own'},
   ROBOT:  {e:'💣', name:'Bomb',         cost:1.6,power:'Explodes. Each symbol around it can turn into another 💣'},
-  ATOM:   {e:'☣️', name:'The Nuke',     cost:4,  power:'Always mutates a neighbour. Fill the grid with ☣️ for a NUKE. Three nukes win the game'}
+  ATOM:   {e:'☣️', name:'The Nuke',     cost:2,  power:'Always mutates a neighbour. Fill the grid with ☣️ for a NUKE and beat the House'}
 };
 const sup=s=>!!(run && run.sup && run.sup[s]);
 function mkSym(id,e,name,does){ return { base:e, get e(){ return sup(id)?SUPER[id].e:e; }, get name(){ return sup(id)?SUPER[id].name:name; }, get does(){ return sup(id)?SUPER[id].power:does; } }; }
@@ -741,7 +743,7 @@ function patternsFor(C,R){
 }
 
 // ---------- growing the machine ----------
-const GROW=[ {c:5,r:4,at:7,name:'4th row'}, {c:6,r:4,at:11,name:'6th reel'}, {c:6,r:5,at:15,name:'5th row'} ];
+const GROW=[ {c:5,r:4,at:3,name:'4th row'}, {c:6,r:4,at:6,name:'6th reel'}, {c:6,r:5,at:9,name:'5th row'} ];
 function nextGrow(){ return GROW[run.grown]||null; }
 
 // ---------- economy: one currency, caps ----------
@@ -762,13 +764,13 @@ function allBets(){
 // er = rounds since the last burn. Every burn makes the climb steeper.
 function quotaFor(er){
   const table=[20,38,65,115,195,330]; let d=table[Math.min(er,6)-1];
-  for(let r=7;r<=er;r++) d*=1.55+DEBT_K*(1+0.8*run.burns)*(r-6);
-  d*=BURN_DEBT**run.burns*(run.px.debt||1)*(run.anger||1); if(lvl('banker')>=5) d*=0.75;
+  for(let r=7;r<=er;r++) d*=DEBT_G+(DEBT_K*(r-6)+DEBT_R*Math.pow(Math.max(0,r-12),2))*(1+0.8*run.burns);
+  d*=BURN_DEBT**run.burns*(run.px.debt||1); if(lvl('banker')>=5) d*=0.75;
   if(!(d<1e300)) return 1e300;
   if(d<1000) return Math.round(d);
   const p=Math.pow(10,Math.floor(Math.log10(d))-1); return Math.min(1e300,Math.round(d/p)*p);
 }
-const DEBT_K=1, BURN_DEBT=25;
+const DEBT_G=1.6, DEBT_K=.18, DEBT_R=.4, BURN_DEBT=25;      // gentle all the way to a first nuke, then a real climb for anyone who stays
 
 // ---------- charms ----------
 // s is always the effective number of copies: a Ghost copy counts as 2, a Glass copy as 3.
@@ -1026,7 +1028,7 @@ function markJack(res){
 }
 
 // ---------- pick your poison: from round 12, one curse with a prize every round. Burning cures them. ----------
-const POISON_FROM=12;
+const POISON_FROM=8;
 const POISONS = {
   rust:     {e:'🦠', name:'Rust',        bad:'1 fewer spin every round',              good:'everything pays ×1.6', go:p=>{ p.spins=(p.spins||0)-1; p.pay*=1.6; }},
   skulls:   {e:'💀', name:'Skulls',      bad:'a 💀 on every reel. 3 in a spin eat half your caps', good:'everything pays ×2.5', go:p=>{ p.skull=(p.skull||0)+1; p.pay*=2.5; }},
@@ -1058,7 +1060,9 @@ function milestones(){
 }
 
 // ---------- state ----------
-const SAVE_KEY = 'mrhouse_lucky38_v1';
+const SAVE_KEY = 'mrhouse_lucky38_v1', LIVES=2;
+// miss the debt and the House gives you another go: half the debt, fresh spins
+function secondChance(){ if(!(run.lives>0)) return false; run.lives--; run.quota=Math.max(1,Math.ceil(run.quota/2)); run.spinsLeft=Math.max(run.spinsLeft,6,Math.ceil(roundSpins()*.6)); run.bank=Math.max(run.bank,5*betOptions(run.er)[0]); run.don=0; return true; }
 function freshPx(){ return {pay:1, broken:[]}; }
 function freshRun(){
   return {
@@ -1066,7 +1070,7 @@ function freshRun(){
     bet:2, charms:{}, fin:{}, leg:{}, callers:{}, perma:{}, px:freshPx(), lastPlays:[], totalWon:0, bestWin:0, phase:'title',
     mulls:0, freeUsed:0, freeSpins:0, insUsed:0, bailAt:-9, phoenix:false, shop:null, store:null,
     boost:{}, valx:{}, perk:{}, fed:0, heat:0, streak:0, spinNo:0, locks:[], autoLock:true, melt:0, don:0, over:0, roundWon:0, anger:1,
-    grown:0, cols:5, rows:3, grid:null, _shrooms:0, _pentacle:0, shroomed:[], sup:{}, nukes:0, nukeWon:0, nukeAt:-9,
+    lives:LIVES, grown:0, cols:5, rows:3, grid:null, _shrooms:0, _pentacle:0, shroomed:[], sup:{}, nukes:0, nukeWon:0, nukeAt:-9,
     paint:{}, art:{}, pearls:0, missRow:0, tide:0, vines:[], burning:[], seen:{}, pulls:0, wonYet:false, jk:{}, lights:{}, seven:0
   };
 }
@@ -1258,7 +1262,7 @@ function doSpin(bet){
     res.end=at; }
   return res;
 }
-// ---------- HIGH STAKES: half or all of your caps, on Mr. House's own classic 5x3 ----------
+// ---------- HIGH STAKES: half or all of your caps, on your own machine, at Mr. House's odds ----------
 const HS_WEIGHT={1:1, 2:3, 3:8, 4:10, 7:25, 8:30, 10:250};
 let hsReel=null;
 function hsPower(){ return 1+.25*Math.log10(Math.max(1,steadyMult())); }
@@ -1266,10 +1270,21 @@ function hsUnit(){ return 2*hsPower()*rollerPay()*(1+.2*lvl('arsonist')); }
 function hsStake(kind){ return kind==='all' ? run.bank : Math.ceil(run.bank/2); }
 function hsGrid(){ if(!hsReel){ hsReel=[]; ORDER.forEach(s=>{ for(let i=0;i<BASE_COUNTS[s];i++) hsReel.push(s); }); }
   return [0,1,2,3,4].map(()=>[0,1,2].map(()=>hsReel[RNG.bounded(hsReel.length)])); }
+function hsPlace(small){
+  const C=run.cols,R=run.rows; if(C===5&&R===3) return small;
+  const P=patternsFor(C,R);
+  for(let k=0;k<60;k++){ const oc=RNG.bounded(C-4), or=RNG.bounded(R-2), g=Array.from({length:C},()=>Array(R).fill(null)); let ok=true;
+    small.forEach((col,c)=>col.forEach((x,r)=>{ g[c+oc][r+or]=x; }));
+    const hit=(c,r)=>P.some(p=>p.cells.some(m=>m.reel===c&&m.row===r) && p.cells.every(m=>g[m.reel][m.row]===g[c][r]));
+    for(let c=0;c<C&&ok;c++) for(let r=0;r<R&&ok;r++) if(!g[c][r]){ ok=false; for(const s of shuffle(ORDER)){ g[c][r]=s; if(!hit(c,r)){ ok=true; break; } } }
+    if(ok) return g; }
+  return null;
+}
 function doStakes(stake){
-  const g=hsGrid(), P=patternsFor(5,3), trig=[], unit=hsUnit()*(1+.1*lvl('arsonist')*run.heat);
+  let small=hsGrid(), g=hsPlace(small); while(!g){ small=hsGrid(); g=hsPlace(small); }
+  const C=run.cols,R=run.rows,P=patternsFor(C,R), trig=[], unit=hsUnit()*(1+.1*lvl('arsonist')*run.heat);
   P.forEach(p=>{ const f=p.cells[0], s=g[f.reel][f.row]; for(const m of p.cells) if(g[m.reel][m.row]!==s) return; trig.push({p,sym:s}); });
-  const wins=trig.filter(t=>!trig.some(u=>u.p!==t.p&&!u.p.jack&&(t.p.mask&u.p.mask)===t.p.mask&&u.p.mask!==t.p.mask)).map(t=>{ const b=stake*unit*HS_WEIGHT[t.p.mult];
+  const wins=trig.filter(t=>!trig.some(u=>u.p!==t.p&&!u.p.jack&&(t.p.mask&u.p.mask)===t.p.mask&&u.p.mask!==t.p.mask)).map(t=>{ const b=stake*unit*(HS_WEIGHT[t.p.mult]||(t.p.jack?250:20));
     return {kind:'line',label:t.p.name,hue:t.p.hue,symbol:t.sym,cells:t.p.cells,base:b,caps:payUp(b),size:t.p.cells.length,tier:t.p.mult}; });
   wins.sort((a,b)=>(a.size-b.size)||(a.tier-b.tier)||(leftCol(a)-leftCol(b)));
   return {grid:g, raw:g, steps:[], stages:[], wins, comboCount:wins.length, win:Math.min(1e300,wins.reduce((a,w)=>a+w.caps,0)), base:0, skulls:0, jackpot:wins.some(w=>w.label==='JACKPOT'), classic:true};
@@ -1337,11 +1352,8 @@ function rollDraft(n){
 }
 
 // ---------- overkill: caps won in ONE round, measured against the debt ----------
-const ANGER=.5;
 function overkill(){                     // applied when you pay up; returns what you got
   const x=run.roundWon/run.quota, got=[];
-  const xa=Math.max(0,run.roundWon-(run.nukeWon||0))/run.quota;           // nuke money is free: the House is too scared to raise the debt
-  if(xa>10) run.anger=Math.min(1e200,(run.anger||1)*Math.pow(xa/10,ANGER));   // the House notices: big overkills make every later debt bigger
   if(x>=10){ const ids=Object.keys(run.charms).filter(id=>!CHARMS[id].max && cnt(id)>['gold','ghost','glass'].reduce((a,f)=>a+finN(id,f),0));
     if(ids.length){ const id=ids[RNG.bounded(ids.length)], f=RNG.chance(.5)?'ghost':'gold'; run.fin[id]=run.fin[id]||{}; run.fin[id][f]=finN(id,f)+1; got.push(['10×',CHARMS[id].e+' '+CHARMS[id].name+' turns '+FINISH[f].name]); } }
   if(x>=100){ run.over++; got.push(['100×','Everything pays ×1.25 forever. Survives burning']); }
@@ -1377,11 +1389,11 @@ function fallout(won){
   rebuildStrips(); checkFusions();
 }
 const SUPER_ORDER=['CHERRY','BELL','ACE','CAPS','DIAMOND','ROBOT','ATOM'];
-const NUKE_WIN=3;                            // three nukes in one run beats the House
-const SUPER_FROM=4, NUKE_NEEDS=6, NUKE_COOL=4;
+const NUKE_WIN=1, NUKE_MAX=3;                 // one nuke beats the House. Two more upgrade the win
+const SUPER_FROM=2, SUPER_BUYS=2, NUKE_NEEDS=3, NUKE_COOL=2;
 function superOpen(sym){                    // '' when you can buy it, otherwise why not
   if(sup(sym)) return 'OWNED'; const R=run.round+(run.phase==='shop'?1:0); if(R<SUPER_FROM) return 'opens round '+SUPER_FROM;
-  if(run.store&&run.store.supers) return 'one a round';
+  if(run.store&&run.store.supers>=SUPER_BUYS) return SUPER_BUYS+' a round';
   if(sym==='ATOM'){ const have=Object.keys(run.sup).filter(k=>k!=='ATOM').length; if(have<NUKE_NEEDS) return 'needs '+(NUKE_NEEDS-have)+' more super symbol'+(NUKE_NEEDS-have>1?'s':'');
     if(R-run.nukeAt<NUKE_COOL) return 'cooling down until round '+(run.nukeAt+NUKE_COOL); }
   return '';
@@ -1441,7 +1453,7 @@ function renderHUD(){
   renderCharms(); renderMultbar(); renderBets(); applyTheme(); fit();
 }
 function renderTrack(){
-  const b=getBest(); $('roundline').innerHTML='ROUND <b>'+run.round+'</b>'+(b>1?' &middot; BEST '+Math.max(b,run.round):'');
+  const b=getBest(); $('roundline').innerHTML='ROUND <b>'+run.round+'</b> &middot; <span title="Second chances">'+'❤️'.repeat(Math.max(0,run.lives||0))+'🖤'.repeat(Math.max(0,LIVES-(run.lives||0)))+'</span>'+(b>1?' &middot; BEST '+Math.max(b,run.round):'');
   $('store-btn').textContent='🛒 STORE'+(growOpen()?' · '+nextGrow().name.toUpperCase()+' READY':''); $('store-btn').classList.toggle('glow',!!growOpen());
 }
 // ---------- the progress page ----------
@@ -1461,12 +1473,12 @@ function buildProgress(){
     stops[r].map(x=>'<span class="un'+(x.ready?' ready':x.ok?' ok':'')+'">'+x.e+' '+x.t+(x.ready?(x.e==='🎰'?': buy it in the store':': ready when you clear a round'):x.wait?': buy the one before it first':x.ok?' ✓':'')+'</span>').join('')+'</div></div>').join('');
   const won=run.roundWon/run.quota, ov=[10,100,1000].map((k,i)=>'<div class="ovr'+(won>=k?' ok':'')+'"><b>'+k+'×</b>'+['Upgrade a charm to Gold or Ghost','Everything pays ×1.25 forever','A free legendary'][i]+bar(Math.log10(Math.max(1,won))/Math.log10(k),28)+'</div>').join('');
   $('tab-progress').innerHTML =
-    '<div class="pstats"><div><b>'+R+'</b>ROUND</div><div><b>'+b+'</b>BEST</div><div><b>'+run.burns+'</b>BURNS</div><div><b>'+run.nukes+'/'+NUKE_WIN+'</b>NUKES</div><div><b>'+Object.keys(run.leg).length+'/'+Object.keys(LEGENDS).length+'</b>LEGENDARIES</div></div>'+
-    sec(run.won?'You beat the House':'How to win: land three nukes in one run','<div class="nukes3">'+[1,2,3].map(i=>'<span class="'+(run.nukes>=i?'ok':'')+'">☣️</span>').join('')+'</div><p class="infotext" style="text-align:center">'+(run.won?'Beaten in round '+run.winRound+'. Now see how far you can go.':'Own the other six super symbols, buy ☣️, then fill the grid with it. Nukes survive burning.')+(wins()?' Total wins: <b>'+wins()+'</b>':'')+'</p>')+
+    '<div class="pstats"><div><b>'+R+'</b>ROUND</div><div><b>'+b+'</b>BEST</div><div><b>'+run.burns+'</b>BURNS</div><div><b>'+run.nukes+'/'+NUKE_MAX+'</b>NUKES</div><div><b>'+Object.keys(run.leg).length+'/'+Object.keys(LEGENDS).length+'</b>LEGENDARIES</div></div>'+
+    sec(run.won?'You beat the House':'How to win: land one nuke','<div class="nukes3">'+[1,2,3].map(i=>'<span class="'+(run.nukes>=i?'ok':'')+'">☣️</span>').join('')+'</div><p class="infotext" style="text-align:center">'+(run.won?(run.nukes<NUKE_MAX?'Land '+(NUKE_MAX-run.nukes)+' more to upgrade your win picture.':'All three. Now see how far you can go.'):'Buy any '+NUKE_NEEDS+' super symbols, then ☣️, then fill the grid with it. Two more nukes upgrade your win.')+(wins()?' Total wins: <b>'+wins()+'</b>':'')+'</p>')+
     sec('Cabinet','<div class="cabs">'+CABS.map((c,i)=>'<div class="cb'+(i===tier?' here':i<tier?' ok':'')+'"><span class="sw" data-sw="'+i+'"></span>'+c.name+'<small>'+(i<tier?'✓':i===tier?'NOW':'Round '+c.at)+'</small></div>').join('')+'</div>')+
     sec('Machine size','<div class="cabs sizes">'+[[5,3,1]].concat(GROW.map(g=>[g.c,g.r,g.at])).map((g,i)=>'<div class="cb'+(i===run.grown?' here':i<run.grown?' ok':'')+'">'+miniGrid(g[0],g[1])+g[0]+'×'+g[1]+'<small>'+(i<run.grown?'✓':i===run.grown?'NOW':i===run.grown+1&&R>=g[2]?'IN STORE':'Round '+g[2])+'</small></div>').join('')+'</div>')+
     sec('Road ahead','<div class="road">'+line+'</div>')+
-    sec('Super symbols: '+Object.keys(run.sup).length+' of 7. Own the other six to unlock ☣️','<div class="cabs sups">'+SUPER_ORDER.map(k=>'<div class="cb'+(sup(k)?' ok':'')+'"><span class="sup2">'+SUPER[k].e+'</span>'+SUPER[k].name+'<small>'+(sup(k)?'✓':'from '+SY[k].base)+'</small></div>').join('')+'</div>')+
+    sec('Super symbols: '+Object.keys(run.sup).length+' of 7. Any '+NUKE_NEEDS+' unlock ☣️','<div class="cabs sups">'+SUPER_ORDER.map(k=>'<div class="cb'+(sup(k)?' ok':'')+'"><span class="sup2">'+SUPER[k].e+'</span>'+SUPER[k].name+'<small>'+(sup(k)?'✓':'from '+SY[k].base)+'</small></div>').join('')+'</div>')+
     sec('Your machine: '+(machineName()||'still plain'),'<div class="chips">'+SLOT_IDS.map(k=>{ const a=run.paint[k]; return '<div class="pch'+(a?' ok':'')+'"><b>'+(a?artIcon(k,a)+' '+WORK[k][a][0]:SLOTS[k].e+' Plain '+SLOTS[k].name.toLowerCase())+'</b>'+(a?WORK[k][a][1]+'.':'Side with '+ARTISTS.map(x=>CALLERS[x].e).join(' ')+' to redo it')+'</div>'; }).join('')+'</div>')+
     sec('Blends: two callers with two parts each','<div class="chips">'+Object.keys(MIXES).map(k=>{ const x=k.split('+'), M=MIXES[k], is=theMix()===k; return '<div class="pch'+(is?' ok':'')+'"><b>'+CALLERS[x[0]].e+CALLERS[x[1]].e+' '+M.name+(is?' ✓':'')+'</b>'+M.desc+'</div>'; }).join('')+'</div>')+
     sec('Jackpot lights: '+Object.keys(run.lights).length+' of 7','<div class="cabs sups">'+ORDER.map(k=>'<div class="cb'+(run.lights[k]?' ok':'')+'"><span class="sup2">'+SY[k].e+'</span><small>'+(run.lights[k]?'✓':'not yet')+'</small></div>').join('')+'</div><p class="infotext">Each symbol can jackpot once a round, and every extra one in the same round pays more. Lights stay lit all run. All seven pay 10× the debt and make everything pay ×1.5 forever, then start again.</p>')+
@@ -1622,7 +1634,7 @@ function animateSpin(res, done){
     const step=()=>{
       if(speed()>=8) ticks=1;
       if(--ticks<=0){ setReel(c,res.raw); if(++stopped===C) runSteps(res,done); return; }
-      for(let r=0;r<run.rows;r++) if(!ice[c+','+r] && !(res.classic&&(c>4||r>2)) && res.raw[c] && res.raw[c][r]!=='BROKEN') cellAt(c,r).textContent=SY[randSym()].e;
+      for(let r=0;r<run.rows;r++) if(!ice[c+','+r] && res.raw[c] && res.raw[c][r]!=='BROKEN') cellAt(c,r).textContent=SY[randSym()].e;
       if(c===stopped) sfx('tick',0.22); after(55,step);          // one soft tick for the whole machine, not one per reel
     };
     after(55,step);
@@ -1742,14 +1754,14 @@ function refreshControls(){
   cash.innerHTML = lc ? 'GIVE UP<small>face the House</small>' : 'CASH OUT<small>pay '+fmt(run.quota)+'</small>';
   $('store-btn').disabled = busy || !play || lc;
   const don=$('don-btn'); don.hidden = busy || !play || lc || !(run.don>0); don.innerHTML='🎲 DOUBLE OR NOTHING <b>'+fmt(Math.min(run.don,run.bank))+'</b>';
-  renderHUD(); renderLocks(); renderMarquee(); paintMachine(); SND.layer(run.paint.sound);
+  renderHUD(); renderLocks(); renderMarquee(); renderAuto(); paintMachine(); SND.layer(run.paint.sound);
   if(run.zen) renderZen(); else{ const o=zenOpen(); $('zen-btn').textContent=o?'🌙 ZEN':'🔒 ZEN'; $('zen-title').textContent=o?'🌙 ZEN MODE':'🔒 ZEN MODE: beat the House to unlock'; }
 }
 // Where a run stands between spins. Also used after loading a save.
 function settle(){
   if(run.zen){ zenSettle(); return; }
-  busy=false; artView=null; const met = run.bank >= run.quota;
-  if(run.phase==='play' && run.nukes>=NUKE_WIN && !run.won){ showWin(); return; }
+  busy=false; artView=null; zenIdle=performance.now(); const met = run.bank >= run.quota;
+  if(run.phase==='play' && run.nukes>(run.won||0) && (run.won||0)<NUKE_MAX){ showWin(); return; }
   if(run.phase==='play' && !meltReady()){
     if(run.spinsLeft<=0){ if(met){ roundClear(); return; } if(!lastChance()){ foreclose(); return; } }
     else if(!met && run.bank<1 && !freeNow()){ foreclose(); return; }
@@ -1837,7 +1849,7 @@ function jackTheme(res){ const w=res&&res.jackpot&&jackWin(res); return w&&sup(w
 // The fallout is saved straight away, but the screen keeps showing the old build until the bomb has gone off
 function charmRow(){ const a=[]; for(const k in run.charms) for(let i=0;i<cnt(k);i++) a.push(CHARMS[k].e); return a; }
 function dropNuke(won){
-  const pre=JSON.stringify(run), from=charmRow(); fallout(won); if(run.nukes===NUKE_WIN){ const o=JSON.parse(pre); run.winBuild={charms:o.charms,leg:o.leg,sup:o.sup,paint:o.paint}; } const post=run, to=charmRow();
+  const pre=JSON.stringify(run), from=charmRow(); fallout(won); if(run.nukes<=NUKE_MAX){ const o=JSON.parse(pre); run.winBuild={charms:o.charms,leg:o.leg,sup:o.sup,paint:o.paint}; } const post=run, to=charmRow();
   return {from, to, n:post.nukes, bank:post.bank, rewind(){ run=JSON.parse(pre); rebuildStrips(); }, land(){ run=post; rebuildStrips(); buildReels(); }};
 }
 function sprout(list){                          // the worst symbol visibly turns into mushrooms
@@ -1894,7 +1906,8 @@ function roundClear(){
 function foreclose(){
   if(insuranceLeft()>0){ run.insUsed++; run.spinsLeft+=5; run.freeSpins=5; toast('🛡️ Jackpot Insurance: 5 free spins'); banner('INSURED! 5 FREE SPINS','win'); refreshControls(); save(); return; }
   if(run.leg.bailout && run.round-run.bailAt>=5){ run.bailAt=run.round; run.spinsLeft=10; run.freeSpins=10; toast('🏦 Too Big To Fail: 10 free spins'); banner('BAILED OUT! 10 FREE SPINS','win'); refreshControls(); save(); return; }
-  run.phase='dead'; run.don=0; save(); sfx('miss'); showDead();
+  if(secondChance()){ toast('❤️ The House gives you another go. Half the debt, '+run.spinsLeft+' fresh spins'); banner('SECOND CHANCE! DEBT NOW '+fmt(run.quota),'win'); SND.debt(); refreshControls(); save(); return; }
+  run.phase='dead'; run.don=0; zenAuto=false; save(); sfx('miss'); showDead();
 }
 function getBest(){ try{ return +localStorage.getItem('mrhouse_best')||0; }catch(e){ return 0; } }
 function saveBest(){ if(run.round>getBest()) try{ localStorage.setItem('mrhouse_best',run.round); return true; }catch(e){} return false; }
@@ -1914,7 +1927,7 @@ function openDraft(starter, x){
   newStore(); save(); showShop();
 }
 function showShop(){ refreshControls(); $('shop-title').textContent = run.shop.starter ? 'STARTING STAKE' : run.shop.burned ? 'FROM THE ASHES' : 'ROUND '+run.round+' CLEARED'; renderShop(); openOnly('scrim-shop'); }
-function shopNeed(){ const s=run.shop; return !s.selected?'PICK A CHARM':(s.call&&s.callSel===null)?'PICK A CALL':needPart()?'PICK A PART':(s.poison&&!s.poisonSel)?'PICK YOUR POISON':''; }
+function shopNeed(){ const s=run.shop; return !s.selected?'PICK A CHARM':(s.call&&s.callSel===null)?'PICK A CALL':needPart()?'PICK A PART':(s.poison&&!s.poisonSel)?'POISON OR NOT?':''; }
 function renderShop(){
   const s=run.shop, cap=carryCap();
   $('shop-lead').innerHTML = s.starter
@@ -1945,9 +1958,10 @@ function renderCall(){
     el.appendChild(pickCard('caller',s.callSel===i,html,()=>{ if(s.callSel!==i) s.callSlot=null; s.callSel=i; },hue)); });
 }
 function renderPoison(){
-  const s=run.shop, box=$('poisonbox'), el=$('poisons'); box.hidden=!s.poison; el.innerHTML=''; if(!s.poison) return; fitCards(el,3);
+  const s=run.shop, box=$('poisonbox'), el=$('poisons'); box.hidden=!s.poison; el.innerHTML=''; if(!s.poison) return; fitCards(el,4);
   s.poison.forEach(k=>{ const p=POISONS[k];
     el.appendChild(pickCard('poison',s.poisonSel===k,'<span class="ce">'+p.e+'</span><span><b>'+p.name+'</b><br><i>'+sx(p.bad)+'</i><br><span class="gift">'+p.good+'</span></span>',()=>{ s.poisonSel=k; })); });
+  el.appendChild(pickCard('poison',s.poisonSel==='none','<span class="ce">🙅</span><span><b>No poison</b><br><span class="gift">Stay clean this round</span></span>',()=>{ s.poisonSel='none'; }));
 }
 let burnArm=0;
 function renderBurn(){
@@ -1985,6 +1999,7 @@ function renderShopRow(){
   shopBtn(row,'🎲 New charms',p,false,re(()=>{ s.pool=rollDraft(offerCount()); s.selected=null; }));
   shopBtn(row,'📞 New calls',p,false,re(()=>{ s.call=rollCall(); s.callSel=null; s.callSlot=null; }));
   shopBtn(row,'🛒 Store',null,false,openStore);
+  shopBtn(row,'🎲 Surprise me',null,false,surprise);
   shopBtn(row,'🎨 Your machine',null,false,openMachine);
 }
 function announce(l){ l.forEach(id=>{ const g=LEGENDS[id]; toast('✨ FUSION! '+g.e+' '+g.name+': '+g.desc); confetti(2); sfx('jackpot'); }); }
@@ -1993,6 +2008,12 @@ function announce(l){ l.forEach(id=>{ const g=LEGENDS[id]; toast('✨ FUSION! '+
 function openStore(){
   if(busy || lastChance() || (run.phase!=='play' && run.phase!=='shop')) return;
   if(!run.store) newStore(); renderStore(); openOnly('scrim-store'); sfx('tick');
+}
+// one tap: random picks for anything you have not chosen, no poison, straight into the next round
+function surprise(){
+  const s=run.shop, any=a=>a[RNG.bounded(a.length)]; if(!s) return;
+  if(!s.selected) s.selected=any(s.pool); if(s.call&&s.callSel===null){ s.callSel=RNG.bounded(s.call.length); s.callSlot=null; } if(needPart()) s.callSlot=any(artLeft(s.call[s.callSel].c)); if(s.poison&&!s.poisonSel) s.poisonSel='none';
+  nextRound();
 }
 function closeStore(){ if(run.phase==='shop') showShop(); else { closeAll(); refreshControls(); } }
 function bought(msg){ toast(msg); sfx('hit'); save(); refreshControls(); renderStore(); }
@@ -2017,7 +2038,7 @@ function renderStore(){
     b.className='superbtn'+(why==='OWNED'?' own':'')+(sym==='ATOM'?' big':''); b.disabled=!!why||!canBuy(p);
     b.innerHTML='<span class="ce">'+SY[sym].base+'<u>→</u>'+S.e+'</span><span><b>'+S.name+'</b> worth ×3<br>'+S.power+'</span><span class="pr">'+(why||fmt(p))+'</span>';
     b.onclick=()=>{ if(b.disabled||!canBuy(p)) return; const had=Object.keys(run.sup).length; run.bank-=p; s.supers++; goSuper(sym); buildReels(); confetti(1.5); vib([40,40,90]); toast(SY[sym].base+' is now '+S.e+' '+S.name+'. '+S.power,true);
-      if(sym!=='ATOM'&&had===NUKE_NEEDS-1) toast('☣️ All six supers. The Nuke can be bought from next round',true); sfx('next'); save(); refreshControls(); renderStore(); };
+      if(sym!=='ATOM'&&had===NUKE_NEEDS-1) toast('☣️ The Nuke is unlocked. Buy it in the store',true); sfx('next'); save(); refreshControls(); renderStore(); };
     su.appendChild(b); });
   const o=$('store-odds'); o.innerHTML='';
   ORDER.forEach(sym=>{
@@ -2037,7 +2058,7 @@ function nextRound(){
   const legs0=Object.keys(run.leg); takeCharm(s.selected); let msg='Locked in '+CHARMS[offId(s.selected)].name;
   if(s.call){ const o=s.call[s.callSel], had=activePairs(), mix0=theMix(), slot=s.callSlot, got=takeCall(o,slot); if(slot&&WORK[slot][o.c]) toast('🎨 '+CALLERS[o.c].name+' built the '+WORK[slot][o.c][0].replace(/^The /,'')); if(theMix()&&theMix()!==mix0){ const M=MIXES[theMix()]; toast(M.e+' '+M.name.toUpperCase()+': '+M.desc); confetti(1.5); } msg='📞 '+(o.c?CALLERS[o.c].name+' is now level '+lvl(o.c):'Gift')+(got?'. '+got:'');
     activePairs().filter(k=>had.indexOf(k)<0).forEach(k=>{ toast(PAIRS[k].e+' '+PAIRS[k].name.toUpperCase()+' unlocked: '+PAIRS[k].desc); confetti(2); }); }
-  if(s.poison){ POISONS[s.poisonSel].go(run.px); (run.px.list=run.px.list||[]).push(s.poisonSel); }
+  if(s.poison&&s.poisonSel!=='none'){ POISONS[s.poisonSel].go(run.px); (run.px.list=run.px.list||[]).push(s.poisonSel); }
   run.bank=Math.min(run.bank,carryCap());
   if(!s.starter){ run.round++; run.er++; }
   const up=!s.starter && cabTier(run.round)>cabTier(run.round-1);
@@ -2251,7 +2272,7 @@ function nukeShow(amount, info){
   later(1650,()=>{ box.classList.add('boom'); amt.textContent=''; say(''); sub.textContent=''; boomSfx(.9); vib([500,60,400,60,700,80,300,60,900]); later(700,()=>SND.jackpot(false));
     const W=innerWidth,H=innerHeight; for(let i=0;i<120;i++){ const a=Math.random()*6.28,v=4+Math.random()*16; bit(W/2,H*.62,Math.cos(a)*v,Math.sin(a)*v-5,.2,hsl(8+Math.random()*50,60),6+Math.random()*8,60+Math.random()*50); } fxGo(); });
   every(260,16,i=>{ if(i>5) quake(); });
-  later(2600,()=>{ say('NUKE!!!'); sub.textContent=(info.n<=NUKE_WIN?'NUKE '+info.n+' OF '+NUKE_WIN+'. ':'')+'EVERYTHING PAYS ×2 FOREVER'; countUp(amount,1300,()=>later(1100,()=>{
+  later(2600,()=>{ say('NUKE!!!'); sub.textContent=(info.n===1?'YOU BEAT THE HOUSE. ':info.n<=NUKE_MAX?'NUKE '+info.n+' OF '+NUKE_MAX+'. ':'')+'EVERYTHING PAYS ×2 FOREVER'; countUp(amount,1300,()=>later(1100,()=>{
       say('FALLOUT'); sub.innerHTML=''; amt.classList.remove('slam'); amt.textContent=''; const a=info.from, b=info.to, row=document.createElement('div'); row.className='fallout'; sub.appendChild(row);
       const cells=b.slice(0,24).map((x,i)=>{ const s=document.createElement('span'); s.textContent=a[i]||x; row.appendChild(s); return s; }), note=document.createElement('p'); note.textContent='YOUR BUILD IS SCRAMBLED'; sub.appendChild(note);
       const all=CHARM_IDS.map(k=>CHARMS[k].e); every(70,14,k=>{ cells.forEach((c,i)=>{ c.textContent = k>=13||k>4+i*.4 ? b[i] : all[Math.random()*all.length|0]; }); sfx('tick',.4); });
@@ -2338,7 +2359,7 @@ function buildPaytable(){
 function buildInfo(){
   const P=(t,x)=>'<p><b>'+t+'</b> '+x+'</p><br>';
   $('info-body').innerHTML =
-    P('The debt.','Win caps, then CASH OUT to pay the round\'s debt. What is left carries over, up to '+CARRY+' times the next debt, so spend big in the store. Miss the debt and you are foreclosed. There is no final round.')+
+    P('The debt.','Win caps, then CASH OUT to pay the round\'s debt. What is left carries over, up to '+CARRY+' times the next debt, so spend big in the store. Miss it and you lose a ❤️, but get half the debt and fresh spins. Miss it with none left and the run is over. There is no final round.')+
     P('Progress.','Tap ▤ or the round number for the progress page: your cabinet, machine, callers, fusions, and every unlock still ahead.')+
     P('The cabinet.','It starts as junk and gets better the deeper you go: '+CABS.map(c=>c.name+' (round '+c.at+')').join(', ')+'. Looks only.')+
     P('The symbols act.','When the reels stop, symbols change each other before anything pays. ♠️ copies, ☢️ mutates, 🤖 eats. The Symbols page (▤) says what each one does.')+
@@ -2347,13 +2368,13 @@ function buildInfo(){
     P('Your machine.','🐠 🐒 🔥 🔧 are builders. Each time you side with one, they redo a part: scene, frame, reels, lever or sound. Painting over a part keeps the old one, so you can swap between rounds. Give two builders two parts each and they blend.')+
     P('Jackpots.','Fill the whole grid with one symbol. Cracked spots don\'t count. Each symbol can only jackpot once a round, and each extra one that round pays more. The seven lights stay lit all run, and lighting all seven pays 10 times the debt and makes everything pay ×1.5 forever.')+
     P('Finishes and fusions.','Gold, Ghost and Glass charms carry a bonus. Own the right charms and they fuse into a legendary, and you keep the ingredients.')+
-    P('Super symbols.','From round '+SUPER_FROM+' the store upgrades one symbol a round. A super symbol is worth ×3, has a stronger power and its own jackpot. Burning loses them.')+
-    P('The nuke.','Own the other six and you can buy ☣️. Fill the grid with it for a NUKE: '+NUKE_PAY+' times a normal jackpot, everything pays double for good, and the House does not get angry about it. Then the fallout rerolls every charm and legendary, shuffles your caller levels, and turns ☣️ back into ☢️. Land three in one run and you beat the House.')+
+    P('Super symbols.','From round '+SUPER_FROM+' the store upgrades '+SUPER_BUYS+' symbols a round. A super symbol is worth ×3, has a stronger power and its own jackpot. Burning loses them.')+
+    P('The nuke.','Own any '+NUKE_NEEDS+' other supers and you can buy ☣️. Fill the grid with it for a NUKE: '+NUKE_PAY+' times a normal jackpot, everything pays double for good. Then the fallout rerolls every charm and legendary, shuffles your caller levels, and turns ☣️ back into ☢️. One nuke beats the House. Two more in the same run upgrade your win picture.')+
     P('Meltdown.','Wins fill the bar. At 100% your next pull is 5 free spins where winners lock and the rest respin.')+
     P('High Stakes.','Half or all of your caps on Mr. House\'s own 5×3 reels, as often as you like. About 40% of pulls hit and the rest lose the lot. A line at least doubles your stake.')+
     P('Double or nothing.','After a win you can flip a fair coin for it, as many times as you dare. If your last spin leaves you short, that flip is your last chance.')+
-    P('Overkill.','Win 10, 100 or 1000 times the debt in one round for prizes you can\'t get any other way. But past 10 times, the House gets angry and every later debt grows.')+
-    P('Poison.','From round '+POISON_FROM+' you must take one permanent curse a round. Each one pays you for it.')+
+    P('Overkill.','Win 10, 100 or 1000 times the debt in one round for prizes you can\'t get any other way. The House never raises your debt for winning.')+
+    P('Poison.','From round '+POISON_FROM+' you can take one permanent curse a round. Each one pays you for it, or say no.')+
     P('Burn It Down.','From round '+burnAt()+' of a climb you can burn everything. You keep the bigger machine and your top caller, everything pays ×3, and the debt starts over. Then it climbs faster. Each burn needs two more rounds than the last.')+
     P('Zen mode.','Beat the House once and it opens for good. No bets, no debt, no losing. It keeps its own save, so your run waits for you.')+
     P('Speed.','Mash space or the lever. The result is decided before the reels move, so speed never changes the odds. D flips the coin.')+
@@ -2569,9 +2590,10 @@ function load(){
     if(s.v!==2){ r.v=2; r.er=r.round; r.grid=null; r.lastPlays=[]; }                 // runs from before callers existed carry on as they were
     for(const id in r.charms) if(!CHARMS[id] || !(r.charms[id]>0)) delete r.charms[id];
     ['bank','quota','spinsLeft','round','er','totalWon','bestWin','roundWon'].forEach(k=>{ if(!isFinite(r[k]) || r[k]===null) throw 0; });
-    r.px=Object.assign(freshPx(), r.px);
+    r.px=Object.assign(freshPx(), r.px); if(s.lives===undefined){ r.lives=LIVES; r.anger=1; } if(r.won===1&&r.nukes>=3) r.won=3;
     if(!s.art) ARTISTS.forEach(a=>SLOT_IDS.slice(0,((s.callers||{})[a]||0)+((s.perma||{})[a]||0)).forEach(k=>{ (r.art[a]=r.art[a]||{})[k]=1; if(!r.paint[k]) r.paint[k]=a; }));      // runs from before the paintwork get the parts their callers would have built
-    run=r; return true;
+    run=r; if(s.lives===undefined && r.phase==='play') r.quota=Math.min(r.quota,Math.max(1,quotaFor(r.er)));      // runs from before the debts came down get the lower one
+    return true;
   }catch(e){ return false; }
 }
 function resume(){
@@ -2607,13 +2629,14 @@ function fsHelp(){
 }
 ['fullscreenchange','webkitfullscreenchange'].forEach(e=>document.addEventListener(e,()=>{ if(fsEl() && $('scrim-fs').classList.contains('on')) backFromFS(); }));
 function backFromFS(){ $('scrim-fs').classList.remove('on'); setInert(); }
-// ---------- the win: three nukes and the House is finished ----------
+// ---------- the win: one nuke finishes the House. Two more upgrade the picture ----------
 function wins(){ try{ return +localStorage.getItem('mrhouse_wins')||0; }catch(e){ return 0; } }
 function showWin(){
-  if(!run.winNo){ run.winNo=wins()+1; run.winRound=run.round; run.winDate=new Date().toLocaleDateString(undefined,{day:'numeric',month:'short',year:'numeric'}); run.winTotal=run.totalWon; run.winBest=run.bestWin; run.winBurns=run.burns; run.winSpins=run.spinNo; run.winName=machineName(); if(run.winBuild&&run.winBuild.paint){ const p=run.paint; run.paint=run.winBuild.paint; run.winName=machineName(); run.paint=p; } try{ localStorage.setItem('mrhouse_wins',run.winNo); }catch(e){} }
+  { const first=!run.winNo; if(first) run.winNo=wins()+1; run.winRound=run.round; run.winDate=new Date().toLocaleDateString(undefined,{day:'numeric',month:'short',year:'numeric'}); run.winTotal=run.totalWon; run.winBest=run.bestWin; run.winBurns=run.burns; run.winSpins=run.spinNo; run.winName=machineName(); if(run.winBuild&&run.winBuild.paint){ const p=run.paint; run.paint=run.winBuild.paint; run.winName=machineName(); run.paint=p; } if(first) try{ localStorage.setItem('mrhouse_wins',run.winNo); }catch(e){} run.winFirst=first; }
+  run.winStars=Math.min(NUKE_MAX,run.nukes); $('win-more').textContent=run.winStars<NUKE_MAX?'KEEP PLAYING FOR '+(run.winStars+1)+' ☣️':'KEEP PLAYING';
   refreshControls(); save(); saveBest(); const c=drawWin(); $('win-img').src=c.toDataURL('image/png');
   openOnly('scrim-win'); $('scrim-win').classList.add('fresh'); setTimeout(()=>$('scrim-win').classList.remove('fresh'),1200);      // mashing can't skip your own victory
-  if(run.winNo===1) toast('🌙 Zen mode unlocked'); SND.jackpot(false); confetti(2); coinRain(1400,null); vib([80,60,80,60,80,60,400]); [500,1000,1500].forEach((t,i)=>setTimeout(()=>cannon(i%2?1:-1,45),t));
+  if(run.winNo===1&&run.winFirst) toast('🌙 Zen mode unlocked'); SND.jackpot(false); confetti(2); coinRain(1400,null); vib([80,60,80,60,80,60,400]); [500,1000,1500].forEach((t,i)=>setTimeout(()=>cannon(i%2?1:-1,45),t));
 }
 let winCanvas=null;
 function drawWin(){
@@ -2626,7 +2649,7 @@ function drawWin(){
   if(P.frame) FRAMES[P.frame](g,W,H,44); else{ g.strokeStyle='#ffd700'; g.lineWidth=14; g.strokeRect(26,26,W-52,H-52); g.lineWidth=3; g.strokeRect(48,48,W-96,H-96); }
   g.textAlign='center'; g.textBaseline='middle'; text('MR. HOUSE  ·  LUCKY 38',W/2,116,34,'#ffb300');
   g.shadowColor='#ff7a00'; g.shadowBlur=46; text('I BROKE',W/2,196,112,'#fff3b0'); text('THE HOUSE',W/2,308,132,'#ffd700',W-150); g.shadowBlur=0;
-  g.fillStyle='#fff'; g.font='150px sans-serif'; ['☣️','☣️','☣️'].forEach((e,i)=>g.fillText(e,W/2+(i-1)*215,462)); text(run.winName?'WITH '+run.winName:'THREE NUKES',W/2,578,46,'#c8ff5a',W-190);
+  g.fillStyle='#fff'; g.font='150px sans-serif'; const N=run.winStars||1; [0,1,2].forEach(i=>{ g.save(); if(i>=N){ g.globalAlpha=.28; g.filter='grayscale(1)'; } g.fillText('☣️',W/2+(i-1)*215,462); g.restore(); }); text(run.winName?'WITH '+run.winName:['ONE NUKE','TWO NUKES','THREE NUKES'][N-1],W/2,578,46,'#c8ff5a',W-190);
   text(fmt(run.winTotal),W/2,682,118,'#ffffff',W-160); text('CAPS WON',W/2,758,34,'#ffb300');
   const cell=(x,y,a,b)=>{ g.fillStyle='rgba(0,0,0,.42)'; g.fillRect(x-150,y-58,300,116); text(a,x,y-14,50,'#fff',280); text(b,x,y+33,24,'#ffb300'); };
   [[run.winRound,'ROUND'],[fmt(run.winBest),'BIGGEST WIN'],[fmt(run.winSpins),'PULLS'],[Object.values(B.charms).reduce((a,b)=>a+b,0),'CHARMS'],[Object.keys(B.leg).length+'/'+Object.keys(LEGENDS).length,'LEGENDARIES'],[run.winBurns,'BURNS']].forEach((s,i)=>cell(W/2+(i%3-1)*312,858+(i/3|0)*136,String(s[0]),s[1]));
@@ -2665,7 +2688,7 @@ function freshZen(first){ const r=Object.assign(freshRun(),{zen:first,zw:0,zu:0,
 function loadZen(){ try{ const s=JSON.parse(localStorage.getItem(ZEN_KEY)); if(!s||ARTISTS.indexOf(s.zen)<0) return null; const r=Object.assign(freshZen(s.zen),s); r.px=Object.assign(freshPx(),r.px); return r; }catch(e){ return null; } }
 function zenMode(v){ try{ v?localStorage.setItem(MODE_KEY,'zen'):localStorage.removeItem(MODE_KEY); }catch(e){} document.body.classList.toggle('zen',!!v); }
 function enterZen(){
-  if(!zenOpen()){ toast('🔒 Beat the House with three nukes to unlock Zen mode'); return; } if(busy){ toast('Finishing spin…'); return; }
+  if(!zenOpen()){ toast('🔒 Beat the House to unlock Zen mode'); return; } if(busy){ toast('Finishing spin…'); return; }
   const z=loadZen(); if(!z){ renderZenPick(); openOnly('scrim-zen'); return; } startZen(z);
 }
 function renderZenPick(){ const el=$('zen-pick'); el.innerHTML=''; ARTISTS.forEach(a=>{ const b=document.createElement('button'); b.className='partbtn'; b.appendChild(thumb('scene',a)); const t=document.createElement('span'); t.innerHTML='<b>'+['The reef','The jungle','The burning city','The clockwork factory'][ARTISTS.indexOf(a)]+'</b>'; b.appendChild(t); b.onclick=()=>{ unlockAudio(); startZen(freshZen(a)); }; el.appendChild(b); }); }
@@ -2689,8 +2712,11 @@ function renderZen(){
   const a=$('zen-auto'); a.textContent=zenAuto?'❚❚ PAUSE':'▶ AUTO PLAY'; a.setAttribute('aria-pressed',zenAuto); $('zen-out').textContent=zenLeave?'LEAVING…':'LEAVE';
 }
 function zenWake(){ try{ if(zenAuto&&!zenLock&&navigator.wakeLock) navigator.wakeLock.request('screen').then(l=>{ if(!zenAuto){ l.release(); return; } zenLock=l; l.addEventListener('release',()=>{ zenLock=null; }); }).catch(()=>{}); else if(!zenAuto&&zenLock){ zenLock.release(); zenLock=null; } }catch(e){} }      // keeps a phone awake while it plays itself
-function toggleAuto(){ unlockAudio(); zenAuto=!zenAuto; zenIdle=0; renderZen(); zenWake(); }
-setInterval(()=>{ if(zenAuto && zenOn() && !busy && !document.hidden && !document.querySelector('.scrim.on') && performance.now()-zenIdle>900) pull(); },150);
+function toggleAuto(){ unlockAudio(); zenAuto=!zenAuto; zenIdle=0; if(zenOn()) renderZen(); else renderAuto(); zenWake(); }
+// auto play in a normal run: pulls until the round is over, waits for your choices, then carries on
+function renderAuto(){ const a=$('auto-btn'); a.textContent=zenAuto?'❚❚ PAUSE':'▶ AUTO'; a.classList.toggle('on',zenAuto); a.setAttribute('aria-pressed',zenAuto); }
+function autoStop(){ return !zenOn() && (run.phase!=='play' || !!armed || lastChance()); }
+setInterval(()=>{ if(zenAuto && !autoStop() && !busy && !document.hidden && !document.querySelector('.scrim.on') && performance.now()-zenIdle>(zenOn()?900:450)) pull(); },150);
 
 // ========================================================
 //  wire up
@@ -2715,8 +2741,8 @@ $('cash-btn').onclick=()=>{ if(busy) return; if(lastChance()){ run.don=0; settle
 $('store-btn').onclick=openStore; $('don-btn').onclick=doubleUp; $('marquee').onclick=openMachine; $('machine-close').onclick=closeMachine; $('store-close').onclick=closeStore;
 $('scrim-handpay').onclick=tapJackpot;
 $('fs-btn').onclick=toggleFS; if(installed()) $('fs-btn').hidden=true; $('fs-close').onclick=backFromFS;
-$('win-save').onclick=saveWin; $('win-more').onclick=()=>{ parts=[]; run.won=1; save(); closeAll(); settle(); }; $('win-zen').onclick=()=>{ parts=[]; run.won=1; save(); closeAll(); settle(); enterZen(); }; $('zen-btn').onclick=$('zen-title').onclick=enterZen; $('zen-out').onclick=leaveZen; $('zen-auto').onclick=toggleAuto; $('zen-back').onclick=()=>{ if(run.phase==='title') openOnly('scrim-title'); else closeAll(); };
-$('win-new').onclick=()=>{ run.won=1; startRun(); };
+$('win-save').onclick=saveWin; $('win-more').onclick=()=>{ parts=[]; run.won=Math.min(NUKE_MAX,run.nukes); save(); closeAll(); settle(); }; $('win-zen').onclick=()=>{ parts=[]; run.won=Math.min(NUKE_MAX,run.nukes); save(); closeAll(); settle(); enterZen(); }; $('zen-btn').onclick=$('zen-title').onclick=enterZen; $('zen-out').onclick=leaveZen; $('zen-auto').onclick=$('auto-btn').onclick=toggleAuto; $('zen-back').onclick=()=>{ if(run.phase==='title') openOnly('scrim-title'); else closeAll(); };
+$('win-new').onclick=()=>{ run.won=Math.min(NUKE_MAX,run.nukes); startRun(); };
 $('pay-btn').onclick=$('roundline').onclick=()=>{ showTab('progress'); openOnly('scrim-pay'); };
 document.querySelectorAll('.tab').forEach(b=>{ b.onclick=()=>{ showTab(b.dataset.tab); sfx('tick'); }; });
 $('sound-btn').onclick=()=>{ renderSound(); openOnly('scrim-sound'); };
