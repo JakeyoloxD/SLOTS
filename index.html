@@ -353,6 +353,15 @@ body.rush .life i,body.rush .life svg,body.rush .monkey .swing2{animation-play-s
 .parts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:9px;margin-bottom:12px} .partbtn{display:flex;gap:10px;align-items:center;text-align:left;font-family:inherit;font-size:.78rem;line-height:1.4;color:var(--ink);background:rgba(0,0,0,.45);border:2px solid var(--gold2);border-radius:11px;padding:8px;cursor:pointer;min-height:58px} .partbtn .thumb{width:92px;height:53px;border-radius:7px;flex:0 0 auto} .partbtn b{display:block;color:var(--gold);font-size:.86rem} .partbtn em{display:block;font-style:normal;font-size:.64rem;letter-spacing:1px;color:var(--cyan)} .partbtn i{display:block;font-style:normal;color:#ffb0a0} .partbtn.selected{border-color:var(--green);box-shadow:0 0 14px rgba(80,255,140,.4)} .partbtn:disabled{opacity:.5;cursor:default}
 .slotrow h4{margin:8px 0 6px;color:var(--cyan);font-size:.86rem} .noart{font-size:.78rem;opacity:.75;margin:0} .redo{color:#8fe9ff;font-weight:bold}
 @media (prefers-reduced-motion:reduce){.life i,.life svg,.monkey .swing2{animation-play-state:paused!important}}
+
+#zenbar,#zen-row{display:none} #zen-title{width:100%;margin-top:10px}
+.zen .hud,.zen .qbar,.zen .charms,.zen .multbar,.zen .betrow,.zen .minirow,.zen .complabel,.zen .hint,.zen .roundline,.zen .title,.zen #info-btn,.zen #pay-btn,.zen #don-btn,.zen .brand,.zen .cabinet::before,.zen .cabinet::after{display:none!important}
+.zen .wrap .cabinet{background:none;border-color:transparent;box-shadow:none!important} .zen .topbar{justify-content:flex-end} .zen #zenbar{display:block;position:relative;height:26px;margin:10px 0 0;border-radius:13px;background:rgba(0,0,0,.5);overflow:hidden;border:1px solid rgba(255,255,255,.35)} #zenfill{position:absolute;inset:0;transform-origin:0 50%;transform:scaleX(0);background:linear-gradient(90deg,rgba(150,120,255,.75),rgba(120,220,255,.75));transition:transform .6s} #zenlabel{position:relative;display:block;text-align:center;font-size:.76rem;line-height:24px;color:#fff;font-weight:bold;text-shadow:0 1px 3px #000}
+.zen #zen-row{display:flex;gap:10px;justify-content:center;margin-top:12px} #zen-row button{min-height:44px;font-family:inherit;font-weight:bold;font-size:.86rem;padding:8px 18px;border-radius:12px;border:2px solid rgba(255,255,255,.5);background:rgba(0,0,0,.55);color:#fff;cursor:pointer} #zen-auto[aria-pressed=true]{background:#6d5bd6;border-color:#fff}
+.zen .machine{--cell:72px} .zen .machine[data-rows='4']{--cell:64px} .zen .machine[data-rows='5']{--cell:56px} .zen .marquee{background:rgba(0,0,0,.6)}
+@media(min-width:900px){.zen .machine{--cell:118px} .zen .machine[data-rows='4']{--cell:96px} .zen .machine[data-rows='5']{--cell:80px}}
+@media(max-width:1099px){.zen #room .monkey{right:2%;width:96px;height:160px} .zen #room .fish{width:calc(var(--s)*1.5)}}
+.zen .wrap[data-tier]{--gold:#ffe9a8;--gold2:#e2c987} .zen #mname,.zen .iconbtn{color:#fff}
 .jackpot-scrim{transition:opacity .2s} .jackpot-scrim.bye{opacity:0}
 .meltbar{position:relative;height:13px;margin-top:8px;border-radius:7px;background:rgba(0,0,0,.65);border:1px solid #6fbf2a;overflow:hidden}
 .meltfill{position:absolute;inset:0;background:linear-gradient(90deg,#2f7d00,#b6ff3c);transform-origin:left;transform:scaleX(0);transition:transform .3s}
@@ -519,11 +528,14 @@ body.rush .life i,body.rush .life svg,body.rush .monkey .swing2{animation-play-s
         <button class="mini storebtn" id="store-btn">🛒 STORE</button>
         <button class="mini" id="save-btn">SAVE</button>
         <button class="mini" id="load-btn">LOAD</button>
+        <button class="mini" id="zen-btn">ZEN</button>
         <button class="mini" id="recall-btn">LAST PLAY</button>
         <button class="mini" id="reset-btn">NEW RUN</button>
       </div>
     </div>
 
+    <div id="zenbar"><div id="zenfill"></div><span id="zenlabel"></span></div>
+    <div id="zen-row"><button id="zen-auto"></button><button id="zen-out"></button></div>
     <div class="complabel">
       <span class="mal">MALFUNCTION VOIDS ALL PAYS AND PLAYS</span><br>
       HEAVILY TAMPERED &middot; this machine is for amusement only &middot; no real money
@@ -537,8 +549,9 @@ body.rush .life i,body.rush .life svg,body.rush .monkey .swing2{animation-play-s
   <div class="panel" style="text-align:center">
     <h2>MR. HOUSE</h2>
     <p class="lead">Welcome to the Lucky 38. You're in debt to Mr.&nbsp;House and the only way out is through the machine.<br><br>
-    Win caps, pay the <b>debt</b>, take a charm and a call. Five callers want your loyalty, and whoever you side with takes over the machine. Miss the debt and you're foreclosed.<br><br>There is no last round. See how far you can push it.</p>
+    Win caps, pay the <b>debt</b>, take a charm and a call. Seven callers want your loyalty, and the ones you side with rebuild the machine around you. Miss the debt and you're foreclosed.<br><br>There is no last round. See how far you can push it.</p>
     <button class="go" id="start-btn">SIT DOWN</button>
+    <button class="shopbtn" id="zen-title"></button>
     <div class="plate" style="margin-top:16px">
       RobCo Industries &middot; Lucky 38 Gaming Device &middot; Serial RB-777-NV<br>
       "Compliant" to ANZ Gaming Machine National Standard Rev 12.1 — until Mr.&nbsp;House got to it.
@@ -577,7 +590,7 @@ body.rush .life i,body.rush .life svg,body.rush .monkey .swing2{animation-play-s
   </div>
 </div>
 
-<div class="scrim" id="scrim-win"><div class="winbox"><img id="win-img" alt="Your winning run: three nukes, caps won, round and build"><div class="winbtns"><button class="shopbtn" id="win-save">SAVE PICTURE</button><button class="shopbtn" id="win-more">KEEP PLAYING</button><button class="shopbtn" id="win-new">NEW RUN</button></div></div></div>
+<div class="scrim" id="scrim-win"><div class="winbox"><img id="win-img" alt="Your winning run: three nukes, caps won, round and build"><div class="winbtns"><button class="shopbtn" id="win-save">SAVE PICTURE</button><button class="shopbtn" id="win-more">KEEP PLAYING</button><button class="shopbtn" id="win-zen">🌙 ZEN MODE</button><button class="shopbtn" id="win-new">NEW RUN</button></div></div></div>
 <div class="scrim" id="scrim-fs"><div class="panel" style="max-width:430px"><h2>FULL SCREEN</h2><div class="infotext fsbody" id="fs-body"></div><div class="closew"><button class="shopbtn" id="fs-close">GOT IT</button></div></div></div>
 <div class="scrim" id="scrim-dead">
   <div class="panel" style="text-align:center">
@@ -612,6 +625,7 @@ body.rush .life i,body.rush .life svg,body.rush .monkey .swing2{animation-play-s
 
 <div class="scrim" id="scrim-sound"><div class="panel" style="max-width:460px"><h2>WIN SOUNDS</h2><div class="sndrow" id="sound-row"></div><button class="shopbtn" id="layer-btn" style="width:100%"></button><p class="infotext" style="text-align:center;margin-top:8px">The Sound part of your machine adds its own instrument on top.</p><div class="closew"><button class="shopbtn" data-close="scrim-sound">CLOSE</button></div></div></div>
 <div class="scrim" id="scrim-machine"><div class="panel"><h2 id="machine-title"></h2><p class="lead" id="machine-lead"></p><div id="machine-body"></div><div class="closew"><button class="shopbtn" id="machine-close">DONE</button></div></div></div>
+<div class="scrim" id="scrim-zen"><div class="panel" style="max-width:560px"><h2>ZEN MODE</h2><p class="lead">No bets, no debt, no losing. Just your machine. Where do you want to go first?</p><div class="parts" id="zen-pick"></div><div class="closew"><button class="shopbtn" id="zen-back">BACK</button></div></div></div>
 <div class="scrim" id="scrim-info">
   <div class="panel">
     <h2>GAME INFO</h2>
@@ -1004,7 +1018,7 @@ function lightsOf(s){ return s==='SHROOM' ? run.shroomed.slice() : [s]; }
 function markJack(res){
   const w=res.wins.find(w=>w.label==='JACKPOT'); if(!w) return;
   run.jk[jackKey(w.symbol)]=1; lightsOf(w.symbol).forEach(s=>{ run.lights[s]=1; });
-  if(ORDER.every(s=>run.lights[s])){ run.lights={}; run.seven++; res.sevenPay=Math.min(1e300,run.quota*10); }      // all seven lit, over as many rounds as it takes
+  if(ORDER.every(s=>run.lights[s])){ run.lights={}; run.seven++; res.sevenPay=run.zen?77777:Math.min(1e300,run.quota*10); }      // all seven lit, over as many rounds as it takes
 }
 
 // ---------- pick your poison: from round 12, one curse with a prize every round. Burning cures them. ----------
@@ -1092,6 +1106,7 @@ function rollGrid(){
   run.locks.forEach(l=>{ g[l.c][l.r]=l.s; });
   run.px.broken.forEach(b=>{ g[b[0]][b[1]]='BROKEN'; });
   const L=Math.min(luckLevel(),luckCap()); if(L>0) applyLuck(g,L);
+  if(run.zen && RNG.bounded(90)===0){ const o=ORDER.filter(s=>s!=='ATOM'&&jackpotOpen(s)||s==='ATOM'&&!run.jk.ATOM), s=o[RNG.bounded(o.length||1)]||'BELL'; return g.map(c=>c.map(()=>s)); }      // zen has no luck to build, so now and then the whole grid blooms
   return g;
 }
 function applyLuck(g,L){
@@ -1660,7 +1675,7 @@ function fireStages(res, tally, bump, done){
   go();
 }
 function ignite(){ const p=$('combopill'); p.classList.add('fire'); const r=p.getBoundingClientRect(); if(speed()<8) embers(r.left+r.width/2,r.top+r.height/2,r.width,26); }
-function shakeApp(){ const a=document.querySelector('.wrap'); a.classList.remove('app-shake'); void a.offsetWidth; a.classList.add('app-shake'); setTimeout(()=>a.classList.remove('app-shake'),500); }
+function shakeApp(){ if(zenOn()) return; const a=document.querySelector('.wrap'); a.classList.remove('app-shake'); void a.offsetWidth; a.classList.add('app-shake'); setTimeout(()=>a.classList.remove('app-shake'),500); }
 function floatWin(cells, hue, amt){ const m=cells[Math.floor(cells.length/2)]; floatAt(m&&cellAt(m.reel,m.row)||$('reels'), amt, hue); }
 function floatAt(target, txt, hue){
   const r=target.getBoundingClientRect(), el=document.createElement('div'); el.className='floaty'; el.textContent=txt;
@@ -1723,9 +1738,11 @@ function refreshControls(){
   $('store-btn').disabled = busy || !play || lc;
   const don=$('don-btn'); don.hidden = busy || !play || lc || !(run.don>0); don.innerHTML='🎲 DOUBLE OR NOTHING <b>'+fmt(Math.min(run.don,run.bank))+'</b>';
   renderHUD(); renderLocks(); renderMarquee(); paintMachine(); SND.layer(run.paint.sound);
+  if(run.zen) renderZen(); else{ const o=zenOpen(); $('zen-btn').textContent=o?'🌙 ZEN':'🔒 ZEN'; $('zen-title').textContent=o?'🌙 ZEN MODE':'🔒 ZEN MODE: beat the House to unlock'; }
 }
 // Where a run stands between spins. Also used after loading a save.
 function settle(){
+  if(run.zen){ zenSettle(); return; }
   busy=false; artView=null; const met = run.bank >= run.quota;
   if(run.phase==='play' && run.nukes>=NUKE_WIN && !run.won){ showWin(); return; }
   if(run.phase==='play' && !meltReady()){
@@ -1744,13 +1761,14 @@ function pull(){
   if(run.spinsLeft<=0) return;
   const hs = armed && run.bank>=2 ? armed : null;
   const free = !hs && freeNow();
-  const bet = hs ? hsStake(hs) : free ? run.bet : Math.min(run.bet, Math.floor(run.bank));
+  const bet = hs ? hsStake(hs) : free ? run.bet : run.zen ? 10 : Math.min(run.bet, Math.floor(run.bank));
   if(bet < 1) return;
   busy=true; run.don=0;
-  if(!free) run.bank -= bet;
+  if(run.zen){}                                  // zen pulls are free
+  else if(!free) run.bank -= bet;
   else if(stk('comp')>run.freeUsed) run.freeUsed++;
   else run.freeSpins--;
-  run.spinsLeft--; if(!hs) run.spinNo++; artView=snapArt();
+  if(!run.zen) run.spinsLeft--; if(!hs) run.spinNo++; artView=snapArt();
   refreshControls(); banner(hs?(hs==='all'?'ALL IN: ':'HALF: ')+fmt(bet)+' ON THE LINE':free?'FREE SPIN':'', hs?'miss':'');
   $('machine').classList.toggle('stakes', !!hs); sfx('pull');
 
@@ -1762,6 +1780,7 @@ function pull(){
   gain(res.win); if(res.win>0 && !res.jackpot) run.don=res.win;
   if(hs && res.win<=0 && pair('arsonist','banker')){ refund=Math.floor(bet*.2); run.bank+=refund; }
   if(res.skulls>=3){ skull=Math.floor(run.bank/2); run.bank-=skull; }
+  if(run.zen) zenCount(res);
   afterMath(res,!!hs); if(res.sevenPay){ gain(res.sevenPay); run.nukeWon=Math.min(1e300,run.nukeWon+res.sevenPay); } if(!hs){ run.grid=(res.end||res.grid).map(c=>c.map(x=>isShroomed(x)?'SHROOM':x)); autoFreeze(run.grid); }
   if(run.bank<1 && lvl('arsonist')>=5 && !run.phoenix){ run.phoenix=true; phoenix=true; run.bank=Math.ceil(run.quota/2); }
   recordPlay(res, bet, free);
@@ -1778,7 +1797,7 @@ function pull(){
     renderHUD();
     if(hs && res.win<=0){ banner((hs==='all'?'OBLITERATED':'BURNED')+' -'+fmt(bet-refund)+' caps','miss'); shakeApp(); sfx('miss');
       after(hs==='all'?900:300, settle); return; }
-    if(res.win<=0){ banner(free?'FREE SPIN — no win':'NO WIN','miss'); settle(); return; }
+    if(res.win<=0){ banner(run.zen?'':free?'FREE SPIN — no win':'NO WIN','miss'); settle(); return; }
     if(res.jackpot){ banner('JACKPOT!!! +'+fmt(res.win)+' caps','big'); if(!nuke) confetti(2); showJackpot(res.win, ()=>allSeven(res.sevenPay), theme, nuke); return; }
     banner((hs?'×'+(res.win/bet).toFixed(1)+' ':'')+'+'+fmt(res.win)+' caps','win');
     if(hs){ confetti(1.2); cannon(-1,40); cannon(1,40); shakeApp(); } else if(res.win>=run.quota*0.5 && speed()<8) confetti(0.6);
@@ -2105,12 +2124,12 @@ const LIFE={
 // ---------- putting it on the machine ----------
 let painted='';
 function paintMachine(force){
-  const m=$('machine'), P=run.paint, w=document.querySelector('.wrap'), key=[P.scene,P.frame,m.clientWidth,m.clientHeight,innerWidth,innerHeight].join();
+  const m=$('machine'), P=run.paint, w=document.querySelector('.wrap'), key=[P.scene,P.frame,m.clientWidth,m.clientHeight,innerWidth,innerHeight,run.zen?1:0].join();
   SLOT_IDS.forEach(s=>{ if((w.dataset[s]||'')!==(P[s]||'')) w.dataset[s]=P[s]||''; });
   if(key===painted && !force) return; painted=key; const dpr=Math.min(2,devicePixelRatio||1);
   const sc=$('scene'), room=$('room'), fr=$('mframe'); sc.innerHTML=''; room.innerHTML=''; fr.innerHTML=''; document.body.dataset.scene=P.scene||'';
   if(P.scene){ const W=m.clientWidth,H=m.clientHeight; let [c,g]=canvasOf(W,H,dpr); SCENES[P.scene](g,W,H); g.fillStyle='rgba(0,0,0,.2)'; g.fillRect(0,0,W,H); sc.appendChild(c); const l=document.createElement('div'); l.className='life'; l.innerHTML=LIFE[P.scene](); sc.appendChild(l);
-    [c,g]=canvasOf(innerWidth,innerHeight,1); SCENES[P.scene](g,innerWidth,innerHeight); g.fillStyle='rgba(2,2,10,.5)'; g.fillRect(0,0,innerWidth,innerHeight); room.appendChild(c); if(innerWidth>=1100){ const q=l.cloneNode(true); room.appendChild(q); } }
+    [c,g]=canvasOf(innerWidth,innerHeight,1); SCENES[P.scene](g,innerWidth,innerHeight); g.fillStyle='rgba(2,2,10,'+(run.zen?.1:.5)+')'; g.fillRect(0,0,innerWidth,innerHeight); room.appendChild(c); if(innerWidth>=1100||run.zen){ const q=l.cloneNode(true); room.appendChild(q); } }
   if(P.frame){ const t=innerWidth>=900?22:15, W=m.offsetWidth+t, H=m.offsetHeight+t, [c,g]=canvasOf(W,H,dpr); FRAMES[P.frame](g,W,H,t); c.style.cssText='width:'+W+'px;height:'+H+'px;left:'+(-t/2)+'px;top:'+(-t/2)+'px'; fr.appendChild(c); }
 }
 // what the paint is doing right now. While a pull plays out, the screen shows the state it was scored with.
@@ -2135,8 +2154,8 @@ function thumb(slot,who){ const [c,g]=canvasOf(132,76,Math.min(2,devicePixelRati
 function openMachine(){ renderMachine(); openOnly('scrim-machine'); }
 function closeMachine(){ if(run.phase==='shop') showShop(); else { closeAll(); refreshControls(); } }
 function renderMachine(){
-  const can=run.phase==='shop', mix=theMix(), box=$('machine-body'); $('machine-title').textContent=machineName()||'YOUR MACHINE';
-  $('machine-lead').innerHTML=(mix?'<b>'+MIXES[mix].e+' '+MIXES[mix].name+':</b> '+MIXES[mix].desc:'Give two callers two parts each and they blend into a bonus.')+' '+(can?'Tap any part you own to swap it.':'You can swap parts when the round is over.');
+  const can=run.phase==='shop'||(!!run.zen&&!busy), mix=theMix(), box=$('machine-body'); $('machine-title').textContent=machineName()||'YOUR MACHINE';
+  $('machine-lead').innerHTML=(mix?'<b>'+MIXES[mix].e+' '+MIXES[mix].name+':</b> '+MIXES[mix].desc:'Give two callers two parts each and they blend into a bonus.')+' '+(run.zen?'Tap any part to change the mood.':can?'Tap any part you own to swap it.':'You can swap parts when the round is over.');
   box.innerHTML='';
   SLOT_IDS.forEach(slot=>{ const own=ARTISTS.filter(a=>run.art[a]&&run.art[a][slot]), row=document.createElement('div'); row.className='slotrow'; row.innerHTML='<h4>'+SLOTS[slot].e+' '+SLOTS[slot].name+'</h4>'; const list=document.createElement('div'); list.className='parts'; row.appendChild(list);
     if(!own.length) list.innerHTML='<p class="noart">Plain. Side with '+ARTISTS.map(a=>CALLERS[a].e).join(' ')+' to redo it.</p>';
@@ -2174,7 +2193,7 @@ const JP = {
   ATOM:   {title:'NUKE!!!', sub:'☣️ TACTICAL NUKE ☣️', c:['#fff3a0','#ff8a1c','#b6ff3c'], bg:'#5a1200,#1a0500 50%,#040100', spr:['☣️','☢️'], fx:'nuke', vib:[]},
   SEVEN:  {title:'ALL SEVEN!', sub:'🌈 EVERYTHING PAYS ×1.5 FOREVER 🌈', c:['#ff5f8f','#ffd23f','#3fe0c0'], bg:'#5a1a7a,#142050 50%,#05000c', spr:['🌈','⭐'], fx:'gold', vib:[60,40,60,40,60,40,300]}
 };
-function vib(p){ try{ if(navigator.vibrate) navigator.vibrate(p); }catch(e){} }
+function vib(p){ if(zenOn()) return; try{ if(navigator.vibrate) navigator.vibrate(p); }catch(e){} }
 function emojiSpr(list){ return list.map(e=>EMO[e]=EMO[e]||(()=>{ const c=document.createElement('canvas'); c.width=c.height=48; const g=c.getContext('2d'); g.font='38px serif'; g.textAlign='center'; g.textBaseline='middle'; g.fillText(e,24,26); return c; })()); }
 const EMO={};
 // one fireball, drawn once and stamped at any size
@@ -2186,7 +2205,7 @@ function blast(x,y,R,n){ blasts.push({x,y,R,t:0}); for(let i=0;i<n;i++){ const a
 function drawBlasts(f){ blasts=blasts.filter(b=>(b.t+=f/22)<1); fxc.setTransform(1,0,0,1,0,0);
   blasts.forEach(b=>{ const r=b.R*(.25+.75*Math.sqrt(b.t)); fxc.globalAlpha=1-b.t; fxc.drawImage(ball(),b.x-r,b.y-r,r*2,r*2);
     fxc.strokeStyle='#ffe9a8'; fxc.lineWidth=Math.max(1,5*(1-b.t)); fxc.beginPath(); fxc.arc(b.x,b.y,r*1.15,0,6.3); fxc.stroke(); }); }
-function boomSfx(v){ const c=ac(); if(!c) return; try{ const t=c.currentTime, n=c.createBufferSource(), L=c.sampleRate*1.6|0, b=c.createBuffer(1,L,c.sampleRate), d=b.getChannelData(0);
+function boomSfx(v){ const c=ac(); if(!c) return; if(zenOn()) v*=.2; try{ const t=c.currentTime, n=c.createBufferSource(), L=c.sampleRate*1.6|0, b=c.createBuffer(1,L,c.sampleRate), d=b.getChannelData(0);
   for(let i=0;i<L;i++) d[i]=(Math.random()*2-1)*Math.pow(1-i/L,2.2); n.buffer=b; const f=c.createBiquadFilter(), g=c.createGain(); f.type='lowpass'; f.frequency.setValueAtTime(1400,t); f.frequency.exponentialRampToValueAtTime(60,t+1.4);
   g.gain.value=v; n.connect(f); f.connect(g); g.connect(c.destination); n.start(t); beep(52,1.3,'sine',Math.min(.5,v)); }catch(e){} }
 function siren(){ const c=ac(); if(!c) return; try{ const o=c.createOscillator(), g=c.createGain(), t=c.currentTime; o.type='sawtooth'; o.frequency.setValueAtTime(320,t);
@@ -2203,7 +2222,7 @@ function themeFX(k,quick){
   else if(k==='mystic'){ let a=0; every(60,quick?18:34,()=>{ for(let j=0;j<6;j++){ const t=a+j*1.047, r=Math.min(W,H)*(.16+.3*((a*.13)%1)); bit(cx+Math.cos(t)*r,cy+Math.sin(t)*r*.8,-Math.sin(t)*3.4,Math.cos(t)*3,0,hsl(262+R()*60,66),6+R()*6,38); } a+=.24; fxGo(); }); }
   else if(k==='boom'){ every(230,quick?4:8,i=>{ const big=i>=6; blast(big?cx:R()*W,big?cy:R()*H*.85,Math.min(W,H)*(big?.7:.26+R()*.2),big?46:16); boomSfx(big?.6:.28); quake(); }); }
 }
-function quake(){ const b=document.querySelector('.jp-inner'); b.classList.remove('app-shake'); void b.offsetWidth; b.classList.add('app-shake'); }
+function quake(){ if(zenOn()) return; const b=document.querySelector('.jp-inner'); b.classList.remove('app-shake'); void b.offsetWidth; b.classList.add('app-shake'); }
 // The mushroom cloud: a few hundred soft puffs painted once onto a canvas, then only scaled
 let cloudDone=false;
 function paintCloud(){
@@ -2329,6 +2348,7 @@ function buildInfo(){
     P('Overkill.','Win 10, 100 or 1000 times the debt in one round for prizes you can\'t get any other way. But past 10 times, the House gets angry and every later debt grows.')+
     P('Poison.','From round '+POISON_FROM+' you must take one permanent curse a round. Each one pays you for it.')+
     P('Burn It Down.','From round '+burnAt()+' of a climb you can burn everything. You keep the bigger machine and your top caller, everything pays ×3, and the debt starts over. Then it climbs faster. Each burn needs two more rounds than the last.')+
+    P('Zen mode.','Beat the House once and it opens for good. No bets, no debt, no losing. It keeps its own save, so your run waits for you.')+
     P('Speed.','Mash space or the lever. The result is decided before the reels move, so speed never changes the odds. D flips the coin.')+
     '<div class="plate"><b>Compliance theatre (flavour only):</b> This cabinet pretends to meet the ANZ Gaming Machine National Standard Rev 12.1: the RNG is a CSPRNG with unbiased rejection sampling (§8.14–8.15), it shows a 12-hour clock, '+
     'stores the last 5 plays (Reg 7), and flashes MALFUNCTION VOIDS ALL PAYS AND PLAYS (Reg 5.30). Every charm you draft is a fresh violation. For amusement only. No real money. Don\'t submit this to a regulator.</div>';
@@ -2534,7 +2554,7 @@ function tickClock(){ const d=new Date(); let h=d.getHours(); const m=d.getMinut
 setInterval(tickClock,1000); tickClock();
 
 // ---------- save/load ----------
-function save(){ try{ localStorage.setItem(SAVE_KEY, JSON.stringify(run)); }catch(e){} }
+function save(){ try{ localStorage.setItem(run.zen?ZEN_KEY:SAVE_KEY, JSON.stringify(run)); }catch(e){} }
 function load(){
   try{
     const s=JSON.parse(localStorage.getItem(SAVE_KEY)); if(!s || !s.phase || s.phase==='title') return false;
@@ -2586,7 +2606,7 @@ function showWin(){
   if(!run.winNo){ run.winNo=wins()+1; run.winRound=run.round; run.winDate=new Date().toLocaleDateString(undefined,{day:'numeric',month:'short',year:'numeric'}); run.winTotal=run.totalWon; run.winBest=run.bestWin; run.winBurns=run.burns; run.winSpins=run.spinNo; run.winName=machineName(); if(run.winBuild&&run.winBuild.paint){ const p=run.paint; run.paint=run.winBuild.paint; run.winName=machineName(); run.paint=p; } try{ localStorage.setItem('mrhouse_wins',run.winNo); }catch(e){} }
   refreshControls(); save(); saveBest(); const c=drawWin(); $('win-img').src=c.toDataURL('image/png');
   openOnly('scrim-win'); $('scrim-win').classList.add('fresh'); setTimeout(()=>$('scrim-win').classList.remove('fresh'),1200);      // mashing can't skip your own victory
-  SND.jackpot(false); confetti(2); coinRain(1400,null); vib([80,60,80,60,80,60,400]); [500,1000,1500].forEach((t,i)=>setTimeout(()=>cannon(i%2?1:-1,45),t));
+  if(run.winNo===1) toast('🌙 Zen mode unlocked'); SND.jackpot(false); confetti(2); coinRain(1400,null); vib([80,60,80,60,80,60,400]); [500,1000,1500].forEach((t,i)=>setTimeout(()=>cannon(i%2?1:-1,45),t));
 }
 let winCanvas=null;
 function drawWin(){
@@ -2614,6 +2634,57 @@ function saveWin(){
     const a=document.createElement('a'); a.href=URL.createObjectURL(b); a.download=name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(a.href),4000); },'image/png');
 }
 
+// ---------- zen mode: unlocked by beating the House ----------
+// No bets, no debt, no losing. Same machine and same odds of landing shapes, on its own save, slowly unlocking every part.
+const ZEN_KEY='mrhouse_zen_v1', MODE_KEY='mrhouse_mode', ZEN_BREATH=20;
+const zenOpen=()=>wins()>0;
+const zenOn=()=>!!(run&&run.zen);
+let zenAuto=false, zenLeave=false, zenIdle=0, zenLock=null;
+// the order things arrive in: your first place gets finished first, then each new one opens with its scene
+function zenSteps(first){
+  const extra=[['sup','CHERRY'],['grow'],['sup','BELL'],['sup','ACE'],['grow'],['sup','CAPS'],['sup','DIAMOND'],['grow'],['sup','ROBOT']], out=[]; let n=0;
+  [first].concat(ARTISTS.filter(a=>a!==first)).forEach((a,i)=>(i?['scene']:[]).concat('sound','frame','reels','lever').forEach(s=>{ out.push(['part',a,s]); if(++n%2===0&&extra.length) out.push(extra.shift()); }));
+  return out.concat(extra);
+}
+const zenNeed=n=>6+n*2;                         // wins needed for the next one
+function zenName(s){ return s[0]==='part' ? artIcon(s[2],s[1])+' '+WORK[s[2]][s[1]][0] : s[0]==='sup' ? SUPER[s[1]].e+' '+SUPER[s[1]].name : '🎰 A bigger machine'; }
+function zenGive(s){
+  if(s[0]==='part'){ const [,a,k]=s, had=run.paint[k]; (run.art[a]=run.art[a]||{})[k]=1; if(!had) run.paint[k]=a; toast('🌙 '+zenName(s)+(had?' is yours. Tap your machine\'s name to use it':' joins your machine')); }
+  else if(s[0]==='sup'){ goSuper(s[1]); toast('🌙 '+SY[s[1]].base+' becomes '+zenName(s),true); }
+  else { growNow(); run.grid=null; toast('🌙 Your machine grows to '+run.cols+'×'+run.rows); }
+  rebuildStrips(); buildReels(); SND.debt(); confetti(.5);
+}
+function freshZen(first){ const r=Object.assign(freshRun(),{zen:first,zw:0,zu:0,zt:0,phase:'play',bank:0,quota:1e300,spinsLeft:99,bet:10,round:1}); r.art[first]={scene:1}; r.paint.scene=first; return r; }
+function loadZen(){ try{ const s=JSON.parse(localStorage.getItem(ZEN_KEY)); if(!s||ARTISTS.indexOf(s.zen)<0) return null; const r=Object.assign(freshZen(s.zen),s); r.px=Object.assign(freshPx(),r.px); return r; }catch(e){ return null; } }
+function zenMode(v){ try{ v?localStorage.setItem(MODE_KEY,'zen'):localStorage.removeItem(MODE_KEY); }catch(e){} document.body.classList.toggle('zen',!!v); }
+function enterZen(){
+  if(!zenOpen()){ toast('🔒 Beat the House with three nukes to unlock Zen mode'); return; } if(busy){ toast('Finishing spin…'); return; }
+  const z=loadZen(); if(!z){ renderZenPick(); openOnly('scrim-zen'); return; } startZen(z);
+}
+function renderZenPick(){ const el=$('zen-pick'); el.innerHTML=''; ARTISTS.forEach(a=>{ const b=document.createElement('button'); b.className='partbtn'; b.appendChild(thumb('scene',a)); const t=document.createElement('span'); t.innerHTML='<b>'+['The reef','The jungle','The burning city','The clockwork factory'][ARTISTS.indexOf(a)]+'</b>'; b.appendChild(t); b.onclick=()=>{ unlockAudio(); startZen(freshZen(a)); }; el.appendChild(b); }); }
+function startZen(z){
+  if(run&&!run.zen&&run.phase!=='title') save();                 // your real run is put away exactly as it was
+  run=z; run.phase='play'; armed=null; artView=null; zenLeave=false; zenAuto=false; parts=[]; zenMode(true); rebuildStrips(); clearLights(); banner('',''); buildReels(); closeAll(); settle();
+}
+function leaveZen(){ zenAuto=false; if(busy){ zenLeave=true; renderZen(); return; } zenLeave=false; save(); parts=[]; zenMode(false); zenWake();
+  $('machine').classList.remove('meltdown','stakes'); if(load()) resume(); else { run=freshRun(); rebuildStrips(); clearLights(); buildReels(); refreshControls(); openOnly('scrim-title'); } }
+// between pulls: count the wins, hand over anything new, breathe, carry on
+function zenSettle(){
+  busy=false; artView=null; run.bank=0; run.don=0; run.spinsLeft=99; run.quota=1e300; run.roundWon=0; run.locks=run.locks.filter(l=>l.coral);
+  const S=zenSteps(run.zen); while(run.zu<S.length && run.zw>=zenNeed(run.zu)){ run.zw-=zenNeed(run.zu); zenGive(S[run.zu++]); if(run.zu===S.length) toast('🌙 Everything is unlocked. Stay as long as you like'); }
+  if(run.pulls>=ZEN_BREATH) artRound();
+  zenIdle=performance.now(); refreshControls(); save(); if(zenLeave) leaveZen();
+}
+function zenCount(res){ run.zt++; if(res.win>0) run.zw++; }
+function renderZen(){
+  const S=zenSteps(run.zen), done=run.zu>=S.length, need=done?1:zenNeed(run.zu); $('zenfill').style.transform='scaleX('+(done?1:Math.min(1,run.zw/need))+')';
+  $('zenlabel').textContent=done ? 'Everything unlocked · '+fmt(run.zt)+' pulls' : 'Next: '+zenName(S[run.zu])+' · '+run.zw+' of '+need+' wins';
+  const a=$('zen-auto'); a.textContent=zenAuto?'❚❚ PAUSE':'▶ AUTO PLAY'; a.setAttribute('aria-pressed',zenAuto); $('zen-out').textContent=zenLeave?'LEAVING…':'LEAVE';
+}
+function zenWake(){ try{ if(zenAuto&&!zenLock&&navigator.wakeLock) navigator.wakeLock.request('screen').then(l=>{ if(!zenAuto){ l.release(); return; } zenLock=l; l.addEventListener('release',()=>{ zenLock=null; }); }).catch(()=>{}); else if(!zenAuto&&zenLock){ zenLock.release(); zenLock=null; } }catch(e){} }      // keeps a phone awake while it plays itself
+function toggleAuto(){ unlockAudio(); zenAuto=!zenAuto; zenIdle=0; renderZen(); zenWake(); }
+setInterval(()=>{ if(zenAuto && zenOn() && !busy && !document.hidden && !document.querySelector('.scrim.on') && performance.now()-zenIdle>900) pull(); },150);
+
 // ========================================================
 //  wire up
 // ========================================================
@@ -2637,7 +2708,8 @@ $('cash-btn').onclick=()=>{ if(busy) return; if(lastChance()){ run.don=0; settle
 $('store-btn').onclick=openStore; $('don-btn').onclick=doubleUp; $('marquee').onclick=openMachine; $('machine-close').onclick=closeMachine; $('store-close').onclick=closeStore;
 $('scrim-handpay').onclick=tapJackpot;
 $('fs-btn').onclick=toggleFS; if(installed()) $('fs-btn').hidden=true; $('fs-close').onclick=backFromFS;
-$('win-save').onclick=saveWin; $('win-more').onclick=()=>{ parts=[]; run.won=1; save(); closeAll(); settle(); }; $('win-new').onclick=()=>{ run.won=1; startRun(); };
+$('win-save').onclick=saveWin; $('win-more').onclick=()=>{ parts=[]; run.won=1; save(); closeAll(); settle(); }; $('win-zen').onclick=()=>{ parts=[]; run.won=1; save(); closeAll(); settle(); enterZen(); }; $('zen-btn').onclick=$('zen-title').onclick=enterZen; $('zen-out').onclick=leaveZen; $('zen-auto').onclick=toggleAuto; $('zen-back').onclick=()=>{ if(run.phase==='title') openOnly('scrim-title'); else closeAll(); };
+$('win-new').onclick=()=>{ run.won=1; startRun(); };
 $('pay-btn').onclick=$('roundline').onclick=()=>{ showTab('progress'); openOnly('scrim-pay'); };
 document.querySelectorAll('.tab').forEach(b=>{ b.onclick=()=>{ showTab(b.dataset.tab); sfx('tick'); }; });
 $('sound-btn').onclick=()=>{ renderSound(); openOnly('scrim-sound'); };
@@ -2653,7 +2725,9 @@ $('reset-btn').onclick=()=>{ if(busy){ toast('Finishing spin…'); return; }
 document.querySelectorAll('[data-close]').forEach(b=> b.onclick=closeAll);
 
 // boot
-if(load()) resume();
+let z0=null; try{ if(localStorage.getItem(MODE_KEY)==='zen' && zenOpen()) z0=loadZen(); }catch(e){}
+if(z0) startZen(z0);
+else if(load()) resume();
 else { run=freshRun(); rebuildStrips(); buildReels(); refreshControls(); openOnly('scrim-title'); }
 
 })();
