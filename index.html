@@ -362,6 +362,7 @@ body.rush .life i,body.rush .life svg,body.rush .monkey .swing2{animation-play-s
 @media(min-width:900px){.zen .machine{--cell:118px} .zen .machine[data-rows='4']{--cell:96px} .zen .machine[data-rows='5']{--cell:80px}}
 @media(max-width:1099px){.zen #room .monkey{right:2%;width:96px;height:160px} .zen #room .fish{width:calc(var(--s)*1.5)}}
 .zen .wrap[data-tier]{--gold:#ffe9a8;--gold2:#e2c987} .zen #mname,.zen .iconbtn{color:#fff}
+#lights .blink{animation:lblink .35s ease-in-out 5 alternate} @keyframes lblink{0%{transform:none}100%{transform:scale(1.6)}}
 .jackpot-scrim{transition:opacity .2s} .jackpot-scrim.bye{opacity:0}
 .meltbar{position:relative;height:13px;margin-top:8px;border-radius:7px;background:rgba(0,0,0,.65);border:1px solid #6fbf2a;overflow:hidden}
 .meltfill{position:absolute;inset:0;background:linear-gradient(90deg,#2f7d00,#b6ff3c);transform-origin:left;transform:scaleX(0);transition:transform .3s}
@@ -1015,8 +1016,11 @@ function artRound(){ run.tide=0; run.vines=[]; run.burning=[]; run.seen={}; run.
 function jackKey(s){ return s==='ATOM'&&sup('ATOM') ? 'NUKE' : s; }
 function jackpotOpen(s){ return !run.jk[jackKey(s)]; }
 function lightsOf(s){ return s==='SHROOM' ? run.shroomed.slice() : [s]; }
+// the symbol filling every working spot, or ''
+function fullOf(g){ let s=''; for(const c of g) for(const x of c){ if(x==='BROKEN') continue; if(dead(x)||(s&&x!==s)) return ''; s=x; } return s; }
+function jackWin(res){ return allLines(res).find(w=>w.label==='JACKPOT'); }      // in the first grid or anywhere in a bubble chain
 function markJack(res){
-  const w=res.wins.find(w=>w.label==='JACKPOT'); if(!w) return;
+  const w=jackWin(res); if(!w) return;
   run.jk[jackKey(w.symbol)]=1; lightsOf(w.symbol).forEach(s=>{ run.lights[s]=1; });
   if(ORDER.every(s=>run.lights[s])){ run.lights={}; run.seven++; res.sevenPay=run.zen?77777:Math.min(1e300,run.quota*10); }      // all seven lit, over as many rounds as it takes
 }
@@ -1171,6 +1175,7 @@ function score(g, bet, o){
   o=o||{}; const C=run.cols,R=run.rows,P=patternsFor(C,R), trig=[];
   let nCh=0,nSk=0; g.forEach((col,c)=>col.forEach((x,r)=>{ if(x==='CHERRY') nCh++; if(x==='SKULL') nSk++; }));
   P.forEach(p=>{ const f=p.cells[0], s=g[f.reel][f.row]; if(dead(s)) return; for(const m of p.cells) if(g[m.reel][m.row]!==s) return; trig.push({p,sym:s}); });
+  const whole=fullOf(g); if(whole && g.some(c=>c.indexOf('BROKEN')>=0)){ const j=P[P.length-1]; trig.push({p:Object.assign({},j,{cells:j.cells.filter(m=>g[m.reel][m.row]!=='BROKEN')}),sym:whole}); }      // a cracked spot can't hold a symbol, so it doesn't count against a full grid
   let shapes=trig.filter(t=>!trig.some(u=>u.p!==t.p && !u.p.jack && (t.p.mask&u.p.mask)===t.p.mask && u.p.mask!==t.p.mask));
   const mid=Math.floor(R/2); if(has('middle_man')) shapes=shapes.filter(t=>t.p.cells.some(m=>m.row===mid));
   const bells=shapes.filter(t=>t.sym==='BELL').length, pm=patternMultG(), afford=run.bank>=run.quota;
@@ -1184,7 +1189,7 @@ function score(g, bet, o){
     if(p.jack) b*=1+Object.keys(run.jk).length; if(p.jack && run.leg.loaded_god) b*=5;
     if(p.jack && t.sym==='ATOM' && sup('ATOM')) b*=NUKE_PAY;
     return {kind:'line',label:p.name,hue:p.hue,symbol:t.sym,cells:p.cells,base:b,size:n,tier:p.mult,frozen}; });
-  if(wins.some(w=>w.label==='JACKPOT')) wins=wins.filter(w=>w.label!=='JACKPOT'||(!o.casc&&jackpotOpen(w.symbol)));
+  if(wins.some(w=>w.label==='JACKPOT')) wins=wins.filter(w=>w.label!=='JACKPOT'||jackpotOpen(w.symbol));
   wins.sort((a,b)=>(a.size-b.size)||(a.tier-b.tier)||(leftCol(a)-leftCol(b)));
   const nShapes=wins.length, LM=lvl('mechanic');
   if(nShapes && has('echo_call')){ const w=wins[nShapes-1]; for(let i=0;i<stk('echo_call');i++) wins.push(Object.assign({},w,{kind:'echo'})); }
@@ -1249,7 +1254,7 @@ function doSpin(bet){
   const match=on('lever','arsonist') ? (RNG.chance(.5)?1.8:.5) : 0, res=score(g,bet,{mut:re.mutations,match});
   res.raw=raw; res.steps=re.steps; res.match=match;
   if(on('reels','diver') && res.win>0 && !res.jackpot){ res.casc=[]; let at=g, w=res.wins;
-    for(let k=0;k<3;k++){ at=bubble(at,w); const x=score(at,bet,{casc:k+1,match}); res.casc.push({grid:at,res:x}); if(!x.win) break; res.win=Math.min(1e300,res.win+x.win); w=x.wins; }
+    for(let k=0;k<3;k++){ at=bubble(at,w); const x=score(at,bet,{casc:k+1,match}); res.casc.push({grid:at,res:x}); if(x.jackpot) res.jackpot=true; if(!x.win) break; res.win=Math.min(1e300,res.win+x.win); w=x.wins; if(x.jackpot) break; }
     res.end=at; }
   return res;
 }
@@ -1358,7 +1363,7 @@ function burnDown(keep){
 
 // ---------- the nuke ----------
 // Fill the grid with ☣️. It pays a fortune, everything pays double for good, and then the fallout scrambles your whole build.
-function isNuke(res){ return !!res.jackpot && sup('ATOM') && res.wins.some(w=>w.label==='JACKPOT' && w.symbol==='ATOM'); }
+function isNuke(res){ const w=res.jackpot&&jackWin(res); return !!w && sup('ATOM') && w.symbol==='ATOM'; }
 function fallout(won){
   run.nukes++; run.nukeAt=run.round; if(!run.nukeFirst) run.nukeFirst=run.round; run.nukeWon=Math.min(1e300,(run.nukeWon||0)+won);
   delete run.sup.ATOM; if(run.boost.ATOM>0) run.boost.ATOM=0;                // the reels cool back down to ☢️
@@ -1799,6 +1804,8 @@ function pull(){
       after(hs==='all'?900:300, settle); return; }
     if(res.win<=0){ banner(run.zen?'':free?'FREE SPIN — no win':'NO WIN','miss'); settle(); return; }
     if(res.jackpot){ banner('JACKPOT!!! +'+fmt(res.win)+' caps','big'); if(!nuke) confetti(2); showJackpot(res.win, ()=>allSeven(res.sevenPay), theme, nuke); return; }
+    const all=!hs&&!res.casc&&fullOf(res.grid);
+    if(all){ banner('FULL GRID! +'+fmt(res.win)+' caps','big'); toast(SY[all].e+' already hit its jackpot this round. It\'s ready again next round',true); if(speed()<8) confetti(1.2); shakeApp(); const L=$('lights').children[ORDER.indexOf(all)]; if(L){ L.classList.remove('blink'); void L.offsetWidth; L.classList.add('blink'); } settle(); return; }
     banner((hs?'×'+(res.win/bet).toFixed(1)+' ':'')+'+'+fmt(res.win)+' caps','win');
     if(hs){ confetti(1.2); cannon(-1,40); cannon(1,40); shakeApp(); } else if(res.win>=run.quota*0.5 && speed()<8) confetti(0.6);
     settle();
@@ -1826,7 +1833,7 @@ function presentAll(res,done){
 function allSeven(pay){ if(!pay){ settle(); return; } toast('🌈 All seven lights! Everything pays ×1.5 forever, and the lights start again'); showJackpot(pay,settle,'SEVEN'); }
 const NOTE_OF={CHERRY:0,BELL:1,ACE:2,CAPS:3,DIAMOND:4,ROBOT:5,ATOM:6,SHROOM:7};      // every symbol has its own note, so your build decides the tune
 function leverIcon(){ const w=run.paint.lever; return w ? artIcon('lever',w)+' ' : ''; }
-function jackTheme(res){ const w=res&&res.jackpot&&res.wins.find(w=>w.label==='JACKPOT'); return w&&sup(w.symbol)?w.symbol:''; }
+function jackTheme(res){ const w=res&&res.jackpot&&jackWin(res); return w&&sup(w.symbol)?w.symbol:''; }
 // The fallout is saved straight away, but the screen keeps showing the old build until the bomb has gone off
 function charmRow(){ const a=[]; for(const k in run.charms) for(let i=0;i<cnt(k);i++) a.push(CHARMS[k].e); return a; }
 function dropNuke(won){
@@ -2338,7 +2345,7 @@ function buildInfo(){
     P('Scoring.','Matching symbols in any shape pay. A smaller shape inside a bigger one does not count, except under the Jackpot. Then every charm fires in turn and multiplies the lot.')+
     P('Callers.','Each round you take one call. The same caller again means a higher level, stronger powers and more of their colour on the machine. Two callers at level 3 unlock a pair bonus. Level 5 unlocks something big.')+
     P('Your machine.','🐠 🐒 🔥 🔧 are builders. Each time you side with one, they redo a part: scene, frame, reels, lever or sound. Painting over a part keeps the old one, so you can swap between rounds. Give two builders two parts each and they blend.')+
-    P('Jackpots.','Fill the whole grid. Each symbol can only jackpot once a round, and each extra one that round pays more. The seven lights stay lit all run, and lighting all seven pays 10 times the debt and makes everything pay ×1.5 forever.')+
+    P('Jackpots.','Fill the whole grid with one symbol. Cracked spots don\'t count. Each symbol can only jackpot once a round, and each extra one that round pays more. The seven lights stay lit all run, and lighting all seven pays 10 times the debt and makes everything pay ×1.5 forever.')+
     P('Finishes and fusions.','Gold, Ghost and Glass charms carry a bonus. Own the right charms and they fuse into a legendary, and you keep the ingredients.')+
     P('Super symbols.','From round '+SUPER_FROM+' the store upgrades one symbol a round. A super symbol is worth ×3, has a stronger power and its own jackpot. Burning loses them.')+
     P('The nuke.','Own the other six and you can buy ☣️. Fill the grid with it for a NUKE: '+NUKE_PAY+' times a normal jackpot, everything pays double for good, and the House does not get angry about it. Then the fallout rerolls every charm and legendary, shuffles your caller levels, and turns ☣️ back into ☢️. Land three in one run and you beat the House.')+
