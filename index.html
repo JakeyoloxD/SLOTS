@@ -1408,7 +1408,7 @@ function animateSpin(res, done){
       if(speed()>=8) ticks=1;
       if(--ticks<=0){ setReel(c,res.raw); if(++stopped===C) runSteps(res,done); return; }
       for(let r=0;r<run.rows;r++) if(!ice[c+','+r] && !(res.classic&&(c>4||r>2)) && res.raw[c] && res.raw[c][r]!=='BROKEN') cellAt(c,r).textContent=SY[randSym()].e;
-      sfx('tick',0.22); after(55,step);
+      if(c===stopped) sfx('tick',0.22); after(55,step);          // one soft tick for the whole machine, not one per reel
     };
     after(55,step);
   }
@@ -1427,7 +1427,7 @@ function runSteps(res,done){
 // Shapes light up small to big, then every charm fires in turn and multiplies the total
 function presentWins(res, done){
   if(!res.wins.length){ done(); return; }
-  const pill=$('combopill'), many=res.wins.length; let i=0, tally=0, combo=0; SND.turn();
+  const pill=$('combopill'), many=res.wins.length; let i=0, tally=0, combo=0; SND.turn(); hushPull();
   const bump=()=>{ pill.classList.remove('bump'); void pill.offsetWidth; pill.classList.add('bump'); };
   const step=()=>{
     if(i>=many){ document.querySelectorAll('.cell.dim').forEach(c=>c.classList.remove('dim')); after(res.stages.length?160:0, ()=>fireStages(res,tally,bump,()=>{ after(420,()=>{ pill.classList.remove('on'); done(); }); })); return; }
@@ -2065,14 +2065,20 @@ function synth(name,vol){
 }
 const FILEMAP={pull:'PULL',hit:'HIT',jackpot:'JACKPOT',next:'NEXT'};
 const sfxAt={};
+// Files play through WebAudio where they can, because iPhones ignore volume on <audio>. The lever sits well under the pops and bows out when a win lands.
+const LEVELS={PULL:.085}, fileBuf={}; let pullNow=null;
+function loadFiles(){ const c=ac(); if(!c||loadFiles.done) return; loadFiles.done=true; ['PULL','JACKPOT','NEXT'].forEach(n=>{ fetch('static/'+n+'.wav').then(r=>{ if(!r.ok) throw 0; return r.arrayBuffer(); }).then(x=>new Promise((ok,no)=>c.decodeAudioData(x,ok,no))).then(d=>{ fileBuf[n]=d; }).catch(()=>{}); }); }
+function hushPull(){ const p=pullNow; if(!p) return; pullNow=null; if(p.g){ p.g.gain.setTargetAtTime(0,ac().currentTime,.07); try{ p.s.stop(ac().currentTime+.5); }catch(e){} } else { try{ p.a.pause(); }catch(e){} } }
+function playFile(n,vol){ const c=ac(), v=vol*(LEVELS[n]||1); if(n==='PULL') hushPull(); if(fileBuf[n]&&c){ const s=c.createBufferSource(), g=c.createGain(); s.buffer=fileBuf[n]; g.gain.value=v; s.connect(g); g.connect(c.destination); s.start(); if(n==='PULL') pullNow={s,g}; return true; } return false; }
 function sfx(name,vol){
   const t=performance.now(), sp=speed();           // while mashing, thin out repeats so the audio stays clean
   if(sp>1){ if(name==='tick' && sp>2) return; if(t-(sfxAt[name]||0)<70) return; }
   sfxAt[name]=t;
   if(name==='hit' && SND.win(2,4)) return;
   const fn=FILEMAP[name];
+  if(fn && playFile(fn,vol||1)) return;
   if(fn && sounds[fn] && filesOk[fn]){
-    try{ const a=sounds[fn]; a._used=true; a.muted=false; a.currentTime=0; a.volume=vol||1; a.play().catch(()=>synth(name,vol)); return; }catch(e){}
+    try{ const a=sounds[fn]; a._used=true; a.muted=false; a.currentTime=0; a.volume=(vol||1)*(LEVELS[fn]||1); if(fn==='PULL') pullNow={a}; a.play().catch(()=>synth(name,vol)); return; }catch(e){}
   }
   synth(name,vol);
 }
@@ -2141,7 +2147,7 @@ function renderSound(){ const el=$('sound-row'); el.innerHTML=''; Object.keys(SO
 function note(i){ if(speed()>4||SND.charm(i)) return; beep(330*Math.pow(2,Math.min(i,30)/12),0.09,'triangle',0.09); }      // each charm fires a semitone higher
 function unlockAudio(){
   if(audioUnlocked) return; audioUnlocked=true;
-  const c=ac(); if(c && c.state==='suspended') c.resume(); SND.load();
+  const c=ac(); if(c && c.state==='suspended') c.resume(); SND.load(); loadFiles();
   Object.values(sounds).forEach(s=>{ try{ if(s._used) return; s.muted=true; s.play().then(()=>{ if(!s._used){s.pause();s.currentTime=0;} s.muted=false; }).catch(()=>{s.muted=false;}); }catch(e){} });
 }
 document.addEventListener('touchstart',unlockAudio,{once:false});
