@@ -312,6 +312,8 @@ body[data-room='3']{background:radial-gradient(circle at 50% 20%,#4b0d63,#0a0216
 .jackpot-scrim.nuking .jp-rays{display:none} body:has(.jackpot-scrim.on) .toast{visibility:hidden} .fallout{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;max-width:520px;margin:0 auto} .fallout span{font-size:1.7rem;width:44px;height:44px;line-height:40px;border-radius:9px;background:rgba(0,0,0,.65);border:2px solid #b6ff3c} .nuking .jp-sub{animation:none;font-size:clamp(.85rem,3.4vw,1.3rem);font-weight:bold} .fallout+p{margin:12px 0 0}
 .jackpot-scrim.nuking .jp-title,.jackpot-scrim.nuking .jp-amt,.jackpot-scrim.nuking .jp-sub{text-shadow:0 0 14px #000,0 0 26px #000,0 4px 0 #000!important} .jackpot-scrim.nuking .jp-title{color:#fff3a0!important}
 @media (max-width:600px){.cabs.sups{grid-template-columns:repeat(4,1fr)}}
+
+.sndrow{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:14px 0} .sndrow .callcard{width:100%;min-height:96px;padding:14px 10px;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:5px} .sndrow .callcard small{font-size:.78rem}
 .jackpot-scrim{transition:opacity .2s} .jackpot-scrim.bye{opacity:0}
 .meltbar{position:relative;height:13px;margin-top:8px;border-radius:7px;background:rgba(0,0,0,.65);border:1px solid #6fbf2a;overflow:hidden}
 .meltfill{position:absolute;inset:0;background:linear-gradient(90deg,#2f7d00,#b6ff3c);transform-origin:left;transform:scaleX(0);transition:transform .3s}
@@ -433,6 +435,7 @@ body[data-room='3']{background:radial-gradient(circle at 50% 20%,#4b0d63,#0a0216
     <div class="topbar">
       <div class="brand"><b>ROBCO INDUSTRIES</b><br><span id="plate">JUNK CABINET</span><br><span class="clock" id="clock">--:-- --</span></div>
       <div style="display:flex;gap:6px">
+        <button class="iconbtn" id="sound-btn" title="Win sounds" aria-label="Win sounds">&#9835;</button>
         <button class="iconbtn" id="info-btn" title="Game info">&#9432;</button>
         <button class="iconbtn" id="pay-btn" title="Paytable">&#9636;</button>
         <button class="iconbtn" id="fs-btn" title="Fullscreen">&#9974;</button>
@@ -561,6 +564,7 @@ body[data-room='3']{background:radial-gradient(circle at 50% 20%,#4b0d63,#0a0216
   </div>
 </div>
 
+<div class="scrim" id="scrim-sound"><div class="panel" style="max-width:460px"><h2>WIN SOUNDS</h2><div class="sndrow" id="sound-row"></div><div class="closew"><button class="shopbtn" data-close="scrim-sound">CLOSE</button></div></div></div>
 <div class="scrim" id="scrim-info">
   <div class="panel">
     <h2>GAME INFO</h2>
@@ -1423,7 +1427,7 @@ function runSteps(res,done){
 // Shapes light up small to big, then every charm fires in turn and multiplies the total
 function presentWins(res, done){
   if(!res.wins.length){ done(); return; }
-  const pill=$('combopill'), many=res.wins.length; let i=0, tally=0, combo=0;
+  const pill=$('combopill'), many=res.wins.length; let i=0, tally=0, combo=0; SND.turn();
   const bump=()=>{ pill.classList.remove('bump'); void pill.offsetWidth; pill.classList.add('bump'); };
   const step=()=>{
     if(i>=many){ document.querySelectorAll('.cell.dim').forEach(c=>c.classList.remove('dim')); after(res.stages.length?160:0, ()=>fireStages(res,tally,bump,()=>{ after(420,()=>{ pill.classList.remove('on'); done(); }); })); return; }
@@ -1438,7 +1442,7 @@ function presentWins(res, done){
     $('cp-score').textContent = '+'+fmt(tally); bump();
     if(speed()<8) { if(many<=16||i%3===0) floatWin(w.cells,w.hue,'+'+fmt(res.stages.length?w.base:w.caps)); shapeFX(w); }
     if(w.tier>=7 || combo===4){ shakeApp(); }
-    sfx(w.label==='JACKPOT'?'jackpot':'hit', Math.min(1, 0.38 + combo*0.07 + w.tier*0.035));
+    SND.pops(w.cells.length,i-1,speed()); if(!SND.win(i-1,w.tier)) sfx(w.label==='JACKPOT'?'jackpot':'hit', Math.min(1, 0.38 + combo*0.07 + w.tier*0.035));
     const base = many>24 ? 45 : many>12 ? 110 : many>7 ? 190 : 300;
     after(Math.max(30, base - combo*8) + (w.tier>=7&&many<=12?140:0), step);
   };
@@ -1627,7 +1631,7 @@ function meltdown(){
       const F=s.frames[f], held={}; F.held.forEach(k=>{ held[k]=1; const p=k.split(','), e=cellAt(+p[0],+p[1]); if(!e.classList.contains('held')){ e.classList.add('held'); } });
       let t=speed()>=8?1:5; const tick=()=>{
         if(--t<=0){ for(let c=0;c<run.cols;c++) for(let r=0;r<run.rows;r++) setCell(c,r,F.grid[c][r]);
-          sfx('hit',.3+f*.12); if(++f<s.frames.length) after(230,frame); else after(160,()=>presentWins(s,()=>{ sum+=s.win; after(120,next); })); return; }
+          if(!SND.win(f,3)) sfx('hit',.3+f*.12); if(++f<s.frames.length) after(230,frame); else after(160,()=>presentWins(s,()=>{ sum+=s.win; after(120,next); })); return; }
         for(let c=0;c<run.cols;c++) for(let r=0;r<run.rows;r++) if(!held[c+','+r] && F.grid[c][r]!=='BROKEN') cellAt(c,r).textContent=SY[randSym()].e;
         sfx('tick',.25); after(50,tick); };
       tick(); };
@@ -1642,7 +1646,7 @@ function roundClear(){
   run.bank -= run.quota; let tax=0;
   if(run.px.tax){ tax=Math.floor(run.bank*run.px.tax); run.bank-=tax; }
   const interest = Math.ceil(run.bank*interestRate()); run.bank=Math.min(1e300,run.bank+interest);
-  sfx('next'); confetti(over.length?2:1);
+  if(!SND.debt()) sfx('next'); confetti(over.length?2:1);
   openDraft(false, {interest,tax,over});
 }
 function foreclose(){
@@ -1879,7 +1883,7 @@ function countUp(amount,dur,done){
   const amtEl=$('hp-amt'); let last=0, prev=performance.now(), el=0;
   const up=(now)=>{ el+=Math.max(0,now-prev)*speed(); prev=now; const k=Math.min(1,el/dur);
     if(k>=1){ amtEl.textContent='+'+fmt(amount); amtEl.classList.add('slam'); const g=$('jp-ring'); g.classList.remove('pulse'); void g.offsetWidth; g.classList.add('pulse'); sfx('hit',1); cannon(-1,55); cannon(1,55); done(); return; }
-    if(now-last>=60){ last=now; amtEl.textContent='+'+fmt(Math.floor(amount*(1-Math.pow(1-k,3)))); sfx('tick',0.45); }
+    if(now-last>=60){ last=now; amtEl.textContent='+'+fmt(Math.floor(amount*(1-Math.pow(1-k,3)))); if(SND.ready()) SND.count(k); else sfx('tick',0.45); }
     hpRAF=requestAnimationFrame(up); };
   hpRAF=requestAnimationFrame(up);
 }
@@ -1892,7 +1896,7 @@ function showJackpot(amount, cb, theme, info){
   drawRays(J?J.c[1]:'#ffd700'); const amtEl=$('hp-amt'); amtEl.textContent='+0'; amtEl.classList.remove('slam');
   FXCUR = J ? J.c.concat('#fff') : FXCOL; openOnly('scrim-handpay');
   if(theme==='ATOM' && info){ nukeShow(amount,info); return; }
-  sc.classList.add('flash'); bigCelebration(J); if(J){ themeFX(J.fx,quick); vib(J.vib); } else vib([60,40,120]);
+  sc.classList.add('flash'); bigCelebration(J,quick); if(J){ themeFX(J.fx,quick); vib(J.vib); } else vib([60,40,120]);
   countUp(amount, quick?700:1300, ()=>{ hpDone=performance.now(); later(quick?650:J?1700:1300, endJackpot); });
 }
 let raysC='';
@@ -1900,10 +1904,10 @@ function drawRays(col){                          // drawn at 512px, then the GPU
   if(raysC===col) return; raysC=col; const c=$('jp-rays').getContext('2d'); c.clearRect(0,0,512,512); c.fillStyle=col; c.globalAlpha=.2;
   for(let i=0;i<20;i++){ const a=i*Math.PI/10; c.beginPath(); c.moveTo(256,256); c.arc(256,256,256,a,a+Math.PI/20); c.fill(); }
 }
-function bigCelebration(J){
-  sfx('jackpot'); if(!J||J.fx!=='hearts') coinRain(3000, J?J.spr:null);
+function bigCelebration(J,quick){
+  if(!SND.jackpot(quick)) sfx('jackpot'); if(!J||J.fx!=='hearts') coinRain(3000, J?J.spr:null);
   let n=0; const iv=setInterval(()=>{ cannon(n%2?1:-1,J?26:40); if(++n>=6) clearInterval(iv); }, 260); hpTimers.push(iv);
-  let sh=0; const sv=setInterval(()=>{ quake(); sfx('hit',0.5); if(++sh>=3) clearInterval(sv); }, 480); hpTimers.push(sv);
+  let sh=0; const sv=setInterval(()=>{ quake(); if(!SND.ready()) sfx('hit',0.5); if(++sh>=3) clearInterval(sv); }, 480); hpTimers.push(sv);
 }
 function stopCelebration(){
   coinsOff=true;
@@ -2042,7 +2046,7 @@ const sounds={}; let filesOk={}; let audioUnlocked=false; let AC=null;
     a.addEventListener('error',()=>filesOk[n]=false,{once:true});
     sounds[n]=a; }catch(e){ filesOk[n]=false; }
 });
-function ac(){ if(!AC){ try{ AC=new (window.AudioContext||window.webkitAudioContext)(); }catch(e){} } return AC; }
+function ac(){ if(!AC){ try{ AC=new (window.AudioContext||window.webkitAudioContext)({latencyHint:'balanced'}); }catch(e){} } return AC; }
 function beep(freq,dur,type,vol){ const c=ac(); if(!c) return; const o=c.createOscillator(),g=c.createGain();
   o.type=type||'square'; o.frequency.value=freq; g.gain.value=(vol||0.08);
   o.connect(g); g.connect(c.destination); const t=c.currentTime;
@@ -2065,16 +2069,79 @@ function sfx(name,vol){
   const t=performance.now(), sp=speed();           // while mashing, thin out repeats so the audio stays clean
   if(sp>1){ if(name==='tick' && sp>2) return; if(t-(sfxAt[name]||0)<70) return; }
   sfxAt[name]=t;
+  if(name==='hit' && SND.win(2,4)) return;
   const fn=FILEMAP[name];
   if(fn && sounds[fn] && filesOk[fn]){
     try{ const a=sounds[fn]; a._used=true; a.muted=false; a.currentTime=0; a.volume=vol||1; a.play().catch(()=>synth(name,vol)); return; }catch(e){}
   }
   synth(name,vol);
 }
-function note(i){ if(speed()>4) return; beep(330*Math.pow(2,Math.min(i,30)/12),0.09,'triangle',0.09); }      // each charm fires a semitone higher
+// ---------- win sounds ----------
+// Every note is rendered once, echo included, then only played back. Working them out live made slower devices crackle.
+const SOUNDS={ bowls:{e:'🔔',name:'Singing bowls',d:'Healing bowls and bubble pops'}, kalimba:{e:'🎶',name:'Kalimba',d:'Warm plucks and wooden taps'} };
+const SND=(()=>{
+  const KEY='mrhouse_sound', TUNE=432, hz=m=>TUNE*Math.pow(2,(m-69)/12);
+  const PENTA=[60,62,64,67,69], midi=i=>PENTA[i%5]+12*Math.floor(i/5), MAXSTEP=14;      // five notes that never clash
+  const CHORDS=[[48,55,64,67],[45,52,60,67],[41,53,60,69],[43,55,62,67]];
+  const BASES=[60,65,70,75,80,85,90,95], POPB=[62,74,86,98];
+  let set='bowls', bus=null, master=null, bank={}, live=[], heat=0, heatAt=0, turnN=0, lastWin=0, lastSwell=0, lastPop=0;
+  try{ const s=localStorage.getItem(KEY); if(SOUNDS[s]) set=s; }catch(e){}
+  function out(){ const c=ac(); if(!c) return null; if(!bus){ const l=c.createDynamicsCompressor(), g=master=c.createGain(); l.threshold.value=-12; l.ratio.value=5; l.attack.value=.006; l.release.value=.25; g.gain.value=.75; bus=c.createGain(); bus.connect(l); l.connect(g); g.connect(c.destination); } return c; }
+  // one offline render: draw(ctx,dry,wet) lays the notes down, the echo is mixed in, and the tail fades to nothing
+  function bake(sec,echo,draw){
+    const c=ac(), sr=c.sampleRate, O=window.OfflineAudioContext||window.webkitOfflineAudioContext, o=new O(echo?2:1,Math.ceil(sr*sec),sr), m=o.createGain(), wet=o.createGain();
+    m.gain.setValueAtTime(1,sec*.8); m.gain.linearRampToValueAtTime(0,sec-.005); m.connect(o.destination);
+    if(echo){ const L=sr*2.2|0, b=o.createBuffer(2,L,sr), v=o.createConvolver(); for(let ch=0;ch<2;ch++){ const d=b.getChannelData(ch); let lp=0; for(let i=0;i<L;i++){ lp+=((Math.random()*2-1)-lp)*(.5*(1-i/L)+.04); d[i]=lp*Math.pow(1-i/L,2.6); } } v.buffer=b; wet.gain.value=.55; wet.connect(v); v.connect(m); }
+    draw((f,d,vol,x)=>{ x=x||{}; const q=o.createOscillator(), g=o.createGain(), t=x.t||0; q.type=x.type||'sine'; q.frequency.setValueAtTime(x.from||f,t); if(x.from) q.frequency.exponentialRampToValueAtTime(f,t+x.gl);
+      g.gain.setValueAtTime(.0001,t); g.gain.exponentialRampToValueAtTime(vol,t+(x.a||.005)); g.gain.exponentialRampToValueAtTime(.0001,t+d); q.connect(g); g.connect(m); if(echo){ const s=o.createGain(); s.gain.value=x.w==null?.4:x.w; g.connect(s); s.connect(wet); } q.start(t); q.stop(t+d+.01); },o,m,wet);
+    return new Promise((ok,no)=>{ o.oncomplete=e=>ok(e.renderedBuffer); const p=o.startRendering(); if(p&&p.catch) p.catch(no); });
+  }
+  const RECIPE={
+    bowls:{ sec:3.2, note:f=>n=>{ n(f,2.6,.12,{a:.012,w:.7}); n(f*1.004,2.6,.09,{a:.012,w:.7}); n(f*2.71,1.4,.035,{a:.012,w:.7}); n(f*5.2,.7,.012,{a:.012,w:.7}); }, pop:f=>n=>n(f*2,.09,.17,{from:f*1.05,gl:.045}) },
+    kalimba:{ sec:1.8, note:f=>n=>{ n(f*2,.55,.15,{w:.5}); n(f*6.02,.09,.03,{w:.2}); n(f,.4,.05,{w:.3}); }, pop:f=>n=>{ n(f,.2,.18); n(f*4,.05,.05); } }};
+  async function load(name){
+    if(bank[name]||!out()) return; const R=RECIPE[name], B=bank[name]={n:{},p:{}};
+    try{
+      for(const m of POPB) B.p[m]=await bake(.24,false,R.pop(hz(m)));
+      for(const m of BASES) B.n[m]=await bake(R.sec,true,R.note(hz(m)));
+      B.ok=true;
+      if(!bank.pads){ const P=[]; for(const ch of CHORDS) P.push(await bake(3.4,true,(n,o,m,wet)=>{ const lp=o.createBiquadFilter(), g=o.createGain(); lp.type='lowpass'; lp.frequency.value=750;
+          g.gain.setValueAtTime(0,0); g.gain.setTargetAtTime(1,0,.16); g.gain.setTargetAtTime(0,.75,.7); lp.connect(g); g.connect(m); g.connect(wet);
+          ch.forEach((k,i)=>[-6,6].forEach(d=>{ const q=o.createOscillator(), v=o.createGain(); q.type='triangle'; q.frequency.value=hz(k); q.detune.value=d; v.gain.value=i?.16:.2; q.connect(v); v.connect(lp); q.start(); })); })); bank.pads=P; }
+    }catch(e){ delete bank[name]; }
+  }
+  const ready=()=>!!(bank[set]&&bank[set].ok&&bank.pads);
+  function play(buf,rate,vol,at,tag){
+    const c=ac(), t=c.currentTime+.012+(at||0), s=c.createBufferSource(), g=c.createGain(); s.buffer=buf; s.playbackRate.value=rate; g.gain.value=vol; s.connect(g); g.connect(bus); s.start(t);
+    if(!tag) return; const quiet=v=>{ v.g.gain.setTargetAtTime(0,t,.06); try{ v.s.stop(t+.6); }catch(e){} };      // makes room as the new note starts, not before
+    live=live.filter(v=>v.end>c.currentTime); const same=live.findIndex(v=>v.tag===tag); if(same>=0) quiet(live.splice(same,1)[0]); while(live.length>=(tag[0]==='p'?14:10)) quiet(live.shift());      // the oldest ring melts away
+    live.push({s,g,tag,end:t+buf.duration/rate});
+  }
+  const near=(list,m)=>list.reduce((a,b)=>Math.abs(b-m)<Math.abs(a-m)?b:a);
+  function note(i,vol,at){ const m=midi(Math.min(MAXSTEP,i)), b=near(BASES,m); play(bank[set].n[b],Math.pow(2,(m-b)/12),vol,at,'n'+m); }
+  function tap(i,vol,at){ const m=midi(Math.min(MAXSTEP,i)), b=near(POPB,m); play(bank[set].p[b],Math.pow(2,(m-b)/12),vol*(.88+Math.random()*.24),at); }
+  const pad=(k,vol,at)=>play(bank.pads[k%4],1,vol,at,'pad'+k%4+(at||0));
+  function cool(){ const n=performance.now(); heat*=Math.pow(.5,(n-heatAt)/3500); heatAt=n; return heat; }
+  function win(k,size){                          // the more you have won lately, the softer each one lands, so a jackpot still towers over it
+    if(!ready()) return false; const n=performance.now(), h=cool(); heat++; if(n-lastWin<85) return true; lastWin=n;
+    note([0,2,1,3][turnN%4]+k,Math.max(.32,1/(1+h*.14))*(size>=7?1.25:1));
+    if(n-lastSwell>450){ lastSwell=n; pad(turnN>>1,Math.min(.3,.07+h*.02+size*.008)); } return true; }
+  function pops(n,k,sp){ if(!ready()) return; const now=performance.now(); if(now-lastPop<45) return; lastPop=now; const v=Math.max(.35,1/(1+cool()*.12)), c=sp>=8?1:sp>=3?Math.min(3,n):Math.min(6,n); for(let i=0;i<c;i++) tap(k+i,v,i*.042/Math.min(sp,2)); }
+  function charm(i){ if(!ready()) return false; const now=performance.now(); if(now-lastPop<45) return true; lastPop=now; tap(i+2,.9); note(i,.3); return true; }
+  function count(k){ if(ready()) tap(Math.floor(k*MAXSTEP),.45); }
+  function jackpot(quick){ if(!ready()) return false; heat=0; const g=quick?.07:.115; [0,2,3,0].forEach((c,i)=>pad(c,i===3?1.5:.9,i*g*4.4)); for(let i=0;i<13;i++) note(i,1.25,i*g);
+    const c=ac(), o=c.createOscillator(), v=c.createGain(), t=c.currentTime+g*13; o.frequency.value=hz(36); v.gain.setValueAtTime(.0001,t); v.gain.exponentialRampToValueAtTime(.24,t+.05); v.gain.exponentialRampToValueAtTime(.0001,t+2.2); o.connect(v); v.connect(bus); o.start(t); o.stop(t+2.3); return true; }
+  function debt(){ if(!ready()) return false; pad(3,.55); note(3,.8); pad(0,.8,.5); [2,3,5].forEach((i,n)=>note(i,.8,.52+n*.05)); return true; }      // tension, then home
+  function choose(n){ set=n; try{ localStorage.setItem(KEY,n); }catch(e){} return load(n); }
+  function demo(){ heat=0; lastWin=0; lastPop=0; turnN=0; [0,1,2].forEach(i=>setTimeout(()=>{ lastPop=0; pops(3+i,i,1); setTimeout(()=>win(i,3+i),150+i*40); },i*430)); }
+  return {load:()=>load(set),win,pops,charm,count,jackpot,debt,choose,demo,ready,turn(){turnN++;},get set(){return set;},get voices(){return live.length;},tapOut:()=>master};
+})();
+function renderSound(){ const el=$('sound-row'); el.innerHTML=''; Object.keys(SOUNDS).forEach(k=>{ const s=SOUNDS[k], b=document.createElement('button'); b.className='callcard'+(SND.set===k?' selected':''); b.setAttribute('aria-pressed',SND.set===k);
+  b.innerHTML='<span class="ce">'+s.e+'</span><b>'+s.name+'</b><small>'+s.d+'</small>'; b.onclick=()=>{ unlockAudio(); SND.choose(k).then(()=>{ if(SND.set===k) SND.demo(); }); renderSound(); }; el.appendChild(b); }); }
+function note(i){ if(speed()>4||SND.charm(i)) return; beep(330*Math.pow(2,Math.min(i,30)/12),0.09,'triangle',0.09); }      // each charm fires a semitone higher
 function unlockAudio(){
   if(audioUnlocked) return; audioUnlocked=true;
-  const c=ac(); if(c && c.state==='suspended') c.resume();
+  const c=ac(); if(c && c.state==='suspended') c.resume(); SND.load();
   Object.values(sounds).forEach(s=>{ try{ if(s._used) return; s.muted=true; s.play().then(()=>{ if(!s._used){s.pause();s.currentTime=0;} s.muted=false; }).catch(()=>{s.muted=false;}); }catch(e){} });
 }
 document.addEventListener('touchstart',unlockAudio,{once:false});
@@ -2150,6 +2217,7 @@ $('scrim-handpay').onclick=tapJackpot;
 $('fs-btn').onclick=toggleFS;
 $('pay-btn').onclick=$('roundline').onclick=()=>{ showTab('progress'); openOnly('scrim-pay'); };
 document.querySelectorAll('.tab').forEach(b=>{ b.onclick=()=>{ showTab(b.dataset.tab); sfx('tick'); }; });
+$('sound-btn').onclick=()=>{ renderSound(); openOnly('scrim-sound'); };
 $('info-btn').onclick=()=>{ buildInfo(); openOnly('scrim-info'); };
 $('recall-btn').onclick=()=>{ if(busy){ toast('Finishing spin…'); return; } showRecall(); };
 $('save-btn').onclick=()=>{ if(busy){ toast('Finishing spin…'); return; } save(); toast('Saved'); };
