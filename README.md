@@ -60,6 +60,7 @@ symbol value x shape x bet, then **x Mult** (every "+N" added up), then **x Bonu
 | `browser/screen-matches-pay` | what lights up on screen is exactly what was paid |
 | `browser/random-clicks` | presses things at random and watches for errors, stuck screens and negative caps |
 | `browser/controls` | buttons stay put, keyboard, honest result line, volume, motion, shop steps |
+| `browser/heavy` | speed of a late, busy machine on a slowed-down phone |
 | `browser/layout` | nothing overflows from a small phone to 1920x1080 |
 | `browser/big-jackpots`, `supers`, `win`, `zen`, `parts`, `casual`, `edge-cases` | those features, start to finish |
 | `browser/burn` | Burn It Down on five screen sizes: the offer, what you save, the fire, reloading halfway, and that the next win really is multiplied |

@@ -12,37 +12,49 @@ const fmt = n=>{ n=Math.round(n); if(n<100000) return n.toLocaleString();
 // Restarting an animation used to force the whole page to be laid out again, hundreds of times a second while mashing.
 // Now the class comes off, and goes back on two frames later, all of them together.
 const replays=new Map(); let replayOn=false;
-function replay(e,cls,still){ if(!e) return; const now=performance.now(), k=e._rp||(e._rp={}); if(now-(k[cls]||-1e9)<90 && e.classList.contains(cls)) return; k[cls]=now;
+const TINY={zap:1,morph:1,rise:1,'app-shake':1};      // over in a blink: skipped once you are mashing at 8x or more
+function replay(e,cls,still){ if(!e||(TINY[cls]&&speed()>=8)) return; const now=performance.now(), k=e._rp||(e._rp={}); if(now-(k[cls]||-1e9)<90 && e.classList.contains(cls)) return; k[cls]=now;
   e.classList.remove(cls); let m=replays.get(e); if(!m) replays.set(e,m={}); m[cls]=still||1; if(replayOn) return; replayOn=true;
   requestAnimationFrame(()=>requestAnimationFrame(()=>{ replayOn=false; const all=[...replays]; replays.clear(); all.forEach(([e,m])=>{ for(const c in m) if(m[c]===1||e.classList.contains(m[c])) e.classList.add(c); }); })); }
 // anything that has to measure the page waits here and runs once, at the end of the frame
 let fitDue=false, paintDue=false, frameRAF=0;
-function soon(){ if(!busy){ frameWork(); return; } if(!frameRAF) frameRAF=requestAnimationFrame(()=>{ frameRAF=0; frameWork(); }); }
-function frameWork(){ if(fitDue){ fitDue=false; fit(); } if(paintDue){ paintDue=false; paintMachine(); frameCabinet(); } }
+// Measuring forces the browser to lay the whole page out on the spot, so while you mash it only happens after something really changed size
+let sized=true, frameKey='', geo=new Map();
+const stale=()=>{ sized=true; geo.clear(); };
+addEventListener('resize',stale); addEventListener('scroll',()=>geo.clear(),{passive:true,capture:true});
+if(window.ResizeObserver){ const ro=new ResizeObserver(()=>{ stale(); if(run){ fitDue=paintDue=true; if(!frameRAF) frameRAF=requestAnimationFrame(()=>{ frameRAF=0; frameWork(); }); } }); ['.wrap','#machine','#charms','#multbar'].forEach(q=>ro.observe(document.querySelector(q))); }
+function soon(){ if(!busy&&!mashing()){ frameWork(); return; } if(!frameRAF) frameRAF=requestAnimationFrame(()=>{ frameRAF=0; frameWork(); }); }
+function frameWork(){ const k=[run.paint.scene,run.paint.frame,run.zen?1:0,run.rows,run.cols,run.inferno].join(); if(window.ResizeObserver&&!sized&&k===frameKey&&(busy||mashing())){ fitDue=paintDue=false; return; } sized=false; frameKey=k; if(fitDue){ fitDue=false; fit(); } if(paintDue){ paintDue=false; paintMachine(); frameCabinet(); } }
 const same=(el,sig)=>{ if(el._sig===sig) return true; el._sig=sig; return false; };      // skip rebuilding a row that would come out identical
+// change text or markup only when it is different, and keep the same text node so the browser has less to redo
+function txt(e,t){ t=String(t); const n=e.firstChild; if(n&&n.nodeType===3&&!n.nextSibling){ if(n.data!==t) n.data=t; } else if(n||t) e.textContent=t; }
+function html(e,h){ if(e._h===h) return; e._h=h; e.innerHTML=h; }
+// a row of small buttons. When it holds the same things as before, only the words that changed are touched
+function patchRow(el,items,make,patch){ const k=items.map(x=>x.key).join('|'), kids=el.children; if(el._k!==k||kids.length!==items.length){ el._k=k; el.innerHTML=''; items.forEach(x=>{ const e=make(x); e._v=JSON.stringify(x); el.appendChild(e); }); return true; }
+  items.forEach((x,i)=>{ const v=JSON.stringify(x); if(kids[i]._v!==v){ kids[i]._v=v; patch(kids[i],x); } }); return false; }
 const hsl=(h,l)=>'hsl('+h+',95%,'+(l||62)+'%)';
 
 function renderHUD(){
   renderTrack();
-  $('bank').textContent = fmt(run.bank);
-  $('quota').textContent = fmt(run.quota);
-  $('spins').textContent = run.spinsLeft;
-  $('betv').textContent = fmt(run.bet);
+  txt($('bank'),fmt(run.bank));
+  txt($('quota'),fmt(run.quota));
+  txt($('spins'),run.spinsLeft);
+  txt($('betv'),fmt(run.bet));
   const met = run.bank >= run.quota;
   $('quota-stat').classList.toggle('met', met);
   $('spins-stat').classList.toggle('low', run.spinsLeft<=3 && !met);
-  $('qfill').style.width = (met ? Math.min(100,Math.max(0,Math.log10(Math.max(1,run.roundWon/run.quota))/3*100)) : Math.min(100, run.bank/run.quota*100))+'%';
+  $('qfill').style.transform = 'scaleX('+(met ? Math.min(100,Math.max(0,Math.log10(Math.max(1,run.roundWon/run.quota))/3*100)) : Math.max(0,Math.min(100, run.bank/run.quota*100)))/100+')';
   $('qbar').classList.toggle('met', met);
   const x=run.roundWon/run.quota;
-  $('qlabel').textContent = !met ? fmt(run.bank)+' / '+fmt(run.quota)+' to clear'
-    : x>=10 ? 'OVERKILL '+fmt(Math.floor(x))+'×' + (x<100?', next prize at 100×':x<1000?', next prize at 1000×':', all 3 prizes') : 'DEBT COVERED. Won '+(x<1?'under 1':Math.floor(x))+'× the debt, first prize at 10×';
+  txt($('qlabel'), !met ? fmt(run.bank)+' / '+fmt(run.quota)+' to clear'
+    : x>=10 ? 'OVERKILL '+fmt(Math.floor(x))+'×' + (x<100?', next prize at 100×':x<1000?', next prize at 1000×':', all 3 prizes') : 'DEBT COVERED. Won '+(x<1?'under 1':Math.floor(x))+'× the debt, first prize at 10×');
   $('meltfill').style.transform='scaleX('+run.melt/100+')'; $('melt').classList.toggle('ready',meltReady());
-  $('meltlabel').textContent = meltReady() ? 'MELTDOWN READY' : 'MELTDOWN '+run.melt+'%';
+  txt($('meltlabel'), meltReady() ? 'MELTDOWN READY' : 'MELTDOWN '+run.melt+'%');
   renderCharms(); renderMultbar(); renderBets(); applyTheme(); fitDue=true; soon();
 }
 function renderTrack(){
-  const b=getBest(); $('roundline').innerHTML='ROUND <b>'+run.round+'</b> &middot; <span title="Second chances">'+'❤️'.repeat(Math.max(0,run.lives||0))+'🖤'.repeat(Math.max(0,LIVES-(run.lives||0)))+'</span>'+(b>1?' &middot; BEST '+Math.max(b,run.round):'');
-  $('store-btn').innerHTML='🛒 STORE'+(growOpen()?' <small>'+nextGrow().name+' ready</small>':''); $('store-btn').classList.toggle('glow',!!growOpen());
+  const b=getBest(); html($('roundline'),'ROUND <b>'+run.round+'</b> &middot; <span title="Second chances">'+'❤️'.repeat(Math.max(0,run.lives||0))+'🖤'.repeat(Math.max(0,LIVES-(run.lives||0)))+'</span>'+(b>1?' &middot; BEST '+Math.max(b,run.round):''));
+  html($('store-btn'),'🛒 STORE'+(growOpen()?' <small>'+nextGrow().name+' ready</small>':'')); $('store-btn').classList.toggle('glow',!!growOpen());
 }
 // ---------- the progress page ----------
 function showTab(t){ $('tab-progress').hidden=t!=='progress'; $('tab-symbols').hidden=t!=='symbols';
@@ -94,7 +106,8 @@ addEventListener('resize',()=>{ if(run) fit(); });
 function lead(){ const own=ARTISTS.filter(partCount).sort((a,b)=>partCount(b)-partCount(a)||(on('scene',b)?1:0)-(on('scene',a)?1:0)); if(own.length) return own[0]; let b=null; CALLER_IDS.forEach(id=>{ if(lvl(id)>0 && (!b||lvl(id)>lvl(b))) b=id; }); return b; }
 function applyTheme(){
   const id=lead(), w=document.querySelector('.wrap'), L=id?Math.max(lvl(id),partCount(id)):0, cab=document.querySelector('.cabinet');
-  const tier=cabTier(run.round); w.dataset.tier=tier; document.body.dataset.room=tier; $('plate').textContent=CABS[tier].name.toUpperCase()+' CABINET';
+  const tier=cabTier(run.round); if(same(w,[id,L,tier,run.inferno,Object.keys(run.perma)].join('|'))) return;      // recolouring touches the whole page, so only when the colours change
+  w.dataset.tier=tier; document.body.dataset.room=tier; $('plate').textContent=CABS[tier].name.toUpperCase()+' CABINET';
   w.dataset.theme=id||''; w.dataset.inferno=run.inferno>=50?'max':run.inferno>=10?'mid':run.inferno>1?'low':''; w.dataset.heat = L>=5?'max':L>=3?'mid':L?'low':'';
   if(id){ const h=CALLERS[id].hue; w.style.setProperty('--edge',hsl(h,58)); w.style.setProperty('--th',h);
     if(L>=3){ w.style.setProperty('--gold','hsl('+h+',82%,70%)'); w.style.setProperty('--gold2','hsl('+h+',52%,52%)'); } else { w.style.removeProperty('--gold'); w.style.removeProperty('--gold2'); } }
@@ -120,40 +133,41 @@ function renderMultbar(){
   if(run._shrooms) add('🍄 +'+100*run._shrooms+'%','');
   const all=foreverMult()-1; if(all>0) add('BONUS +'+Math.round(all*100)+'%','all','','Always on: poisons, Overkill, nukes, lights and legendaries, added up');
   if(run.px.list&&run.px.list.length) add('🐍 '+run.px.list.length,'curse','','Curses: '+Object.entries(run.px.list.reduce((a,k)=>(a[k]=(a[k]||0)+1,a),{})).map(x=>POISONS[x[0]].e+' '+POISONS[x[0]].bad+(x[1]>1?' (x'+x[1]+')':'')).join('; '));
-  if(same(el,JSON.stringify(pills))) return; el.innerHTML='';
-  pills.forEach(p=>{ const s=document.createElement(p.tip?'button':'span'); s.className='mpill '+(p.cls||''); s.textContent=p.t; if(p.id) s.dataset.id=p.id;
+  patchRow(el,pills.map(p=>Object.assign(p,{key:p.cls+','+p.id+','+!!p.tip})),p=>{ const s=document.createElement(p.tip?'button':'span'); s.className='mpill '+(p.cls||''); s.textContent=p.t; if(p.id) s.dataset.id=p.id;
     if(p.id&&p.id[0]==='@'){ const h=CALLERS[p.id.slice(1)].hue; s.style.borderColor=s.style.color=hsl(h,68); }
-    if(p.tip){ s.title=p.tip; s.onclick=()=>toast(p.tip); } el.appendChild(s); });
+    if(p.tip){ s.title=p.tip; s.onclick=()=>toast(s.title); } return s; },(s,p)=>{ txt(s,p.t); if(p.tip) s.title=p.tip; });
 }
 function renderCharms(){
   const el=$('charms'), ids=Object.keys(run.charms).filter(has), legs=Object.keys(run.leg); if(same(el,JSON.stringify([run.charms,run.fin,run.leg,run.spinNo%7,run.spinNo%3,run.mulls,run.freeUsed,run.insUsed]))) return; el.classList.toggle('many', ids.length+legs.length>8);
-  if(!ids.length && !legs.length){ el.innerHTML='<span class="charm-empty">no charms yet</span>'; return; }
-  el.innerHTML='';
-  const chip=(e,cls,id,tip,n)=>{ const d=document.createElement('button'); d.className='charm-chip '+cls; d.setAttribute('aria-label',tip); d.textContent=e; d.dataset.id=id; d.title=tip; d.onclick=()=>toast(tip);
-    if(n){ const s=document.createElement('span'); s.className='stk'; s.textContent=n; d.appendChild(s); } el.appendChild(d); };
+  if(!ids.length && !legs.length){ el._k=''; el.innerHTML='<span class="charm-empty">no charms yet</span>'; return; }
+  const list=[], chip=(e,cls,id,tip,n)=>list.push({e,cls,id,tip,n:n===undefined?'':String(n),key:id+','+cls+','+(n||n===0&&n!==''?1:0)}), make=x=>{ const {e,cls,id,tip,n}=x, d=document.createElement('button'); d.className='charm-chip '+cls; d.setAttribute('aria-label',tip); d.textContent=e; d.dataset.id=id; d.title=tip; d.onclick=()=>toast(d.title);
+    if(n){ const s=document.createElement('span'); s.className='stk'; s.textContent=n; d.appendChild(s); } return d; };
   legs.forEach(id=>{ const l=LEGENDS[id]; chip(l.e,'legend','!'+id,l.e+' '+l.name+': '+l.desc); });
   ids.forEach(id=>{ const c=CHARMS[id], f=['glass','ghost','gold'].filter(x=>finN(id,x)>0);
     let badge=cnt(id)>1?'x'+cnt(id):''; if(id==='lucky_seven') badge=(7-run.spinNo%7)+''; if(id==='power_surge') badge=(3-run.spinNo%3)+'';
     if(id==='mulligan') badge=''+(stk(id)-run.mulls); if(id==='comp') badge=Math.max(0,stk(id)-run.freeUsed); if(id==='insurance') badge=Math.max(0,insuranceLeft());
     chip(c.e,(c.rar==='rare'?'rare ':'')+(f[0]?'f-'+f[0]:''),id,c.e+' '+c.name+(cnt(id)>1?' x'+cnt(id):'')+': '+c.desc+' Right now: '+stackNow(id)+'.'+(f.length?' '+f.map(x=>finN(id,x)+' '+FINISH[x].name).join(', ')+'.':''),badge); });
+  patchRow(el,list,make,(d,x)=>{ if(d.title!==x.tip){ d.title=x.tip; d.setAttribute('aria-label',x.tip); } const s=d.querySelector('.stk'); if(s) txt(s,x.n); });
 }
 function renderBets(){
-  const row=$('betrow'), opts=allBets(), off=busy||run.phase!=='play';
+  const row=$('betrow'), opts=allBets(), off=(busy&&!rushing())||run.phase!=='play';
   if(opts.indexOf(run.bet)<0) run.bet=opts[0];
   if(same(row,[opts,off,run.bet,armed,run.bank<2,run.spinsLeft<1,meltReady()].join())) return;
-  row.classList.toggle('many',opts.length>4);
+  const hsOff=off||run.bank<2||run.spinsLeft<1||meltReady(), old=[...row.querySelectorAll('.betbtn')];
+  if(row._o===opts.join()&&old.length===opts.length+2){ old.forEach((b,i)=>{ const h=i-opts.length; b.classList.toggle('sel',h<0?opts[i]===run.bet:armed===['half','all'][h]); b.disabled=h<0?off:hsOff; }); return; }
+  row._o=opts.join(); row.classList.toggle('many',opts.length>4);
   row.innerHTML='<span class="lab">BET</span>';
   opts.forEach(v=>{
     const b=document.createElement('button'); b.className='betbtn'+(v===run.bet?' sel':''); b.disabled=off; b.textContent=fmt(v);
-    b.onclick=()=>{ if(busy)return; run.bet=v; armed=null; refreshControls(); sfx('tick'); }; row.appendChild(b); });
+    b.onclick=()=>inTurn(()=>{ if(allBets().indexOf(v)<0) return; run.bet=v; armed=null; refreshControls(); sfx('tick'); }); row.appendChild(b); });
   const box=document.createElement('div'); box.className='hsrow'; row.appendChild(box);
   const lab=document.createElement('span'); lab.className='lab'; lab.textContent='HIGH STAKES'; box.appendChild(lab);
   [['half','🔥 HALF'],['all','💀 ALL IN']].forEach(k=>{
     const b=document.createElement('button'); b.className='betbtn hs'+(armed===k[0]?' sel':'');
     b.textContent=k[1]; b.disabled=off || run.bank<2 || run.spinsLeft<1 || meltReady();
-    b.onclick=()=>{ if(busy) return; armed = armed===k[0] ? null : k[0]; refreshControls(); sfx('tick');
+    b.onclick=()=>inTurn(()=>{ if(run.bank<2||run.spinsLeft<1||meltReady()) return; armed = armed===k[0] ? null : k[0]; refreshControls(); sfx('tick');
       const u=hsUnit();
-      banner(armed ? 'A line pays ×'+u.toFixed(1)+', bigger shapes up to ×'+Math.round(u*250)+'. Miss = gone.' : '', armed?'hsinfo':''); };
+      banner(armed ? 'A line pays ×'+u.toFixed(1)+', bigger shapes up to ×'+Math.round(u*250)+'. Miss = gone.' : '', armed?'hsinfo':''); });
     box.appendChild(b); });
 }
 
@@ -161,7 +175,7 @@ function renderBets(){
 let shown=null, shownClassic=false;            // what is on screen right now
 function randSym(){ return ORDER[ RNG.bounded(ORDER.length) ]; }
 function buildReels(){
-  const reels=$('reels'), m=$('machine'); reels.innerHTML=''; m.dataset.rows=run.rows; m.style.setProperty('--rows',run.rows); m.style.setProperty('--cols',run.cols);
+  const reels=$('reels'), m=$('machine'); stale(); reels.innerHTML=''; m.dataset.rows=run.rows; m.style.setProperty('--rows',run.rows); m.style.setProperty('--cols',run.cols);
   const ok=run.grid && run.grid.length===run.cols && run.grid[0].length===run.rows;
   shown=ok ? run.grid.map(c=>c.slice()) : Array.from({length:run.cols},()=>Array.from({length:run.rows},randSym)); shownClassic=false;
   run.px.broken.forEach(b=>{ if(shown[b[0]]) shown[b[0]][b[1]]='BROKEN'; });
@@ -174,12 +188,12 @@ function buildReels(){
   renderLocks(); renderArt();
 }
 function cellAt(c,r){ const x=$('reels').children[c]; return x&&x.children[r]; }
-function setCell(c,r,s){ const e=cellAt(c,r); if(!e) return; const t=s?SY[s].e:''; if(e.textContent!==t) e.textContent=t; e.classList.toggle('off',!s); e.classList.toggle('deadsym',!!s&&dead(s)); if(s&&sup(s)) e.dataset.sup=s; else if(e.dataset.sup) delete e.dataset.sup; if(s) shown[c][r]=s; }
+function setCell(c,r,s){ const e=cellAt(c,r); if(!e) return; txt(e,s?SY[s].e:''); e.classList.toggle('off',!s); e.classList.toggle('deadsym',!!s&&dead(s)); if(s&&sup(s)) e.dataset.sup=s; else if(e.dataset.sup) delete e.dataset.sup; if(s) shown[c][r]=s; }
 function setReel(c,g){ for(let r=0;r<run.rows;r++) setCell(c,r,g[c]?g[c][r]:null); }
 function renderLocks(){
-  document.querySelectorAll('.cell.ice').forEach(e=>{ e.classList.remove('ice','coral'); delete e.dataset.left; });
+  const iced=new Set(run?run.locks.map(l=>cellAt(l.c,l.r)):[]); document.querySelectorAll('.cell.ice').forEach(e=>{ if(iced.has(e)) return; e.classList.remove('ice','coral'); delete e.dataset.left; });
   if(!run) return; renderArt();
-  run.locks.forEach(l=>{ const e=cellAt(l.c,l.r); if(!e) return; setCell(l.c,l.r,l.s); e.classList.add('ice'); if(l.coral) e.classList.add('coral'); e.dataset.left=l.coral?'🪸':l.left; });
+  run.locks.forEach(l=>{ const e=cellAt(l.c,l.r); if(!e) return; setCell(l.c,l.r,l.s); e.classList.add('ice'); e.classList.toggle('coral',!!l.coral); const n=l.coral?'🪸':String(l.left); if(e.dataset.left!==n) e.dataset.left=n; });
 }
 function toggleLock(c,r){
   if(busy || run.phase!=='play') return;
@@ -203,6 +217,10 @@ let taps=[], lastTap=-1e9;
 function speed(){ const t=performance.now(); while(taps.length && t-taps[0]>900) taps.shift(); return taps.length<2 ? 1 : Math.min(64, Math.pow(2,taps.length-1)); }
 let calmT=0;                                   // the scenery holds still while you mash, so the reels get every frame
 function tap(){ lastTap=performance.now(); taps.push(lastTap); if(taps.length>2){ document.body.classList.add('rush'); clearTimeout(calmT); calmT=setTimeout(()=>document.body.classList.remove('rush'),700); } if(!busy) pull(); }
+// While you mash, the bet and store buttons stay lit instead of blinking twice a pull. A tap on one waits for that pull to finish
+const rushing=()=>taps.length>2&&performance.now()-lastTap<700;
+let want=null;
+function inTurn(fn){ if(!busy){ fn(); return; } want=fn; taps=[]; }
 const mashing=()=>performance.now()-lastTap<600;
 // One clock for the whole spin. Steps always run in order, several per frame if need be, so nothing is skipped or doubled.
 let vNow=0, vLast=0, vRAF=0, tasks=[];
@@ -229,7 +247,7 @@ function animateSpin(res, done){
     const step=()=>{
       if(speed()>=8) ticks=1;
       if(--ticks<=0){ setReel(c,res.raw); if(++stopped===C) runSteps(res,done); return; }
-      for(let r=0;r<run.rows;r++) if(!ice[c+','+r] && res.raw[c] && res.raw[c][r]!=='BROKEN') cellAt(c,r).textContent=SY[randSym()].e;
+      for(let r=0;r<run.rows;r++) if(!ice[c+','+r] && res.raw[c] && res.raw[c][r]!=='BROKEN') txt(cellAt(c,r),SY[randSym()].e);
       if(c===stopped) sfx('tick',0.22); after(55,step);          // one soft tick for the whole machine, not one per reel
     };
     after(55,step);
@@ -295,11 +313,13 @@ let shakeT=0;
 function shakeApp(){ if(zenOn()||calm()) return; const a=document.querySelector('.wrap'); replay(a,'app-shake'); clearTimeout(shakeT); shakeT=setTimeout(()=>a.classList.remove('app-shake'),550); }
 function floatWin(cells, hue, amt){ const m=cells[Math.floor(cells.length/2)]; floatAt(m&&cellAt(m.reel,m.row)||$('reels'), amt, hue); }
 function floatAt(target, txt, hue){
-  const r=target.getBoundingClientRect(), el=document.createElement('div'); el.className='floaty'; el.textContent=txt;
+  const r=boxOf(target), el=document.createElement('div'); el.className='floaty'; el.textContent=txt;
   el.style.left=Math.max(30,Math.min(innerWidth-30,r.left+r.width/2))+'px'; el.style.top=r.top+'px'; el.style.color='hsl('+hue+',95%,74%)';
   document.body.appendChild(el); setTimeout(()=>el.remove(),870);
 }
-function mid(m){ const r=cellAt(m.reel,m.row).getBoundingClientRect(); return [r.left+r.width/2, r.top+r.height/2]; }
+// where a cell sits on the screen, measured once and kept until the layout moves
+function boxOf(e){ if(!e.classList.contains('cell')) return e.getBoundingClientRect(); if(!geo.size) document.querySelectorAll('#reels .reel').forEach(R=>{ const q=R.getBoundingClientRect(), n=R.children.length, h=q.height/n; [...R.children].forEach((x,i)=>geo.set(x,{left:q.left,top:q.top+i*h,width:q.width,height:h})); }); return geo.get(e)||e.getBoundingClientRect(); }
+function mid(m){ const r=boxOf(cellAt(m.reel,m.row)); return [r.left+r.width/2, r.top+r.height/2]; }
 // each caller has its own win effect, stronger with level
 function shapeFX(w){
   if(sup(w.symbol)){ superFX(w); return; }
@@ -348,17 +368,18 @@ function refreshControls(){
   lever.disabled = !play; lever.classList.toggle('busy',busy);
   if(!busy && run.bank<2) armed=null;
   const hot=armed&&!melt; lever.classList.toggle('armed',!!hot||lc); lever.classList.toggle('melt',melt);
-  lever.innerHTML = melt ? '☢️ MELTDOWN<small>5 free spins, winners lock</small>' : lc ? 'DOUBLE OR NOTHING<small>last chance</small>'
-    : hot ? (armed==='all'?'ALL IN':'HALF')+'<small>'+(busy ? 'riding' : fmt(hsStake(armed))+' on the line')+'</small>'  : leverIcon()+'PULL'+(met?'<small>risk it, '+run.spinsLeft+' left</small>':' LEVER');
+  html(lever, melt ? '☢️ MELTDOWN<small>5 free spins, winners lock</small>' : lc ? 'DOUBLE OR NOTHING<small>last chance</small>'
+    : hot ? (armed==='all'?'ALL IN':'HALF')+'<small>'+(busy ? 'riding' : fmt(hsStake(armed))+' on the line')+'</small>'  : leverIcon()+'PULL'+(met?'<small>risk it, '+run.spinsLeft+' left</small>':' LEVER'));
   cash.disabled = busy || (!met && !lc); cash.classList.toggle('quit',lc); cash.classList.toggle('short',play&&!met&&!lc);
-  cash.innerHTML = lc ? 'GIVE UP<small>face the House</small>' : 'CASH OUT<small>'+(play&&!met?'need '+fmt(run.quota-run.bank)+' more':'pay '+fmt(run.quota))+'</small>';
-  $('store-btn').disabled = busy || !play || lc;
-  const don=$('don-btn'); don.hidden = busy || !play || lc || !(run.don>0); don.innerHTML='🎲 DOUBLE OR NOTHING <b>'+fmt(Math.min(run.don,run.bank))+'</b>';
+  html(cash, lc ? 'GIVE UP<small>face the House</small>' : 'CASH OUT<small>'+(play&&!met?'need '+fmt(run.quota-run.bank)+' more':'pay '+fmt(run.quota))+'</small>');
+  $('store-btn').disabled = (busy&&!rushing()) || !play || lc;
+  const don=$('don-btn'); don.hidden = busy || !play || lc || !(run.don>0); if(!don.hidden) html(don,'🎲 DOUBLE OR NOTHING <b>'+fmt(Math.min(run.don,run.bank))+'</b>');
   renderHUD(); renderLocks(); renderMarquee(); renderAuto(); syncParts(); paintDue=true; soon(); SND.layer(run.paint.sound); SND.scene(run.paint.scene);
-  if(run.zen) renderZen(); else{ const o=zenOpen(); $('zen-btn').textContent=o?'🌙 ZEN':'🔒 ZEN'; $('zen-title').textContent=o?'🌙 ZEN MODE':'🔒 ZEN MODE: beat the House to unlock'; }
+  if(run.zen) renderZen(); else{ const o=zenOpen(); txt($('zen-btn'),o?'🌙 ZEN':'🔒 ZEN'); txt($('zen-title'),o?'🌙 ZEN MODE':'🔒 ZEN MODE: beat the House to unlock'); }
 }
 // Where a run stands between spins. Also used after loading a save.
 function settle(){
+  if(want){ const f=want; want=null; settle(); if(!busy&&run.phase==='play'&&!document.querySelector('.scrim.on')) f(); return; }
   if(run.zen){ zenSettle(); return; }
   busy=false; artView=null; zenIdle=performance.now(); const met = run.bank >= run.quota;
   if(run.phase==='play' && run.nukes>(run.won||0) && (run.won||0)<NUKE_MAX){ showWin(); return; }
@@ -492,7 +513,7 @@ function meltdown(){
       let t=speed()>=8?1:5; const tick=()=>{
         if(--t<=0){ for(let c=0;c<run.cols;c++) for(let r=0;r<run.rows;r++) setCell(c,r,F.grid[c][r]);
           SND.win(f,3); if(++f<s.frames.length) after(230,frame); else after(160,()=>presentWins(s,()=>{ sum+=s.win; after(120,next); },sum)); return; }
-        for(let c=0;c<run.cols;c++) for(let r=0;r<run.rows;r++) if(!held[c+','+r] && F.grid[c][r]!=='BROKEN') cellAt(c,r).textContent=SY[randSym()].e;
+        for(let c=0;c<run.cols;c++) for(let r=0;r<run.rows;r++) if(!held[c+','+r] && F.grid[c][r]!=='BROKEN') txt(cellAt(c,r),SY[randSym()].e);
         sfx('tick',.25); after(50,tick); };
       tick(); };
     frame();

@@ -7,10 +7,13 @@
 @font-face{font-family:'Alegreya S';font-weight:500;src:FONT(alegreya-sans-500.woff2);font-display:swap}
 @font-face{font-family:'Alegreya S';font-weight:800;src:FONT(alegreya-sans-800.woff2);font-display:swap}
 @font-face{font-family:'Plex';font-weight:700;src:FONT(plex-mono-700.woff2);font-display:swap}
+/* the wood is only handed to the things made of it, not to every element on the page */
+@property --grain{syntax:'*';inherits:false}
+.cabinet,.panel{--grain:IMG(wood.webp)}
 :root{
   --big:'Lilita','Arial Rounded MT Bold','Trebuchet MS',sans-serif; --read:'Alegreya S','Trebuchet MS','Segoe UI',sans-serif; --num:'Plex',ui-monospace,Menlo,Consolas,monospace;
   --gold:#ffcf5a; --gold2:#dc9a34; --ink:#fff3dc; --dim:#ecd3ae; --green:#93e86f; --red:#ff8468; --cyan:#8fe0d6;
-  --wood:#70401f; --wood2:#371b0c; --deep:#1c0d05; --grain:IMG(wood.webp);
+  --wood:#70401f; --wood2:#371b0c; --deep:#1c0d05;
   --brass:linear-gradient(180deg,#fff0b0,#e9b44a 22%,#a8691c 58%,#6b3d0c 82%,#c98d35);
   --paper:linear-gradient(170deg,#fbeccb,#efd5a2 70%,#e2bf83);
 }
@@ -143,6 +146,9 @@ button,input{font-family:inherit;font-variant-numeric:inherit} b{font-weight:800
 .hud,.qbar,.multbar,.bannerrow,.betrow,.pullrow,.minirow,.machine{will-change:transform}
 .lefty .pullrow,.lefty .minirow,.lefty .bannerrow{flex-direction:row-reverse}
 .zen #hand-btn{display:none}
+/* the result row never changes height, so a pull never moves the page */
+.bannerrow{height:46px} .bannerrow .banner{max-height:100%;overflow:hidden} .donbtn{height:100%;overflow:hidden;padding-top:0;padding-bottom:0}
+@media(max-width:600px) and (max-height:760px){.bannerrow{height:42px}} @media(min-width:1000px){.bannerrow{height:54px}}
 /* less motion */
 .calm .life i,.calm .life b,.calm .title,.calm .combopill,.calm .cell,.calm .cabinet::after,.calm .meltbar,.calm .floaty,.calm .lever,.calm .zap,.calm .py-fire i,.calm .jackpot-scrim *,.calm .jackpot-scrim::before,.calm .nuke *{animation-duration:.01ms!important;animation-iteration-count:1!important} .calm .jackpot-scrim.flash::before{opacity:0!important}
 
@@ -155,6 +161,7 @@ button,input{font-family:inherit;font-variant-numeric:inherit} b{font-weight:800
   .ccard .ce{grid-row:1/9;font-size:1.9rem;align-self:center;text-align:center} .ccard .cn{grid-column:2;grid-row:1} .ccard .crar{display:block;grid-column:3;grid-row:1;line-height:1.5} .ccard .cd,.ccard .cstack,.ccard .cfuse,.ccard .cown{grid-column:2/4} .ccard .cd{font-size:.94rem;line-height:1.22} .ccard .tag{grid-column:3;justify-self:end;padding:0;margin:0} .ccard .tag.free{display:none} .ccard.sold{display:block!important;text-align:center!important}
   .cabs{grid-template-columns:repeat(3,1fr)} .cabs.sizes{grid-template-columns:repeat(4,1fr)} .cabs.sups{grid-template-columns:repeat(3,1fr)} .pstats{grid-template-columns:repeat(3,1fr)!important} .odds{grid-template-columns:1fr 1fr}
 }
+@media(max-width:600px){#scrim-burn .closew{margin:12px -12px 0;padding:8px 12px}}
 /* phones: the round sits under the name, which frees a whole line for the reels */
 @media(max-width:600px){ body:not(.zen) .plateline{display:none} .roundline{position:absolute;left:10px;top:35px;margin:0;padding:0;min-height:20px;font-size:.88rem} .roundline b{font-size:1.05rem} .topbar{min-height:50px} .brand{align-self:flex-start} }
 @media(max-width:600px) and (max-height:760px){ .machine{--fix:520px;padding:7px} .topbar{margin-bottom:2px} .hud{margin-bottom:5px} .stat{padding:1px 3px} .qbar{height:20px;margin-bottom:4px} .charms{min-height:34px;padding:1px 5px 4px;margin-bottom:3px} .charm-chip,.charms.many .charm-chip{width:32px;height:32px;font-size:1.05rem} .multbar{margin-bottom:4px} .multbar .mpill{min-height:23px;padding:1px 8px}

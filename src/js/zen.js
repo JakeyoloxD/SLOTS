@@ -48,7 +48,7 @@ function renderZen(){
 function zenWake(){ try{ if(zenAuto&&!zenLock&&navigator.wakeLock) navigator.wakeLock.request('screen').then(l=>{ if(!zenAuto){ l.release(); return; } zenLock=l; l.addEventListener('release',()=>{ zenLock=null; }); }).catch(()=>{}); else if(!zenAuto&&zenLock){ zenLock.release(); zenLock=null; } }catch(e){} }      // keeps a phone awake while it plays itself
 function toggleAuto(){ unlockAudio(); zenAuto=!zenAuto; zenIdle=0; if(zenOn()) renderZen(); else renderAuto(); zenWake(); }
 // auto play in a normal run: pulls until the round is over, waits for your choices, then carries on
-function renderAuto(){ const a=$('auto-btn'); a.textContent=zenAuto?'❚❚ PAUSE':'▶ AUTO'; a.classList.toggle('on',zenAuto); a.setAttribute('aria-pressed',zenAuto); }
+function renderAuto(){ const a=$('auto-btn'); txt(a,zenAuto?'❚❚ PAUSE':'▶ AUTO'); a.classList.toggle('on',zenAuto); a.setAttribute('aria-pressed',zenAuto); }
 function autoStop(){ return !zenOn() && (run.phase!=='play' || !!armed || lastChance()); }
 setInterval(()=>{ if(zenAuto && !autoStop() && !busy && !document.hidden && !document.querySelector('.scrim.on') && performance.now()-zenIdle>(zenOn()?900:450)) pull(); },150);
 

@@ -6,7 +6,7 @@ const FXCOL=['#ffd700','#ffb300','#53e0ff','#39ff88','#ff4d6d','#fff'];
 let FXCUR=FXCOL, fxCap=320;                                   // most pieces alive at once; drops by itself on a slow machine
 function piece(x,y,vx,vy){ if(parts.length>=fxCap||calm()) return;
   parts.push({x,y,vx,vy,g:0.3+Math.random()*0.2,s:5+Math.random()*7,c:FXCUR[Math.random()*FXCUR.length|0],life:60+Math.random()*45,rot:Math.random()*6,rv:(Math.random()-.5)*.4}); }
-function fxGo(){ if(!fxRAF){ fxLast=0; fxRAF=requestAnimationFrame(fxStep); } }
+function fxGo(){ if(!fxRAF){ fxLast=0; fx.style.display='block'; fxRAF=requestAnimationFrame(fxStep); } }
 function confetti(scale){
   const n=Math.floor(80*(scale||1));
   for(let i=0;i<n;i++) piece(innerWidth/2+(Math.random()-.5)*160, innerHeight*0.40, (Math.random()-.5)*12, -Math.random()*13-4);
@@ -53,6 +53,6 @@ function fxStep(now){
     if(p.spr) fxc.drawImage(p.spr,-p.s/2,-p.s/2,p.s,p.s);
     else { fxc.fillStyle=p.c; fxc.fillRect(-p.s/2,-p.s/4,p.s,p.s/2); } }
   parts.length=n; drawBolts(f); if(blasts.length) drawBlasts(f);
-  if(n||bolts.length||blasts.length) fxRAF=requestAnimationFrame(fxStep); else { fxRAF=null; fxc.setTransform(1,0,0,1,0,0); fxc.clearRect(0,0,fx.width,fx.height); }
+  if(n||bolts.length||blasts.length) fxRAF=requestAnimationFrame(fxStep); else { fxRAF=null; fxc.setTransform(1,0,0,1,0,0); fxc.clearRect(0,0,fx.width,fx.height); fx.style.display='none'; }      // an empty full-screen layer still costs the phone, so it goes away
 }
 

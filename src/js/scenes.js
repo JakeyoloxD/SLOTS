@@ -102,8 +102,8 @@ function renderArt(){
 }
 function renderMarquee(){
   const n=machineName(), J=run.jk; $('marquee').hidden=run.phase==='title';
-  $('mname').textContent=n||'PLAIN MACHINE'; $('mname').classList.toggle('plain',!n); $('mname').classList.toggle('long',!!n&&n.length>19);
-  $('lights').innerHTML=ORDER.map(s=>'<i class="'+(run.lights[s]?'lit':'')+(J[s]||(s==='ATOM'&&J.NUKE)||(isShroomed(s)&&J.SHROOM)?' used':'')+'">'+SY[s].e+'</i>').join('');
+  txt($('mname'),n||'PLAIN MACHINE'); $('mname').classList.toggle('plain',!n); $('mname').classList.toggle('long',!!n&&n.length>19);
+  html($('lights'),ORDER.map(s=>'<i class="'+(run.lights[s]?'lit':'')+(J[s]||(s==='ATOM'&&J.NUKE)||(isShroomed(s)&&J.SHROOM)?' used':'')+'">'+SY[s].e+'</i>').join(''));
 }
 function artIcon(slot,who){ return {scene:{diver:'🐠',guide:'🌴',arsonist:'🌆',mechanic:'🏭'},frame:{diver:'🪸',guide:'🌿',arsonist:'🌋',mechanic:'🧲'},reels:{diver:'🫧',guide:'🧗',arsonist:'♨️',mechanic:'⚙️'},lever:{diver:'⚓',guide:'🪢',arsonist:'🧨',mechanic:'🔩'},sound:{diver:'🎶',guide:'🥁',arsonist:'🎺',mechanic:'🎼'}}[slot][who]; }
 function thumb(slot,who){ const [c,g]=canvasOf(132,76,Math.min(2,devicePixelRatio||1)); c.className='thumb';

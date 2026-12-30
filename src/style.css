@@ -42,7 +42,7 @@ body{
 
 /* quota bar */
 .qbar{height:12px;background:rgba(0,0,0,.6);border:2px solid var(--gold);border-radius:8px;overflow:hidden;margin-bottom:10px;position:relative}
-.qfill{height:100%;width:0%;background:linear-gradient(90deg,#00a2ff,#53e0ff);transition:width .35s ease}
+.qfill{height:100%;width:100%;background:linear-gradient(90deg,#00a2ff,#53e0ff);transition:transform .35s ease;transform:scaleX(0);transform-origin:0 50%}
 .qbar.met .qfill{background:linear-gradient(90deg,#1f9d55,var(--green))}
 .qbar .qlabel{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:.55rem;color:#fff;text-shadow:0 0 4px #000}
 
@@ -215,7 +215,7 @@ body.noscroll .wrap{visibility:hidden}      /* nothing behind the takeover needs
 .toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
 
 /* confetti canvas */
-#fx{position:fixed;inset:0;pointer-events:none;z-index:70}
+#fx{display:none;position:fixed;inset:0;pointer-events:none;z-index:70}
 
 .multbar{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin-bottom:10px;min-height:0}
 .multbar .mpill{background:rgba(0,0,0,.5);border:1px solid var(--cyan);color:var(--cyan);
@@ -237,7 +237,7 @@ body.noscroll .wrap{visibility:hidden}      /* nothing behind the takeover needs
 .cell.morph{animation:morph .34s ease}
 @keyframes morph{0%{transform:scale(.45);opacity:.15}60%{transform:scale(1.14);opacity:1}100%{transform:none}}
 /* only a nuke spreading gets a glow: round, faint, no edges */
-.cell.morph.spread:not([data-sup])::before{content:'';position:absolute;inset:0;z-index:-1;pointer-events:none;background:radial-gradient(circle closest-side,rgba(130,255,90,.5),transparent);animation:spread .34s ease-out both} @keyframes spread{100%{opacity:0}}
+.cell.morph.spread:not([data-sup])::before{content:'';position:absolute;inset:0;z-index:-1;pointer-events:none;background:radial-gradient(circle closest-side,rgba(130,255,90,.5),transparent);opacity:0;animation:spread .34s ease-out} @keyframes spread{0%{opacity:1}}
 [data-theme=freezer] .cell{cursor:pointer}
 .roundline{display:block;margin:0 auto 8px;background:none;border:0;font-family:inherit;font-size:.74rem;letter-spacing:2px;color:var(--gold2);cursor:pointer} .roundline b{color:var(--gold);font-size:1rem}
 .tabs{display:flex;gap:8px;margin-bottom:12px} .tab{flex:1;font-family:inherit;font-weight:bold;font-size:.82rem;letter-spacing:1px;padding:11px 6px;border-radius:9px;border:2px solid #5b4a80;background:rgba(0,0,0,.4);color:#a797c6;cursor:pointer} .tab.on{background:var(--gold);border-color:var(--gold);color:#1a0b00}
@@ -319,7 +319,7 @@ body.rush .life i,body.rush .life b,body.rush .monkey .swing2{animation-play-sta
 .scene{position:absolute;inset:0;overflow:hidden;border-radius:inherit;pointer-events:none} .scene canvas{position:absolute;inset:0;width:100%;height:100%} .life{position:absolute;inset:0} .life i{position:absolute;display:block} .life svg{display:block;width:100%;height:100%;overflow:visible}
 .mframe{position:absolute;inset:0;pointer-events:none;z-index:0} .mframe canvas{position:absolute;max-width:none}
 .machine>.reels,.machine>.meltbar{z-index:1}
-.wrap:not([data-scene='']) .reel{background:rgba(6,4,16,.4);border-color:rgba(255,255,255,.16)} .wrap:not([data-scene='']) .cell{text-shadow:0 0 5px rgba(255,255,255,.75),0 0 12px rgba(255,255,255,.35)}
+.wrap:not([data-scene='']) .reel{background:rgba(6,4,16,.4);border-color:rgba(255,255,255,.16)} .wrap:not([data-scene='']) .cell{text-shadow:0 0 6px rgba(255,255,255,.85)}
 .wrap:not([data-frame='']) .machine{border-color:transparent}
 .fish{left:0;width:var(--s);animation:swim var(--d) linear var(--w) infinite;will-change:transform} .wag{display:block;will-change:transform;animation:wag .9s ease-in-out infinite alternate} .f1,.f3{animation-name:swimr} @keyframes swim{0%{transform:translateX(var(--span,min(720px,100vw)))}100%{transform:translateX(-160px)}} @keyframes swimr{0%{transform:translateX(-160px) scaleX(-1)}100%{transform:translateX(var(--span,min(720px,100vw))) scaleX(-1)}} @keyframes wag{0%{transform:rotate(-3deg) scaleX(1)}100%{transform:rotate(3deg) scaleX(.93)}}
 .bub{bottom:-12px;width:9px;height:9px;border-radius:50%;border:1.5px solid rgba(230,255,255,.75);background:radial-gradient(circle at 35% 30%,rgba(255,255,255,.7),transparent 45%);animation:bub var(--d) linear var(--w) infinite} @keyframes bub{0%{transform:none;opacity:0}10%{opacity:.9}100%{transform:translate(12px,-420px) scale(1.5);opacity:0}}
