@@ -246,7 +246,7 @@ function presentWins(res, done){
     $('cp-score').textContent = '+'+fmt(tally); bump();
     if(speed()<8) { if(many<=16||i%3===0) floatWin(w.cells,w.hue,'+'+fmt(res.stages.length?w.base:w.caps)); shapeFX(w); }
     if(w.tier>=7 || combo===4){ shakeApp(); }
-    SND.pops(w.cells.length,i-1,speed()); SND.win(i-1,w.tier,NOTE_OF[w.symbol]);
+    SND.pops(w.cells.length,i-1,speed()); SND.win(i-1,w.tier,NOTE_OF[w.symbol],many-i);
     const base = BEAT/(many>24 ? 8 : many>12 ? 4 : many>6 ? 2 : 1);      // a longer chain doubles the tempo, it never rushes off the beat
     after(w.tier>=7&&many<=12 ? BEAT : base, step);
   };
@@ -329,7 +329,7 @@ function refreshControls(){
   cash.innerHTML = lc ? 'GIVE UP<small>face the House</small>' : 'CASH OUT<small>pay '+fmt(run.quota)+'</small>';
   $('store-btn').disabled = busy || !play || lc;
   const don=$('don-btn'); don.hidden = busy || !play || lc || !(run.don>0); don.innerHTML='🎲 DOUBLE OR NOTHING <b>'+fmt(Math.min(run.don,run.bank))+'</b>';
-  renderHUD(); renderLocks(); renderMarquee(); renderAuto(); paintMachine(); SND.layer(run.paint.sound);
+  renderHUD(); renderLocks(); renderMarquee(); renderAuto(); paintMachine(); SND.layer(run.paint.sound); SND.scene(run.paint.scene);
   if(run.zen) renderZen(); else{ const o=zenOpen(); $('zen-btn').textContent=o?'🌙 ZEN':'🔒 ZEN'; $('zen-title').textContent=o?'🌙 ZEN MODE':'🔒 ZEN MODE: beat the House to unlock'; }
 }
 // Where a run stands between spins. Also used after loading a save.

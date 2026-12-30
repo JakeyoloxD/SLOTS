@@ -464,3 +464,6 @@ body.rush .life i,body.rush .life svg,body.rush .monkey .swing2{animation-play-s
   .mini{font-size:.72rem;padding:8px 16px} .mini.storebtn{font-size:1rem}
   .complabel{font-size:.6rem;margin-top:14px}
 }
+#tune-row{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:8px}
+#tune-row .shopbtn{padding:10px 2px;margin:0;font-size:.74rem;min-width:0}
+@media(max-width:420px){#tune-row{grid-template-columns:repeat(2,1fr)}}

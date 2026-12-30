@@ -119,7 +119,7 @@ function renderMachine(){
     if(!own.length) list.innerHTML='<p class="noart">Plain. Side with '+ARTISTS.map(a=>CALLERS[a].e).join(' ')+' to redo it.</p>';
     else own.concat('').forEach(a=>{ const b=document.createElement('button'), sel=(run.paint[slot]||'')===a; b.className='partbtn'+(sel?' selected':''); b.disabled=!can&&!sel; b.setAttribute('aria-pressed',sel);
       if(a){ b.appendChild(thumb(slot,a)); const t=document.createElement('span'); t.innerHTML='<b>'+CALLERS[a].e+' '+WORK[slot][a][0]+'</b>'+WORK[slot][a][1]+'.'; b.appendChild(t); } else b.innerHTML='<span><b>Plain</b>No effect.</span>';
-      b.onclick=()=>{ if(!can) return; if(a) run.paint[slot]=a; else delete run.paint[slot]; save(); sfx('tick'); refreshControls(); renderMachine(); }; list.appendChild(b); });
+      b.onclick=()=>{ if(!can) return; if(a) run.paint[slot]=a; else delete run.paint[slot]; save(); sfx('tick'); refreshControls(); renderMachine(); if(slot==='scene'||slot==='sound') SND.preview(); }; list.appendChild(b); });
     box.appendChild(row); });
 }
 // choosing which part a caller gets to redo
