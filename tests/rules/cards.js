@@ -20,6 +20,6 @@ for(let k=1;k<=6;k++){for(const id in mults){const [g,o]=mults[id];mk(null,0,o);
 for(const [f,w] of [['ghost',2],['glass',3]])for(const id in ev('CHARMS')){for(let c=1;c<=3;c++)for(let k=1;k<=c;k++){mk(id,c);r.fin[id]={[f]:k};const m=ev('CHARMS')[id].max||99;ck(id+' '+f,ev('stk')(id),Math.min(m,c+k*(w-1)))}}
 // callers, perma + new levels, poisons, gifts, overkill, burns
 for(const id of ev('CALLER_IDS')){mk();r.perma[id]=3;r.callers[id]=2;ck('perma+level '+id,ev('lvl')(id),5)}
-mk();ev('POISONS').crack.go(r.px);ev('POISONS').rust.go(r.px);ev('POISONS').skulls.go(r.px);r.over=2;r.burns=1;{const v=pay(M);r.px.pay=1;r.over=0;r.burns=0;r.px.broken=[];ck('poison x overkill x burn',v/pay(M),4.1+.5+2)}
+mk();ev('POISONS').crack.go(r.px);ev('POISONS').rust.go(r.px);ev('POISONS').skulls.go(r.px);r.over=2;r.burns=1;r.inferno=1;{const v=pay(M);r.px.pay=1;r.over=0;r.burns=0;r.px.broken=[];ck('poison x overkill x burn',v/pay(M),4.1+.5)}
 mk();ev('POISONS').shark.go(r.px);ev('POISONS').shark.go(r.px);{const q=ev('quotaFor(5)');r.px=ev('freshPx()');ck('two sharks',q/ev('quotaFor(5)'),1.96)}
 console.log('stack checks',n,'failed',bad);

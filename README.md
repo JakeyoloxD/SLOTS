@@ -28,6 +28,7 @@ Full logs land in `tests/.out/`. If Chrome isn't found, set `CHROME` to its path
 | `ui.js` | the screen: bets, reels, win reveal, round flow, shop, store |
 | `scenes.js` | painted scenes and frames, animals, the machine page |
 | `jackpots.js` | jackpot and nuke screens |
+| `burn.js` | Burn It Down: the sacrifice screen and the fire. What each thing is worth is `BURN_PTS` in `engine.js` |
 | `panels.js` | last play, symbols page, info page |
 | `fx.js` | confetti and particles |
 | `sound.js` | all sound. Notes are made ahead of time, tuned to 432Hz |
@@ -38,7 +39,7 @@ Full logs land in `tests/.out/`. If Chrome isn't found, set `CHROME` to its path
 
 ## How a win is worked out
 
-symbol value x shape x bet, then **x Mult** (every "+N" added up), then **x Bonus** (every "+N%" added up), then the lever. Nothing else multiplies, which is what keeps the numbers readable. The debt curve is `quotaFor` in `engine.js`.
+symbol value x shape x bet, then **x Mult** (every "+N" added up), then **x Bonus** (every "+N%" added up), then the lever, then the inferno from burning. Nothing else multiplies, which is what keeps the numbers readable. The debt curve is `quotaFor` in `engine.js`.
 
 ## What each test checks
 
@@ -55,6 +56,7 @@ symbol value x shape x bet, then **x Mult** (every "+N" added up), then **x Bonu
 | `browser/random-clicks` | presses things at random and watches for errors, stuck screens and negative caps |
 | `browser/layout` | nothing overflows from a small phone to 1920x1080 |
 | `browser/big-jackpots`, `supers`, `win`, `zen`, `parts`, `casual`, `edge-cases` | those features, start to finish |
+| `browser/burn` | Burn It Down on five screen sizes: the offer, what you save, the fire, reloading halfway, and that the next win really is multiplied |
 | `browser/counter-climbs` | the total on screen only ever goes up during a pull, and ends on what was paid |
 | `browser/tunes` | wins move each scene's tune on, misses leave it waiting, and the recorded audio is soft with no clicks. Saves `tests/.out/tune-*.wav` to listen to |
 | `browser/sound`, `no-old-sounds` | sounds start, levels stay under the limit, old victory sounds never play |

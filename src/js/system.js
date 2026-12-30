@@ -35,6 +35,7 @@ function load(){
     ['bank','quota','spinsLeft','round','er','totalWon','bestWin','roundWon'].forEach(k=>{ if(!isFinite(r[k]) || r[k]===null) throw 0; });
     r.px=Object.assign(freshPx(), r.px); if(s.lives===undefined){ r.lives=LIVES; r.anger=1; } if(r.won===1&&r.nukes>=3) r.won=3;
     if(!s.art) ARTISTS.forEach(a=>SLOT_IDS.slice(0,((s.callers||{})[a]||0)+((s.perma||{})[a]||0)).forEach(k=>{ (r.art[a]=r.art[a]||{})[k]=1; if(!r.paint[k]) r.paint[k]=a; }));      // runs from before the paintwork get the parts their callers would have built
+    if(s.inferno===undefined) r.inferno=1+5*(r.burns||0);                              // burns from before the sacrifice are worth something too
     run=r; if(s.lives===undefined && r.phase==='play') r.quota=Math.min(r.quota,Math.max(1,quotaFor(r.er)));      // runs from before the debts came down get the lower one
     if(s.num===undefined){ r.num=0; shrinkSave(r); }
     return true;

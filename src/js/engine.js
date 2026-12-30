@@ -92,13 +92,13 @@ function allBets(){
 // er = rounds since the last burn. Every burn makes the climb steeper.
 function quotaFor(er){
   const table=[20,38,65,115,195,330]; let d=table[Math.min(er,6)-1];
-  for(let r=7;r<=er;r++) d*=DEBT_G+DEBT_K*(r-6)*(1+0.8*run.burns);
+  for(let r=7;r<=er;r++) d*=DEBT_G+DEBT_K*(r-6)*(1+1.2*run.burns);
   d*=BURN_DEBT**run.burns*(run.px.debt||1); if(lvl('banker')>=5) d*=0.75;
   if(!(d<1e300)) return 1e300;
   if(d<1000) return Math.round(d);
   const p=Math.pow(10,Math.floor(Math.log10(d))-1); return Math.min(1e300,Math.round(d/p)*p);
 }
-const DEBT_G=1.6, DEBT_K=.1, BURN_DEBT=10;      // gentle all the way to a first nuke, then a real climb for anyone who stays
+const DEBT_G=1.6, DEBT_K=.1, BURN_DEBT=3;      // gentle all the way to a first nuke, then a real climb for anyone who stays
 
 // ---------- charms ----------
 // s is always the effective number of copies: a Ghost copy counts as 2, a Glass copy as 3.
@@ -379,7 +379,7 @@ function cabTier(r){ let t=0; CABS.forEach((c,i)=>{ if(r>=c.at) t=i; }); return 
 function milestones(){
   const m=[], R=run.round;
   for(let i=run.grown;i<GROW.length;i++) m.push({at:Math.max(R,GROW[i].at), e:'🎰', name:GROW[i].name, desc:'Buy a '+GROW[i].name+' in the store', open:i===run.grown&&R>=GROW[i].at});
-  m.push({at:Math.max(R,R+burnAt()-run.er), e:'🔥', name:'Burn It Down', desc:'Torch your build for +200% on everything and a fresh debt, when you clear the round', open:run.er>=burnAt()});
+  m.push({at:Math.max(R,R+burnAt()-run.er), e:'🔥', name:'Burn It Down', desc:'Sacrifice your build for a huge multiplier on your next climb, when you clear the round', open:run.er>=burnAt()});
   if(R<POISON_FROM) m.push({at:POISON_FROM, e:'🐍', name:'Poisons', desc:'A permanent curse every round, each with a big reward'});
   if(R<SUPER_FROM) m.push({at:SUPER_FROM, e:'🌶️', name:'Super symbols', desc:'Upgrade a symbol in the store: worth ×2, with a stronger power'});
   [[3,8,4],[6,10,5],[9,12,5]].forEach(x=>{ if(R<x[0]) m.push({at:x[0], e:'🃏', name:'More choices', desc:'Pick from '+x[1]+' charms and '+x[2]+' callers'}); });
@@ -407,7 +407,7 @@ function shrinkSave(r){
 function freshPx(){ return {pay:1, broken:[]}; }
 function freshRun(){
   return {
-    v:2, num:1, round:1, er:1, burns:0, bank:START_BANK, quota:20, spinsLeft:BASE_SPINS,
+    v:2, num:1, round:1, er:1, burns:0, inferno:1, bank:START_BANK, quota:20, spinsLeft:BASE_SPINS,
     bet:2, charms:{}, fin:{}, leg:{}, callers:{}, perma:{}, px:freshPx(), lastPlays:[], totalWon:0, bestWin:0, phase:'title',
     mulls:0, freeUsed:0, freeSpins:0, insUsed:0, bailAt:-9, phoenix:false, shop:null, store:null,
     boost:{}, valx:{}, perk:{}, fed:0, heat:0, streak:0, spinNo:0, locks:[], autoLock:true, melt:0, don:0, over:0, roundWon:0, anger:1,
@@ -513,7 +513,7 @@ function symVal(sym, nCherry){
 }
 // Every flat bonus adds into one Mult. Nothing multiplies a multiplier, so the numbers stay readable.
 function multG(){ return 1+3*stk('overclock')+2*stk('snowball')*snowStreak()+5*stk('holy_pattern')+2*(run._pentacle||0)+(run.px.sym||0)+5*(run.px.pat||0); }
-function foreverMult(){ return run.px.pay+.25*run.over+2*run.burns+run.nukes+.5*run.seven+(run.leg.supernova?2:0)+(run.leg.infinity?1:0); }
+function foreverMult(){ return run.px.pay+.25*run.over+run.nukes+.5*run.seven+(run.leg.supernova?2:0)+(run.leg.infinity?1:0); }
 function snowStreak(){ return Math.min(10,run.streak); }
 function steadyMult(){ return multG()*foreverMult()*leverMult(); }   // multipliers that are always on
 function rollerPay(){ return 1+.25*stk('high_roller'); }
@@ -570,7 +570,7 @@ function score(g, bet, o){
     if(LH) pc('🔥','@arsonist',.2*LH*(run.heat||0));
     if(LB && run.bank>run.quota) pc('🏦','@banker',.15*LB*Math.log2(run.bank/run.quota));
     if(o.mut && pair('mechanic','reactor')) pc('🔆','@mechanic',.05*o.mut);
-    pc('🦠','',run.px.pay-1); pc('💫','',.25*run.over); pc('🌅','',2*run.burns); pc('☣️','',run.nukes); pc('🌈','',.5*run.seven);
+    pc('🦠','',run.px.pay-1); pc('💫','',.25*run.over); pc('☣️','',run.nukes); pc('🌈','',.5*run.seven);
     if(run.leg.supernova) pc('🌋','!supernova',2);
     if(run.leg.infinity) pc('♾️','!infinity',1);
     // the only things that scale the whole lot: the lever, and what a caller costs you
@@ -579,6 +579,7 @@ function score(g, bet, o){
     if(LM && nShapes===1) add('🔧','@mechanic','×0.7',.7);
     if(leverMult()!==1) add('🕹️','part-lever','×'+leverMult(),leverMult());
     if(o.match) add('🔥','part-lever','×'+o.match,o.match);
+    if(run.inferno>1) add('🔥','inferno','INFERNO ×'+fmtX(run.inferno),run.inferno);      // what you burned, on top of everything
   }
   F.sort((a,b)=>(a.mul<1?0:1)-(b.mul<1?0:1));      // anything that costs you comes off first, so the total on screen only ever climbs
   let M=1; F.forEach(f=>{ M*=f.mul; f.cum=M; });
@@ -706,12 +707,29 @@ function overkill(){                     // applied when you pay up; returns wha
 function burnAt(){ return 8+2*run.burns; }        // each burn has to go two rounds deeper than the last
 function canBurn(){ return run.phase==='shop' && run.shop && !run.shop.starter && run.er>=burnAt() && !!topCaller(); }
 function topCaller(){ let b=null; CALLER_IDS.forEach(id=>{ if((run.callers[id]||0)>0 && (!b || run.callers[id]>run.callers[b])) b=id; }); return b; }
-function burnDown(keep){
+// Everything you burn feeds the fire. The rarer it is the hotter it burns, and every round you held on past the first chance makes the lot worth more.
+const BURN_PTS={common:1,uncommon:2,rare:4,finish:3,legend:12,sup:6,level:3,poison:3}, HOLD=.15;
+const FIRES=[[1,'Campfire'],[10,'Bonfire'],[25,'Wildfire'],[50,'Firestorm'],[100,'Hellfire'],[200,'The Sun']];
+const fireName=x=>FIRES.reduce((a,f)=>x>=f[0]?f[1]:a,'');
+function pyre(keep,relic,wait){
+  const list=[], put=(e,name,n,each,kind)=>{ if(n>0) list.push({e,name,n,pts:n*each,kind}); };
+  CHARM_IDS.forEach(id=>{ const n=cnt(id)-(id===relic?1:0), c=CHARMS[id]; put(c.e,c.name,n,BURN_PTS[c.rar],c.rar); });
+  let fin=0; for(const id in run.fin) for(const k in run.fin[id]) fin+=run.fin[id][k]; put('🥇','Gold, Ghost and Glass finishes',fin,BURN_PTS.finish,'finish');
+  for(const id in run.leg) put(LEGENDS[id].e,LEGENDS[id].name,1,BURN_PTS.legend,'legendary');
+  for(const s in run.sup) put(SUPER[s].e,SUPER[s].name,1,BURN_PTS.sup,'super');
+  CALLER_IDS.forEach(id=>{ if(id!==keep) put(CALLERS[id].e,CALLERS[id].name,run.callers[id]||0,BURN_PTS.level,'caller'); });
+  (run.px.list||[]).forEach(k=>{ const x=list.find(y=>y.poison===k); if(x){ x.n++; x.pts+=BURN_PTS.poison; } else list.push({e:POISONS[k].e,name:POISONS[k].name,n:1,pts:BURN_PTS.poison,kind:'poison',poison:k}); });
+  const pts=list.reduce((a,x)=>a+x.pts,0), held=Math.max(0,run.er-burnAt())+(wait||0), hold=1+HOLD*held;
+  return {list,pts,held,hold,gain:Math.max(1,Math.round(pts*hold/10))};
+}
+function burnDown(keep,relic){
+  const P=pyre(keep,relic); run.inferno=Math.max(1,run.inferno||1)+P.gain;
   run.perma[keep]=(run.perma[keep]||0)+(run.callers[keep]||0); run.callers={};
   run.charms={}; run.fin={}; run.leg={}; run.boost={}; run.valx={}; run.perk={}; run.px=freshPx();
   run.fed=0; run.heat=0; run.streak=0; run.locks=[]; run.melt=0; run.insUsed=0; run._shrooms=0; run._pentacle=0; run.shroomed=[]; run.sup={};
   run.art=run.art[keep]?{[keep]:run.art[keep]}:{}; SLOT_IDS.forEach(k=>{ if(run.paint[k]!==keep) delete run.paint[k]; }); run.pearls=0;
-  run.burns++; run.er=0; run.anger=1; run.bank=Math.round(START_BANK*(1+2*run.burns)); rebuildStrips();
+  run.burns++; run.er=0; run.anger=1; run.bank=Math.round(START_BANK*(1+2*run.burns)); if(relic){ run.charms[relic]=1; run.fin[relic]={gold:1}; } rebuildStrips();
+  return P;
 }
 
 // ---------- the nuke ----------

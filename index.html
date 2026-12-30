@@ -480,6 +480,22 @@ body.rush .life i,body.rush .life svg,body.rush .monkey .swing2{animation-play-s
 #tune-row{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:8px}
 #tune-row .shopbtn{padding:10px 2px;margin:0;font-size:.74rem;min-width:0}
 @media(max-width:420px){#tune-row{grid-template-columns:repeat(2,1fr)}}
+/* burn it down */
+.burnbtn strong{display:block;font-size:1.7rem;letter-spacing:1px;color:#ffe08a;text-shadow:0 0 14px #ff6a00;margin-top:2px}
+.altar{text-align:center;padding:12px;border-radius:14px;border:2px solid #ff7a3c;background:radial-gradient(circle at 50% 110%,#c23a00,#3a0800 70%)} .altar b{display:block;letter-spacing:4px;color:#ffb27a;font-size:.8rem} .altar strong{display:block;font-size:2.8rem;line-height:1.15;color:#ffe9a8;text-shadow:0 0 18px #ff6a00} .altar s{font-size:1.3rem;opacity:.6} .altar small{display:block;font-size:.68rem;color:#ffd9b8} .altar .pbar{margin:8px auto 4px;max-width:340px}
+.hold{text-align:center;font-size:.76rem;line-height:1.5;margin:10px 0 0;color:#ffcfa6} .hold b{color:#ffd23f}
+.relics{display:flex;flex-wrap:wrap;gap:6px;justify-content:center} .relic{font:inherit;font-size:.68rem;color:#fff;background:#1a0a26;border:2px solid #5b3a78;border-radius:10px;padding:6px 10px;min-height:44px;display:flex;align-items:center;gap:6px;cursor:pointer} .relic span{font-size:1.2rem} .relic.selected{border-color:#39ff88;box-shadow:0 0 12px #39ff8866}
+.ashes{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:6px} .ash{display:flex;align-items:center;gap:8px;text-align:left;font-size:.68rem;padding:6px 9px;border-radius:9px;background:#200b10;border:1px solid #6b2a1a} .ash span{font-size:1.25rem} .ash div{flex:1;min-width:0} .ash small{display:block;opacity:.65;font-size:.58rem;text-transform:uppercase;letter-spacing:.5px} .ash b{color:#ffb347;font-size:.86rem} .ash.k-rare,.ash.k-super{border-color:#d78cff} .ash.k-legendary{border-color:#ffd23f}
+#scrim-burn .closew{display:flex;gap:8px;align-items:stretch} #scrim-burn .closew .go{flex:1;margin:0;width:auto;background:linear-gradient(#ffb347,#ff4a00);color:#2a0600} #scrim-burn .closew .shopbtn{margin:0}
+#scrim-pyre{background:radial-gradient(circle at 50% 70%,#7a1e00,#220500 55%,#060000);backdrop-filter:none;overflow:hidden;cursor:pointer} .py-toss{position:absolute;inset:0;pointer-events:none} .py-toss i{position:absolute;left:-24px;top:-24px;width:48px;height:48px;font-size:2.2rem;line-height:48px;text-align:center;font-style:normal;will-change:transform}
+.py-in{position:relative;text-align:center;padding:12px;max-width:96vw} .py-name{font-size:clamp(1.2rem,6vw,2.4rem);letter-spacing:6px;font-weight:bold;color:#ffb27a;text-shadow:0 0 16px #ff4a00,0 2px 0 #000} .py-name.pop{animation:pypop .45s cubic-bezier(.2,1.7,.4,1)}
+.py-fire{--k:.6;height:min(38vh,300px);display:flex;align-items:flex-end;justify-content:center;transform:scale(var(--k));transform-origin:50% 100%;transition:transform .25s} .py-fire i{font-style:normal;font-size:min(26vh,190px);line-height:1;margin:0 -.3em;transform-origin:50% 100%;animation:pyflick .5s ease-in-out infinite alternate} .py-fire i:nth-child(1){animation-delay:-.2s;opacity:.85;font-size:min(19vh,140px)} .py-fire i:nth-child(3){animation-delay:-.35s;opacity:.85;font-size:min(19vh,140px)}
+.py-num{font-size:clamp(3.4rem,20vw,7.5rem);font-weight:bold;line-height:1.05;color:#ffe9a8;text-shadow:0 0 24px #ff6a00,0 4px 0 #000} .lit .py-num{animation:pypop .6s cubic-bezier(.2,1.7,.4,1)} .py-sub{font-size:clamp(.8rem,3.4vw,1.2rem);letter-spacing:2px;color:#fff;min-height:1.6em} .py-kept{font-size:.8rem;color:#ffd9b8;min-height:1.5em;opacity:0;transition:opacity .4s} .lit .py-kept{opacity:1}
+@keyframes pyflick{from{transform:scale(1,1) skewX(-3deg)}to{transform:scale(.94,1.09) skewX(3deg)}} @keyframes pypop{0%{transform:scale(.5)}100%{transform:scale(1)}}
+body:has(#scrim-pyre.on) .toast{visibility:hidden}
+.mpill.inferno{border-color:#ff7a3c;color:#ffd08a;background:linear-gradient(#5a1500,#2a0700);box-shadow:0 0 10px #ff5a0088}
+.wrap[data-inferno=low] .machine{outline:2px solid #ff7a3c88;outline-offset:2px} .wrap[data-inferno=mid] .machine{outline:3px solid #ff6a00;outline-offset:2px} .wrap[data-inferno=max] .machine{outline:4px solid #ffb347;outline-offset:2px}
+@media(prefers-reduced-motion:reduce){.py-fire i,.py-name.pop,.lit .py-num{animation:none!important}}
 </style>
 </head>
 <body>
@@ -581,6 +597,22 @@ body.rush .life i,body.rush .life svg,body.rush .monkey .swing2{animation-play-s
     <button class="go" id="next-round-btn">NEXT ROUND &#9654;</button>
   </div>
 </div>
+
+<div class="scrim" id="scrim-burn">
+  <div class="panel">
+    <h2>BURN IT DOWN</h2>
+    <p class="lead">Give up your build. The more it was worth, the more every win after it pays.</p>
+    <div class="altar" id="altar-num"></div>
+    <p class="hold" id="altar-hold"></p>
+    <div id="altar-relics"><div class="sechead">Save one charm. It comes out of the fire Gold</div><div class="relics" id="altar-charms"></div></div>
+    <div class="sechead">Which caller stays for good?</div><div class="relics" id="altar-callers"></div>
+    <div class="sechead">What burns, and what each is worth</div>
+    <div class="ashes" id="altar-list"></div>
+    <p class="infotext" id="altar-keep"></p>
+    <div class="closew"><button class="shopbtn" id="altar-back">NOT YET</button><button class="go" id="altar-go"></button></div>
+  </div>
+</div>
+<div class="scrim" id="scrim-pyre"><div class="py-toss" id="py-toss"></div><div class="py-in"><div class="py-name" id="py-name"></div><div class="py-fire" id="py-fire"><i>🔥</i><i>🔥</i><i>🔥</i></div><div class="py-num" id="py-num"></div><div class="py-sub" id="py-sub"></div><div class="py-kept" id="py-kept"></div></div></div>
 
 <div class="scrim" id="scrim-store">
   <div class="panel">
@@ -768,13 +800,13 @@ function allBets(){
 // er = rounds since the last burn. Every burn makes the climb steeper.
 function quotaFor(er){
   const table=[20,38,65,115,195,330]; let d=table[Math.min(er,6)-1];
-  for(let r=7;r<=er;r++) d*=DEBT_G+DEBT_K*(r-6)*(1+0.8*run.burns);
+  for(let r=7;r<=er;r++) d*=DEBT_G+DEBT_K*(r-6)*(1+1.2*run.burns);
   d*=BURN_DEBT**run.burns*(run.px.debt||1); if(lvl('banker')>=5) d*=0.75;
   if(!(d<1e300)) return 1e300;
   if(d<1000) return Math.round(d);
   const p=Math.pow(10,Math.floor(Math.log10(d))-1); return Math.min(1e300,Math.round(d/p)*p);
 }
-const DEBT_G=1.6, DEBT_K=.1, BURN_DEBT=10;      // gentle all the way to a first nuke, then a real climb for anyone who stays
+const DEBT_G=1.6, DEBT_K=.1, BURN_DEBT=3;      // gentle all the way to a first nuke, then a real climb for anyone who stays
 
 // ---------- charms ----------
 // s is always the effective number of copies: a Ghost copy counts as 2, a Glass copy as 3.
@@ -1055,7 +1087,7 @@ function cabTier(r){ let t=0; CABS.forEach((c,i)=>{ if(r>=c.at) t=i; }); return 
 function milestones(){
   const m=[], R=run.round;
   for(let i=run.grown;i<GROW.length;i++) m.push({at:Math.max(R,GROW[i].at), e:'🎰', name:GROW[i].name, desc:'Buy a '+GROW[i].name+' in the store', open:i===run.grown&&R>=GROW[i].at});
-  m.push({at:Math.max(R,R+burnAt()-run.er), e:'🔥', name:'Burn It Down', desc:'Torch your build for +200% on everything and a fresh debt, when you clear the round', open:run.er>=burnAt()});
+  m.push({at:Math.max(R,R+burnAt()-run.er), e:'🔥', name:'Burn It Down', desc:'Sacrifice your build for a huge multiplier on your next climb, when you clear the round', open:run.er>=burnAt()});
   if(R<POISON_FROM) m.push({at:POISON_FROM, e:'🐍', name:'Poisons', desc:'A permanent curse every round, each with a big reward'});
   if(R<SUPER_FROM) m.push({at:SUPER_FROM, e:'🌶️', name:'Super symbols', desc:'Upgrade a symbol in the store: worth ×2, with a stronger power'});
   [[3,8,4],[6,10,5],[9,12,5]].forEach(x=>{ if(R<x[0]) m.push({at:x[0], e:'🃏', name:'More choices', desc:'Pick from '+x[1]+' charms and '+x[2]+' callers'}); });
@@ -1083,7 +1115,7 @@ function shrinkSave(r){
 function freshPx(){ return {pay:1, broken:[]}; }
 function freshRun(){
   return {
-    v:2, num:1, round:1, er:1, burns:0, bank:START_BANK, quota:20, spinsLeft:BASE_SPINS,
+    v:2, num:1, round:1, er:1, burns:0, inferno:1, bank:START_BANK, quota:20, spinsLeft:BASE_SPINS,
     bet:2, charms:{}, fin:{}, leg:{}, callers:{}, perma:{}, px:freshPx(), lastPlays:[], totalWon:0, bestWin:0, phase:'title',
     mulls:0, freeUsed:0, freeSpins:0, insUsed:0, bailAt:-9, phoenix:false, shop:null, store:null,
     boost:{}, valx:{}, perk:{}, fed:0, heat:0, streak:0, spinNo:0, locks:[], autoLock:true, melt:0, don:0, over:0, roundWon:0, anger:1,
@@ -1189,7 +1221,7 @@ function symVal(sym, nCherry){
 }
 // Every flat bonus adds into one Mult. Nothing multiplies a multiplier, so the numbers stay readable.
 function multG(){ return 1+3*stk('overclock')+2*stk('snowball')*snowStreak()+5*stk('holy_pattern')+2*(run._pentacle||0)+(run.px.sym||0)+5*(run.px.pat||0); }
-function foreverMult(){ return run.px.pay+.25*run.over+2*run.burns+run.nukes+.5*run.seven+(run.leg.supernova?2:0)+(run.leg.infinity?1:0); }
+function foreverMult(){ return run.px.pay+.25*run.over+run.nukes+.5*run.seven+(run.leg.supernova?2:0)+(run.leg.infinity?1:0); }
 function snowStreak(){ return Math.min(10,run.streak); }
 function steadyMult(){ return multG()*foreverMult()*leverMult(); }   // multipliers that are always on
 function rollerPay(){ return 1+.25*stk('high_roller'); }
@@ -1246,7 +1278,7 @@ function score(g, bet, o){
     if(LH) pc('🔥','@arsonist',.2*LH*(run.heat||0));
     if(LB && run.bank>run.quota) pc('🏦','@banker',.15*LB*Math.log2(run.bank/run.quota));
     if(o.mut && pair('mechanic','reactor')) pc('🔆','@mechanic',.05*o.mut);
-    pc('🦠','',run.px.pay-1); pc('💫','',.25*run.over); pc('🌅','',2*run.burns); pc('☣️','',run.nukes); pc('🌈','',.5*run.seven);
+    pc('🦠','',run.px.pay-1); pc('💫','',.25*run.over); pc('☣️','',run.nukes); pc('🌈','',.5*run.seven);
     if(run.leg.supernova) pc('🌋','!supernova',2);
     if(run.leg.infinity) pc('♾️','!infinity',1);
     // the only things that scale the whole lot: the lever, and what a caller costs you
@@ -1255,6 +1287,7 @@ function score(g, bet, o){
     if(LM && nShapes===1) add('🔧','@mechanic','×0.7',.7);
     if(leverMult()!==1) add('🕹️','part-lever','×'+leverMult(),leverMult());
     if(o.match) add('🔥','part-lever','×'+o.match,o.match);
+    if(run.inferno>1) add('🔥','inferno','INFERNO ×'+fmtX(run.inferno),run.inferno);      // what you burned, on top of everything
   }
   F.sort((a,b)=>(a.mul<1?0:1)-(b.mul<1?0:1));      // anything that costs you comes off first, so the total on screen only ever climbs
   let M=1; F.forEach(f=>{ M*=f.mul; f.cum=M; });
@@ -1382,12 +1415,29 @@ function overkill(){                     // applied when you pay up; returns wha
 function burnAt(){ return 8+2*run.burns; }        // each burn has to go two rounds deeper than the last
 function canBurn(){ return run.phase==='shop' && run.shop && !run.shop.starter && run.er>=burnAt() && !!topCaller(); }
 function topCaller(){ let b=null; CALLER_IDS.forEach(id=>{ if((run.callers[id]||0)>0 && (!b || run.callers[id]>run.callers[b])) b=id; }); return b; }
-function burnDown(keep){
+// Everything you burn feeds the fire. The rarer it is the hotter it burns, and every round you held on past the first chance makes the lot worth more.
+const BURN_PTS={common:1,uncommon:2,rare:4,finish:3,legend:12,sup:6,level:3,poison:3}, HOLD=.15;
+const FIRES=[[1,'Campfire'],[10,'Bonfire'],[25,'Wildfire'],[50,'Firestorm'],[100,'Hellfire'],[200,'The Sun']];
+const fireName=x=>FIRES.reduce((a,f)=>x>=f[0]?f[1]:a,'');
+function pyre(keep,relic,wait){
+  const list=[], put=(e,name,n,each,kind)=>{ if(n>0) list.push({e,name,n,pts:n*each,kind}); };
+  CHARM_IDS.forEach(id=>{ const n=cnt(id)-(id===relic?1:0), c=CHARMS[id]; put(c.e,c.name,n,BURN_PTS[c.rar],c.rar); });
+  let fin=0; for(const id in run.fin) for(const k in run.fin[id]) fin+=run.fin[id][k]; put('🥇','Gold, Ghost and Glass finishes',fin,BURN_PTS.finish,'finish');
+  for(const id in run.leg) put(LEGENDS[id].e,LEGENDS[id].name,1,BURN_PTS.legend,'legendary');
+  for(const s in run.sup) put(SUPER[s].e,SUPER[s].name,1,BURN_PTS.sup,'super');
+  CALLER_IDS.forEach(id=>{ if(id!==keep) put(CALLERS[id].e,CALLERS[id].name,run.callers[id]||0,BURN_PTS.level,'caller'); });
+  (run.px.list||[]).forEach(k=>{ const x=list.find(y=>y.poison===k); if(x){ x.n++; x.pts+=BURN_PTS.poison; } else list.push({e:POISONS[k].e,name:POISONS[k].name,n:1,pts:BURN_PTS.poison,kind:'poison',poison:k}); });
+  const pts=list.reduce((a,x)=>a+x.pts,0), held=Math.max(0,run.er-burnAt())+(wait||0), hold=1+HOLD*held;
+  return {list,pts,held,hold,gain:Math.max(1,Math.round(pts*hold/10))};
+}
+function burnDown(keep,relic){
+  const P=pyre(keep,relic); run.inferno=Math.max(1,run.inferno||1)+P.gain;
   run.perma[keep]=(run.perma[keep]||0)+(run.callers[keep]||0); run.callers={};
   run.charms={}; run.fin={}; run.leg={}; run.boost={}; run.valx={}; run.perk={}; run.px=freshPx();
   run.fed=0; run.heat=0; run.streak=0; run.locks=[]; run.melt=0; run.insUsed=0; run._shrooms=0; run._pentacle=0; run.shroomed=[]; run.sup={};
   run.art=run.art[keep]?{[keep]:run.art[keep]}:{}; SLOT_IDS.forEach(k=>{ if(run.paint[k]!==keep) delete run.paint[k]; }); run.pearls=0;
-  run.burns++; run.er=0; run.anger=1; run.bank=Math.round(START_BANK*(1+2*run.burns)); rebuildStrips();
+  run.burns++; run.er=0; run.anger=1; run.bank=Math.round(START_BANK*(1+2*run.burns)); if(relic){ run.charms[relic]=1; run.fin[relic]={gold:1}; } rebuildStrips();
+  return P;
 }
 
 // ---------- the nuke ----------
@@ -1498,8 +1548,9 @@ function buildProgress(){
     sec('Super symbols: '+Object.keys(run.sup).length+' of 7. Any '+NUKE_NEEDS+' unlock ☣️','<div class="cabs sups">'+SUPER_ORDER.map(k=>'<div class="cb'+(sup(k)?' ok':'')+'"><span class="sup2">'+SUPER[k].e+'</span>'+SUPER[k].name+'<small>'+(sup(k)?'✓':'from '+SY[k].base)+'</small></div>').join('')+'</div>')+
     sec('Your machine: '+(machineName()||'still plain'),'<div class="chips">'+SLOT_IDS.map(k=>{ const a=run.paint[k]; return '<div class="pch'+(a?' ok':'')+'"><b>'+(a?artIcon(k,a)+' '+WORK[k][a][0]:SLOTS[k].e+' Plain '+SLOTS[k].name.toLowerCase())+'</b>'+(a?WORK[k][a][1]+'.':'Side with '+ARTISTS.map(x=>CALLERS[x].e).join(' ')+' to redo it')+'</div>'; }).join('')+'</div>')+
     sec('Blends: two callers with two parts each','<div class="chips">'+Object.keys(MIXES).map(k=>{ const x=k.split('+'), M=MIXES[k], is=theMix()===k; return '<div class="pch'+(is?' ok':'')+'"><b>'+CALLERS[x[0]].e+CALLERS[x[1]].e+' '+M.name+(is?' ✓':'')+'</b>'+M.desc+'</div>'; }).join('')+'</div>')+
-    sec('Jackpot lights: '+Object.keys(run.lights).length+' of 7','<div class="cabs sups">'+ORDER.map(k=>'<div class="cb'+(run.lights[k]?' ok':'')+'"><span class="sup2">'+SY[k].e+'</span><small>'+(run.lights[k]?'✓':'not yet')+'</small></div>').join('')+'</div><p class="infotext">Each symbol can jackpot once a round, and every extra one in the same round pays more. Lights stay lit all run. All seven pay 10× the debt and make everything pay ×1.5 forever, then start again.</p>')+
+    sec('Jackpot lights: '+Object.keys(run.lights).length+' of 7','<div class="cabs sups">'+ORDER.map(k=>'<div class="cb'+(run.lights[k]?' ok':'')+'"><span class="sup2">'+SY[k].e+'</span><small>'+(run.lights[k]?'✓':'not yet')+'</small></div>').join('')+'</div><p class="infotext">Each symbol can jackpot once a round, and every extra one in the same round pays more. Lights stay lit all run. All seven pay 10× the debt and make everything pay +50% forever, then start again.</p>')+
     sec('Callers',CALLER_IDS.map(id=>{ const c=CALLERS[id], L=lvl(id); return '<div class="prow" style="--h:'+c.hue+'"><span class="pe">'+c.e+'</span><div><b>'+c.name+'</b> <em>LV '+L+(run.perma[id]?' 🔒':'')+'</em>'+bar(L/5,c.hue)+'<small>'+(L>=5?c.ult:L>=3?'Level 5: '+c.ult:'Level 3 opens pair bonuses. Level 5: '+c.ult.split(':')[0])+'</small></div></div>'; }).join(''))+
+    sec('Burn It Down'+(run.inferno>1?': ×'+fmtX(run.inferno)+' on every win':''),'<p class="infotext">'+(topCaller()?'Your build would add <b>+'+fmtX(pyre(topCaller()).gain)+'</b> to your multiplier today. ':'')+(run.er>=burnAt()?'You can burn it when you clear this round. ':'It opens when you clear round '+(R+burnAt()-run.er)+'. ')+'Rarer things burn hotter, and every round you hold on after that adds 15%.'+(bestFire()?' Your hottest fire: <b>×'+fmtX(bestFire())+'</b>, '+fireName(bestFire())+'.':'')+'</p><div class="cabs sups">'+FIRES.map(f=>'<div class="cb'+(run.inferno>=f[0]&&run.inferno>1?' ok':'')+'"><span class="sup2">🔥</span>'+f[1]+'<small>×'+f[0]+'</small></div>').join('')+'</div>')+
     sec('Pair bonuses: both callers at level 3','<div class="chips">'+Object.keys(PAIRS).map(k=>{ const x=k.split('+'), p=PAIRS[k], on=pair(x[0],x[1]); return '<div class="pch'+(on?' ok':'')+'"><b>'+CALLERS[x[0]].e+CALLERS[x[1]].e+' '+p.name+(on?' ✓':'')+'</b>'+p.desc+'</div>'; }).join('')+'</div>')+
     sec('Fusions: own the charms, keep the charms',Object.keys(LEGENDS).map(k=>{ const l=LEGENDS[k], ids=Object.keys(l.need), have=ids.reduce((a,x)=>a+Math.min(cnt(x),l.need[x]),0), tot=ids.reduce((a,x)=>a+l.need[x],0), on=run.leg[k];
       return '<div class="prow'+(on?' ok':'')+'"><span class="pe">'+l.e+'</span><div><b>'+l.name+(on?' ✓':'')+'</b> <em>'+ids.map(x=>CHARMS[x].e+' '+CHARMS[x].name+' '+Math.min(cnt(x),l.need[x])+'/'+l.need[x]).join(', ')+'</em>'+bar(on?1:have/tot,300)+'<small>'+l.desc+'</small></div></div>'; }).join(''))+
@@ -1519,7 +1570,7 @@ function lead(){ const own=ARTISTS.filter(partCount).sort((a,b)=>partCount(b)-pa
 function applyTheme(){
   const id=lead(), w=document.querySelector('.wrap'), L=id?Math.max(lvl(id),partCount(id)):0, cab=document.querySelector('.cabinet');
   const tier=cabTier(run.round); w.dataset.tier=tier; document.body.dataset.room=tier; $('plate').textContent=CABS[tier].name.toUpperCase()+' CABINET';
-  w.dataset.theme=id||''; w.dataset.heat = L>=5?'max':L>=3?'mid':L?'low':'';
+  w.dataset.theme=id||''; w.dataset.inferno=run.inferno>=50?'max':run.inferno>=10?'mid':run.inferno>1?'low':''; w.dataset.heat = L>=5?'max':L>=3?'mid':L?'low':'';
   if(id){ const h=CALLERS[id].hue; w.style.setProperty('--edge',hsl(h,58)); w.style.setProperty('--th',h);
     if(L>=3){ w.style.setProperty('--gold',hsl(h,68)); w.style.setProperty('--gold2',hsl(h,56)); } else { w.style.removeProperty('--gold'); w.style.removeProperty('--gold2'); } }
   else ['--edge','--th','--gold','--gold2'].forEach(k=>w.style.removeProperty(k));
@@ -1541,7 +1592,8 @@ function renderMultbar(){
   const mx=theMix(); if(mx) add(MIXES[mx].e+' '+MIXES[mx].name,'pair','part-mix',MIXES[mx].name+': '+MIXES[mx].desc);
   if(run.fed) add('🤖 fed '+run.fed,'','','Every 🤖 is worth +'+Math.round(100*(fedMult()-1))+'%');
   if(run._shrooms) add('🍄 +'+100*run._shrooms+'%','');
-  const all=foreverMult()-1; if(all>0) add('BONUS +'+Math.round(all*100)+'%','all','','Always on: poisons, Overkill, burns, nukes, lights and legendaries, added up');
+  if(run.inferno>1) add('🔥 INFERNO ×'+fmtX(run.inferno),'inferno','inferno','What you burned: every win is multiplied by '+fmtX(run.inferno)+' at the very end. High Stakes has its own odds');
+  const all=foreverMult()-1; if(all>0) add('BONUS +'+Math.round(all*100)+'%','all','','Always on: poisons, Overkill, nukes, lights and legendaries, added up');
   if(run.px.list&&run.px.list.length) add('🐍 '+run.px.list.length,'curse','','Curses: '+Object.entries(run.px.list.reduce((a,k)=>(a[k]=(a[k]||0)+1,a),{})).map(x=>POISONS[x[0]].e+' '+POISONS[x[0]].bad+(x[1]>1?' (x'+x[1]+')':'')).join('; '));
   el.innerHTML='';
   pills.forEach(p=>{ const s=document.createElement('span'); s.className='mpill '+(p.cls||''); s.textContent=p.t; if(p.id) s.dataset.id=p.id;
@@ -1706,6 +1758,7 @@ function fireStages(res, tally, from, bump, done){
     if(chip){ chip.classList.remove('zap'); void chip.offsetWidth; chip.classList.add('zap'); }
     if(speed()<8) floatAt(chip||pill, f.label, 48);
     $('cp-combo').textContent=f.e+' '+f.label; $('cp-score').textContent='+'+fmt(now); bump();
+    if(f.id==='inferno' && speed()<8){ const r=pill.getBoundingClientRect(); embers(r.left+r.width/2,r.bottom,r.width*1.4,30); shakeApp(); }
     note(i); if(now>=run.quota && !pill.classList.contains('fire')) ignite();
     if(last){ done(); return; } after(i>8?BEAT/8:i>4?BEAT/4:BEAT/2, go);
   };
@@ -1934,7 +1987,7 @@ function saveBest(){ if(run.round>getBest()) try{ localStorage.setItem('mrhouse_
 function showDead(){
   refreshControls();
   $('dead-lead').textContent = run.won ? 'You beat the House in round '+run.winRound+' and kept going anyway. It got you in the end.' : 'You couldn\'t pay the debt. Mr. House doesn\'t do payment plans. The Securitrons escort you out of the Lucky 38 — permanently.';
-  $('dead-stats').innerHTML = (run.round>=getBest()&&run.round>1?'<b style="color:var(--green)">YOUR BEST RUN</b><br>':'Best: Round '+getBest()+'<br>')+'Reached <b>Round '+run.round+'</b>'+(run.burns?' after <b>'+run.burns+'</b> burn'+(run.burns>1?'s':''):'')+(run.nukes?' and <b>'+run.nukes+'</b> nuke'+(run.nukes>1?'s':''):'')+'<br>Total won this run: <b>'+fmt(run.totalWon)+'</b> caps<br>'+
+  $('dead-stats').innerHTML = (run.round>=getBest()&&run.round>1?'<b style="color:var(--green)">YOUR BEST RUN</b><br>':'Best: Round '+getBest()+'<br>')+'Reached <b>Round '+run.round+'</b>'+(run.burns?' after <b>'+run.burns+'</b> burn'+(run.burns>1?'s':''):'')+(run.nukes?' and <b>'+run.nukes+'</b> nuke'+(run.nukes>1?'s':''):'')+(run.inferno>1?', inferno <b>×'+fmtX(run.inferno)+'</b>':'')+'<br>Total won this run: <b>'+fmt(run.totalWon)+'</b> caps<br>'+
     'Biggest single win: <b>'+fmt(run.bestWin)+'</b> caps<br>Charms: <b>'+Object.values(run.charms).reduce((a,b)=>a+b,0)+'</b> &middot; Legendaries: <b>'+Object.keys(run.leg).length+'</b><br>'+
     (machineName()?'Machine: <b>'+machineName()+'</b><br>':'')+'Callers: '+(CALLER_IDS.filter(lvl).map(id=>CALLERS[id].e+lvl(id)).join(' ')||'none');
   openOnly('scrim-dead');
@@ -1982,17 +2035,6 @@ function renderPoison(){
   s.poison.forEach(k=>{ const p=POISONS[k];
     el.appendChild(pickCard('poison',s.poisonSel===k,'<span class="ce">'+p.e+'</span><span><b>'+p.name+'</b><br><i>'+sx(p.bad)+'</i><br><span class="gift">'+p.good+'</span></span>',()=>{ s.poisonSel=k; })); });
   el.appendChild(pickCard('poison',s.poisonSel==='none','<span class="ce">🙅</span><span><b>No poison</b><br><span class="gift">Stay clean this round</span></span>',()=>{ s.poisonSel='none'; }));
-}
-let burnArm=0;
-function renderBurn(){
-  const box=$('burnbox'), s=run.shop; box.innerHTML=''; if(s.starter || s.burned) return;
-  if(!canBurn()){ if(run.er>=burnAt()-3) box.innerHTML='<div class="burnhint">🔥 Burn It Down opens after round '+(run.round+burnAt()-run.er)+'</div>'; return; }
-  const id=topCaller(), c=CALLERS[id], b=document.createElement('button'); b.className='burnbtn';
-  b.innerHTML='🔥 BURN IT DOWN<small>'+(burnArm&&Date.now()-burnArm<4000 ? 'TAP AGAIN. There is no undo.' :
-    'Lose every charm, legendary, super symbol, boost, curse and cap. Keep the bigger machine and '+c.e+' '+c.name+' at level '+(run.callers[id]+(run.perma[id]||0))+' for good. Everything pays +200%. The debt drops, then climbs faster.')+'</small>';
-  b.onclick=()=>{ if(!(burnArm&&Date.now()-burnArm<4000)){ burnArm=Date.now(); renderBurn(); setTimeout(()=>{ if(burnArm&&run.phase==='shop'&&run.shop&&!run.shop.burned){ burnArm=0; renderBurn(); } },4100); return; }
-    burnArm=0; burnDown(id); openDraft(false,{}); run.shop.poison=null; run.shop.burned=true; save(); showShop(); shakeApp(); sfx('jackpot'); embers(innerWidth/2,innerHeight,innerWidth,110); toast('Everything burns. '+c.e+' '+c.name+' stays'); };
-  box.appendChild(b);
 }
 function charmCard(o, priceLabel){
   const id=offId(o), f=offFin(o), c=CHARMS[id], card=document.createElement('div'), n=cnt(id), h=fuseHint(id);
@@ -2328,6 +2370,68 @@ function bigCelebration(J,quick){
   let n=0; const iv=setInterval(()=>{ cannon(n%2?1:-1,J?26:40); if(++n>=6) clearInterval(iv); }, 260); hpTimers.push(iv);
   let sh=0; const sv=setInterval(()=>{ quake(); if(++sh>=3) clearInterval(sv); }, 480); hpTimers.push(sv);
 }
+// ---------- burn it down: the sacrifice ----------
+// The shop button shows what your build is worth right now. The altar lists every bit of it, lets you save one charm and one caller, then burns the rest in front of you.
+const FIRE_KEY='mrhouse_fire';
+function bestFire(){ try{ return +localStorage.getItem(FIRE_KEY)||0; }catch(e){ return 0; } }
+const infernoOf=P=>Math.max(1,run.inferno||1)+P.gain;
+let altar={keep:null,relic:null};
+function renderBurn(){
+  const box=$('burnbox'), s=run.shop; box.innerHTML=''; if(s.starter || s.burned) return;
+  if(!canBurn()){ if(run.er>=burnAt()-3) box.innerHTML='<div class="burnhint">🔥 Burn It Down opens after round '+(run.round+burnAt()-run.er)+'. The bigger your build, the hotter it burns</div>'; return; }
+  const P=pyre(topCaller()), x=infernoOf(P), b=document.createElement('button'); b.className='burnbtn';
+  b.innerHTML='🔥 BURN IT DOWN<strong>'+fireName(x)+' ×'+fmtX(x)+'</strong><small>Sacrifice your build and every win after it is multiplied by '+fmtX(x)+'. Hold on one more round and it is worth about ×'+fmtX(infernoOf(pyre(topCaller(),null,1)))+' or more.</small>';
+  b.onclick=()=>{ altar={keep:topCaller(),relic:null}; renderAltar(); openOnly('scrim-burn'); sfx('tick'); }; box.appendChild(b);
+}
+let burnArm=0;
+function renderAltar(){
+  const own=CHARM_IDS.filter(id=>cnt(id)>0), P=pyre(altar.keep,altar.relic), x=infernoOf(P), had=run.inferno>1, up=FIRES.find(f=>f[0]>x), c=CALLERS[altar.keep];
+  $('altar-num').innerHTML='<b>'+fireName(x).toUpperCase()+'</b><strong>'+(had?'<s>×'+fmtX(run.inferno)+'</s> ':'')+'×'+fmtX(x)+'</strong><small>on every win, for the rest of the run</small>'+
+    '<div class="pbar"><div style="width:'+(up?Math.min(100,x/up[0]*100):100)+'%;background:linear-gradient(90deg,#ff4a00,#ffd23f)"></div></div><small>'+(up?up[1]+' at ×'+up[0]:'It does not get hotter than this')+(bestFire()?' · Your hottest: ×'+fmtX(bestFire()):'')+'</small>';
+  $('altar-hold').innerHTML=P.held?'⏳ You held on '+P.held+' round'+(P.held>1?'s':'')+' longer than you had to: <b>+'+Math.round((P.hold-1)*100)+'%</b>':'⏳ This is your first chance. Every round you hold on from here adds <b>+'+Math.round(HOLD*100)+'%</b> to the fire';
+  $('altar-list').innerHTML=P.list.slice().sort((a,b)=>b.pts-a.pts).map(i=>'<div class="ash k-'+i.kind+'"><span>'+i.e+'</span><div>'+i.name+(i.n>1?' x'+i.n:'')+'<small>'+(i.kind==='caller'?i.n+' level'+(i.n>1?'s':''):i.kind)+'</small></div><b>+'+i.pts+'</b></div>').join('')||'<p class="infotext">Nothing to burn.</p>';
+  const pick=(el,items,sel,set)=>{ el.innerHTML=''; items.forEach(i=>{ const b=document.createElement('button'); b.className='relic'+(sel===i.id?' selected':''); b.setAttribute('aria-pressed',sel===i.id); b.innerHTML='<span>'+i.e+'</span>'+i.t; b.onclick=()=>{ set(i.id); burnArm=0; sfx('tick'); renderAltar(); }; el.appendChild(b); }); };
+  $('altar-relics').hidden=!own.length;
+  pick($('altar-charms'),own.map(id=>({id,e:CHARMS[id].e,t:CHARMS[id].name})).concat({id:'',e:'🔥',t:'Save nothing'}),altar.relic,v=>{ altar.relic=v; });
+  pick($('altar-callers'),CALLER_IDS.filter(id=>run.callers[id]>0).map(id=>({id,e:CALLERS[id].e,t:CALLERS[id].name+' '+lvl(id)})),altar.keep,v=>{ altar.keep=v; });
+  const need=own.length&&altar.relic===null, hot=burnArm&&Date.now()-burnArm<4000, go=$('altar-go');
+  go.classList.toggle('need',!!need); go.textContent=need?'SAVE ONE CHARM ↕':hot?'TAP AGAIN. NO GOING BACK':'🔥 LIGHT IT';
+  $('altar-keep').textContent='You also keep: the '+run.cols+'×'+run.rows+' machine, '+(isArtist(altar.keep)?'everything '+c.name+' built, ':'')+'nukes, Overkill bonuses and lights. '+c.e+' '+c.name+' stays at level '+lvl(altar.keep)+' for good. The debt starts again from '+fmt(burnedDebt())+'.';
+}
+function burnedDebt(){ const o=[run.burns,run.px,run.callers,run.perma], k=altar.keep; run.burns++; run.px=freshPx(); run.perma=Object.assign({},run.perma,{[k]:lvl(k)}); run.callers={}; const d=quotaFor(1); [run.burns,run.px,run.callers,run.perma]=o; return d; }
+function lightIt(){
+  if(run.phase!=='shop'||!canBurn()) return;
+  if($('altar-go').classList.contains('need')){ $('altar-relics').scrollIntoView({behavior:'smooth',block:'center'}); return; }
+  if(!(burnArm&&Date.now()-burnArm<4000)){ burnArm=Date.now(); renderAltar(); setTimeout(()=>{ if(burnArm&&run.phase==='shop'&&$('scrim-burn').classList.contains('on')){ burnArm=0; renderAltar(); } },4100); return; }
+  burnArm=0; const had=Math.max(1,run.inferno||1), relic=altar.relic||null, keep=altar.keep, P=burnDown(keep,relic), best=bestFire(), record=run.inferno>best;
+  if(record) try{ localStorage.setItem(FIRE_KEY,run.inferno); }catch(e){}
+  openDraft(false,{}); run.shop.poison=null; run.shop.burned=true; save();                     // it is done and saved before the show starts
+  showPyre(P,had,{relic,keep,record:record&&best>0});
+}
+// ---------- the show ----------
+let fire=null;
+function showPyre(P,had,o){
+  const bin=[]; P.list.forEach(i=>{ const k=Math.min(i.n,3); for(let j=0;j<k;j++) bin.push([i.e,i.pts/k]); }); const toss=shuffle(bin).sort((a,b)=>a[1]-b[1]).slice(-70), sum=toss.reduce((a,x)=>a+x[1],0)||1;
+  const T=[], at=(ms,fn)=>T.push(setTimeout(fn,ms)), still=matchMedia('(prefers-reduced-motion:reduce)').matches, num=$('py-num'), tag=$('py-name'), sub=$('py-sub'), box=$('scrim-pyre'), flame=$('py-fire');
+  const end=run.inferno, raw=P.gain/P.hold; let fed=0, done=false, doneAt=0, last='';
+  const show=x=>{ num.textContent='×'+fmtX(x>=10?Math.round(x):Math.round(x*10)/10); const n=fireName(x); if(n!==last){ last=n; tag.textContent=n.toUpperCase(); tag.classList.remove('pop'); void tag.offsetWidth; tag.classList.add('pop'); } flame.style.setProperty('--k',(.55+Math.min(1.25,Math.log10(Math.max(1,x))*.52)).toFixed(2)); };
+  const centre=()=>{ const r=flame.getBoundingClientRect(); return [r.left+r.width/2,r.top+r.height*.62]; };
+  $('py-toss').innerHTML=''; sub.textContent='EVERYTHING BURNS'; box.classList.remove('lit'); show(had); openOnly('scrim-pyre'); shakeApp(); vib([60,40,120]);
+  const finish=()=>{ if(done) return; done=true; doneAt=performance.now(); T.forEach(clearTimeout); $('py-toss').innerHTML=''; show(end); box.classList.add('lit');
+    sub.textContent=(o.record?'YOUR HOTTEST FIRE EVER. ':'')+'EVERY WIN PAYS ×'+fmtX(end); $('py-kept').textContent=CALLERS[o.keep].e+' '+CALLERS[o.keep].name+' stays'+(o.relic?' · '+CHARMS[o.relic].e+' '+CHARMS[o.relic].name+' comes out Gold':'');
+    const [x,y]=centre(); blast(x,y,Math.min(420,innerWidth*.6),40); embers(innerWidth/2,innerHeight,innerWidth,110); fxGo(); boomSfx(.5); SND.jackpot(false); coinRain(1500,['🔥','✨']); vib([200,80,300]); fire.t=setTimeout(close,3600); };
+  const close=()=>{ if(!fire) return; clearTimeout(fire.t); T.forEach(clearTimeout); fire=null; coinsOff=true; parts=parts.filter(p=>!p.spr); showShop(); toast('🔥 '+fireName(end)+': every win pays ×'+fmtX(end)); };
+  fire={tap(){ if(!done) finish(); else if(performance.now()-doneAt>500) close(); }};
+  let t=700; toss.forEach((x,i)=>{ at(t,()=>{
+      const land=()=>{ if(done) return; fed+=x[1]; show(had+raw*fed/sum); const p=centre(); for(let k=0;k<5;k++) bit(p[0]+(Math.random()-.5)*50,p[1],(Math.random()-.5)*5,-3-Math.random()*5,-.02,hsl(10+Math.random()*38,60),7,34); fxGo(); SND.pops(2,Math.min(12,i/toss.length*12|0),2); };
+      if(still){ land(); return; }
+      const e=document.createElement('i'); e.textContent=x[0]; $('py-toss').appendChild(e); const p=centre(), a=Math.random()*6.28, R=Math.max(innerWidth,innerHeight)*.55, sx0=p[0]+Math.cos(a)*R, sy0=p[1]-Math.abs(Math.sin(a))*R*.9;
+      const an=e.animate([{transform:'translate('+sx0+'px,'+sy0+'px) scale(1.5) rotate(0)',opacity:0},{opacity:1,offset:.2},{transform:'translate('+p[0]+'px,'+p[1]+'px) scale(.3) rotate('+(Math.random()*500-250)+'deg)',opacity:1}],{duration:430,easing:'cubic-bezier(.5,0,.9,.5)'}); an.onfinish=()=>{ e.remove(); land(); }; });
+    t+=Math.max(38,190-i*9); });
+  t+=650; if(P.held) { at(t,()=>{ sub.textContent='HELD ON '+P.held+' ROUND'+(P.held>1?'S':'')+': +'+Math.round((P.hold-1)*100)+'%'; const p=centre(); blast(p[0],p[1],160,14); fxGo(); shakeApp(); vib(80); boomSfx(.25); });
+    for(let k=1;k<=12;k++) at(t+350+k*45,()=>show(had+raw+(P.gain-raw)*k/12)); t+=1250; }
+  at(t,finish);
+}
 function stopCelebration(){
   coinsOff=true;
   hpTimers.forEach(t=>clearInterval(t)); hpTimers=[];
@@ -2395,7 +2499,7 @@ function buildInfo(){
     P('Double or nothing.','After a win you can flip a fair coin for it, as many times as you dare. If your last spin leaves you short, that flip is your last chance.')+
     P('Overkill.','Win 10, 100 or 1000 times the debt in one round for prizes you can\'t get any other way. The House never raises your debt for winning.')+
     P('Poison.','From round '+POISON_FROM+' you can take one permanent curse a round. Each one pays you for it, or say no.')+
-    P('Burn It Down.','From round '+burnAt()+' of a climb you can burn everything. You keep the bigger machine and your top caller, everything pays +200%, and the debt starts over. Then it climbs faster. Each burn needs two more rounds than the last.')+
+    P('Burn It Down.','From round '+burnAt()+' of a climb you can sacrifice your build. Everything in it feeds the fire: rarer charms, legendaries, super symbols, caller levels, even curses. Every round you hold on past the first chance adds 15%. In return every win is multiplied for the rest of the run, and burns add up. You keep the bigger machine, one charm and one caller. The debt starts low again, then climbs faster. Each burn needs two more rounds than the last.')+
     P('Zen mode.','Beat the House once and it opens for good. No bets, no debt, no losing. It keeps its own save, so your run waits for you.')+
     P('Speed.','Mash space or the lever. The result is decided before the reels move, so speed never changes the odds. D flips the coin.')+
     '<div class="plate"><b>Compliance theatre (flavour only):</b> This cabinet pretends to meet the ANZ Gaming Machine National Standard Rev 12.1: the RNG is a CSPRNG with unbiased rejection sampling (§8.14–8.15), it shows a 12-hour clock, '+
@@ -2655,6 +2759,7 @@ function load(){
     ['bank','quota','spinsLeft','round','er','totalWon','bestWin','roundWon'].forEach(k=>{ if(!isFinite(r[k]) || r[k]===null) throw 0; });
     r.px=Object.assign(freshPx(), r.px); if(s.lives===undefined){ r.lives=LIVES; r.anger=1; } if(r.won===1&&r.nukes>=3) r.won=3;
     if(!s.art) ARTISTS.forEach(a=>SLOT_IDS.slice(0,((s.callers||{})[a]||0)+((s.perma||{})[a]||0)).forEach(k=>{ (r.art[a]=r.art[a]||{})[k]=1; if(!r.paint[k]) r.paint[k]=a; }));      // runs from before the paintwork get the parts their callers would have built
+    if(s.inferno===undefined) r.inferno=1+5*(r.burns||0);                              // burns from before the sacrifice are worth something too
     run=r; if(s.lives===undefined && r.phase==='play') r.quota=Math.min(r.quota,Math.max(1,quotaFor(r.er)));      // runs from before the debts came down get the lower one
     if(s.num===undefined){ r.num=0; shrinkSave(r); }
     return true;
@@ -2795,15 +2900,16 @@ document.addEventListener('keydown',e=>{
   if(e.code!=='Space' || e.ctrlKey || e.metaKey || e.altKey) return;
   const s=scrimOn();
   if(!s){ e.preventDefault(); if(!e.repeat && run.phase==='play'){ unlockAudio(); tap(); } return; }
+  if(s.id==='scrim-pyre'){ e.preventDefault(); if(!e.repeat && fire) fire.tap(); return; }
   if(s.id==='scrim-handpay'){ e.preventDefault(); if(e.repeat) return;
     tapJackpot(); return; }
   if(mashing()) e.preventDefault();                  // leftover taps must not press buttons in a panel that just opened
 });
-document.addEventListener('keyup',e=>{ if(e.code==='Space' && (!scrimOn() || mashing() || scrimOn().id==='scrim-handpay')) e.preventDefault(); });
+document.addEventListener('keyup',e=>{ if(e.code==='Space' && (!scrimOn() || mashing() || /handpay|pyre/.test(scrimOn().id))) e.preventDefault(); });
 $('next-round-btn').onclick=nextRound;
 $('cash-btn').onclick=()=>{ if(busy) return; if(lastChance()){ run.don=0; settle(); } else roundClear(); };
 $('store-btn').onclick=openStore; $('don-btn').onclick=doubleUp; $('marquee').onclick=openMachine; $('machine-close').onclick=closeMachine; $('store-close').onclick=closeStore;
-$('scrim-handpay').onclick=tapJackpot;
+$('scrim-handpay').onclick=tapJackpot; $('scrim-pyre').onclick=()=>{ if(fire) fire.tap(); }; $('altar-go').onclick=lightIt; $('altar-back').onclick=()=>{ burnArm=0; showShop(); };
 $('fs-btn').onclick=toggleFS; if(installed()) $('fs-btn').hidden=true; $('fs-close').onclick=backFromFS;
 $('win-save').onclick=saveWin; $('win-more').onclick=()=>{ parts=[]; run.won=Math.min(NUKE_MAX,run.nukes); save(); closeAll(); settle(); }; $('win-zen').onclick=()=>{ parts=[]; run.won=Math.min(NUKE_MAX,run.nukes); save(); closeAll(); settle(); enterZen(); }; $('zen-btn').onclick=$('zen-title').onclick=enterZen; $('zen-out').onclick=leaveZen; $('zen-auto').onclick=$('auto-btn').onclick=toggleAuto; $('zen-back').onclick=()=>{ if(run.phase==='title') openOnly('scrim-title'); else closeAll(); };
 $('win-new').onclick=()=>{ run.won=Math.min(NUKE_MAX,run.nukes); startRun(); };

@@ -3,7 +3,7 @@ const items=[];
 for(const id in ev('CHARMS')){items.push(['charm '+id,r=>{r.charms[id]=(r.charms[id]||0)+2}]);}
 for(const f of ['gold','ghost','glass'])items.push(['finish '+f,r=>{r.charms.overclock=(r.charms.overclock||0)+1;r.fin.overclock=Object.assign(r.fin.overclock||{},{[f]:1})}]);
 for(const id in ev('LEGENDS'))items.push(['legend '+id,r=>{r.leg[id]=1}]);
-for(const id of ev('CALLER_IDS')){items.push(['caller3 '+id,r=>{r.callers[id]=3}]);items.push(['caller5 '+id,r=>{r.callers[id]=5}]);items.push(['burned '+id,r=>{r.perma[id]=5;r.burns=1}]);}
+for(const id of ev('CALLER_IDS')){items.push(['caller3 '+id,r=>{r.callers[id]=3}]);items.push(['caller5 '+id,r=>{r.callers[id]=5}]);items.push(['burned '+id,r=>{r.perma[id]=5;r.burns=1;r.inferno=60}]);}
 for(const id in ev('POISONS'))items.push(['poison '+id,r=>{ev('POISONS')[id].go(r.px)}]);
 for(const id in ev('GIFTS'))items.push(['gift '+id,r=>{r.phase='shop';ev('GIFTS')[id].go();r.phase='play'}]);
 [[1],[2],[3]].forEach(([g])=>items.push(['grid '+g,r=>{const G=ev('GROW')[g-1];if(g<=r.grown)return;r.grown=g;r.cols=G.c;r.rows=G.r}]));
