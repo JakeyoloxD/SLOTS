@@ -1,0 +1,12 @@
+{
+  "name": "slots",
+  "private": true,
+  "type": "commonjs",
+  "scripts": {
+    "build": "node build.mjs",
+    "test": "node build.mjs && node tests/run.mjs",
+    "test:rules": "node build.mjs && node tests/run.mjs rules",
+    "balance": "node tests/run.mjs balance"
+  },
+  "devDependencies": { "playwright": "^1.40.0" }
+}

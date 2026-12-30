@@ -1,0 +1,14 @@
+const E=require('../eng.js'),ev=E.ev,F=n=>ev('('+n+')');const S=ev('ORDER').concat('SHROOM');let bad=0;
+const mk=o=>{const r=ev('freshRun()');Object.assign(r,{bank:1,quota:1e9,phase:'play'},o);r.px=Object.assign({pay:1,broken:[]},o.px||{});E.setRun(r);ev('rebuildStrips()');return r};
+// independent: which full grids jackpot
+for(const [c,r] of [[5,3],[5,4],[6,4],[6,5]]){const row=[];for(const s of S){mk({cols:c,rows:r});const x=F('score')(Array.from({length:c},()=>Array(r).fill(s)),10,{});if(!x.jackpot){bad++;row.push('MISSING '+s)}}console.log(c+'x'+r,'full grid of each symbol:',row.join()||'all 8 jackpot');
+ mk({cols:c,rows:r,px:{broken:[[1,1]]}});const g=Array.from({length:c},()=>Array(r).fill('BELL'));g[1][1]='BROKEN';console.log('   one cracked spot, rest full:',F('score')(g,10,{}).jackpot?'jackpot':'NO jackpot');}
+// independent shape finder: lines by walking, big shapes by drawing
+const ART={ZIG:['..#..','.#.#.','#...#'],ZAG:['#...#','.#.#.','..#..'],ABOVE:['..#..','.#.#.','#####'],BELOW:['#####','.#.#.','..#..'],EYE:['.###.','##.##','.###.'],CROSS:['.#.','###','.#.'],BLOCK:['###','###','###'],X:['#...#','.#.#.','..#..','.#.#.','#...#']};
+function truth(g){const C=g.length,R=g[0].length,out=[];const at=(c,r)=>c>=0&&r>=0&&c<C&&r<R?g[c][r]:null,dead=s=>['ASH','SKULL','BROKEN'].includes(s);
+ for(const [dc,dr,max] of [[1,0,6],[0,1,5],[1,1,5],[1,-1,5]])for(let c=0;c<C;c++)for(let r=0;r<R;r++){for(let L=3;L<=max;L++){const x=[];for(let i=0;i<L;i++)x.push([c+dc*i,r+dr*i]);if(x.every(p=>at(...p)!==null&&at(...p)===g[c][r])&&!dead(g[c][r]))out.push(x)}}
+ for(const n in ART){if((n==='CROSS'||n==='BLOCK')&&R<4)continue;const A=ART[n];for(let c=0;c+A[0].length<=C;c++)for(let r=0;r+A.length<=R;r++){const x=[];A.forEach((l,j)=>[...l].forEach((ch,i)=>{if(ch==='#')x.push([c+i,r+j])}));const s=g[x[0][0]][x[0][1]];if(!dead(s)&&x.every(p=>g[p[0]][p[1]]===s))out.push(x)}}
+ if(R>=4){const x=[];for(let c=0;c<C;c++)for(let r=0;r<R;r++)if(!c||!r||c===C-1||r===R-1)x.push([c,r]);if(!dead(g[0][0])&&x.every(p=>g[p[0]][p[1]]===g[0][0]))out.push(x)}
+ const k=out.map(x=>new Set(x.map(p=>p[0]+','+p[1])));return k.filter((a,i)=>!k.some((b,j)=>j!==i&&b.size>a.size&&[...a].every(q=>b.has(q)))).map(a=>[...a].sort().join(' '))}
+let n=0,miss=0,extra=0;for(const [c,r] of [[5,3],[5,4],[6,4],[6,5]])for(let i=0;i<6000;i++){const top=S[i%7],p=[.3,.6,.8,.93,1][i%5];const g=Array.from({length:c},()=>Array.from({length:r},()=>Math.random()<p?top:S[Math.random()*7|0]));mk({cols:c,rows:r});const w=F('score')(g,10,{}).wins.filter(x=>x.label!=='JACKPOT').map(x=>x.cells.map(m=>m.reel+','+m.row).sort().join(' '));const t=truth(g),a=new Set(w),b=new Set(t);n+=t.length;miss+=[...b].filter(x=>!a.has(x)).length;extra+=[...a].filter(x=>!b.has(x)).length;if(a.size!==w.length)extra++}
+console.log('24000 grids,',n,'shapes by hand count. Missed by the game:',miss,' Paid but not real:',extra);

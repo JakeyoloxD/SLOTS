@@ -1276,7 +1276,8 @@ function doSpin(bet){
 const HS_WEIGHT={1:1, 2:3, 3:8, 4:10, 7:25, 8:30, 10:250};
 let hsReel=null;
 function hsPower(){ return 1+.25*Math.log10(Math.max(1,steadyMult())); }
-function hsUnit(){ return 2*hsPower()*rollerPay()*(1+.2*lvl('arsonist')); }
+const heatPay=()=>.2*Math.max(lvl('arsonist'),on('scene','arsonist')?1:0)*run.heat;      // same Heat bonus everywhere
+function hsUnit(){ return 2*hsPower()*(rollerPay()+.2*lvl('arsonist')+heatPay()); }
 function hsStake(kind){ return kind==='all' ? run.bank : Math.ceil(run.bank/2); }
 function hsGrid(){ if(!hsReel){ hsReel=[]; ORDER.forEach(s=>{ for(let i=0;i<BASE_COUNTS[s];i++) hsReel.push(s); }); }
   return [0,1,2,3,4].map(()=>[0,1,2].map(()=>hsReel[RNG.bounded(hsReel.length)])); }
@@ -1292,7 +1293,7 @@ function hsPlace(small){
 }
 function doStakes(stake){
   let small=hsGrid(), g=hsPlace(small); while(!g){ small=hsGrid(); g=hsPlace(small); }
-  const C=run.cols,R=run.rows,P=patternsFor(C,R), trig=[], unit=hsUnit()*(1+.1*lvl('arsonist')*run.heat);
+  const C=run.cols,R=run.rows,P=patternsFor(C,R), trig=[], unit=hsUnit();
   P.forEach(p=>{ const f=p.cells[0], s=g[f.reel][f.row]; for(const m of p.cells) if(g[m.reel][m.row]!==s) return; trig.push({p,sym:s}); });
   const wins=trig.filter(t=>!trig.some(u=>u.p!==t.p&&!u.p.jack&&(t.p.mask&u.p.mask)===t.p.mask&&u.p.mask!==t.p.mask)).map(t=>{ const b=stake*unit*(HS_WEIGHT[t.p.mult]||(t.p.jack?250:20));
     return {kind:'line',label:t.p.name,hue:t.p.hue,symbol:t.sym,cells:t.p.cells,base:b,caps:payUp(b),size:t.p.cells.length,tier:t.p.mult}; });
@@ -1327,7 +1328,7 @@ function afterMath(res, hs){
   else { if(LA||on('scene','arsonist')) run.heat=Math.min(5,run.heat+(pair('arsonist','freezer')?2:1)); if(!hs) run.streak=0; }
   res.shattered=[];
   if(won) for(const id in run.fin){ for(let i=finN(id,'glass');i>0;i--) if(RNG.bounded(25)===0){ run.fin[id].glass--; run.charms[id]--; res.shattered.push(id); } if(run.charms[id]<=0) delete run.charms[id]; }
-  if(res.shattered.length) rebuildStrips();
+  if(res.shattered.length){ trimInsurance(); rebuildStrips(); }
   if(!hs){ run.locks.forEach(l=>{ l.left--; }); run.locks=run.locks.filter(l=>l.left>0); artAfter(res,won); }
 }
 // Freezer picks for you: the symbol closest to a line, on its best row
@@ -1345,6 +1346,7 @@ function roundSpins(){ return Math.max(3, BASE_SPINS+3*stk('deadline')+(run.perk
 function mullMax(){ return stk('mulligan')+(lvl('diver')>=5?1:0); }
 function freeNow(){ return run.freeSpins>0 || stk('comp')>run.freeUsed; }
 function insuranceLeft(){ return stk('insurance')-(run.insUsed||0); }
+function trimInsurance(){ run.insUsed=Math.min(run.insUsed||0,stk('insurance')); }      // losing a used copy must not eat the next one
 function interestRate(){ return (.2*stk('interest')+.05*lvl('banker'))*(pair('banker','freezer')?2:1); }
 
 // ---------- offers ----------
@@ -1396,7 +1398,7 @@ function fallout(won){
   shuffle(Object.keys(LEGENDS)).slice(0,legs).forEach(k=>{ run.leg[k]=1; });
   const ids=Object.keys(run.callers).filter(k=>run.callers[k]>0), lv=ids.map(k=>run.callers[k]), to=shuffle(CALLER_IDS); run.callers={}; lv.forEach((v,i)=>{ run.callers[to[i]]=v; });
   run.locks=[]; run.melt=0; run.heat=0; run.shroomed=[]; run._shrooms=0; run._pentacle=0;
-  rebuildStrips(); checkFusions();
+  run.insUsed=0; rebuildStrips(); checkFusions();
 }
 const SUPER_ORDER=['CHERRY','BELL','ACE','CAPS','DIAMOND','ROBOT','ATOM'];
 const NUKE_WIN=1, NUKE_MAX=3;                 // one nuke beats the House. Two more upgrade the win
@@ -1525,7 +1527,7 @@ function renderMultbar(){
   CALLER_IDS.forEach(id=>{ const L=lvl(id); if(!L) return; const c=CALLERS[id];
     add(c.e+' '+L+(run.perma[id]?'🔒':''),'caller','@'+id, c.name+' level '+L+'. '+c.gain(L)+' Price: '+c.price+(L>=5?' '+c.ult:'')); });
   activePairs().forEach(k=>add(PAIRS[k].e+' '+PAIRS[k].name,'pair','',PAIRS[k].name+': '+PAIRS[k].desc));
-  if(run.heat) add('🔥 HEAT '+run.heat,'hot','','Your next win pays +'+20*lvl('arsonist')*run.heat+'%');
+  if(run.heat) add('🔥 HEAT '+run.heat,'hot','','Your next win pays +'+Math.round(100*heatPay())+'%');
   add('MULT ×'+fmtX(multG()),'sym','','Every flat +Mult you have, added up');
   if(rollerPay()>1) add('🎩 +'+Math.round(100*(rollerPay()-1))+'%','');
   if(luckLevel()>0) add('🍀 '+Math.min(luckLevel(),luckCap())+(luckLevel()>=luckCap()?' MAX':''),'luck','','Luck '+luckLevel()+'. The most it can force right now is '+luckCap()+' symbols.');
@@ -1566,7 +1568,7 @@ function renderBets(){
     const b=document.createElement('button'); b.className='betbtn hs'+(armed===k[0]?' sel':'');
     b.textContent=k[1]; b.disabled=off || run.bank<2 || run.spinsLeft<1 || meltReady();
     b.onclick=()=>{ if(busy) return; armed = armed===k[0] ? null : k[0]; refreshControls(); sfx('tick');
-      const u=hsUnit()*(1+.1*lvl('arsonist')*run.heat);
+      const u=hsUnit();
       banner(armed ? 'A line pays ×'+u.toFixed(1)+', bigger shapes up to ×'+Math.round(u*250)+'. Miss = gone.' : '', armed?'hsinfo':''); };
     box.appendChild(b); });
 }
@@ -1789,7 +1791,7 @@ function pull(){
   const free = !hs && freeNow();
   const bet = hs ? hsStake(hs) : free ? run.bet : run.zen ? 10 : Math.min(run.bet, Math.floor(run.bank));
   if(bet < 1) return;
-  busy=true; run.don=0;
+  busy=true; run.don=0; if(hs==='all') armed=null;         // all in is one pull at a time, so mashing can't bet a big win by accident
   if(run.zen){}                                  // zen pulls are free
   else if(!free) run.bank -= bet;
   else if(stk('comp')>run.freeUsed) run.freeUsed++;
@@ -1880,7 +1882,7 @@ function doubleUp(){
 function meltdown(){
   busy=true; run.melt=0; run.don=0; const bet=run.bet, S=[]; let total=0, jack=null;
   const shr0=run.shroomed.length, before=run.bank; for(let i=0;i<MELT_SPINS;i++){ const s=meltSpin(bet); S.push(s); total=Math.min(1e300,total+s.win); if(s.jackpot && !(jack&&isNuke(jack))) jack=s; }
-  gain(total); const seven=S.reduce((a,s)=>a+(s.sevenPay||0),0); if(seven){ gain(seven); run.nukeWon=Math.min(1e300,run.nukeWon+seven); } run.grid=S[MELT_SPINS-1].grid.map(c=>c.map(x=>isShroomed(x)?'SHROOM':x)); run.locks=[];
+  gain(total); if(total>0) run.heat=on('scene','arsonist')?(run.heat>>1)+1:0; const seven=S.reduce((a,s)=>a+(s.sevenPay||0),0); if(seven){ gain(seven); run.nukeWon=Math.min(1e300,run.nukeWon+seven); } run.grid=S[MELT_SPINS-1].grid.map(c=>c.map(x=>isShroomed(x)?'SHROOM':x)); run.locks=[];
   const theme=jackTheme(jack), nuke=jack&&isNuke(jack) ? dropNuke(total) : null;
   save(); if(nuke) nuke.rewind();
   const banked=nuke?nuke.bank:run.bank; run.bank=before; refreshControls();

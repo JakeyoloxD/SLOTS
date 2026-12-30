@@ -1,0 +1,74 @@
+function stopCelebration(){
+  coinsOff=true;
+  hpTimers.forEach(t=>clearInterval(t)); hpTimers=[];
+  cancelAnimationFrame(hpRAF); hpRAF=0;
+  $('scrim-handpay').classList.remove('flash');
+  document.body.classList.remove('noscroll');
+  document.querySelector('.jp-inner').classList.remove('app-shake'); $('jp-ring').classList.remove('go');
+  parts=parts.filter(p=>!p.spr); blasts=[]; bolts=[]; vib(0); FXCUR=FXCOL;                 // coins leave with the takeover
+  $('scrim-handpay').classList.remove('nuking'); $('nuke').classList.remove('boom'); $('jp-ring').classList.remove('pulse');
+}
+
+// ---------- last play recall ----------
+function recordPlay(res, bet, free){
+  run.lastPlays.unshift({
+    t:new Date().toLocaleTimeString([], {hour:'2-digit',minute:'2-digit',second:'2-digit'}),
+    reels:res.grid[0].map((_,k)=>res.grid.map(c=>SY[c[k]].e).join('')).join('<br>'),
+    bet:free?'FREE':fmt(bet), win:res.win, run:res.comboCount,
+    bankAfter:run.bank
+  });
+  if(run.lastPlays.length>5) run.lastPlays.pop();
+}
+function showRecall(){
+  const b=$('recall-body');
+  if(!run || run.lastPlays.length===0){ b.innerHTML='<p style="color:var(--dim)">No plays yet.</p>'; }
+  else{
+    b.innerHTML = run.lastPlays.map((p,i)=>(
+      '<div style="border-bottom:1px solid rgba(255,215,0,.18);padding:7px 0">'+
+      '<b>#'+(run.lastPlays.length-i)+'</b> &middot; '+p.t+'<br>'+
+      '<span style="font-size:1.2rem">'+p.reels+'</span><br>'+
+      'bet '+p.bet+' &middot; '+(p.win>0?('WIN +'+fmt(p.win)+' caps ('+p.run+' shape'+(p.run===1?'':'s')+')'):'no win')+
+      ' &middot; caps after: '+fmt(p.bankAfter)+'</div>'
+    )).join('');
+  }
+  openOnly('scrim-recall');
+}
+
+// ---------- paytable + info ----------
+const fmtVal=v=> v>=1000 ? fmt(v) : String(Math.round(v*10)/10);
+function buildPaytable(){
+  let html='<tr><th>Sym</th><th>Chance</th><th>Value</th><th>What it does</th></tr>';
+  ORDER.filter(s=>!isShroomed(s)).concat(run.shroomed.length||has('shrooms')?['SHROOM']:[]).forEach(s=>{ html+='<tr><td class="sym">'+SY[s].e+'</td><td>'+pctTxt(symChance(s))+'</td><td>'+fmtVal(symVal(s,0))+'</td><td class="nm">'+SY[s].does+'</td></tr>'; });
+  html+='<tr><th colspan="4">Shapes on your '+run.cols+'×'+run.rows+' machine</th></tr>';
+  const seen={}, C=run.cols, RR=run.rows;
+  patternsFor(C,RR).forEach(p=>{ if(seen[p.name]) return; seen[p.name]=1;
+    let g=''; for(let y=0;y<RR;y++) for(let c=0;c<C;c++) g+='<i'+(p.mask>>(c*RR+y)&1?' class="on"':'')+'></i>';
+    html+='<tr><td colspan="3"><span class="shape" style="grid-template-columns:repeat('+C+',9px)">'+g+'</span></td><td>×'+p.mult+'</td></tr>'; });
+  $('paytable-tbl').innerHTML=html;
+}
+function buildInfo(){
+  const P=(t,x)=>'<p><b>'+t+'</b> '+x+'</p><br>';
+  $('info-body').innerHTML =
+    P('The debt.','Win caps, then CASH OUT to pay the round\'s debt. What is left carries over, up to '+CARRY+' times the next debt, so spend big in the store. Miss it and you lose a ❤️, but get half the debt and fresh spins. Miss it with none left and the run is over. There is no final round.')+
+    P('Progress.','Tap ▤ or the round number for the progress page: your cabinet, machine, callers, fusions, and every unlock still ahead.')+
+    P('The cabinet.','It starts as junk and gets better the deeper you go: '+CABS.map(c=>c.name+' (round '+c.at+')').join(', ')+'. Looks only.')+
+    P('The symbols act.','When the reels stop, symbols change each other before anything pays. ♠️ copies, ☢️ mutates, 🤖 eats. The Symbols page (▤) says what each one does.')+
+    P('Scoring.','Matching symbols in any shape pay. A smaller shape inside a bigger one does not count, except under the Jackpot. A win is the symbols, times your Mult, times your Bonus %. Every +Mult adds to one number and every +% adds to the other.')+
+    P('Callers.','Each round you take one call. The same caller again means a higher level, stronger powers and more of their colour on the machine. Two callers at level 3 unlock a pair bonus. Level 5 unlocks something big.')+
+    P('Your machine.','🐠 🐒 🔥 🔧 are builders. Each time you side with one, they redo a part: scene, frame, reels, lever or sound. Painting over a part keeps the old one, so you can swap between rounds. Give two builders two parts each and they blend.')+
+    P('Jackpots.','Fill the whole grid with one symbol. Cracked spots don\'t count. Each symbol can only jackpot once a round, and each extra one that round pays more. The seven lights stay lit all run, and lighting all seven pays 10 times the debt and makes everything pay +50% forever.')+
+    P('Finishes and fusions.','Gold, Ghost and Glass charms carry a bonus. Own the right charms and they fuse into a legendary, and you keep the ingredients.')+
+    P('Super symbols.','From round '+SUPER_FROM+' the store upgrades '+SUPER_BUYS+' symbols a round. A super symbol is worth ×2, has a stronger power and its own jackpot. Burning loses them.')+
+    P('The nuke.','Own any '+NUKE_NEEDS+' other supers and you can buy ☣️. Fill the grid with it for a NUKE: '+NUKE_PAY+' times a normal jackpot, everything pays +100% for good. Then the fallout rerolls every charm and legendary, shuffles your caller levels, and turns ☣️ back into ☢️. One nuke beats the House. Two more in the same run upgrade your win picture.')+
+    P('Meltdown.','Wins fill the bar. At 100% your next pull is 5 free spins where winners lock and the rest respin.')+
+    P('High Stakes.','Half or all of your caps on one pull at Mr. House\'s own odds, as often as you like. About 40% of pulls hit and the rest lose the lot. A line at least doubles your stake.')+
+    P('Double or nothing.','After a win you can flip a fair coin for it, as many times as you dare. If your last spin leaves you short, that flip is your last chance.')+
+    P('Overkill.','Win 10, 100 or 1000 times the debt in one round for prizes you can\'t get any other way. The House never raises your debt for winning.')+
+    P('Poison.','From round '+POISON_FROM+' you can take one permanent curse a round. Each one pays you for it, or say no.')+
+    P('Burn It Down.','From round '+burnAt()+' of a climb you can burn everything. You keep the bigger machine and your top caller, everything pays +200%, and the debt starts over. Then it climbs faster. Each burn needs two more rounds than the last.')+
+    P('Zen mode.','Beat the House once and it opens for good. No bets, no debt, no losing. It keeps its own save, so your run waits for you.')+
+    P('Speed.','Mash space or the lever. The result is decided before the reels move, so speed never changes the odds. D flips the coin.')+
+    '<div class="plate"><b>Compliance theatre (flavour only):</b> This cabinet pretends to meet the ANZ Gaming Machine National Standard Rev 12.1: the RNG is a CSPRNG with unbiased rejection sampling (§8.14–8.15), it shows a 12-hour clock, '+
+    'stores the last 5 plays (Reg 7), and flashes MALFUNCTION VOIDS ALL PAYS AND PLAYS (Reg 5.30). Every charm you draft is a fresh violation. For amusement only. No real money. Don\'t submit this to a regulator.</div>';
+}
+
