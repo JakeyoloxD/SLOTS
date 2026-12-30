@@ -29,6 +29,8 @@ Full logs land in `tests/.out/`. If Chrome isn't found, set `CHROME` to its path
 | `scenes.js` | painted scenes and frames, animals, the machine page |
 | `jackpots.js` | jackpot and nuke screens |
 | `burn.js` | Burn It Down: the sacrifice screen, the fire, the prestige ranks, their frames and the picture. Worths, ranks and the climb curve are `BURN_PTS`, `FIRES`, `BURN_DEBT`, `BURN_STEEP` and `STOKE` in `engine.js` |
+| `settings.js` | volume, mute, less motion |
+| `how.js` | the page that shows how a pull was paid |
 | `panels.js` | last play, symbols page, info page |
 | `fx.js` | confetti and particles |
 | `sound.js` | all sound. Notes are made ahead of time, tuned to 432Hz. Sets are listed in `SOUNDS`, built in `RECIPE`, balanced in `GAIN` |
@@ -37,7 +39,7 @@ Full logs land in `tests/.out/`. If Chrome isn't found, set `CHROME` to its path
 
 **Keeping it fast:** restart an animation with `replay(el,'class')`, never by reading `offsetWidth`. Anything that measures the page goes through `frameWork()`, once a frame. Animate wrappers with `transform` or `opacity`, not parts inside an SVG.
 
-`src/page.html` is the markup and `src/style.css` the styling. The files join in the order listed in `build.mjs` and share one scope, so they can call each other freely.
+`src/page.html` is the markup. `src/style.css` is the base styling and `src/skin.css` is the wood and brass look, which goes on top. Fonts (open licence, in `static/fonts`) and the wood grain are built into the page. The files join in the order listed in `build.mjs` and share one scope, so they can call each other freely.
 
 ## How a win is worked out
 
@@ -57,6 +59,7 @@ symbol value x shape x bet, then **x Mult** (every "+N" added up), then **x Bonu
 | `browser/playthrough` | a run from first pull to burn, double or nothing, old saves, reloading mid-spin |
 | `browser/screen-matches-pay` | what lights up on screen is exactly what was paid |
 | `browser/random-clicks` | presses things at random and watches for errors, stuck screens and negative caps |
+| `browser/controls` | buttons stay put, keyboard, honest result line, volume, motion, shop steps |
 | `browser/layout` | nothing overflows from a small phone to 1920x1080 |
 | `browser/big-jackpots`, `supers`, `win`, `zen`, `parts`, `casual`, `edge-cases` | those features, start to finish |
 | `browser/burn` | Burn It Down on five screen sizes: the offer, what you save, the fire, reloading halfway, and that the next win really is multiplied |

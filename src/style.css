@@ -201,7 +201,7 @@ body.noscroll .wrap{visibility:hidden}      /* nothing behind the takeover needs
   box-shadow:0 0 30px rgba(255,215,0,.7),0 6px 0 #a87800;animation:cpulse 1s ease-in-out infinite}
 .jp-collect:active{transform:translateY(4px);box-shadow:0 0 30px rgba(255,215,0,.7),0 2px 0 #a87800}
 @keyframes cpulse{50%{transform:scale(1.06)}}
-@media (prefers-reduced-motion:reduce){.jackpot-scrim *,.jackpot-scrim::before,.app-shake{animation:none!important}}
+.calm .jackpot-scrim *,.calm .jackpot-scrim::before,.calm .app-shake{animation:none!important}
 .app-shake{animation:bigshake .5s ease-in-out}
 @keyframes bigshake{0%,100%{transform:translate(0,0)}20%{transform:translate(-9px,5px) rotate(-.5deg)}40%{transform:translate(9px,-6px) rotate(.5deg)}60%{transform:translate(-7px,4px)}80%{transform:translate(7px,-4px)}}
 
@@ -323,7 +323,7 @@ body.rush .life i,body.rush .life b,body.rush .monkey .swing2{animation-play-sta
 .bub{bottom:-12px;width:9px;height:9px;border-radius:50%;border:1.5px solid rgba(230,255,255,.75);background:radial-gradient(circle at 35% 30%,rgba(255,255,255,.7),transparent 45%);animation:bub var(--d) linear var(--w) infinite} @keyframes bub{0%{transform:none;opacity:0}10%{opacity:.9}100%{transform:translate(12px,-420px) scale(1.5);opacity:0}}
 .monkey{right:5%;top:-14px;width:76px;height:126px;transform-origin:50% 0;animation:sway 3.4s ease-in-out infinite alternate} .monkey .swing2{position:absolute;inset:0;transform-origin:50% 31%;will-change:transform;animation:sway 2.1s ease-in-out infinite alternate-reverse} @keyframes sway{0%{transform:rotate(-13deg)}100%{transform:rotate(13deg)}}
 .fall{top:-14px;width:13px;height:9px;border-radius:0 100% 0 100%;background:var(--c);animation:fall var(--d) linear var(--w) infinite} @keyframes fall{0%{transform:none;opacity:0}8%{opacity:1}50%{transform:translate(34px,190px) rotate(200deg)}100%{transform:translate(-14px,420px) rotate(420deg);opacity:.4}}
-.ember{bottom:-6px;width:4px;height:4px;border-radius:50%;background:#ffcf5a;outline:2px solid rgba(255,106,0,.4);animation:emb var(--d) linear var(--w) infinite} @keyframes emb{0%{transform:none;opacity:1}100%{transform:translate(22px,-330px) scale(.3);opacity:0}} .glow{inset:auto 0 0 0;height:55%;background:linear-gradient(0deg,rgba(255,120,0,.5),transparent);animation:glo 1.3s ease-in-out infinite alternate} @keyframes glo{0%{opacity:.45}100%{opacity:1}}
+.ember{bottom:-6px;width:4px;height:4px;border-radius:50%;background:#ffcf5a;outline:2px solid rgba(255,106,0,.4);animation:emb var(--d) linear var(--w) infinite} @keyframes emb{0%{transform:none;opacity:1}100%{transform:translate(22px,-330px) scale(.3);opacity:0}} .life .glow{inset:auto 0 0 0;height:55%;background:linear-gradient(0deg,rgba(255,120,0,.5),transparent);animation:glo 1.3s ease-in-out infinite alternate} @keyframes glo{0%{opacity:.45}100%{opacity:1}}
 .cog{width:var(--s);height:var(--s);animation:cog var(--d) linear infinite} @keyframes cog{100%{transform:rotate(360deg)}} .steam{bottom:12%;width:34px;height:34px;border-radius:50%;background:radial-gradient(circle,rgba(255,245,225,.42),transparent 68%);animation:stm 5s ease-out var(--w) infinite} @keyframes stm{0%{transform:scale(.4);opacity:0}20%{opacity:.9}100%{transform:translate(16px,-190px) scale(3);opacity:0}}
 .cell.wet{background:linear-gradient(180deg,rgba(80,225,240,.42),rgba(20,120,200,.42));box-shadow:inset 0 2px 0 rgba(210,255,255,.75)} .cell.grown{background:radial-gradient(circle,rgba(120,220,70,.55),rgba(30,110,40,.35));box-shadow:inset 0 0 0 2px #7ed957;border-radius:8px} .cell.live{background:linear-gradient(90deg,rgba(255,200,90,.38),rgba(255,235,170,.2),rgba(255,200,90,.38));box-shadow:inset 0 3px 0 #ffcf6a,inset 0 -3px 0 #ffcf6a} .cell.hot{background:radial-gradient(circle at 50% 85%,rgba(255,150,20,.8),rgba(200,30,0,.35) 70%);box-shadow:inset 0 0 0 2px #ff8a1c;border-radius:8px} .cell.corner{box-shadow:inset 0 0 14px 2px #ff6a00}
 .cell.ice.coral{background:radial-gradient(circle,rgba(255,150,190,.5),rgba(255,90,140,.2));box-shadow:inset 0 0 0 2px #ff9ac0}
@@ -339,7 +339,7 @@ body.rush .life i,body.rush .life b,body.rush .monkey .swing2{animation-play-sta
 .wrap[data-lever=mechanic] .lever:not(.armed):not(.melt){background:linear-gradient(180deg,#ffe6b0,#c98f45 50%,#6d4418);color:#271503} .wrap[data-lever=mechanic] .lever.go2{animation:crank .4s steps(5)} @keyframes crank{0%{transform:none}50%{transform:translateY(6px) scale(.985)}100%{transform:none}}
 .parts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:9px;margin-bottom:12px} .partbtn{display:flex;gap:10px;align-items:center;text-align:left;font-family:inherit;font-size:.78rem;line-height:1.4;color:var(--ink);background:rgba(0,0,0,.45);border:2px solid var(--gold2);border-radius:11px;padding:8px;cursor:pointer;min-height:58px} .partbtn .thumb{width:92px;height:53px;border-radius:7px;flex:0 0 auto} .partbtn b{display:block;color:var(--gold);font-size:.86rem} .partbtn em{display:block;font-style:normal;font-size:.64rem;letter-spacing:1px;color:var(--cyan)} .partbtn i{display:block;font-style:normal;color:#ffb0a0} .partbtn.selected{border-color:var(--green);box-shadow:0 0 14px rgba(80,255,140,.4)} .partbtn:disabled{opacity:.5;cursor:default}
 .slotrow h4{margin:8px 0 6px;color:var(--cyan);font-size:.86rem} .noart{font-size:.78rem;opacity:.75;margin:0} .redo{color:#8fe9ff;font-weight:bold}
-@media (prefers-reduced-motion:reduce){.life i,.life b{animation-play-state:paused!important}}
+.calm .life i,.calm .life b{animation-play-state:paused!important}
 
 #zenbar,#zen-row{display:none} #zen-title{width:100%;margin-top:10px}
 .zen .hud,.zen .qbar,.zen .charms,.zen .multbar,.zen .betrow,.zen .minirow,.zen .complabel,.zen .hint,.zen .roundline,.zen .title,.zen #info-btn,.zen #pay-btn,.zen #don-btn,.zen .brand,.zen .cabinet::before,.zen .cabinet::after{display:none!important}
@@ -481,7 +481,7 @@ body.rush .life i,body.rush .life b,body.rush .monkey .swing2{animation-play-sta
 @keyframes pyflick{from{transform:scale(1,1) skewX(-3deg)}to{transform:scale(.94,1.09) skewX(3deg)}} @keyframes pypop{0%{transform:scale(.5)}100%{transform:scale(1)}}
 body:has(#scrim-rank.on) .toast,body:has(#scrim-pyre.on) .toast{visibility:hidden}
 .mpill.inferno{border-color:#ff7a3c;color:#ffd08a;background:linear-gradient(#5a1500,#2a0700);box-shadow:0 0 10px #ff5a0088}
-@media(prefers-reduced-motion:reduce){.py-fire i,.py-name.pop,.lit .py-num{animation:none!important}}
+.calm .py-fire i,.calm .py-name.pop,.calm .lit .py-num{animation:none!important}
 /* a symbol changing never disturbs the rest of the page */
 .cell{contain:layout style}
 .life i{will-change:transform}

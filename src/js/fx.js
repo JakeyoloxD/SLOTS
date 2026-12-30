@@ -4,7 +4,7 @@ function fxResize(){ fx.width=innerWidth; fx.height=innerHeight; }
 addEventListener('resize',fxResize); fxResize();
 const FXCOL=['#ffd700','#ffb300','#53e0ff','#39ff88','#ff4d6d','#fff'];
 let FXCUR=FXCOL, fxCap=320;                                   // most pieces alive at once; drops by itself on a slow machine
-function piece(x,y,vx,vy){ if(parts.length>=fxCap) return;
+function piece(x,y,vx,vy){ if(parts.length>=fxCap||calm()) return;
   parts.push({x,y,vx,vy,g:0.3+Math.random()*0.2,s:5+Math.random()*7,c:FXCUR[Math.random()*FXCUR.length|0],life:60+Math.random()*45,rot:Math.random()*6,rv:(Math.random()-.5)*.4}); }
 function fxGo(){ if(!fxRAF){ fxLast=0; fxRAF=requestAnimationFrame(fxStep); } }
 function confetti(scale){
@@ -17,7 +17,7 @@ function cannon(side,n){                         // confetti fired up and inward
   for(let i=0;i<n;i++) piece(x, innerHeight*0.95, -side*(3+Math.random()*(9+14*w)), -(12+Math.random()*16)*k);
   fxGo();
 }
-function bit(x,y,vx,vy,g,c,s,life){ if(parts.length<fxCap) parts.push({x,y,vx,vy,g,s,c,life,rot:Math.random()*6,rv:(Math.random()-.5)*.2}); }
+function bit(x,y,vx,vy,g,c,s,life){ if(parts.length<fxCap&&!calm()) parts.push({x,y,vx,vy,g,s,c,life,rot:Math.random()*6,rv:(Math.random()-.5)*.2}); }
 function embers(x,y,w,n){ for(let i=0;i<n;i++) bit(x+(Math.random()-.5)*w,y,(Math.random()-.5)*1.6,-1.5-Math.random()*5,-.03,hsl(8+Math.random()*40,58),7,50+Math.random()*30); fxGo(); }
 let bolts=[];
 function drawBolts(f){ if(!bolts.length) return; fxc.setTransform(1,0,0,1,0,0); fxc.lineJoin='round';
@@ -29,7 +29,7 @@ function coins(){ if(!coinSpr) coinSpr=['💰','💵'].map(e=>{ const c=document
     const g=c.getContext('2d'); g.font='38px serif'; g.textAlign='center'; g.textBaseline='middle'; g.fillText(e,24,26); return c; }); return coinSpr; }
 let coinsOff=false;
 function coinRain(ms,list){
-  coinsOff=false; const end=performance.now()+ms, sp=list?emojiSpr(list):coins();
+  if(calm()) return; coinsOff=false; const end=performance.now()+ms, sp=list?emojiSpr(list):coins();
   const spawn=()=>{
     if(coinsOff || performance.now()>end) return;
     for(let i=0;i<3 && parts.length<fxCap;i++) parts.push({x:Math.random()*innerWidth, y:-24, vx:(Math.random()-.5)*2.5,

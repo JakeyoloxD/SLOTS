@@ -42,7 +42,7 @@ function lightIt(){
 let fire=null;
 function showPyre(P,had,o){
   const bin=[]; P.list.forEach(i=>{ const k=Math.min(i.n,3); for(let j=0;j<k;j++) bin.push([i.e,i.pts/k]); }); const toss=shuffle(bin).sort((a,b)=>a[1]-b[1]).slice(-70), sum=toss.reduce((a,x)=>a+x[1],0)||1;
-  const T=[], at=(ms,fn)=>T.push(setTimeout(fn,ms)), still=matchMedia('(prefers-reduced-motion:reduce)').matches, num=$('py-num'), tag=$('py-name'), sub=$('py-sub'), box=$('scrim-pyre'), flame=$('py-fire');
+  const T=[], at=(ms,fn)=>T.push(setTimeout(fn,ms)), still=calm(), num=$('py-num'), tag=$('py-name'), sub=$('py-sub'), box=$('scrim-pyre'), flame=$('py-fire');
   const end=run.inferno, raw=P.gain/P.hold; let fed=0, done=false, doneAt=0, last='';
   const show=x=>{ num.textContent='×'+fmtX(x>=10?Math.round(x):Math.round(x*10)/10); const n=fireName(x); if(n!==last){ last=n; tag.textContent=n.toUpperCase(); replay(tag,'pop'); } flame.style.setProperty('--k',(.55+Math.min(1.25,Math.log10(Math.max(1,x))*.52)).toFixed(2)); };
   const centre=()=>{ const r=flame.getBoundingClientRect(); return [r.left+r.width/2,r.top+r.height*.62]; };

@@ -20,17 +20,16 @@
   <div class="cabinet">
     <div id="rankframe" aria-hidden="true"></div>
     <div class="topbar">
-      <div class="brand"><b>ROBCO INDUSTRIES</b><br><span id="plate">JUNK CABINET</span><br><span class="clock" id="clock">--:-- --</span></div>
-      <div style="display:flex;gap:6px">
-        <button class="iconbtn" id="sound-btn" title="Win sounds" aria-label="Win sounds">&#9835;</button>
-        <button class="iconbtn" id="info-btn" title="Game info">&#9432;</button>
-        <button class="iconbtn" id="pay-btn" title="Paytable">&#9636;</button>
-        <button class="iconbtn" id="fs-btn" title="Fullscreen">&#9974;</button>
+      <div class="brand"><h1 class="title">MR. HOUSE</h1><div class="plateline"><span id="plate">JUNK CABINET</span><span class="clock" id="clock">--:-- --</span></div></div>
+      <div class="topbtns">
+        <button class="iconbtn" id="sound-btn" title="Sounds and volume" aria-label="Sounds and volume">🔊</button>
+        <button class="iconbtn" id="fs-btn" title="Full screen" aria-label="Full screen">&#9974;</button>
+        <button class="iconbtn" id="menu-btn" title="Menu" aria-label="Menu">☰</button>
       </div>
     </div>
 
-    <h1 class="title">MR. HOUSE</h1>
-
+    <div class="deck">
+    <div class="side">
     <button class="roundline" id="roundline" title="See your progress"></button>
 
     <div class="hud">
@@ -46,6 +45,8 @@
 
     <div class="multbar" id="multbar"></div>
 
+    </div>
+    <div class="main">
     <button class="marquee" id="marquee" title="Your machine and jackpot lights"><span id="mname"></span><span id="lights"></span></button>
     <div class="machine" id="machine">
       <div class="scene" id="scene" aria-hidden="true"></div>
@@ -57,20 +58,17 @@
     </div>
 
 
-    <div class="bannerrow"><span class="coin" id="coin">$</span><div class="banner" id="banner"></div><button class="donbtn" id="don-btn" hidden></button></div>
+    <div class="bannerrow"><span class="coin" id="coin">$</span><button class="banner" id="banner" disabled></button><div id="say" class="vh" aria-live="polite"></div><button class="donbtn" id="don-btn" hidden></button></div>
 
     <div class="controls">
       <div class="betrow" id="betrow"><span class="lab">BET</span></div>
-      <div class="pullrow"><button class="lever" id="lever">PULL LEVER</button><button class="cash" id="cash-btn" hidden>CASH OUT</button></div>
+      <div class="pullrow"><button class="cash" id="cash-btn" disabled>CASH OUT</button><button class="lever" id="lever">PULL LEVER</button></div>
       <div class="minirow">
         <button class="mini storebtn" id="store-btn">🛒 STORE</button>
-        <button class="mini" id="save-btn">SAVE</button>
-        <button class="mini" id="load-btn">LOAD</button>
         <button class="mini autobtn" id="auto-btn">▶ AUTO</button>
-        <button class="mini" id="zen-btn">ZEN</button>
-        <button class="mini" id="recall-btn">LAST PLAY</button>
-        <button class="mini" id="reset-btn">NEW RUN</button>
       </div>
+    </div>
+    </div>
     </div>
 
     <div id="zenbar"><div id="zenfill"></div><span id="zenlabel"></span></div>
@@ -80,12 +78,11 @@
       HEAVILY TAMPERED &middot; this machine is for amusement only &middot; no real money
     </div>
   </div>
-  <div class="hint">One currency: caps. Win caps, then CASH OUT to pay the DEBT before your spins run out — surplus carries to the next round. Push for a bigger buffer or bank it safe. Charms stack into a broken machine.</div>
 </div>
 
 <!-- overlays -->
 <div class="scrim" id="scrim-title">
-  <div class="panel" style="text-align:center">
+  <div class="panel" role="dialog" aria-modal="true" style="text-align:center">
     <h2>MR. HOUSE</h2>
     <p class="lead">Welcome to the Lucky 38. You're in debt to Mr.&nbsp;House and the only way out is through the machine.<br><br>
     Win caps, pay the <b>debt</b>, take a charm and a call. Seven callers want your loyalty, and the ones you side with rebuild the machine around you. Miss the debt and you're foreclosed.<br><br>There is no last round. See how far you can push it.</p>
@@ -99,15 +96,15 @@
 </div>
 
 <div class="scrim" id="scrim-shop">
-  <div class="panel">
+  <div class="panel" role="dialog" aria-modal="true">
     <h2 id="shop-title">DEBT PAID</h2>
     <p class="lead" id="shop-lead">Mr. House takes his cut. Pick a charm for the road ahead.</p>
     <div class="steps" id="steps"></div>
-    <div id="overbox"></div><div id="newbox"></div><div class="sechead" id="h-charm"></div>
-    <div class="cardgrid" id="draft"></div>
-    <div id="callbox" hidden><div class="sechead" id="h-call"></div><div class="calls" id="calls"></div></div>
-    <div id="partbox" hidden><div class="sechead" id="h-part"></div><div class="parts" id="parts-pick"></div></div>
-    <div id="poisonbox" hidden><div class="sechead" style="color:var(--red)">3 of 3 · 🐍 Fancy a poison? Permanent, and it pays</div><div class="calls" id="poisons"></div></div>
+    <div id="overbox"></div><div id="newbox"></div>
+    <div class="step" id="step-charm"><div class="sechead" id="h-charm"></div><div class="cardgrid" id="draft"></div></div>
+    <div class="step" id="step-call"><div id="callbox" hidden><div class="sechead" id="h-call"></div><div class="calls" id="calls"></div></div></div>
+    <div class="step" id="step-part"><div id="partbox" hidden><div class="sechead" id="h-part"></div><div class="parts" id="parts-pick"></div></div></div>
+    <div class="step" id="step-poison"><div id="poisonbox" hidden><div class="sechead">🐍 Fancy a poison? Permanent, and it pays</div><div class="calls" id="poisons"></div></div></div>
     <div id="burnbox"></div>
     <div class="shoprow" id="shoprow"></div>
     <button class="go" id="next-round-btn">NEXT ROUND &#9654;</button>
@@ -115,7 +112,7 @@
 </div>
 
 <div class="scrim" id="scrim-burn">
-  <div class="panel">
+  <div class="panel" role="dialog" aria-modal="true">
     <h2 id="altar-title">BURN IT DOWN</h2>
     <p class="lead">Give up your build. The more it was worth, the more every win after it pays.</p>
     <div class="altar" id="altar-num"></div>
@@ -133,24 +130,22 @@
 <div class="scrim" id="scrim-rank"><div class="winbox"><img id="rank-img" alt="Your prestige rank, multiplier and what you burned"><div class="winbtns"><button class="shopbtn" id="rank-save">SAVE PICTURE</button><button class="shopbtn" id="rank-go">KEEP CLIMBING</button></div></div></div>
 
 <div class="scrim" id="scrim-store">
-  <div class="panel">
+  <div class="panel" role="dialog" aria-modal="true">
     <h2>STORE</h2>
-    <p class="lead" id="store-lead"></p>
-    <div id="growbox"></div>
-    <div class="cardgrid" id="store-charms"></div>
-    <div class="sechead">Super symbols: one upgrade a round, for the whole run</div>
-    <div class="supers" id="store-super"></div>
-    <div class="sechead">Symbol odds: add one to every reel, for the whole run</div>
-    <div class="odds" id="store-odds"></div>
-    <div class="shoprow" id="store-row"></div>
+    <div class="storetop"><div class="purse" id="store-lead"></div>
+    <div class="stabs" id="store-tabs" role="tablist"><button class="stab" role="tab" data-st="charms">🃏 Charms</button><button class="stab" role="tab" data-st="symbols">🌶️ Symbols</button><button class="stab" role="tab" data-st="odds">🎯 Odds</button><button class="stab" role="tab" data-st="machine" id="st-machine">🎰 Machine</button></div></div>
+    <div class="spane" id="sp-charms"><div class="cardgrid" id="store-charms"></div><div class="shoprow" id="store-row"></div></div>
+    <div class="spane" id="sp-symbols" hidden><div class="sechead">Super symbols: one upgrade a round, for the whole run</div><div class="supers" id="store-super"></div></div>
+    <div class="spane" id="sp-odds" hidden><div class="sechead">Add one to every reel, for the whole run</div><div class="odds" id="store-odds"></div></div>
+    <div class="spane" id="sp-machine" hidden><div id="growbox"></div><div class="shoprow" id="store-spins"></div></div>
     <button class="go" id="store-close">BACK TO THE MACHINE</button>
   </div>
 </div>
 
 <div class="scrim" id="scrim-win"><div class="winbox"><img id="win-img" alt="Your winning run: nukes, caps won, round and build"><div class="winbtns"><button class="shopbtn" id="win-save">SAVE PICTURE</button><button class="shopbtn" id="win-more">KEEP PLAYING</button><button class="shopbtn" id="win-zen">🌙 ZEN MODE</button><button class="shopbtn" id="win-new">NEW RUN</button></div></div></div>
-<div class="scrim" id="scrim-fs"><div class="panel" style="max-width:430px"><h2>FULL SCREEN</h2><div class="infotext fsbody" id="fs-body"></div><div class="closew"><button class="shopbtn" id="fs-close">GOT IT</button></div></div></div>
+<div class="scrim" id="scrim-fs"><div class="panel" role="dialog" aria-modal="true" style="max-width:430px"><h2>FULL SCREEN</h2><div class="infotext fsbody" id="fs-body"></div><div class="closew"><button class="shopbtn" id="fs-close">GOT IT</button></div></div></div>
 <div class="scrim" id="scrim-dead">
-  <div class="panel" style="text-align:center">
+  <div class="panel" role="dialog" aria-modal="true" style="text-align:center">
     <h2 style="color:var(--red);text-shadow:0 0 14px var(--red)">FORECLOSED</h2>
     <p class="lead" id="dead-lead"></p>
     <div id="dead-stats" class="infotext" style="text-align:center;margin-bottom:12px"></div>
@@ -171,7 +166,7 @@
 </div>
 
 <div class="scrim" id="scrim-pay">
-  <div class="panel">
+  <div class="panel" role="dialog" aria-modal="true">
     <div class="tabs"><button class="tab" data-tab="progress">📈 PROGRESS</button><button class="tab" data-tab="symbols">🎰 SYMBOLS</button></div>
     <div id="tab-progress"></div><div id="tab-symbols" hidden>
     <p class="lead">Match one symbol across any shape below, in any row, column or diagonal. Chance and value include your charms, calls and boosts.</p>
@@ -181,11 +176,11 @@
   </div>
 </div>
 
-<div class="scrim" id="scrim-sound"><div class="panel" style="max-width:640px"><h2>SOUNDS</h2><p class="lead">Tap one to hear it.</p><div class="sndrow" id="sound-row"></div><button class="shopbtn" id="layer-btn" style="width:100%"></button><p class="infotext" style="text-align:center;margin-top:8px">Your machine's scene picks the tune and its Sound part picks the instrument. Every win plays a bit more of it. Tap to hear them:</p><div id="tune-row"></div><div class="closew"><button class="shopbtn" data-close="scrim-sound">CLOSE</button></div></div></div>
-<div class="scrim" id="scrim-machine"><div class="panel"><h2 id="machine-title"></h2><p class="lead" id="machine-lead"></p><div id="machine-body"></div><div class="closew"><button class="shopbtn" id="machine-close">DONE</button></div></div></div>
-<div class="scrim" id="scrim-zen"><div class="panel" style="max-width:560px"><h2>ZEN MODE</h2><p class="lead">No bets, no debt, no losing. Just your machine. Where do you want to go first?</p><div class="parts" id="zen-pick"></div><div class="closew"><button class="shopbtn" id="zen-back">BACK</button></div></div></div>
+<div class="scrim" id="scrim-sound"><div class="panel" role="dialog" aria-modal="true" style="max-width:640px"><h2>SOUNDS</h2><div class="volrow"><button class="shopbtn" id="mute-btn">🔊 MUTE</button><input type="range" id="vol" min="0" max="100" step="5" aria-label="Volume"><b id="vol-num">100%</b></div><p class="lead">Tap one to hear it.</p><div class="sndrow" id="sound-row"></div><button class="shopbtn" id="layer-btn" style="width:100%"></button><p class="infotext" style="text-align:center;margin-top:8px">Your machine's scene picks the tune and its Sound part picks the instrument. Every win plays a bit more of it. Tap to hear them:</p><div id="tune-row"></div><div class="closew"><button class="shopbtn" data-close="scrim-sound">CLOSE</button></div></div></div>
+<div class="scrim" id="scrim-machine"><div class="panel" role="dialog" aria-modal="true"><h2 id="machine-title"></h2><p class="lead" id="machine-lead"></p><div id="machine-body"></div><div class="closew"><button class="shopbtn" id="machine-close">DONE</button></div></div></div>
+<div class="scrim" id="scrim-zen"><div class="panel" role="dialog" aria-modal="true" style="max-width:560px"><h2>ZEN MODE</h2><p class="lead">No bets, no debt, no losing. Just your machine. Where do you want to go first?</p><div class="parts" id="zen-pick"></div><div class="closew"><button class="shopbtn" id="zen-back">BACK</button></div></div></div>
 <div class="scrim" id="scrim-info">
-  <div class="panel">
+  <div class="panel" role="dialog" aria-modal="true">
     <h2>GAME INFO</h2>
     <div class="infotext" id="info-body"></div>
     <div class="closew"><button class="shopbtn" data-close="scrim-info">CLOSE</button></div>
@@ -193,13 +188,32 @@
 </div>
 
 <div class="scrim" id="scrim-recall">
-  <div class="panel">
+  <div class="panel" role="dialog" aria-modal="true">
     <h2>LAST PLAY RECALL</h2>
     <p class="lead">Reg 7: the cabinet stores the last five plays for dispute resolution.</p>
     <div class="infotext" id="recall-body"></div>
     <div class="closew"><button class="shopbtn" data-close="scrim-recall">CLOSE</button></div>
   </div>
 </div>
+
+<div class="scrim" id="scrim-menu">
+  <div class="panel" role="dialog" aria-modal="true" style="max-width:460px">
+    <h2>MENU</h2>
+    <div class="menugrid">
+      <button class="mini" id="pay-btn">📈 PROGRESS AND PAYS</button>
+      <button class="mini" id="recall-btn">🧾 LAST PLAYS</button>
+      <button class="mini" id="info-btn">📖 HOW TO PLAY</button>
+      <button class="mini" id="zen-btn">ZEN</button>
+      <button class="mini" id="save-btn">💾 SAVE</button>
+      <button class="mini" id="load-btn">📂 LOAD</button>
+      <button class="mini wide" id="motion-btn"></button>
+      <button class="mini wide danger" id="reset-btn">NEW RUN</button>
+    </div>
+    <p class="lead" style="margin:12px 0 0">For amusement only. No real money.</p>
+    <div class="closew"><button class="shopbtn" id="menu-close">BACK</button></div>
+  </div>
+</div>
+<div class="scrim" id="scrim-how"><div class="panel" role="dialog" aria-modal="true" style="max-width:520px"><h2>HOW IT PAID</h2><div id="how-body"></div><div class="closew"><button class="shopbtn" data-close="scrim-how">CLOSE</button></div></div></div>
 
 <div class="toast" id="toast"></div>
 

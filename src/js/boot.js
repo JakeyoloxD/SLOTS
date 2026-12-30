@@ -7,6 +7,7 @@ $('lever').onclick=()=>{ unlockAudio(); tap(); };
 // Space pulls. Mash it to speed up. Holding it down does nothing extra.
 const scrimOn=()=>document.querySelector('.scrim.on');
 document.addEventListener('keydown',e=>{
+  if(e.code==='Escape' && !e.repeat){ if(escape()) e.preventDefault(); return; }
   if(e.code==='KeyD' && !e.repeat && !e.ctrlKey && !e.metaKey && !scrimOn() && run.phase==='play'){ doubleUp(); return; }
   if(e.code!=='Space' || e.ctrlKey || e.metaKey || e.altKey) return;
   const s=scrimOn();
@@ -27,10 +28,13 @@ $('win-new').onclick=()=>{ run.won=Math.min(NUKE_MAX,run.nukes); startRun(); };
 $('pay-btn').onclick=$('roundline').onclick=()=>{ showTab('progress'); openOnly('scrim-pay'); };
 document.querySelectorAll('.tab').forEach(b=>{ b.onclick=()=>{ showTab(b.dataset.tab); sfx('tick'); }; });
 $('sound-btn').onclick=()=>{ renderSound(); openOnly('scrim-sound'); };
+$('menu-btn').onclick=()=>{ showMotion(); openOnly('scrim-menu'); }; $('menu-close').onclick=closeAll; $('banner').onclick=openHow;
+$('vol').oninput=e=>{ unlockAudio(); setLoud(e.target.value/100, MUTED&&e.target.value>0?false:null); }; $('vol').onchange=()=>sfx('tick'); $('mute-btn').onclick=()=>{ setLoud(null,!MUTED); }; $('motion-btn').onclick=()=>{ motionPref=calm()?'full':'less'; pref('motion',motionPref); showMotion(); };
+document.querySelectorAll('#store-tabs .stab').forEach(b=>{ b.onclick=()=>{ showStoreTab(b.dataset.st); document.querySelector('#scrim-store .panel').scrollTop=0; sfx('tick'); }; }); showLoud(); showMotion();
 $('info-btn').onclick=()=>{ buildInfo(); openOnly('scrim-info'); };
 $('recall-btn').onclick=()=>{ if(busy){ toast('Finishing spin…'); return; } showRecall(); };
 $('save-btn').onclick=()=>{ if(busy){ toast('Finishing spin…'); return; } save(); toast('Saved'); };
-$('load-btn').onclick=()=>{ if(busy){ toast('Finishing spin…'); return; } if(load()){ resume(); toast('Loaded'); } else toast('No save found'); };
+$('load-btn').onclick=()=>{ if(busy){ toast('Finishing spin…'); return; } if(load()){ closeAll(); resume(); toast('Loaded'); } else toast('No save found'); };
 // two taps instead of confirm(), which embedded pages can block
 let armT=null; const disarm=()=>{ clearTimeout(armT); armT=null; $('reset-btn').textContent='NEW RUN'; };
 $('reset-btn').onclick=()=>{ if(busy){ toast('Finishing spin…'); return; }

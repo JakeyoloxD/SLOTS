@@ -9,7 +9,7 @@ const sounds={}; let filesOk={}; let audioUnlocked=false; let AC=null;
 function ac(){ if(!AC){ try{ AC=new (window.AudioContext||window.webkitAudioContext)({latencyHint:'balanced'}); }catch(e){} } return AC; }
 function beep(freq,dur,type,vol){ const c=ac(); if(!c) return; const o=c.createOscillator(),g=c.createGain();
   o.type=type||'square'; o.frequency.value=freq; g.gain.value=(vol||0.08);
-  o.connect(g); g.connect(c.destination); const t=c.currentTime;
+  o.connect(g); g.connect(spk()); const t=c.currentTime;
   g.gain.setValueAtTime(g.gain.value,t); g.gain.exponentialRampToValueAtTime(0.0001,t+dur);
   o.start(t); o.stop(t+dur); }
 function synth(name,vol){
@@ -27,7 +27,7 @@ const sfxAt={};
 const LEVELS={PULL:.085}, fileBuf={}; let pullNow=null;
 function loadFiles(){ const c=ac(); if(!c||loadFiles.done) return; loadFiles.done=true; ['PULL','NEXT'].forEach(n=>{ fetch('static/'+n+'.wav').then(r=>{ if(!r.ok) throw 0; return r.arrayBuffer(); }).then(x=>new Promise((ok,no)=>c.decodeAudioData(x,ok,no))).then(d=>{ fileBuf[n]=d; }).catch(()=>{}); }); }
 function hushPull(){ const p=pullNow; if(!p) return; pullNow=null; if(p.g){ p.g.gain.setTargetAtTime(0,ac().currentTime,.07); try{ p.s.stop(ac().currentTime+.5); }catch(e){} } else { try{ p.a.pause(); }catch(e){} } }
-function playFile(n,vol){ const c=ac(), v=vol*(LEVELS[n]||1); if(n==='PULL') hushPull(); if(fileBuf[n]&&c){ const s=c.createBufferSource(), g=c.createGain(); s.buffer=fileBuf[n]; g.gain.value=v; s.connect(g); g.connect(c.destination); s.start(); if(n==='PULL') pullNow={s,g}; return true; } return false; }
+function playFile(n,vol){ const c=ac(), v=vol*(LEVELS[n]||1); if(n==='PULL') hushPull(); if(fileBuf[n]&&c){ const s=c.createBufferSource(), g=c.createGain(); s.buffer=fileBuf[n]; g.gain.value=v; s.connect(g); g.connect(spk()); s.start(); if(n==='PULL') pullNow={s,g}; return true; } return false; }
 function sfx(name,vol){
   const t=performance.now(), sp=speed();           // while mashing, thin out repeats so the audio stays clean
   if(sp>1){ if(name==='tick' && sp>2) return; if(t-(sfxAt[name]||0)<70) return; }
@@ -37,7 +37,7 @@ function sfx(name,vol){
   const fn=FILEMAP[name];
   if(fn && playFile(fn,vol||1)) return;
   if(fn && sounds[fn] && filesOk[fn]){
-    try{ const a=sounds[fn]; a._used=true; a.muted=false; a.currentTime=0; a.volume=(vol||1)*(LEVELS[fn]||1); if(fn==='PULL') pullNow={a}; a.play().catch(()=>synth(name,vol)); return; }catch(e){}
+    try{ const a=sounds[fn]; a._used=true; a.muted=false; a.currentTime=0; a.volume=(vol||1)*(LEVELS[fn]||1)*loud(); if(fn==='PULL') pullNow={a}; a.play().catch(()=>synth(name,vol)); return; }catch(e){}
   }
   synth(name,vol);
 }
@@ -67,7 +67,7 @@ const SND=(()=>{
   const BASES=[60,65,70,75,80,85,90,95], POPB=[62,74,86,98];
   let set='bowls', on=null, bus=null, master=null, bank={}, live=[], heat=0, heatAt=0, turnN=0, lastWin=0, lastSwell=0, lastPop=0, song=null, pos=0;
   try{ const s=localStorage.getItem(KEY); if(SOUNDS[s]) set=s; }catch(e){}
-  function out(){ const c=ac(); if(!c) return null; if(!bus){ const l=c.createDynamicsCompressor(), g=master=c.createGain(); l.threshold.value=-12; l.ratio.value=5; l.attack.value=.006; l.release.value=.25; g.gain.value=.75; bus=c.createGain(); bus.connect(l); l.connect(g); g.connect(c.destination); } return c; }
+  function out(){ const c=ac(); if(!c) return null; if(!bus){ const l=c.createDynamicsCompressor(), g=master=c.createGain(); l.threshold.value=-12; l.ratio.value=5; l.attack.value=.006; l.release.value=.25; g.gain.value=.75; bus=c.createGain(); bus.connect(l); l.connect(g); g.connect(spk()); } return c; }
   let room=null;                                    // the echo itself is worked out once and shared by every note
   // one offline render: draw(ctx,dry,wet) lays the notes down, the echo is mixed in, and the tail fades to nothing
   function bake(sec,echo,draw){
@@ -191,7 +191,7 @@ const SND=(()=>{
   let demos=[]; function demo(){ demos.forEach(clearTimeout); demos=[]; if(tune()){ heat=0; pos=0; const u=SONGS[song].unit*8; [0,1,2,3].forEach(i=>demos.push(setTimeout(()=>{ if(!tune()) return; lastPop=0; pops(3,i,1); phrase(4,.9,1,true); },i*u))); return; } heat=0; lastWin=0; lastPop=0; turnN=0; [0,1,2].forEach(i=>setTimeout(()=>{ lastPop=0; pops(3+i,i,1); setTimeout(()=>win(i,3+i),150+i*40); },i*430)); }
   return {load:()=>{ if(extra) load(extra); if(song) loadSong(song); return use(set); },layer,scene,preview,get song(){return tune()?song:null;},get pos(){return pos;},get layers(){return layers;},setLayers(v){ layers=v; try{ localStorage.setItem(LKEY,v?'1':'0'); }catch(e){} },fx,win,pops,charm,count,jackpot,debt,choose,demo,ready,turn(){turnN++;},get set(){return set;},get using(){return on;},held:k=>!!bank[k],peek:k=>bank[k],get voices(){return live.length;},tapOut:()=>master};
 })();
-function renderSound(){ const el=$('sound-row'); el.innerHTML=''; Object.keys(SOUNDS).forEach(k=>{ const s=SOUNDS[k], b=document.createElement('button'); b.className='callcard'+(SND.set===k?' selected':''); b.setAttribute('aria-pressed',SND.set===k);
+function renderSound(){ showLoud(); const el=$('sound-row'); el.innerHTML=''; Object.keys(SOUNDS).forEach(k=>{ const s=SOUNDS[k], b=document.createElement('button'); b.className='callcard'+(SND.set===k?' selected':''); b.setAttribute('aria-pressed',SND.set===k);
   b.innerHTML='<span class="ce">'+s.e+'</span><b>'+s.name+'</b><small>'+s.d+'</small>'; b.onclick=()=>{ unlockAudio(); SND.choose(k).then(()=>{ if(SND.set===k) SND.demo(); }); renderSound(); }; el.appendChild(b); });
   const t=$('layer-btn'); t.textContent='Machine music: '+(SND.layers?'ON':'OFF'); t.setAttribute('aria-pressed',SND.layers); t.onclick=()=>{ unlockAudio(); SND.setLayers(!SND.layers); renderSound(); SND.demo(); };
   const h=$('tune-row'); h.innerHTML=''; ARTISTS.forEach(a=>{ const b=document.createElement('button'); b.className='shopbtn'; b.textContent=CALLERS[a].e+' '+{diver:'Reef',guide:'Jungle',arsonist:'Inferno',mechanic:'Clockwork'}[a]; b.disabled=!SND.layers; b.onclick=()=>{ unlockAudio(); SND.preview(a); }; h.appendChild(b); }); }
