@@ -229,22 +229,26 @@ function runSteps(res,done){
 }
 const BEAT=280;                                // one step of the machine's rhythm, in ms
 // Shapes light up small to big, then every charm fires in turn and multiplies the total
-function presentWins(res, done){
+// from: what this pull has already shown, so chains carry the total on instead of starting again
+const dragOf=res=>res.stages.reduce((a,f)=>f.mul<1?a*f.mul:a,1);
+const ownWin=res=>res.wins.reduce((a,w)=>a+w.caps,0);      // this grid alone: a chain's first result also carries what its later bubbles pay
+function presentWins(res, done, from){
+  from=from||0; const drag=dragOf(res);
   if(!res.wins.length){ done(); return; }
   const pill=$('combopill'), many=res.wins.length; let i=0, tally=0, combo=0; SND.turn(); hushPull();
   const bump=()=>{ pill.classList.remove('bump'); void pill.offsetWidth; pill.classList.add('bump'); };
   const step=()=>{
-    if(i>=many){ document.querySelectorAll('.cell.dim').forEach(c=>c.classList.remove('dim')); after(res.stages.length?160:0, ()=>fireStages(res,tally,bump,()=>{ after(420,()=>{ pill.classList.remove('on'); done(); }); })); return; }
+    if(i>=many){ document.querySelectorAll('.cell.dim').forEach(c=>c.classList.remove('dim')); after(res.stages.length?160:0, ()=>fireStages(res,tally,from,bump,()=>{ after(420,()=>{ pill.classList.remove('on'); done(); }); })); return; }
     const w=res.wins[i++]; if(w.kind==='line'||w.kind==='echo'||w.kind==='arc') combo++;
     document.querySelectorAll('.cell.lit').forEach(c=>c.classList.add('dim'));      // only the shape being counted is bright
     w.cells.forEach(m=>{ const c=cellAt(m.reel,m.row); if(!c) return; c.classList.remove('dim');
       c.classList.add('lit'); c.classList.remove('pop'); void c.offsetWidth; c.classList.add('pop');
       c.style.boxShadow='0 0 16px hsl('+w.hue+',90%,62%), inset 0 0 14px hsl('+w.hue+',95%,55%)'; });
-    tally+=res.stages.length ? w.base : w.caps;
+    tally+=res.stages.length ? w.base*drag : w.caps;
     pill.classList.add('on'); pill.style.setProperty('--h', w.hue);
     $('cp-combo').textContent = w.kind==='arc'?'⚡ ARC ×'+combo : w.kind==='echo'?'🔁 ECHO ×'+combo : combo>1 ? 'COMBO ×'+combo : 'WIN';
-    $('cp-score').textContent = '+'+fmt(tally); bump();
-    if(speed()<8) { if(many<=16||i%3===0) floatWin(w.cells,w.hue,'+'+fmt(res.stages.length?w.base:w.caps)); shapeFX(w); }
+    $('cp-score').textContent = '+'+fmt(from+tally); bump();
+    if(speed()<8) { if(many<=16||i%3===0) floatWin(w.cells,w.hue,'+'+fmt(res.stages.length?w.base*drag:w.caps)); shapeFX(w); }
     if(w.tier>=7 || combo===4){ shakeApp(); }
     SND.pops(w.cells.length,i-1,speed()); SND.win(i-1,w.tier,NOTE_OF[w.symbol],many-i);
     const base = BEAT/(many>24 ? 8 : many>12 ? 4 : many>6 ? 2 : 1);      // a longer chain doubles the tempo, it never rushes off the beat
@@ -252,11 +256,11 @@ function presentWins(res, done){
   };
   step();
 }
-function fireStages(res, tally, bump, done){
-  const F=res.stages, pill=$('combopill'); let i=0;
-  if(!F.length){ if(res.win>=run.quota && !res.classic) ignite(); done(); return; }
+function fireStages(res, tally, from, bump, done){
+  const F=res.stages, drag=dragOf(res), pill=$('combopill'); let i=0;
+  if(!F.length){ if(from+ownWin(res)>=run.quota && !res.classic) ignite(); done(); return; }
   const go=()=>{
-    const f=F[i++], last=i===F.length, now = last ? res.win : tally*f.cum;
+    const f=F[i++], last=i===F.length, now = from+(last ? ownWin(res) : f.mul<1 ? tally : tally/drag*f.cum);
     const chip=f.id && document.querySelector('[data-id="'+f.id+'"]');
     if(chip){ chip.classList.remove('zap'); void chip.offsetWidth; chip.classList.add('zap'); }
     if(speed()<8) floatAt(chip||pill, f.label, 48);
@@ -407,13 +411,13 @@ function pull(){
 
 // Bubble Reels: winners pop, what is left floats up, then whatever lines up next pays too
 function presentAll(res,done){
-  const L=res.casc||[]; let k=0, prev=res;
+  const L=res.casc||[]; let k=0, prev=res, sum=ownWin(res);
   const next=()=>{ if(k>=L.length){ done(); return; } const x=L[k++], hit={}; prev.wins.forEach(w=>w.cells.forEach(m=>{ hit[m.reel+','+m.row]=m; }));
     if(speed()<8) Object.values(hit).forEach(m=>{ const p=mid(m); for(let i=0;i<4;i++) bit(p[0]+(Math.random()-.5)*36,p[1],(Math.random()-.5)*2.4,-1.5-Math.random()*2.5,-.02,i3(i,'#d8fffa','#7fe9ff','#ffffff'),6,34); }); fxGo(); SND.pops(Object.keys(hit).length,k+2,speed());
     clearLights(); Object.values(hit).forEach(m=>{ const e=cellAt(m.reel,m.row); if(e) e.classList.add('popped'); });
     after(BEAT*.75,()=>{ document.querySelectorAll('.cell.popped').forEach(e=>e.classList.remove('popped'));
       x.grid.forEach((col,c)=>col.forEach((s,r)=>{ const e=cellAt(c,r); if(shown[c][r]!==s||hit[c+','+r]){ setCell(c,r,s); e.classList.remove('rise'); void e.offsetWidth; e.classList.add('rise'); } }));
-      prev=x.res; after(BEAT,()=>presentWins(x.res,next)); }); };
+      prev=x.res; const had=sum; sum+=x.res.win; after(BEAT,()=>presentWins(x.res,next,had)); }); };
   presentWins(res,next);
 }
 // all seven jackpot lights lit
@@ -460,7 +464,7 @@ function meltdown(){
       const F=s.frames[f], held={}; F.held.forEach(k=>{ held[k]=1; const p=k.split(','), e=cellAt(+p[0],+p[1]); if(!e.classList.contains('held')){ e.classList.add('held'); } });
       let t=speed()>=8?1:5; const tick=()=>{
         if(--t<=0){ for(let c=0;c<run.cols;c++) for(let r=0;r<run.rows;r++) setCell(c,r,F.grid[c][r]);
-          SND.win(f,3); if(++f<s.frames.length) after(230,frame); else after(160,()=>presentWins(s,()=>{ sum+=s.win; after(120,next); })); return; }
+          SND.win(f,3); if(++f<s.frames.length) after(230,frame); else after(160,()=>presentWins(s,()=>{ sum+=s.win; after(120,next); },sum)); return; }
         for(let c=0;c<run.cols;c++) for(let r=0;r<run.rows;r++) if(!held[c+','+r] && F.grid[c][r]!=='BROKEN') cellAt(c,r).textContent=SY[randSym()].e;
         sfx('tick',.25); after(50,tick); };
       tick(); };

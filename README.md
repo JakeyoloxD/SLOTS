@@ -55,5 +55,6 @@ symbol value x shape x bet, then **x Mult** (every "+N" added up), then **x Bonu
 | `browser/random-clicks` | presses things at random and watches for errors, stuck screens and negative caps |
 | `browser/layout` | nothing overflows from a small phone to 1920x1080 |
 | `browser/big-jackpots`, `supers`, `win`, `zen`, `parts`, `casual`, `edge-cases` | those features, start to finish |
+| `browser/counter-climbs` | the total on screen only ever goes up during a pull, and ends on what was paid |
 | `browser/tunes` | wins move each scene's tune on, misses leave it waiting, and the recorded audio is soft with no clicks. Saves `tests/.out/tune-*.wav` to listen to |
 | `browser/sound`, `no-old-sounds` | sounds start, levels stay under the limit, old victory sounds never play |

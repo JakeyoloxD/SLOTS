@@ -580,6 +580,7 @@ function score(g, bet, o){
     if(leverMult()!==1) add('🕹️','part-lever','×'+leverMult(),leverMult());
     if(o.match) add('🔥','part-lever','×'+o.match,o.match);
   }
+  F.sort((a,b)=>(a.mul<1?0:1)-(b.mul<1?0:1));      // anything that costs you comes off first, so the total on screen only ever climbs
   let M=1; F.forEach(f=>{ M*=f.mul; f.cum=M; });
   let baseSum=0; wins.forEach(w=>{ baseSum+=w.base; w.caps=payUp(w.base*M); });
   const res={grid:g, wins, stages:F, base:baseSum, comboCount:nShapes, jackpot:wins.some(w=>w.label==='JACKPOT'), skulls:nSk};
