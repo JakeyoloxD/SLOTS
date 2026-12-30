@@ -31,7 +31,7 @@ Full logs land in `tests/.out/`. If Chrome isn't found, set `CHROME` to its path
 | `burn.js` | Burn It Down: the sacrifice screen, the fire, the prestige ranks, their frames and the picture. Worths, ranks and the climb curve are `BURN_PTS`, `FIRES`, `BURN_DEBT`, `BURN_STEEP` and `STOKE` in `engine.js` |
 | `panels.js` | last play, symbols page, info page |
 | `fx.js` | confetti and particles |
-| `sound.js` | all sound. Notes are made ahead of time, tuned to 432Hz |
+| `sound.js` | all sound. Notes are made ahead of time, tuned to 432Hz. Sets are listed in `SOUNDS`, built in `RECIPE`, balanced in `GAIN` |
 | `system.js` | messages, overlays, clock, save and load |
 | `fullscreen.js`, `win.js`, `zen.js`, `boot.js` | full screen, win picture, Zen mode and auto play, button wiring |
 
@@ -63,4 +63,5 @@ symbol value x shape x bet, then **x Mult** (every "+N" added up), then **x Bonu
 | `browser/speed` | mashing and standing still don't make the page lay itself out or repaint more than they should |
 | `browser/counter-climbs` | the total on screen only ever goes up during a pull, and ends on what was paid |
 | `browser/tunes` | wins move each scene's tune on, misses leave it waiting, and the recorded audio is soft with no clicks. Saves `tests/.out/tune-*.wav` to listen to |
+| `browser/sound-sets` | all ten sound sets: equally loud, soft when spammed, never clipping, only one held in memory. Saves `tests/.out/set-*.wav` |
 | `browser/sound`, `no-old-sounds` | sounds start, levels stay under the limit, old victory sounds never play |

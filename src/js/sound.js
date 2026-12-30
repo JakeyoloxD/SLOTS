@@ -33,6 +33,7 @@ function sfx(name,vol){
   if(sp>1){ if(name==='tick' && sp>2) return; if(t-(sfxAt[name]||0)<70) return; }
   sfxAt[name]=t;
   if(name==='hit'){ SND.win(2,4); return; } if(name==='jackpot'){ SND.jackpot(true); return; }      // the old win recordings are gone for good
+  if(SND.fx(name,name==='tick'?Math.min(1,(vol||1)*1.6):vol)){ if(name==='pull') hushPull(); return; }      // this sound set has its own
   const fn=FILEMAP[name];
   if(fn && playFile(fn,vol||1)) return;
   if(fn && sounds[fn] && filesOk[fn]){
@@ -42,7 +43,11 @@ function sfx(name,vol){
 }
 // ---------- win sounds ----------
 // Every note is rendered once, echo included, then only played back. Working them out live made slower devices crackle.
-const SOUNDS={ bowls:{e:'🔔',name:'Singing bowls',d:'Healing bowls and bubble pops'}, kalimba:{e:'🎶',name:'Kalimba',d:'Warm plucks and wooden taps'} };
+const SOUNDS={ bowls:{e:'🔔',name:'Singing bowls',d:'Healing bowls and bubble pops'}, kalimba:{e:'🎶',name:'Kalimba',d:'Warm plucks and wooden taps'},
+  arcade:{e:'🕹️',name:'Arcade',d:'8-bit blips and coin-up jumps'}, modern:{e:'🎰',name:'Modern slot',d:'Bright chimes and coins in the tray'},
+  vintage:{e:'🍒',name:'Old fruit machine',d:'Brass bell, clunks and pennies'}, synth:{e:'🌆',name:'Neon synth',d:'Warm 80s plucks'},
+  piano:{e:'🎹',name:'Soft piano',d:'Felt hammers in a quiet room'}, harp:{e:'🪽',name:'Harp',d:'Silk strings and airy taps'},
+  lounge:{e:'🍸',name:'Casino lounge',d:'Vibraphone and finger clicks'}, rain:{e:'💧',name:'Raindrops',d:'Water drops in a cave'} };
 // Each scene has its own gentle tune, written for this game. Wins play it a few notes at a time: every win finishes a small phrase, a miss leaves it waiting, and a jackpot plays it through.
 // cells: [chord, four notes]. beat: when the four notes land, in eighths of a phrase. key: how far the pops and counters shift to stay in tune. hits: the soft pulse underneath
 const SONGS={
@@ -76,9 +81,40 @@ const SND=(()=>{
   const bakePad=ch=>bake(3.4,true,(n,o,m,wet)=>{ const lp=o.createBiquadFilter(), g=o.createGain(); lp.type='lowpass'; lp.frequency.value=750;
           g.gain.setValueAtTime(0,0); g.gain.setTargetAtTime(1,0,.16); g.gain.setTargetAtTime(0,.75,.7); lp.connect(g); g.connect(m); g.connect(wet);
           ch.forEach((k,i)=>[-6,6].forEach(d=>{ const q=o.createOscillator(), v=o.createGain(); q.type='triangle'; q.frequency.value=hz(k); q.detune.value=d; v.gain.value=i?.16:.2; q.connect(v); v.connect(lp); q.start(); })); });
+  // one filtered voice: the filter can close as the note fades, which is what makes a pluck
+  function reed(o,m,wet,x){ const t=x.t||0, q=o.createOscillator(), F=o.createBiquadFilter(), g=o.createGain(); q.type=x.type; q.frequency.setValueAtTime(x.from||x.f,t); if(x.from) q.frequency.exponentialRampToValueAtTime(x.f,t+x.gl);
+    F.type='lowpass'; F.Q.value=.6; F.frequency.setValueAtTime(x.cut||9000,t); if(x.to) F.frequency.exponentialRampToValueAtTime(x.to,t+x.d*.6);
+    g.gain.setValueAtTime(.0001,t); g.gain.exponentialRampToValueAtTime(x.vol,t+(x.a||.006)); g.gain.exponentialRampToValueAtTime(.0001,t+x.d); q.connect(F); F.connect(g); g.connect(m); if(wet&&x.w){ const s=o.createGain(); s.gain.value=x.w; g.connect(s); s.connect(wet); } q.start(t); q.stop(t+x.d+.01); }
+  const midi0=i=>PENTA[i%5]+12*Math.floor(i/5);
+  // how loud each set is against the bowls, measured so switching never makes you jump
+  const GAIN={ arcade:2.8, modern:1.6, vintage:1.95, synth:1.75, piano:1.12, harp:1.3, lounge:1.35, rain:1.7 }, gainOf=n=>GAIN[n]||1;
+  // and how much of the warm chord sits behind it: crisp sets want less
+  const HAZE={ arcade:.4, modern:.65, vintage:.35, piano:.6, lounge:.75, rain:.7, harp:.8 };
   const RECIPE={
     bowls:{ sec:3.2, note:f=>n=>{ n(f,2.6,.12,{a:.012,w:.7}); n(f*1.004,2.6,.09,{a:.012,w:.7}); n(f*2.71,1.4,.035,{a:.012,w:.7}); n(f*5.2,.7,.012,{a:.012,w:.7}); }, pop:f=>n=>n(f*2,.09,.17,{from:f*1.05,gl:.045}) },
     kalimba:{ sec:1.8, note:f=>n=>{ n(f*2,.55,.15,{w:.5}); n(f*6.02,.09,.03,{w:.2}); n(f,.4,.05,{w:.3}); }, pop:f=>n=>{ n(f,.2,.18); n(f*4,.05,.05); } },
+    // sets with an fx list also bring their own lever, tick, miss and so on. Everything square or bright goes through a filter first, so it stays easy on the ears
+    arcade:{ sec:1.1, note:f=>(n,o,m,wet)=>{ reed(o,m,wet,{f,type:'square',d:.075,vol:.085,cut:2600,w:.15}); reed(o,m,wet,{f:f*2,type:'square',d:.3,vol:.075,cut:2400,w:.2,t:.07}); n(f,.3,.05,{t:.07,w:.2}); }, pop:f=>(n,o,m)=>reed(o,m,null,{f:f*2.2,from:f*1.1,gl:.05,type:'square',d:.075,vol:.09,cut:2400}),
+      fx:{ pull:[.3,(n,o,m)=>{ reed(o,m,null,{f:150,from:420,gl:.16,type:'square',d:.2,vol:.05,cut:1100}); }], tick:[.05,(n,o,m)=>reed(o,m,null,{f:620,type:'square',d:.025,vol:.035,cut:1800})], miss:[.4,(n,o,m)=>{ reed(o,m,null,{f:196,type:'square',d:.11,vol:.045,cut:900}); reed(o,m,null,{f:147,type:'square',d:.18,vol:.045,cut:800,t:.12}); }],
+        morph:[.2,(n,o,m)=>reed(o,m,null,{f:880,from:440,gl:.08,type:'square',d:.12,vol:.04,cut:2000})], next:[.6,(n,o,m)=>[523,659,784,1047].forEach((f,i)=>reed(o,m,null,{f:f*.982,type:'square',d:i===3?.25:.07,vol:.05,cut:2300,t:i*.07}))], jack:[1.7,(n,o,m)=>{ for(let i=0;i<20;i++) reed(o,m,null,{f:hz(60+[0,4,7,12][i%4]+12*(i/10|0)),type:'square',d:.07,vol:.045,cut:2600,t:i*.075}); }] } },
+    modern:{ sec:2.4, note:f=>n=>{ n(f*2,1.6,.1,{w:.6}); n(f*4,1,.045,{w:.6}); n(f*2.005,1.5,.05,{w:.6}); n(f*6,.35,.014,{w:.5}); n(f,.5,.05,{w:.3}); }, pop:f=>n=>{ n(f*4,.11,.07); n(f*5.98,.07,.03); },
+      fx:{ pull:[.4,n=>{ n(240,.12,.09,{from:360,gl:.06}); n(120,.2,.12,{from:180,gl:.08,t:.05}); }], tick:[.05,n=>n(1500,.022,.035)], miss:[.5,n=>{ n(262,.22,.05); n(220,.3,.05,{t:.12}); }], morph:[.4,n=>[0,4,7,12].forEach((k,i)=>n(hz(76+k),.16,.03,{t:i*.04}))],
+        next:[1.4,n=>[0,4,7,12,16].forEach((k,i)=>n(hz(72+k),.7,.055,{t:i*.07})),1], jack:[2.6,n=>{ for(let i=0;i<34;i++){ const t=.15+i*.062+Math.random()*.03, f=1900+Math.random()*900; n(f,.12,.022,{t}); n(f*1.51,.09,.012,{t}); } },1] } },
+    vintage:{ sec:2, note:f=>n=>{ n(f*2,1.1,.09,{w:.4}); n(f*2*2.76,.6,.032,{w:.4}); n(f*2*5.4,.2,.009,{w:.3}); n(f*2*1.006,1,.05,{w:.4}); n(180,.05,.07,{from:260,gl:.03,w:.1}); }, pop:f=>n=>{ n(f*3,.05,.08); n(f*4.4,.04,.04); n(150,.05,.1,{from:240,gl:.03}); },
+      fx:{ pull:[.6,n=>{ n(90,.12,.24,{from:150,gl:.05}); n(420,.03,.05); [0,1,2,3].forEach(i=>n(300-i*18,.03,.06,{t:.12+i*.055})); n(75,.16,.22,{from:120,gl:.05,t:.36}); }], tick:[.06,n=>{ n(340,.025,.09,{from:480,gl:.012}); }], miss:[.4,n=>{ n(110,.14,.18,{from:160,gl:.05}); n(82,.2,.16,{from:120,gl:.06,t:.13}); }], morph:[.2,n=>{ n(520,.04,.06); n(390,.05,.06,{t:.05}); }],
+        next:[1.8,n=>[0,.13,.26].forEach(t=>{ n(1046,.8,.06,{t}); n(2887,.4,.02,{t}); }),1], jack:[2.4,n=>{ for(let i=0;i<16;i++){ n(1318,.16,.045,{t:i*.09}); n(3638,.1,.014,{t:i*.09}); } for(let i=0;i<18;i++) n(700+Math.random()*500,.045,.035,{t:.5+i*.1}); },1] } },
+    synth:{ sec:2.2, note:f=>(n,o,m,wet)=>{ [-9,8].forEach(c=>reed(o,m,wet,{f:f*Math.pow(2,c/1200),type:'sawtooth',d:1,vol:.075,cut:3200,to:420,w:.5})); reed(o,m,wet,{f:f/2,type:'triangle',d:.7,vol:.09,cut:900,w:.2}); }, pop:f=>(n,o,m)=>reed(o,m,null,{f:f*2,type:'sawtooth',d:.09,vol:.11,cut:2600,to:500}),
+      fx:{ pull:[.5,(n,o,m)=>reed(o,m,null,{f:70,from:210,gl:.22,type:'sawtooth',d:.32,vol:.11,cut:700,to:180})], tick:[.05,n=>n(980,.022,.04)], miss:[.5,(n,o,m)=>{ reed(o,m,null,{f:110,type:'sawtooth',d:.32,vol:.1,cut:600,to:150}); }], morph:[.3,(n,o,m)=>reed(o,m,null,{f:660,from:330,gl:.12,type:'sawtooth',d:.2,vol:.05,cut:1800})] } },
+    piano:{ sec:2.8, note:f=>n=>{ [[1,1.9,.15],[2,1.3,.055],[3,.8,.022],[4.01,.5,.012]].forEach(([k,d,v])=>n(f*k,d,v,{a:.008,w:.35})); n(f*1.002,1.7,.05,{a:.008,w:.35}); n(140,.05,.06,{from:190,gl:.03,w:.1}); }, pop:f=>n=>{ n(f,.16,.14,{a:.004}); n(f*2,.08,.04); n(170,.03,.05); },
+      fx:{ pull:[.4,n=>{ n(98,.22,.14,{from:120,gl:.06}); n(300,.03,.04); }], tick:[.05,n=>n(420,.03,.05)], miss:[.8,n=>{ n(hz(48),.5,.09,{a:.01}); n(hz(43),.6,.08,{a:.01,t:.12}); }], morph:[.4,n=>{ n(hz(67),.2,.05); n(hz(71),.25,.05,{t:.06}); }] } },
+    harp:{ sec:2.6, note:f=>n=>{ n(f,1.7,.13,{a:.003,w:.6}); n(f*2,1.1,.07,{a:.003,w:.6}); n(f*3,.6,.03,{w:.5}); n(f*4,.35,.014,{w:.4}); n(f*2,.9,.035,{t:.045,w:.7}); }, pop:f=>n=>{ n(f*2,.18,.12); n(f*3,.07,.035); },
+      fx:{ pull:[.7,n=>[0,4,7,9,12].forEach((k,i)=>n(hz(55+k),.35,.05,{t:i*.03})),1], tick:[.05,n=>n(1180,.03,.03)], miss:[.7,n=>[64,60,57].forEach((k,i)=>n(hz(k),.35,.05,{t:i*.09}))], morph:[.6,n=>[72,76,79,81].forEach((k,i)=>n(hz(k),.25,.035,{t:i*.035})),1],
+        next:[2.2,n=>{ for(let i=0;i<12;i++) n(hz(midi0(i)),.9,.045,{t:i*.045}); },1], jack:[3,n=>{ for(let i=0;i<30;i++) n(hz(midi0(i<15?i:29-i)),.8,.035,{t:i*.05}); },1] } },
+    lounge:{ sec:3, note:f=>(n,o,m,wet)=>{ const v=o.createGain(), L=o.createOscillator(), a=o.createGain(); v.gain.value=.8; a.gain.value=.2; L.frequency.value=5.2; L.connect(a); a.connect(v.gain); L.start(); v.connect(m); [[1,2.3,.16],[4,.7,.04],[10,.07,.012]].forEach(([k,d,g])=>reed(o,v,wet,{f:f*k,type:'sine',d,vol:g,w:.45})); }, pop:f=>n=>{ n(f*1.5,.05,.13,{from:f*2.4,gl:.015}); n(f*3.2,.02,.05); },
+      fx:{ pull:[.4,n=>{ n(82,.26,.2,{a:.012}); n(164,.1,.04); }], tick:[.05,n=>n(760,.02,.055,{from:1100,gl:.008})], miss:[.9,n=>{ n(hz(55),.4,.08); n(hz(54),.6,.08,{t:.17}); }], morph:[.4,n=>{ n(hz(70),.2,.05); n(hz(74),.25,.05,{t:.07}); }] } },
+    rain:{ sec:2.4, note:f=>n=>{ n(f*2,.5,.15,{from:f*1.45,gl:.05,w:.9}); n(f*2,.22,.05,{from:f*1.7,gl:.03,t:.16,w:.9}); n(f,1.2,.04,{a:.05,w:.9}); }, pop:f=>n=>n(f*2.6,.07,.17,{from:f*1.2,gl:.05}),
+      fx:{ pull:[.5,n=>{ n(300,.16,.13,{from:120,gl:.12}); n(520,.09,.07,{from:230,gl:.06,t:.14}); }], tick:[.06,n=>n(1050,.035,.05,{from:620,gl:.02})], miss:[.7,n=>{ n(190,.28,.12,{from:330,gl:.2}); },1], morph:[.4,n=>{ n(900,.08,.06,{from:420,gl:.05}); n(1200,.08,.05,{from:560,gl:.05,t:.08}); }],
+        jack:[3,n=>{ for(let i=0;i<40;i++){ const f=700+Math.random()*1100; n(f,.07,.05,{from:f*.5,gl:.045,t:.1+i*.055+Math.random()*.03}); } },1] } },
     // the machine's own instruments, played softly on top
     diver:{ sec:1.2, note:f=>n=>{ n(f,.6,.17,{w:.4}); n(f*4,.12,.05,{w:.2}); }, pop:f=>n=>n(f*2.4,.07,.15,{from:f*1.1,gl:.04}) },
     guide:{ sec:.9, note:f=>n=>{ n(f/4,.3,.34,{from:f/2.2,gl:.06,w:.2}); n(f/2,.12,.12,{w:.2}); n(f*2.3,.03,.05,{w:.1}); }, pop:f=>n=>{ n(f/2,.13,.24,{from:f*.8,gl:.04}); n(f*2,.03,.06); } },
@@ -97,7 +133,7 @@ const SND=(()=>{
     try{ for(const h of PULSE[id]) B.h.push(await bake(.6,false,h)); const seen={}; for(const c of SONGS[id].cells){ const q=c[0].join(); B.c.push(seen[q]=seen[q]||await bakePad(c[0])); } B.ok=true; }catch(e){ delete bank[k]; } fin();
   }
   // one melody note: the machine's instrument leads if it has one, with your own bowls or kalimba under it
-  function sing(m,vol,at){ const X=ex(), b=near(BASES,m), rate=Math.pow(2,(m-b)/12); play(bank[on].n[b],rate,vol*(X?.5:1),at,'n'+m); if(X) play(X.n[b],rate,vol*.7,at,'x'+m); }
+  function sing(m,vol,at){ const X=ex(), b=near(BASES,m), rate=Math.pow(2,(m-b)/12); play(bank[on].n[b],rate,vol*gainOf(on)*(X?.5:1),at,'n'+m); if(X) play(X.n[b],rate,vol*.7,at,'x'+m); }
   // the next few notes, with their chord and pulse whenever a new phrase starts
   function phrase(n,v,ms,swing){
     const S=SONGS[song], B=tune(); let t=0; v*=.74;      // level with the plain win sounds
@@ -114,12 +150,13 @@ const SND=(()=>{
     try{
       for(const m of POPB) B.p[m]=await bake(.24,false,R.pop(hz(m)));
       for(const m of BASES) B.n[m]=await bake(R.sec,true,R.note(hz(m)));
+      if(R.fx){ B.fx={}; for(const k in R.fx) B.fx[k]=await bake(R.fx[k][0],!!R.fx[k][2],R.fx[k][1]); }
       B.ok=true;
       if(!bank.pads){ const P=[]; for(const ch of CHORDS) P.push(await bakePad(ch)); bank.pads=P; }
     }catch(e){ delete bank[name]; } fin();
   }
   function over(i,vol,at){ const B=ex(); if(!B) return; const m=midi(Math.min(MAXSTEP,i)), b=near(BASES,m); play(B.n[b],Math.pow(2,(m-b)/12),vol,at,'x'+m); }
-  const use=n=>load(n).then(()=>{ if(set===n&&bank[n]&&bank[n].ok) on=n; });      // the old set keeps playing until the new one is ready
+  const use=n=>load(n).then(()=>{ if(set===n&&bank[n]&&bank[n].ok) on=n; for(const k in SOUNDS) if(k!==on&&k!==set&&bank[k]&&bank[k].ok) delete bank[k]; });      // the old set keeps playing until the new one is ready
   const ready=()=>!!(on&&bank.pads);
   function play(buf,rate,vol,at,tag){
     const c=ac(), t=c.currentTime+.012+(at||0), s=c.createBufferSource(), g=c.createGain(); s.buffer=buf; s.playbackRate.value=rate; g.gain.value=vol; s.connect(g); g.connect(bus); s.start(t);
@@ -127,10 +164,12 @@ const SND=(()=>{
     live=live.filter(v=>v.end>c.currentTime); const same=live.findIndex(v=>v.tag===tag); if(same>=0) quiet(live.splice(same,1)[0]); while(live.length>=(tag[0]==='p'?14:10)) quiet(live.shift());      // the oldest ring melts away
     live.push({s,g,tag,end:t+buf.duration/rate});
   }
+  // the lever, ticks and misses, for sets that have their own. false means use the usual one
+  function fx(name,vol){ const B=on&&bank[on]; if(!B||!B.fx||!B.fx[name]) return false; play(B.fx[name],1,(vol||1)*gainOf(on),0); return true; }
   const near=(list,m)=>list.reduce((a,b)=>Math.abs(b-m)<Math.abs(a-m)?b:a);
-  function note(i,vol,at){ const m=midi(Math.min(MAXSTEP,i)), b=near(BASES,m); play(bank[on].n[b],Math.pow(2,(m-b)/12),vol,at,'n'+m); }
-  function tap(i,vol,at){ const m=midi(Math.min(MAXSTEP,i)), b=near(POPB,m); play((ex()||bank[on]).p[b],Math.pow(2,(m-b)/12),vol*(.88+Math.random()*.24),at); }
-  const pad=(k,vol,at)=>play(bank.pads[k%4],1,vol,at,'pad'+k%4+(at||0));
+  function note(i,vol,at){ const m=midi(Math.min(MAXSTEP,i)), b=near(BASES,m); play(bank[on].n[b],Math.pow(2,(m-b)/12),vol*gainOf(on),at,'n'+m); }
+  function tap(i,vol,at){ const m=midi(Math.min(MAXSTEP,i)), b=near(POPB,m); play((ex()||bank[on]).p[b],Math.pow(2,(m-b)/12),vol*(ex()?1:gainOf(on))*(.88+Math.random()*.24),at); }
+  const pad=(k,vol,at)=>play(bank.pads[k%4],1,vol*(HAZE[on]||1),at,'pad'+k%4+(at||0));
   function cool(){ const n=performance.now(); heat*=Math.pow(.5,(n-heatAt)/3500); heatAt=n; return heat; }
   function win(k,size,sym,left){                          // the more you have won lately, the softer each one lands, so a jackpot still towers over it
     if(!ready()) return false; const n=performance.now(), h=cool(); heat++; if(n-lastWin<85) return true; lastWin=n;
@@ -141,7 +180,7 @@ const SND=(()=>{
   function pops(n,k,sp){ if(!ready()) return; const now=performance.now(); if(now-lastPop<45) return; lastPop=now; const v=Math.max(.35,1/(1+cool()*.12)), c=sp>=8?1:sp>=3?Math.min(3,n):Math.min(6,n); for(let i=0;i<c;i++) tap(k+i,v,i*.042/Math.min(sp,2)); }
   function charm(i){ if(!ready()) return false; const now=performance.now(); if(now-lastPop<45) return true; lastPop=now; tap(i+2,.9); note(i,.3); return true; }
   function count(k){ if(ready()) tap(Math.floor(k*MAXSTEP),.45); }
-  function jackpot(quick){ if(!ready()) return false; heat=0;
+  function jackpot(quick){ if(!ready()) return false; heat=0; fx('jack',.8);
     if(tune()){ const S=SONGS[song], n=S.cells.length*4; pos=quick?n/2:0; for(let i=pos,t=0;i<n;i++,t+=quick?.075:.1){ if(i%4===0){ play(tune().c[i/4],1,.5,t,'pad'+i/4+'j'); play(tune().h[0],1,.6,t); } else if(i%4===2) play(tune().h[1],1,.5,t); sing(S.cells[i>>2][1][i%4],1.05,t); } pos=0; }      // the whole tune, home at the end
     const T=tune()?(quick?1.2:3.2):0; const g=quick?.07:.115; if(!T) [0,2,3,0].forEach((c,i)=>pad(c,i===3?1.5:.9,i*g*4.4)); if(!T) for(let i=0;i<13;i++) note(i,1.25,i*g);
     const c=ac(), o=c.createOscillator(), v=c.createGain(), t=c.currentTime+(T||g*13); o.frequency.value=hz(T?SONGS[song].cells[7][0][0]-12:36); v.gain.setValueAtTime(.0001,t); v.gain.exponentialRampToValueAtTime(.24,t+.05); v.gain.exponentialRampToValueAtTime(.0001,t+2.2); o.connect(v); v.connect(bus); o.start(t); o.stop(t+2.3); return true; }
@@ -151,7 +190,7 @@ const SND=(()=>{
   async function preview(id){ const mine=++hearing; if(!out()) return; if(id) scene(id); await use(set); if(extra) await load(extra); if(song) await loadSong(song); if(mine!==hearing) return; demo();
     if(id) setTimeout(()=>{ if(mine===hearing) scene(run&&run.paint.scene); },SONGS[id].unit*8*4+200); }      // then back to the tune your machine really has
   let demos=[]; function demo(){ demos.forEach(clearTimeout); demos=[]; if(tune()){ heat=0; pos=0; const u=SONGS[song].unit*8; [0,1,2,3].forEach(i=>demos.push(setTimeout(()=>{ if(!tune()) return; lastPop=0; pops(3,i,1); phrase(4,.9,1,true); },i*u))); return; } heat=0; lastWin=0; lastPop=0; turnN=0; [0,1,2].forEach(i=>setTimeout(()=>{ lastPop=0; pops(3+i,i,1); setTimeout(()=>win(i,3+i),150+i*40); },i*430)); }
-  return {load:()=>{ if(extra) load(extra); if(song) loadSong(song); return use(set); },layer,scene,preview,get song(){return tune()?song:null;},get pos(){return pos;},get layers(){return layers;},setLayers(v){ layers=v; try{ localStorage.setItem(LKEY,v?'1':'0'); }catch(e){} },win,pops,charm,count,jackpot,debt,choose,demo,ready,turn(){turnN++;},get set(){return set;},get voices(){return live.length;},tapOut:()=>master};
+  return {load:()=>{ if(extra) load(extra); if(song) loadSong(song); return use(set); },layer,scene,preview,get song(){return tune()?song:null;},get pos(){return pos;},get layers(){return layers;},setLayers(v){ layers=v; try{ localStorage.setItem(LKEY,v?'1':'0'); }catch(e){} },fx,win,pops,charm,count,jackpot,debt,choose,demo,ready,turn(){turnN++;},get set(){return set;},get using(){return on;},held:k=>!!bank[k],get voices(){return live.length;},tapOut:()=>master};
 })();
 function renderSound(){ const el=$('sound-row'); el.innerHTML=''; Object.keys(SOUNDS).forEach(k=>{ const s=SOUNDS[k], b=document.createElement('button'); b.className='callcard'+(SND.set===k?' selected':''); b.setAttribute('aria-pressed',SND.set===k);
   b.innerHTML='<span class="ce">'+s.e+'</span><b>'+s.name+'</b><small>'+s.d+'</small>'; b.onclick=()=>{ unlockAudio(); SND.choose(k).then(()=>{ if(SND.set===k) SND.demo(); }); renderSound(); }; el.appendChild(b); });
