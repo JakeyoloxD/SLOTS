@@ -1,7 +1,7 @@
 // The scene tunes: do wins move the song on, do misses leave it alone, and is the real audio soft and clean?
-import {chromium,build,GAME,ROOT,OUT} from '../lib.mjs';import http from 'http';import fs from 'fs';build(GAME,'tunes.html');let bad=0;const ck=(t,o,x='')=>{if(!o)bad++;console.log(o?'ok  ':'FAIL',t,x)};
+import {viaMenu,chromium,build,GAME,ROOT,OUT} from '../lib.mjs';import http from 'http';import fs from 'fs';build(GAME,'tunes.html');let bad=0;const ck=(t,o,x='')=>{if(!o)bad++;console.log(o?'ok  ':'FAIL',t,x)};
 const srv=http.createServer((q,r)=>{try{const u=q.url==='/'?OUT+'/tunes.html':ROOT+q.url,d=fs.readFileSync(u);r.setHeader('content-type',u.endsWith('html')?'text/html':'audio/wav');r.end(d)}catch(e){r.statusCode=404;r.end()}}).listen(8141,'127.0.0.1');
-const b=await chromium.launch({args:['--no-sandbox','--autoplay-policy=no-user-gesture-required']}),p=await(await b.newContext({viewport:{width:390,height:844}})).newPage(),er=[];p.on('pageerror',e=>er.push(e.message));
+const b=await chromium.launch({args:['--no-sandbox','--autoplay-policy=no-user-gesture-required']}),p=viaMenu(await(await b.newContext({viewport:{width:390,height:844}})).newPage()),er=[];p.on('pageerror',e=>er.push(e.message));
 await p.goto('http://127.0.0.1:8141/');await p.click('#start-btn');await p.waitForFunction(()=>__t.ev('SND.ready()'));await p.click('.ccard');await p.click('#next-round-btn');const ev=s=>p.evaluate(s=>__t.ev(s),s),idle=()=>p.waitForFunction(()=>!__t.busy,null,{timeout:60000});
 const grid=k=>`(()=>{const o=['CHERRY','BELL','ACE','CAPS','DIAMOND'];const g=Array.from({length:5},(_,c)=>Array.from({length:3},(_,r)=>o[(c*2+r)%5]));${k>0?"for(let i=0;i<3;i++)g[i][0]='ROBOT';":''}${k>1?"for(let i=2;i<5;i++)g[i][2]='ATOM';":''}return g})()`;
 await ev("react=g=>({steps:[],mutations:0});artReact=()=>{}");

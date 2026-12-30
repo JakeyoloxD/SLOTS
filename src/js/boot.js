@@ -31,6 +31,8 @@ $('sound-btn').onclick=()=>{ renderSound(); openOnly('scrim-sound'); };
 $('menu-btn').onclick=()=>{ showMotion(); openOnly('scrim-menu'); }; $('menu-close').onclick=closeAll; $('banner').onclick=openHow;
 $('vol').oninput=e=>{ unlockAudio(); setLoud(e.target.value/100, MUTED&&e.target.value>0?false:null); }; $('vol').onchange=()=>sfx('tick'); $('mute-btn').onclick=()=>{ setLoud(null,!MUTED); }; $('motion-btn').onclick=()=>{ motionPref=calm()?'full':'less'; pref('motion',motionPref); showMotion(); };
 document.querySelectorAll('#store-tabs .stab').forEach(b=>{ b.onclick=()=>{ showStoreTab(b.dataset.st); document.querySelector('#scrim-store .panel').scrollTop=0; sfx('tick'); }; }); showLoud(); showMotion(); showHand(); $('hand-btn').onclick=flipHand;
+// on phones the top buttons live in the menu; each one there presses the real one
+document.querySelectorAll('[data-top]').forEach(b=>{ const t=$(b.dataset.top); b.hidden=t.hidden; b.onclick=()=>{ closeAll(); t.click(); }; });
 $('info-btn').onclick=()=>{ buildInfo(); openOnly('scrim-info'); };
 $('recall-btn').onclick=()=>{ if(busy){ toast('Finishing spin…'); return; } showRecall(); };
 $('save-btn').onclick=()=>{ if(busy){ toast('Finishing spin…'); return; } save(); toast('Saved'); };

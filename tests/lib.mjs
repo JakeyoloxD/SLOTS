@@ -8,5 +8,7 @@ const opt=o=>Object.assign({args:['--no-sandbox']},process.env.CHROME?{executabl
 export const chromium={launch:o=>cr.launch(opt(o))}, launch=()=>cr.launch(opt());
 export function build(src,dst){ let h=fs.readFileSync(src,'utf8'); const i=h.lastIndexOf('})();');
   h=h.slice(0,i)+'window.__t={get run(){return run},set run(v){run=v},get busy(){return busy},ev:s=>eval(s)};\n'+h.slice(i); fs.writeFileSync(path.join(OUT,dst),h); }
-export async function page(b,f,vp={width:390,height:844}){ const c=await b.newContext({viewport:vp}), p=await c.newPage(); p.errs=[]; p.on('pageerror',e=>p.errs.push(e.message));
+// on a phone, sound, flip and full screen are inside the menu: a click on one opens the menu first
+export function viaMenu(p){ const ck=p.click.bind(p); p.click=async(q,o)=>{ if(/^#(sound|hand|fs)-btn$/.test(q)&&!(await p.isVisible(q))&&await p.isVisible('#menu-btn')){ await ck('#menu-btn'); return ck('[data-top='+q.slice(1)+']',o); } return ck(q,o); }; return p; }
+export async function page(b,f,vp={width:390,height:844}){ const c=await b.newContext({viewport:vp}), p=await c.newPage(); p.errs=[]; viaMenu(p); p.on('pageerror',e=>p.errs.push(e.message));
   await p.goto('file://'+path.join(OUT,f)); await p.waitForTimeout(150); return p; }
