@@ -6,7 +6,7 @@
 import {spawn} from 'child_process'; import fs from 'fs'; import path from 'path'; import {fileURLToPath} from 'url';
 const T=path.dirname(fileURLToPath(import.meta.url)), want=process.argv[2]||'', out=path.join(T,'.out'); fs.mkdirSync(out,{recursive:true});
 // a test passes when it finishes, says nothing that looks like a failure, and prints its own all-clear
-const CLEAR={unit:/failed 0/,cards:/failed 0/,stacking:/bad 0/i,pairs:/spins \d+/,shapes:/Missed by the game: 0 +Paid but not real: 0/,'screen-matches-pay':/"bad":\{\},"errs":\[\],"ex":\[\]/,'random-clicks':/NO ISSUES/,layout:/LAYOUT PROBLEMS 0/,supers:/errs \[\]/,sound:/./,'no-old-sounds':/errors \[\]/};
+const CLEAR={baseline:/failed 0/,unit:/failed 0/,cards:/failed 0/,stacking:/bad 0/i,pairs:/spins \d+/,shapes:/Missed by the game: 0 +Paid but not real: 0/,'screen-matches-pay':/"bad":\{\},"errs":\[\],"ex":\[\]/,'random-clicks':/NO ISSUES/,layout:/LAYOUT PROBLEMS 0/,supers:/errs \[\]/,sound:/./,'no-old-sounds':/errors \[\]/};
 const BADLY=/^FAIL|BAD [1-9]|failed [1-9]|Error:/m;
 const list=[]; for(const d of ['rules','browser','balance']) for(const f of fs.readdirSync(path.join(T,d))) list.push({d,f,n:f.replace(/\.m?js$/,'')});
 const pick=list.filter(t=>want ? t.d===want||t.n.includes(want)&&t.d!=='balance' : t.d!=='balance'); if(!pick.length){ console.log('No test called '+want); process.exit(1); }

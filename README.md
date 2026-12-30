@@ -47,6 +47,7 @@ symbol value x shape x bet, then **x Mult** (every "+N" added up), then **x Bonu
 
 | Test | Checks |
 |---|---|
+| `rules/baseline` | nothing authored has moved: symbols and evolutions, every card, caller, part and price, and what 600 fixed grids pay. After an approved rule change, run it with `--update` |
 | `rules/unit` | every charm, caller, poison, super symbol and machine part against a payout worked out by hand |
 | `rules/cards` | the number on each card matches what it really does, at 1 to 6 copies |
 | `rules/stacking` | a second, third and fourth copy keeps adding |

@@ -1,0 +1,4644 @@
+{
+ "symbols": [
+  {
+   "id": "ATOM",
+   "base": "☢️",
+   "baseCode": "2622 fe0f",
+   "name": "Atom",
+   "does": "Half the time, mutates a neighbour into ☢️",
+   "evolved": "☣️",
+   "evolvedCode": "2623 fe0f",
+   "evolvedName": "The Nuke",
+   "power": "Always mutates a neighbour. Fill the grid with ☣️ for a NUKE and beat the House",
+   "cost": 2,
+   "value": 5,
+   "perReel": 2
+  },
+  {
+   "id": "ROBOT",
+   "base": "🤖",
+   "baseCode": "1f916",
+   "name": "Securitron",
+   "does": "Eats a 🍒 next to it. Each one adds 2% to its value for the rest of the run",
+   "evolved": "💣",
+   "evolvedCode": "1f4a3",
+   "evolvedName": "Bomb",
+   "power": "Explodes. Each symbol around it can turn into another 💣",
+   "cost": 1.6,
+   "value": 3.5,
+   "perReel": 3
+  },
+  {
+   "id": "DIAMOND",
+   "base": "💎",
+   "baseCode": "1f48e",
+   "name": "Diamond",
+   "does": "Worth more the fewer you have on your reels",
+   "evolved": "🔮",
+   "evolvedCode": "1f52e",
+   "evolvedName": "Crystal Ball",
+   "power": "Always as rare as if you had 2, however many you own",
+   "cost": 1.3,
+   "value": 2.5,
+   "perReel": 4
+  },
+  {
+   "id": "CAPS",
+   "base": "💰",
+   "baseCode": "1f4b0",
+   "name": "Caps",
+   "does": "Every 💰 shape fills the Meltdown bar an extra 6%",
+   "evolved": "🪙",
+   "evolvedCode": "1fa99",
+   "evolvedName": "Gold Coin",
+   "power": "Fills the Meltdown bar twice as fast",
+   "cost": 1,
+   "value": 1.6,
+   "perReel": 4
+  },
+  {
+   "id": "ACE",
+   "base": "♠️",
+   "baseCode": "2660 fe0f",
+   "name": "Ace",
+   "does": "1 in 4 chance to copy the symbol on its left",
+   "evolved": "♥️",
+   "evolvedCode": "2665 fe0f",
+   "evolvedName": "Heart",
+   "power": "Copies its left neighbour half the time, not a quarter",
+   "cost": 1,
+   "value": 1.3,
+   "perReel": 5
+  },
+  {
+   "id": "BELL",
+   "base": "🔔",
+   "baseCode": "1f514",
+   "name": "Bell",
+   "does": "Each 🔔 shape rings: every other shape in the spin pays +50%, up to 5 rings",
+   "evolved": "💡",
+   "evolvedCode": "1f4a1",
+   "evolvedName": "Bright Spark",
+   "power": "Rings every other shape for +100% instead of +50%",
+   "cost": 0.8,
+   "value": 1,
+   "perReel": 6
+  },
+  {
+   "id": "CHERRY",
+   "base": "🍒",
+   "baseCode": "1f352",
+   "name": "Cherry",
+   "does": "Explodes in bunches: ×2 at 5 on the grid, then one more for every 3 after that",
+   "evolved": "🌶️",
+   "evolvedCode": "1f336 fe0f",
+   "evolvedName": "Chilli",
+   "power": "Bunches explode from 3 on the grid instead of 5",
+   "cost": 0.8,
+   "value": 1,
+   "perReel": 6
+  }
+ ],
+ "CHARMS": {
+  "overclock": {
+   "e": "⚡",
+   "name": "Overclock",
+   "rar": "common",
+   "price": 14,
+   "desc": "+3 Mult."
+  },
+  "snowball": {
+   "e": "☃️",
+   "name": "Snowball",
+   "rar": "common",
+   "price": 14,
+   "desc": "Every win in a row adds +2 Mult, up to 10 wins. One miss melts it."
+  },
+  "power_surge": {
+   "e": "🔋",
+   "name": "Power Surge",
+   "rar": "uncommon",
+   "price": 24,
+   "desc": "Every 3rd spin: +6 Mult."
+  },
+  "lucky_seven": {
+   "e": "7️⃣",
+   "name": "Lucky Seven",
+   "rar": "uncommon",
+   "price": 20,
+   "desc": "Every 7th spin: +15 Mult."
+  },
+  "last_call": {
+   "e": "🌙",
+   "name": "Last Call",
+   "rar": "uncommon",
+   "price": 20,
+   "desc": "Your last 3 spins each round: +6 Mult."
+  },
+  "middle_man": {
+   "e": "➖",
+   "name": "Middle Man",
+   "rar": "uncommon",
+   "price": 20,
+   "desc": "Shapes that miss the middle row pay nothing. If any are left, +5 Mult."
+  },
+  "loner": {
+   "e": "🐺",
+   "name": "Loner",
+   "rar": "uncommon",
+   "price": 18,
+   "desc": "A spin with exactly one shape: +6 Mult."
+  },
+  "full_house": {
+   "e": "🎪",
+   "name": "Full House",
+   "rar": "rare",
+   "price": 26,
+   "desc": "Score with 3 different symbols in one spin: +5 Mult."
+  },
+  "corner_store": {
+   "e": "🏪",
+   "name": "Corner Store",
+   "rar": "uncommon",
+   "price": 18,
+   "desc": "All 4 corners match: +12 Mult."
+  },
+  "mirror": {
+   "e": "👯",
+   "name": "Mirror",
+   "rar": "rare",
+   "price": 30,
+   "desc": "The last reel copies the first. Two copies: the reel next to it copies the second.",
+   "max": 2
+  },
+  "holy_pattern": {
+   "e": "🎯",
+   "name": "Holy Pattern",
+   "rar": "rare",
+   "price": 32,
+   "desc": "+5 Mult."
+  },
+  "echo_call": {
+   "e": "🔁",
+   "name": "Echo Call",
+   "rar": "rare",
+   "price": 30,
+   "desc": "Your biggest shape each spin pays one extra time."
+  },
+  "big_shapes": {
+   "e": "📐",
+   "name": "Big Shapes",
+   "rar": "uncommon",
+   "price": 22,
+   "desc": "Shapes of 5+ symbols pay +100%."
+  },
+  "securitron": {
+   "e": "🦾",
+   "name": "Hungry Bots",
+   "rar": "uncommon",
+   "price": 18,
+   "desc": "🤖 also eats 🔔, and every bite counts for one more."
+  },
+  "diamond_cut": {
+   "e": "💠",
+   "name": "Diamond Cut",
+   "rar": "uncommon",
+   "price": 18,
+   "desc": "Takes one 💎 off every reel, and 💎 is worth +50%."
+  },
+  "atom_infusion": {
+   "e": "⚗️",
+   "name": "Atom Infusion",
+   "rar": "rare",
+   "price": 26,
+   "desc": "Each ☢️ mutates one more neighbour, and ☢️ is worth +50%."
+  },
+  "cherry_bomb": {
+   "e": "🧨",
+   "name": "Cherry Bomb",
+   "rar": "common",
+   "price": 10,
+   "desc": "🍒 bunches count 2 bigger than they are, and 🍒 is worth +1."
+  },
+  "scatter_caps": {
+   "e": "💸",
+   "name": "Cash Machine",
+   "rar": "uncommon",
+   "price": 18,
+   "desc": "💰 is worth +100%, and every 💰 shape fills the Meltdown bar an extra 6%."
+  },
+  "four_leaf": {
+   "e": "🍀",
+   "name": "Four-Leaf Clover",
+   "rar": "uncommon",
+   "price": 20,
+   "desc": "Luck +2: forces 2 more matching symbols each spin."
+  },
+  "rabbit_foot": {
+   "e": "🐇",
+   "name": "Rabbit's Foot",
+   "rar": "rare",
+   "price": 28,
+   "desc": "Luck +4. Luck can force up to half the grid."
+  },
+  "atom_surplus": {
+   "e": "🧪",
+   "name": "Atom Surplus",
+   "rar": "uncommon",
+   "price": 20,
+   "desc": "+1 ☢️ on every reel."
+  },
+  "loaded": {
+   "e": "🛠️",
+   "name": "Loaded Reels",
+   "rar": "uncommon",
+   "price": 18,
+   "desc": "Swaps one 🔔 and one 🍒 on every reel for a 🤖 and a 💎."
+  },
+  "deadline": {
+   "e": "⏱️",
+   "name": "Deadline Extension",
+   "rar": "common",
+   "price": 14,
+   "desc": "+3 spins every round."
+  },
+  "mulligan": {
+   "e": "♻️",
+   "name": "Mulligan",
+   "rar": "uncommon",
+   "price": 16,
+   "desc": "A dead spin is re-spun for free. Once per copy, each round."
+  },
+  "comp": {
+   "e": "🎟️",
+   "name": "House Comp",
+   "rar": "common",
+   "price": 12,
+   "desc": "Your first spin each round is free. One spin per copy."
+  },
+  "interest": {
+   "e": "📈",
+   "name": "Compound Interest",
+   "rar": "uncommon",
+   "price": 18,
+   "desc": "Clear a round: gain 20% of the caps you keep."
+  },
+  "high_roller": {
+   "e": "🎩",
+   "name": "High Roller",
+   "rar": "rare",
+   "price": 24,
+   "desc": "Every bet pays +25%, High Stakes included, and you unlock a bigger bet tier."
+  },
+  "insurance": {
+   "e": "🛡️",
+   "name": "Jackpot Insurance",
+   "rar": "rare",
+   "price": 24,
+   "desc": "When you would be foreclosed, get 5 free spins instead. One use per copy."
+  },
+  "lucky_cat": {
+   "e": "🐱",
+   "name": "Lucky Cat",
+   "rar": "common",
+   "price": 14,
+   "desc": "3+ shapes in one spin: +3 Mult."
+  },
+  "shrooms": {
+   "e": "🍄",
+   "name": "Shrooms",
+   "rar": "uncommon",
+   "price": 22,
+   "desc": "3+ shapes in one spin: every symbol is worth +100% for the rest of the round, and your worst symbol turns into 🍄 on every reel. A 2nd copy turns two."
+  },
+  "pentacle": {
+   "e": "⭐",
+   "name": "Pentacle",
+   "rar": "rare",
+   "price": 30,
+   "desc": "5+ shapes in one spin: +2 Mult for the rest of the round."
+  }
+ },
+ "LEGENDS": {
+  "supernova": {
+   "e": "🌋",
+   "name": "Supernova",
+   "need": {
+    "overclock": 3,
+    "power_surge": 2
+   },
+   "desc": "Everything pays +200%."
+  },
+  "cathedral": {
+   "e": "⛪",
+   "name": "Cathedral",
+   "need": {
+    "holy_pattern": 2,
+    "big_shapes": 2
+   },
+   "desc": "Shapes of 5+ symbols pay +200%."
+  },
+  "juicer": {
+   "e": "🧃",
+   "name": "Juicer",
+   "need": {
+    "cherry_bomb": 2,
+    "securitron": 2
+   },
+   "desc": "When 🤖 eats something, it leaves another 🤖 behind."
+  },
+  "third_eye": {
+   "e": "👁️",
+   "name": "Third Eye",
+   "need": {
+    "shrooms": 2,
+    "pentacle": 1
+   },
+   "desc": "Shrooms and Pentacle never wear off."
+  },
+  "infinity": {
+   "e": "♾️",
+   "name": "Infinity Mirror",
+   "need": {
+    "mirror": 1,
+    "echo_call": 2
+   },
+   "desc": "Everything pays +100%."
+  },
+  "loaded_god": {
+   "e": "🎰",
+   "name": "The Fix Is In",
+   "need": {
+    "four_leaf": 2,
+    "rabbit_foot": 2
+   },
+   "desc": "Luck can force three quarters of the grid. Jackpots pay ×3."
+  },
+  "bailout": {
+   "e": "🏦",
+   "name": "Too Big To Fail",
+   "need": {
+    "insurance": 1,
+    "interest": 2
+   },
+   "desc": "Once every 5 rounds, foreclosure gives you 10 free spins instead."
+  }
+ },
+ "PAIRS": {
+  "arsonist+freezer": {
+   "e": "♨️",
+   "name": "Steam",
+   "desc": "Heat builds twice as fast."
+  },
+  "freezer+reactor": {
+   "e": "🧊",
+   "name": "Cold Fusion",
+   "desc": "Frozen symbols last 5 spins."
+  },
+  "arsonist+reactor": {
+   "e": "🌪️",
+   "name": "Wildfire",
+   "desc": "Every Heat turns a random symbol into ☢️."
+  },
+  "arsonist+banker": {
+   "e": "🧾",
+   "name": "Insurance Fraud",
+   "desc": "A High Stakes miss refunds 20%."
+  },
+  "arsonist+mechanic": {
+   "e": "💥",
+   "name": "Short Circuit",
+   "desc": "Each Heat adds 5% arc chance."
+  },
+  "banker+freezer": {
+   "e": "🏔️",
+   "name": "Cold Storage",
+   "desc": "Interest is doubled."
+  },
+  "banker+mechanic": {
+   "e": "⚙️",
+   "name": "Dividends",
+   "desc": "Arcs pay double."
+  },
+  "banker+reactor": {
+   "e": "☠️",
+   "name": "Dirty Bomb",
+   "desc": "☢️ shapes pay +100% while you can afford the debt."
+  },
+  "freezer+mechanic": {
+   "e": "🧲",
+   "name": "Superconductor",
+   "desc": "Shapes using a frozen symbol always arc."
+  },
+  "mechanic+reactor": {
+   "e": "🔆",
+   "name": "Fusion Core",
+   "desc": "Each mutation adds 5% to the whole spin."
+  }
+ },
+ "MIXES": {
+  "arsonist+diver": {
+   "e": "🌋",
+   "name": "Geyser",
+   "desc": "Your first win each round pays +100%."
+  },
+  "diver+guide": {
+   "e": "🌧️",
+   "name": "Rainforest",
+   "desc": "+1 spin every round."
+  },
+  "diver+mechanic": {
+   "e": "🚢",
+   "name": "Submarine",
+   "desc": "Pulls with 3 or more shapes pay +30%."
+  },
+  "arsonist+guide": {
+   "e": "🪵",
+   "name": "Slash and Burn",
+   "desc": "The store is 10% cheaper."
+  },
+  "guide+mechanic": {
+   "e": "🛖",
+   "name": "Treehouse",
+   "desc": "Every win fills the Meltdown bar an extra 3%."
+  },
+  "arsonist+mechanic": {
+   "e": "🏭",
+   "name": "Furnace",
+   "desc": "Meltdowns pay +50%."
+  }
+ },
+ "WORK": {
+  "scene": {
+   "diver": [
+    "Flooding Reef",
+    "The water rises a row every pull, then drains once the reels are full. Shapes touching it pay +20% per row flooded"
+   ],
+   "guide": [
+    "Growing Jungle",
+    "Each win overgrows a spot, up to 6 a round. Shapes pay +20% per overgrown spot they use"
+   ],
+   "arsonist": [
+    "City on Fire",
+    "Winning keeps half your Heat and adds 1, instead of using it all up"
+   ],
+   "mechanic": [
+    "Clockwork Factory",
+    "A conveyor lights one row and moves every pull. Shapes touching it pay +35%"
+   ]
+  },
+  "frame": {
+   "diver": [
+    "Coral Frame",
+    "Your most valuable symbol clings on for the next pull, every pull"
+   ],
+   "guide": [
+    "Vine Frame",
+    "One pull in four, a vine swings in a symbol you were one short of"
+   ],
+   "arsonist": [
+    "Molten Frame",
+    "Shapes touching a corner pay +60%"
+   ],
+   "mechanic": [
+    "Magnet Frame",
+    "Two pulls in three, the middle spot turns into the most common symbol on the grid"
+   ]
+  },
+  "reels": {
+   "diver": [
+    "Bubble Reels",
+    "Winners pop, new symbols float up, and any new shapes pay too. Up to 3 times"
+   ],
+   "guide": [
+    "Climbing Reels",
+    "One pull in four, your most common symbol climbs to the top of every reel"
+   ],
+   "arsonist": [
+    "Burning Reels",
+    "Winners set their neighbours alight. Next pull, shapes using a burning spot pay +50%"
+   ],
+   "mechanic": [
+    "Geared Reels",
+    "Two pulls in five, a reel nudges one step if that lines up more shapes"
+   ]
+  },
+  "lever": {
+   "diver": [
+    "The Anchor",
+    "3 fewer spins a round. Everything pays ×1.6"
+   ],
+   "guide": [
+    "The Rope",
+    "4 more spins a round. Everything pays ×0.8"
+   ],
+   "arsonist": [
+    "The Match",
+    "Every pull is a gamble: it pays ×1.8 or ×0.5"
+   ],
+   "mechanic": [
+    "The Crank",
+    "Everything pays +6% for each pull you have made this round"
+   ]
+  },
+  "sound": {
+   "diver": [
+    "Marimba",
+    "Shapes of exactly 3 pay +30%"
+   ],
+   "guide": [
+    "Jungle Drums",
+    "Each extra shape in a pull adds a drum, and +8% to the lot. Up to +40%"
+   ],
+   "arsonist": [
+    "Low Brass",
+    "Shapes of 5 or more pay +30%"
+   ],
+   "mechanic": [
+    "Music Box",
+    "The Meltdown bar fills 50% faster"
+   ]
+  }
+ },
+ "CABS": [
+  {
+   "at": 1,
+   "name": "Junk"
+  },
+  {
+   "at": 4,
+   "name": "Patched Up"
+  },
+  {
+   "at": 7,
+   "name": "Chrome"
+  },
+  {
+   "at": 11,
+   "name": "Neon"
+  },
+  {
+   "at": 16,
+   "name": "Solid Gold"
+  },
+  {
+   "at": 24,
+   "name": "Diamond"
+  }
+ ],
+ "GROW": [
+  {
+   "c": 5,
+   "r": 4,
+   "at": 3,
+   "name": "4th row"
+  },
+  {
+   "c": 6,
+   "r": 4,
+   "at": 6,
+   "name": "6th reel"
+  },
+  {
+   "c": 6,
+   "r": 5,
+   "at": 9,
+   "name": "5th row"
+  }
+ ],
+ "FIRES": [
+  [
+   1,
+   "Campfire",
+   "🪵",
+   [
+    "#8a5a2b",
+    "#d99a4e",
+    "#5a3515"
+   ]
+  ],
+  [
+   10,
+   "Bonfire",
+   "🔥",
+   [
+    "#ff7a1c",
+    "#ffd07a",
+    "#8a2a00"
+   ]
+  ],
+  [
+   25,
+   "Wildfire",
+   "🌪️",
+   [
+    "#ff4a00",
+    "#ffb347",
+    "#7a1200"
+   ]
+  ],
+  [
+   50,
+   "Firestorm",
+   "⚡",
+   [
+    "#ff2d2d",
+    "#ffe14a",
+    "#6a0010"
+   ]
+  ],
+  [
+   100,
+   "Hellfire",
+   "😈",
+   [
+    "#c4001a",
+    "#ff6a5a",
+    "#2a0008"
+   ]
+  ],
+  [
+   200,
+   "The Sun",
+   "☀️",
+   [
+    "#ffc400",
+    "#fff6b0",
+    "#ff7a00"
+   ]
+  ],
+  [
+   500,
+   "Red Giant",
+   "🔴",
+   [
+    "#ff3b1f",
+    "#ff9d7a",
+    "#5a0a00"
+   ]
+  ],
+  [
+   1000,
+   "Nova",
+   "💥",
+   [
+    "#7fe9ff",
+    "#ffffff",
+    "#1b6fd6"
+   ]
+  ],
+  [
+   2500,
+   "Neutron Star",
+   "🌟",
+   [
+    "#b7c8ff",
+    "#ffffff",
+    "#5a4bff"
+   ]
+  ],
+  [
+   5000,
+   "Black Hole",
+   "⚫",
+   [
+    "#7a2cff",
+    "#ffb060",
+    "#05000c"
+   ]
+  ],
+  [
+   10000,
+   "Big Bang",
+   "🌌",
+   [
+    "#ff4fd8",
+    "#7fffd4",
+    "#3a1aff"
+   ]
+  ],
+  [
+   25000,
+   "Eternity",
+   "♾️",
+   [
+    "#ffd700",
+    "#ffffff",
+    "#ff4fd8"
+   ]
+  ]
+ ],
+ "BET_TIERS": [
+  [
+   1,
+   2,
+   3
+  ],
+  [
+   2,
+   3,
+   5
+  ],
+  [
+   3,
+   5,
+   10
+  ],
+  [
+   5,
+   10,
+   25
+  ],
+  [
+   10,
+   25,
+   60
+  ],
+  [
+   25,
+   60,
+   150
+  ]
+ ],
+ "BURN_PTS": {
+  "common": 1,
+  "uncommon": 2,
+  "rare": 4,
+  "finish": 3,
+  "legend": 12,
+  "sup": 6,
+  "level": 3,
+  "poison": 3
+ },
+ "FINISH": {
+  "gold": {
+   "name": "Gold",
+   "desc": "makes every win pay +15%"
+  },
+  "ghost": {
+   "name": "Ghost",
+   "desc": "counts as 2 copies"
+  },
+  "glass": {
+   "name": "Glass",
+   "desc": "counts as 3 copies, but each win has a 1 in 25 chance to shatter it"
+  }
+ },
+ "CALLERS": {
+  "reactor": {
+   "e": "☢️",
+   "name": "The Reactor",
+   "hue": 115,
+   "tag": "Mutation",
+   "price": "8% of mutations burn out into ⚱️ ash, which matches nothing.",
+   "ult": "CHAIN REACTION: fresh ☢️ mutate too.",
+   "levels": [
+    "+1 ☢️ on every reel. ☢️ worth +50%.",
+    "+1 ☢️ on every reel. ☢️ worth +100%, and mutates 1 more neighbour.",
+    "+1 ☢️ on every reel. ☢️ worth +150%.",
+    "+1 ☢️ on every reel. ☢️ worth +200%, and mutates 2 more neighbours.",
+    "+1 ☢️ on every reel. ☢️ worth +250%."
+   ]
+  },
+  "arsonist": {
+   "e": "🔥",
+   "name": "The Arsonist",
+   "hue": 8,
+   "tag": "Risk",
+   "price": "Any bet below your biggest pays 25% less.",
+   "ult": "PHOENIX: once a round, going broke leaves you half the debt in caps.",
+   "levels": [
+    "High Stakes pay +20%. Each miss stores Heat (max 5). Your next win pays +20% per Heat.",
+    "High Stakes pay +40%. Each miss stores Heat (max 5). Your next win pays +40% per Heat.",
+    "High Stakes pay +60%. Each miss stores Heat (max 5). Your next win pays +60% per Heat.",
+    "High Stakes pay +80%. Each miss stores Heat (max 5). Your next win pays +80% per Heat.",
+    "High Stakes pay +100%. Each miss stores Heat (max 5). Your next win pays +100% per Heat."
+   ]
+  },
+  "freezer": {
+   "e": "❄️",
+   "name": "The Freezer",
+   "hue": 195,
+   "tag": "Control",
+   "price": "1 fewer spin a round for every 2 levels.",
+   "ult": "SHATTER: shapes using a frozen symbol pay +100%.",
+   "levels": [
+    "Freeze up to 1 symbol in place for 3 spins. Tap symbols to choose, or it picks for you.",
+    "Freeze up to 2 symbols in place for 3 spins. Tap symbols to choose, or it picks for you.",
+    "Freeze up to 3 symbols in place for 3 spins. Tap symbols to choose, or it picks for you.",
+    "Freeze up to 4 symbols in place for 3 spins. Tap symbols to choose, or it picks for you.",
+    "Freeze up to 5 symbols in place for 3 spins. Tap symbols to choose, or it picks for you."
+   ]
+  },
+  "banker": {
+   "e": "🏦",
+   "name": "The Banker",
+   "hue": 46,
+   "tag": "Greed",
+   "price": "The store costs 10% more per level.",
+   "ult": "CREDIT LINE: the debt drops by 25%.",
+   "levels": [
+    "Wins pay +15% each time your caps double past the debt. +5% interest when you clear a round.",
+    "Wins pay +30% each time your caps double past the debt. +10% interest when you clear a round.",
+    "Wins pay +45% each time your caps double past the debt. +15% interest when you clear a round.",
+    "Wins pay +60% each time your caps double past the debt. +20% interest when you clear a round.",
+    "Wins pay +75% each time your caps double past the debt. +25% interest when you clear a round."
+   ]
+  },
+  "mechanic": {
+   "e": "🔧",
+   "name": "The Mechanic",
+   "hue": 215,
+   "tag": "Combos",
+   "price": "Spins with only one shape pay 30% less.",
+   "ult": "OVERLOAD: arcs can arc again, up to 5 times.",
+   "levels": [
+    "Each extra shape in a spin pays +20% more than the last, for up to 5. 10% chance a shape arcs and pays again.",
+    "Each extra shape in a spin pays +40% more than the last, for up to 5. 20% chance a shape arcs and pays again.",
+    "Each extra shape in a spin pays +60% more than the last, for up to 5. 30% chance a shape arcs and pays again.",
+    "Each extra shape in a spin pays +80% more than the last, for up to 5. 40% chance a shape arcs and pays again.",
+    "Each extra shape in a spin pays +100% more than the last, for up to 5. 50% chance a shape arcs and pays again."
+   ]
+  },
+  "diver": {
+   "e": "🐠",
+   "name": "The Diver",
+   "hue": 172,
+   "tag": "Patience",
+   "price": "Three misses in a row and a pearl drifts away.",
+   "ult": "WHIRLPOOL: your first miss each round is sucked down and refilled.",
+   "levels": [
+    "Every pull with 2 or more shapes leaves a pearl. Each pearl adds +2% to everything for the rest of the run, up to 50 pearls.",
+    "Every pull with 2 or more shapes leaves a pearl. Each pearl adds +4% to everything for the rest of the run, up to 50 pearls.",
+    "Every pull with 2 or more shapes leaves a pearl. Each pearl adds +6% to everything for the rest of the run, up to 50 pearls.",
+    "Every pull with 2 or more shapes leaves a pearl. Each pearl adds +8% to everything for the rest of the run, up to 50 pearls.",
+    "Every pull with 2 or more shapes leaves a pearl. Each pearl adds +10% to everything for the rest of the run, up to 50 pearls."
+   ]
+  },
+  "guide": {
+   "e": "🐒",
+   "name": "The Jungle Guide",
+   "hue": 78,
+   "tag": "Variety",
+   "price": "Pulls that win with only one kind of symbol pay 15% less.",
+   "ult": "STAMPEDE: your worst symbol is trampled off the reels for the first 5 pulls of a round.",
+   "levels": [
+    "Every different symbol you have won with this round adds +6% to everything.",
+    "Every different symbol you have won with this round adds +12% to everything.",
+    "Every different symbol you have won with this round adds +18% to everything.",
+    "Every different symbol you have won with this round adds +24% to everything.",
+    "Every different symbol you have won with this round adds +30% to everything."
+   ]
+  }
+ },
+ "POISONS": {
+  "rust": {
+   "e": "🦠",
+   "name": "Rust",
+   "bad": "1 fewer spin every round",
+   "good": "everything pays +60%"
+  },
+  "skulls": {
+   "e": "💀",
+   "name": "Skulls",
+   "bad": "a 💀 on every reel. 3 in a spin eat half your caps",
+   "good": "everything pays +150%"
+  },
+  "inflation": {
+   "e": "🎈",
+   "name": "Inflation",
+   "bad": "the store costs 50% more",
+   "good": "+5 Mult"
+  },
+  "crack": {
+   "e": "🚫",
+   "name": "Cracked Glass",
+   "bad": "one spot on the machine breaks for good",
+   "good": "everything pays +100%"
+  },
+  "taxman": {
+   "e": "🧛",
+   "name": "The Taxman",
+   "bad": "lose 15% of your caps every round",
+   "good": "+3 spins every round"
+  },
+  "jinx": {
+   "e": "🕷️",
+   "name": "Jinx",
+   "bad": "Luck -2",
+   "good": "+10 Mult"
+  },
+  "shark": {
+   "e": "🦈",
+   "name": "Loan Shark",
+   "bad": "the debt is 40% bigger",
+   "good": "everything pays +100%"
+  },
+  "blight": {
+   "e": "🥀",
+   "name": "Blight",
+   "bad": "🍒 is worth half",
+   "good": "☢️ and 🤖 are worth +100%"
+  }
+ },
+ "stacks": {
+  "overclock": [
+   "+3",
+   "+6",
+   "+9",
+   "+15"
+  ],
+  "snowball": [
+   "+2 per win",
+   "+4 per win",
+   "+6 per win",
+   "+10 per win"
+  ],
+  "power_surge": [
+   "+6",
+   "+12",
+   "+18",
+   "+30"
+  ],
+  "lucky_seven": [
+   "+15",
+   "+30",
+   "+45",
+   "+75"
+  ],
+  "last_call": [
+   "+6",
+   "+12",
+   "+18",
+   "+30"
+  ],
+  "middle_man": [
+   "+5",
+   "+10",
+   "+15",
+   "+25"
+  ],
+  "loner": [
+   "+6",
+   "+12",
+   "+18",
+   "+30"
+  ],
+  "full_house": [
+   "+5",
+   "+10",
+   "+15",
+   "+25"
+  ],
+  "corner_store": [
+   "+12",
+   "+24",
+   "+36",
+   "+60"
+  ],
+  "mirror": [
+   "1 reel",
+   "2 reels",
+   "2 reels",
+   "2 reels"
+  ],
+  "holy_pattern": [
+   "+5",
+   "+10",
+   "+15",
+   "+25"
+  ],
+  "echo_call": [
+   "+1 pay",
+   "+2 pays",
+   "+3 pays",
+   "+5 pays"
+  ],
+  "big_shapes": [
+   "+100%",
+   "+200%",
+   "+300%",
+   "+500%"
+  ],
+  "securitron": [
+   "2 per bite",
+   "3 per bite",
+   "4 per bite",
+   "6 per bite"
+  ],
+  "diamond_cut": [
+   "-1 💎, +50%",
+   "-2 💎, +100%",
+   "-3 💎, +150%",
+   "-5 💎, +250%"
+  ],
+  "atom_infusion": [
+   "+1 mutation, +50%",
+   "+2 mutations, +100%",
+   "+3 mutations, +150%",
+   "+5 mutations, +250%"
+  ],
+  "cherry_bomb": [
+   "+2 bunch, +1 value",
+   "+4 bunch, +2 value",
+   "+6 bunch, +3 value",
+   "+10 bunch, +5 value"
+  ],
+  "scatter_caps": [
+   "+100%, +6% bar",
+   "+200%, +12% bar",
+   "+300%, +18% bar",
+   "+500%, +30% bar"
+  ],
+  "four_leaf": [
+   "+2 Luck",
+   "+4 Luck",
+   "+6 Luck",
+   "+10 Luck"
+  ],
+  "rabbit_foot": [
+   "+4 Luck",
+   "+8 Luck",
+   "+12 Luck",
+   "+20 Luck"
+  ],
+  "atom_surplus": [
+   "+1 ☢️",
+   "+2 ☢️",
+   "+3 ☢️",
+   "+5 ☢️"
+  ],
+  "loaded": [
+   "1 swap",
+   "2 swaps",
+   "3 swaps",
+   "5 swaps"
+  ],
+  "deadline": [
+   "+3 spins",
+   "+6 spins",
+   "+9 spins",
+   "+15 spins"
+  ],
+  "mulligan": [
+   "1 re-spin",
+   "2 re-spins",
+   "3 re-spins",
+   "5 re-spins"
+  ],
+  "comp": [
+   "1 free spin",
+   "2 free spins",
+   "3 free spins",
+   "5 free spins"
+  ],
+  "interest": [
+   "20%",
+   "40%",
+   "60%",
+   "100%"
+  ],
+  "high_roller": [
+   "+25%, 1 tier",
+   "+50%, 2 tiers",
+   "+75%, 3 tiers",
+   "+125%, 5 tiers"
+  ],
+  "insurance": [
+   "1 save",
+   "2 saves",
+   "3 saves",
+   "5 saves"
+  ],
+  "lucky_cat": [
+   "+3",
+   "+6",
+   "+9",
+   "+15"
+  ],
+  "shrooms": [
+   "+100%, 1 to 🍄",
+   "+200%, 2 to 🍄",
+   "+300%, 2 to 🍄",
+   "+500%, 2 to 🍄"
+  ],
+  "pentacle": [
+   "+2",
+   "+4",
+   "+6",
+   "+10"
+  ]
+ },
+ "numbers": {
+  "START_BANK": 45,
+  "BASE_SPINS": 10,
+  "ACE_COPY": 0.25,
+  "MUTATE": 0.5,
+  "BLAST": 0.12,
+  "SUPER_VAL": 2,
+  "NUKE_PAY": 5,
+  "CARRY": 8,
+  "LIVES": 2,
+  "PEARL_MAX": 50,
+  "POISON_FROM": 8,
+  "SUPER_FROM": 2,
+  "SUPER_BUYS": 2,
+  "NUKE_NEEDS": 3,
+  "NUKE_COOL": 2,
+  "HOLD": 0.15,
+  "STOKE": 1,
+  "MELT_SPINS": 5
+ },
+ "debt": [
+  20,
+  38,
+  65,
+  115,
+  195,
+  330,
+  561,
+  1000,
+  1900,
+  3800,
+  8100,
+  18000,
+  41000,
+  98000,
+  240000,
+  640000,
+  1700000,
+  4800000,
+  14000000,
+  42000000,
+  130000000,
+  420000000,
+  1400000000,
+  4700000000,
+  16000000000,
+  59000000000,
+  220000000000,
+  820000000000,
+  3200000000000,
+  13000000000000,
+  53000000000000,
+  220000000000000,
+  950000000000000,
+  4200000000000000,
+  19000000000000000,
+  87000000000000000,
+  410000000000000000,
+  2000000000000000000,
+  9600000000000000000,
+  48000000000000000000
+ ],
+ "debtAfter3Burns": [
+  160,
+  304,
+  520,
+  920,
+  1600,
+  2600,
+  4600,
+  8500,
+  17000,
+  36000,
+  81000,
+  190000,
+  480000,
+  1300000,
+  3500000,
+  10000000,
+  31000000,
+  98000000,
+  320000000,
+  1100000000
+ ],
+ "shapes": {
+  "5x3": [
+   "HOR3:1:73",
+   "HOR4:2:585",
+   "HOR5:3:4681",
+   "VER3:1:7",
+   "DIAG3:1:273",
+   "HOR3:1:146",
+   "HOR4:2:1170",
+   "HOR5:3:9362",
+   "HOR3:1:292",
+   "HOR4:2:2340",
+   "HOR5:3:18724",
+   "DIAG3:1:84",
+   "HOR3:1:584",
+   "HOR4:2:4680",
+   "VER3:1:56",
+   "DIAG3:1:2184",
+   "HOR3:1:1168",
+   "HOR4:2:9360",
+   "HOR3:1:2336",
+   "HOR4:2:18720",
+   "DIAG3:1:672",
+   "HOR3:1:4672",
+   "VER3:1:448",
+   "DIAG3:1:17472",
+   "HOR3:1:9344",
+   "HOR3:1:18688",
+   "DIAG3:1:5376",
+   "VER3:1:3584",
+   "VER3:1:28672",
+   "ZIG:4:17492",
+   "ZAG:4:5393",
+   "ABOVE:7:19828",
+   "BELOW:7:5977",
+   "EYE:8:12154",
+   "JACKPOT:10:32767"
+  ],
+  "5x4": [
+   "HOR3:1:273",
+   "HOR4:2:4369",
+   "HOR5:3:69905",
+   "VER3:1:7",
+   "VER4:2:15",
+   "DIAG3:1:1057",
+   "DIAG4:2:33825",
+   "HOR3:1:546",
+   "HOR4:2:8738",
+   "HOR5:3:139810",
+   "VER3:1:14",
+   "DIAG3:1:2114",
+   "HOR3:1:1092",
+   "HOR4:2:17476",
+   "HOR5:3:279620",
+   "DIAG3:1:292",
+   "HOR3:1:2184",
+   "HOR4:2:34952",
+   "HOR5:3:559240",
+   "DIAG3:1:584",
+   "DIAG4:2:4680",
+   "HOR3:1:4368",
+   "HOR4:2:69904",
+   "VER3:1:112",
+   "VER4:2:240",
+   "DIAG3:1:16912",
+   "DIAG4:2:541200",
+   "HOR3:1:8736",
+   "HOR4:2:139808",
+   "VER3:1:224",
+   "DIAG3:1:33824",
+   "HOR3:1:17472",
+   "HOR4:2:279616",
+   "DIAG3:1:4672",
+   "HOR3:1:34944",
+   "HOR4:2:559232",
+   "DIAG3:1:9344",
+   "DIAG4:2:74880",
+   "HOR3:1:69888",
+   "VER3:1:1792",
+   "VER4:2:3840",
+   "DIAG3:1:270592",
+   "HOR3:1:139776",
+   "VER3:1:3584",
+   "DIAG3:1:541184",
+   "HOR3:1:279552",
+   "DIAG3:1:74752",
+   "HOR3:1:559104",
+   "DIAG3:1:149504",
+   "VER3:1:28672",
+   "VER4:2:61440",
+   "VER3:1:57344",
+   "VER3:1:458752",
+   "VER4:2:983040",
+   "VER3:1:917504",
+   "ZIG:4:270628",
+   "ZAG:4:74785",
+   "ABOVE:7:288100",
+   "BELOW:7:79153",
+   "EYE:8:161138",
+   "ZIG:4:541256",
+   "ZAG:4:149570",
+   "ABOVE:7:576200",
+   "BELOW:7:158306",
+   "EYE:8:322276",
+   "CROSS:3:626",
+   "BLOCK:6:1911",
+   "CROSS:3:1252",
+   "BLOCK:6:3822",
+   "CROSS:3:10016",
+   "BLOCK:6:30576",
+   "CROSS:3:20032",
+   "BLOCK:6:61152",
+   "CROSS:3:160256",
+   "BLOCK:6:489216",
+   "CROSS:3:320512",
+   "BLOCK:6:978432",
+   "FRAME:15:1022367",
+   "JACKPOT:20:1048575"
+  ],
+  "6x4": [
+   "HOR3:1:273",
+   "HOR4:2:4369",
+   "HOR5:3:69905",
+   "HOR6:4:1118481",
+   "VER3:1:7",
+   "VER4:2:15",
+   "DIAG3:1:1057",
+   "DIAG4:2:33825",
+   "HOR3:1:546",
+   "HOR4:2:8738",
+   "HOR5:3:139810",
+   "HOR6:4:2236962",
+   "VER3:1:14",
+   "DIAG3:1:2114",
+   "HOR3:1:1092",
+   "HOR4:2:17476",
+   "HOR5:3:279620",
+   "HOR6:4:4473924",
+   "DIAG3:1:292",
+   "HOR3:1:2184",
+   "HOR4:2:34952",
+   "HOR5:3:559240",
+   "HOR6:4:8947848",
+   "DIAG3:1:584",
+   "DIAG4:2:4680",
+   "HOR3:1:4368",
+   "HOR4:2:69904",
+   "HOR5:3:1118480",
+   "VER3:1:112",
+   "VER4:2:240",
+   "DIAG3:1:16912",
+   "DIAG4:2:541200",
+   "HOR3:1:8736",
+   "HOR4:2:139808",
+   "HOR5:3:2236960",
+   "VER3:1:224",
+   "DIAG3:1:33824",
+   "HOR3:1:17472",
+   "HOR4:2:279616",
+   "HOR5:3:4473920",
+   "DIAG3:1:4672",
+   "HOR3:1:34944",
+   "HOR4:2:559232",
+   "HOR5:3:8947840",
+   "DIAG3:1:9344",
+   "DIAG4:2:74880",
+   "HOR3:1:69888",
+   "HOR4:2:1118464",
+   "VER3:1:1792",
+   "VER4:2:3840",
+   "DIAG3:1:270592",
+   "DIAG4:2:8659200",
+   "HOR3:1:139776",
+   "HOR4:2:2236928",
+   "VER3:1:3584",
+   "DIAG3:1:541184",
+   "HOR3:1:279552",
+   "HOR4:2:4473856",
+   "DIAG3:1:74752",
+   "HOR3:1:559104",
+   "HOR4:2:8947712",
+   "DIAG3:1:149504",
+   "DIAG4:2:1198080",
+   "HOR3:1:1118208",
+   "VER3:1:28672",
+   "VER4:2:61440",
+   "DIAG3:1:4329472",
+   "HOR3:1:2236416",
+   "VER3:1:57344",
+   "DIAG3:1:8658944",
+   "HOR3:1:4472832",
+   "DIAG3:1:1196032",
+   "HOR3:1:8945664",
+   "DIAG3:1:2392064",
+   "VER3:1:458752",
+   "VER4:2:983040",
+   "VER3:1:917504",
+   "VER3:1:7340032",
+   "VER4:2:15728640",
+   "VER3:1:14680064",
+   "ZIG:4:270628",
+   "ZAG:4:74785",
+   "ABOVE:7:288100",
+   "BELOW:7:79153",
+   "EYE:8:161138",
+   "ZIG:4:541256",
+   "ZAG:4:149570",
+   "ABOVE:7:576200",
+   "BELOW:7:158306",
+   "EYE:8:322276",
+   "ZIG:4:4330048",
+   "ZAG:4:1196560",
+   "ABOVE:7:4609600",
+   "BELOW:7:1266448",
+   "EYE:8:2578208",
+   "ZIG:4:8660096",
+   "ZAG:4:2393120",
+   "ABOVE:7:9219200",
+   "BELOW:7:2532896",
+   "EYE:8:5156416",
+   "CROSS:3:626",
+   "BLOCK:6:1911",
+   "CROSS:3:1252",
+   "BLOCK:6:3822",
+   "CROSS:3:10016",
+   "BLOCK:6:30576",
+   "CROSS:3:20032",
+   "BLOCK:6:61152",
+   "CROSS:3:160256",
+   "BLOCK:6:489216",
+   "CROSS:3:320512",
+   "BLOCK:6:978432",
+   "CROSS:3:2564096",
+   "BLOCK:6:7827456",
+   "CROSS:3:5128192",
+   "BLOCK:6:15654912",
+   "FRAME:15:16357791",
+   "JACKPOT:40:16777215"
+  ],
+  "6x5": [
+   "HOR3:1:1057",
+   "HOR4:2:33825",
+   "HOR5:3:1082401",
+   "HOR6:4:34636833",
+   "VER3:1:7",
+   "VER4:2:15",
+   "VER5:3:31",
+   "DIAG3:1:4161",
+   "DIAG4:2:266305",
+   "DIAG5:3:17043521",
+   "HOR3:1:2114",
+   "HOR4:2:67650",
+   "HOR5:3:2164802",
+   "HOR6:4:69273666",
+   "VER3:1:14",
+   "VER4:2:30",
+   "DIAG3:1:8322",
+   "DIAG4:2:532610",
+   "HOR3:1:4228",
+   "HOR4:2:135300",
+   "HOR5:3:4329604",
+   "HOR6:4:138547332",
+   "VER3:1:28",
+   "DIAG3:1:16644",
+   "DIAG3:1:1092",
+   "HOR3:1:8456",
+   "HOR4:2:270600",
+   "HOR5:3:8659208",
+   "HOR6:4:277094664",
+   "DIAG3:1:2184",
+   "DIAG4:2:34952",
+   "HOR3:1:16912",
+   "HOR4:2:541200",
+   "HOR5:3:17318416",
+   "HOR6:4:554189328",
+   "DIAG3:1:4368",
+   "DIAG4:2:69904",
+   "DIAG5:3:1118480",
+   "HOR3:1:33824",
+   "HOR4:2:1082400",
+   "HOR5:3:34636832",
+   "VER3:1:224",
+   "VER4:2:480",
+   "VER5:3:992",
+   "DIAG3:1:133152",
+   "DIAG4:2:8521760",
+   "DIAG5:3:545392672",
+   "HOR3:1:67648",
+   "HOR4:2:2164800",
+   "HOR5:3:69273664",
+   "VER3:1:448",
+   "VER4:2:960",
+   "DIAG3:1:266304",
+   "DIAG4:2:17043520",
+   "HOR3:1:135296",
+   "HOR4:2:4329600",
+   "HOR5:3:138547328",
+   "VER3:1:896",
+   "DIAG3:1:532608",
+   "DIAG3:1:34944",
+   "HOR3:1:270592",
+   "HOR4:2:8659200",
+   "HOR5:3:277094656",
+   "DIAG3:1:69888",
+   "DIAG4:2:1118464",
+   "HOR3:1:541184",
+   "HOR4:2:17318400",
+   "HOR5:3:554189312",
+   "DIAG3:1:139776",
+   "DIAG4:2:2236928",
+   "DIAG5:3:35791360",
+   "HOR3:1:1082368",
+   "HOR4:2:34636800",
+   "VER3:1:7168",
+   "VER4:2:15360",
+   "VER5:3:31744",
+   "DIAG3:1:4260864",
+   "DIAG4:2:272696320",
+   "HOR3:1:2164736",
+   "HOR4:2:69273600",
+   "VER3:1:14336",
+   "VER4:2:30720",
+   "DIAG3:1:8521728",
+   "DIAG4:2:545392640",
+   "HOR3:1:4329472",
+   "HOR4:2:138547200",
+   "VER3:1:28672",
+   "DIAG3:1:17043456",
+   "DIAG3:1:1118208",
+   "HOR3:1:8658944",
+   "HOR4:2:277094400",
+   "DIAG3:1:2236416",
+   "DIAG4:2:35790848",
+   "HOR3:1:17317888",
+   "HOR4:2:554188800",
+   "DIAG3:1:4472832",
+   "DIAG4:2:71581696",
+   "HOR3:1:34635776",
+   "VER3:1:229376",
+   "VER4:2:491520",
+   "VER5:3:1015808",
+   "DIAG3:1:136347648",
+   "HOR3:1:69271552",
+   "VER3:1:458752",
+   "VER4:2:983040",
+   "DIAG3:1:272695296",
+   "HOR3:1:138543104",
+   "VER3:1:917504",
+   "DIAG3:1:545390592",
+   "DIAG3:1:35782656",
+   "HOR3:1:277086208",
+   "DIAG3:1:71565312",
+   "HOR3:1:554172416",
+   "DIAG3:1:143130624",
+   "VER3:1:7340032",
+   "VER4:2:15728640",
+   "VER5:3:32505856",
+   "VER3:1:14680064",
+   "VER4:2:31457280",
+   "VER3:1:29360128",
+   "VER3:1:234881024",
+   "VER4:2:503316480",
+   "VER5:3:1040187392",
+   "VER3:1:469762048",
+   "VER4:2:1006632960",
+   "VER3:1:939524096",
+   "ZIG:4:4260932",
+   "ZAG:4:1118273",
+   "ABOVE:7:4396228",
+   "BELOW:7:1152097",
+   "EYE:8:2331874",
+   "ZIG:4:8521864",
+   "ZAG:4:2236546",
+   "ABOVE:7:8792456",
+   "BELOW:7:2304194",
+   "EYE:8:4663748",
+   "ZIG:4:17043728",
+   "ZAG:4:4473092",
+   "ABOVE:7:17584912",
+   "BELOW:7:4608388",
+   "EYE:8:9327496",
+   "ZIG:4:136349824",
+   "ZAG:4:35784736",
+   "ABOVE:7:140679296",
+   "BELOW:7:36867104",
+   "EYE:8:74619968",
+   "ZIG:4:272699648",
+   "ZAG:4:71569472",
+   "ABOVE:7:281358592",
+   "BELOW:7:73734208",
+   "EYE:8:149239936",
+   "ZIG:4:545399296",
+   "ZAG:4:143138944",
+   "ABOVE:7:562717184",
+   "BELOW:7:147468416",
+   "EYE:8:298479872",
+   "CROSS:3:2274",
+   "BLOCK:6:7399",
+   "CROSS:3:4548",
+   "BLOCK:6:14798",
+   "CROSS:3:9096",
+   "BLOCK:6:29596",
+   "CROSS:3:72768",
+   "BLOCK:6:236768",
+   "CROSS:3:145536",
+   "BLOCK:6:473536",
+   "CROSS:3:291072",
+   "BLOCK:6:947072",
+   "CROSS:3:2328576",
+   "BLOCK:6:7576576",
+   "CROSS:3:4657152",
+   "BLOCK:6:15153152",
+   "CROSS:3:9314304",
+   "BLOCK:6:30306304",
+   "CROSS:3:74514432",
+   "BLOCK:6:242450432",
+   "CROSS:3:149028864",
+   "BLOCK:6:484900864",
+   "CROSS:3:298057728",
+   "BLOCK:6:969801728",
+   "FRAME:15:1058588223",
+   "X:12:18157905",
+   "X:12:581052960",
+   "JACKPOT:60:1073741823"
+  ]
+ },
+ "pays": [
+  [
+   2892,
+   7,
+   "+40% +25% +100% +50% +100%"
+  ],
+  [
+   1576,
+   6,
+   "+26% +100% +200%"
+  ],
+  [
+   10436,
+   5,
+   "+50% +100% +50% ×1.6 INFERNO ×7"
+  ],
+  [
+   284160,
+   17,
+   "+36 +50% +50%"
+  ],
+  [
+   604,
+   4,
+   "+18% +25% +50%"
+  ],
+  [
+   942,
+   7,
+   "+60% +50% +100%"
+  ],
+  [
+   3019,
+   2,
+   "+24 +50%"
+  ],
+  [
+   2030,
+   4,
+   "+50% INFERNO ×7"
+  ],
+  [
+   1336,
+   10,
+   "+32% +25% +200% +50%"
+  ],
+  [
+   32967,
+   8,
+   "+64% +50% +200% INFERNO ×7"
+  ],
+  [
+   11790,
+   7,
+   "+9 +75% +25% +200% +50%"
+  ],
+  [
+   1975,
+   12,
+   "+50% +200%"
+  ],
+  [
+   86,
+   2,
+   "+30% ×1.6"
+  ],
+  [
+   2401,
+   3,
+   "+9 +100% +75% +100%"
+  ],
+  [
+   580,
+   1,
+   "×0.85 +25% +200% INFERNO ×7"
+  ],
+  [
+   22105,
+   9,
+   "+12 +60% +50% +50%"
+  ],
+  [
+   88,
+   2,
+   "+64% +50%"
+  ],
+  [
+   364,
+   4,
+   "+100% ×1.6"
+  ],
+  [
+   412,
+   5,
+   "+12% +100% +50%"
+  ],
+  [
+   23492,
+   13,
+   "+88% +15% +50% +100% +50% INFERNO ×7"
+  ],
+  [
+   15196,
+   6,
+   "+5 +50% +100% +50% INFERNO ×7"
+  ],
+  [
+   1327,
+   4,
+   "+30% +40% +50% +200%"
+  ],
+  [
+   2039,
+   5,
+   "+50% INFERNO ×7"
+  ],
+  [
+   233567,
+   12,
+   "+16 +50% INFERNO ×7"
+  ],
+  [
+   9694,
+   8,
+   "+5 +25% +100% +50% ×1.6"
+  ],
+  [
+   218,
+   3,
+   "+100%"
+  ],
+  [
+   0,
+   0,
+   ""
+  ],
+  [
+   317,
+   4,
+   "+24% +50%"
+  ],
+  [
+   681,
+   7,
+   "+18% +60% +50% +100% +50% +200%"
+  ],
+  [
+   1011,
+   6,
+   "×0.85 +80% +25%"
+  ],
+  [
+   0,
+   0,
+   ""
+  ],
+  [
+   1329,
+   12,
+   "+80% ×1.6"
+  ],
+  [
+   5164,
+   7,
+   "+6 ×1.6"
+  ],
+  [
+   42746,
+   13,
+   "+12 +45% +200%"
+  ],
+  [
+   33516,
+   6,
+   "+5 +50% +100% +50% INFERNO ×7"
+  ],
+  [
+   10919,
+   5,
+   "+40% +50% +200% INFERNO ×7"
+  ],
+  [
+   399,
+   4,
+   "+28% +200% +50%"
+  ],
+  [
+   0,
+   0,
+   ""
+  ],
+  [
+   3377,
+   5,
+   "+32% +160% +50% +200% INFERNO ×7"
+  ],
+  [
+   21910,
+   7,
+   "+5 +112% +200%"
+  ],
+  [
+   140,
+   6,
+   "+50%"
+  ],
+  [
+   0,
+   0,
+   ""
+  ],
+  [
+   2408,
+   7,
+   "+25% INFERNO ×7"
+  ],
+  [
+   1196,
+   5,
+   "+100% +50% +200%"
+  ],
+  [
+   23335,
+   10,
+   "×0.85 +15 +6 +45% +50%"
+  ],
+  [
+   8575,
+   4,
+   "+6% +120% +50% +50% INFERNO ×7"
+  ],
+  [
+   1929,
+   4,
+   "×0.8 +75% +140% +50% +200% INFERNO ×7"
+  ],
+  [
+   9220,
+   10,
+   "×0.8 +120% +60% +25% +50% INFERNO ×7"
+  ],
+  [
+   1857,
+   9,
+   "×0.85 +40% +25%"
+  ],
+  [
+   341405,
+   12,
+   "+10 +50% ×1.6"
+  ],
+  [
+   10416,
+   9,
+   "+6 +6 ×1.6"
+  ],
+  [
+   23035,
+   5,
+   "+25% +200% INFERNO ×7"
+  ],
+  [
+   6344,
+   2,
+   "+140% +25% +100% INFERNO ×7"
+  ],
+  [
+   1656,
+   6,
+   "+150% +50% ×1.6"
+  ],
+  [
+   33055,
+   6,
+   "×0.8 +140% +200% +25% +50% INFERNO ×7"
+  ],
+  [
+   61916,
+   6,
+   "+12 +25% +102% +18% +25% +100% +50% INFERNO ×7"
+  ],
+  [
+   54464,
+   10,
+   "+6 +6 +50% +200% INFERNO ×7"
+  ],
+  [
+   6128,
+   4,
+   "+15 +25% +100% +50%"
+  ],
+  [
+   60815,
+   6,
+   "+6 +9 +12% +50% +200%"
+  ],
+  [
+   3031,
+   7,
+   "+25% +100%"
+  ],
+  [
+   4440,
+   6,
+   "+75% +100% +50% ×1.6 INFERNO ×7"
+  ],
+  [
+   806157,
+   16,
+   "+3 +32% +50% +100% +50% INFERNO ×7"
+  ],
+  [
+   27586,
+   10,
+   "+6 +15 +25% +50%"
+  ],
+  [
+   578,
+   1,
+   "+25% +100% +50% INFERNO ×7"
+  ],
+  [
+   6962,
+   6,
+   "+5 +9 +25% +100% +50%"
+  ],
+  [
+   5603,
+   6,
+   "+25% +200% +50% INFERNO ×7"
+  ],
+  [
+   4903,
+   12,
+   "×0.8 +6 +25% +50%"
+  ],
+  [
+   6608,
+   13,
+   "+40% +60% +25% +100%"
+  ],
+  [
+   1356,
+   2,
+   "+100% +30% +25% +50% INFERNO ×7"
+  ],
+  [
+   0,
+   0,
+   ""
+  ],
+  [
+   2383,
+   5,
+   "+5 +25% +100%"
+  ],
+  [
+   2118,
+   10,
+   "+50% +200%"
+  ],
+  [
+   174,
+   2,
+   "+88% +50% +100% ×1.6"
+  ],
+  [
+   4659,
+   8,
+   "+120% +50% +50% ×1.6"
+  ],
+  [
+   112344,
+   4,
+   "+12 +80% +50% +100% +50% ×1.6 INFERNO ×7"
+  ],
+  [
+   2042,
+   5,
+   "+36% +30% +50% INFERNO ×7"
+  ],
+  [
+   1206,
+   6,
+   "+25% +100% +50% +100%"
+  ],
+  [
+   13026,
+   15,
+   "+38% +300% +30% +25% +100% +50%"
+  ],
+  [
+   3657,
+   11,
+   "+50% +200%"
+  ],
+  [
+   13300,
+   7,
+   "+9 +18 +24% +50% +200% +50%"
+  ],
+  [
+   0,
+   0,
+   ""
+  ],
+  [
+   7239,
+   4,
+   "+300% +50% +50% INFERNO ×7"
+  ],
+  [
+   17976,
+   9,
+   "+15 +60% +100%"
+  ],
+  [
+   2512,
+   5,
+   "+100% INFERNO ×7"
+  ],
+  [
+   12602,
+   9,
+   "×0.85 +15 +20% +200%"
+  ],
+  [
+   1632,
+   4,
+   "+300% +200%"
+  ],
+  [
+   4214,
+   21,
+   "+30% +50% +200% +50%"
+  ],
+  [
+   5294,
+   13,
+   "+50% +200%"
+  ],
+  [
+   70435,
+   9,
+   "+6 +30% +100% INFERNO ×7"
+  ],
+  [
+   242470,
+   15,
+   "+18 +90% +25% INFERNO ×7"
+  ],
+  [
+   279824,
+   5,
+   "+36 +84% +50% +200% +50% +100% INFERNO ×7"
+  ],
+  [
+   2127,
+   10,
+   "+60% +50%"
+  ],
+  [
+   8852,
+   1,
+   "+8 +112% +200% +100% +50% INFERNO ×7"
+  ],
+  [
+   2053,
+   1,
+   "+28% +160% +100% INFERNO ×7"
+  ],
+  [
+   630,
+   6,
+   "+300% +25% +100%"
+  ],
+  [
+   5710,
+   12,
+   "×0.8 +50% +100% +50%"
+  ],
+  [
+   69552,
+   2,
+   "+45 +44% INFERNO ×7"
+  ],
+  [
+   542,
+   4,
+   "+75% +60% +100%"
+  ],
+  [
+   92831,
+   4,
+   "+18 +24% +60% +25% +200% +50% INFERNO ×7"
+  ],
+  [
+   721,
+   4,
+   "+102% +40% +45% +25% +200% ×1.6"
+  ],
+  [
+   1216,
+   10,
+   "+25% +100% +50% ×1.6"
+  ],
+  [
+   7377,
+   2,
+   "+50% +200% +50% INFERNO ×7"
+  ],
+  [
+   18689,
+   4,
+   "+15 +9 +6% +50%"
+  ],
+  [
+   76249,
+   6,
+   "+18 +40% +200% +50% INFERNO ×7"
+  ],
+  [
+   0,
+   0,
+   ""
+  ],
+  [
+   2843,
+   4,
+   "+50% +200% INFERNO ×7"
+  ],
+  [
+   241482,
+   3,
+   "+30 +10 +50% +200% INFERNO ×7"
+  ],
+  [
+   17579,
+   17,
+   "+6 +12% +50%"
+  ],
+  [
+   434,
+   2,
+   "+60% +50% +100% INFERNO ×7"
+  ],
+  [
+   156702,
+   7,
+   "+6 +25% +200% INFERNO ×7"
+  ],
+  [
+   1442,
+   6,
+   "×0.8 +80% +25% INFERNO ×7"
+  ],
+  [
+   1563,
+   9,
+   "+16% +200%"
+  ],
+  [
+   638,
+   2,
+   "×0.85 +25% +100% +50% INFERNO ×7"
+  ],
+  [
+   20437,
+   6,
+   "+15 +40% +25% +100% +50% +200%"
+  ],
+  [
+   2358,
+   5,
+   "×0.8 +40% +50% +200% INFERNO ×7"
+  ],
+  [
+   846,
+   10,
+   "×0.8"
+  ],
+  [
+   3798,
+   4,
+   "+10 +24%"
+  ],
+  [
+   8376,
+   5,
+   "+3 +60% +60% +45% +100% +50% +100%"
+  ],
+  [
+   2398,
+   6,
+   "×0.8 +96% +50% INFERNO ×7"
+  ],
+  [
+   477029,
+   8,
+   "+15 +190% +25% +50% INFERNO ×7"
+  ],
+  [
+   2777,
+   5,
+   "×0.75 +75% +18% +240% INFERNO ×7"
+  ],
+  [
+   2562,
+   9,
+   "+50% INFERNO ×7"
+  ],
+  [
+   16766,
+   3,
+   "+9 +180% +25% +200%"
+  ],
+  [
+   1255,
+   11,
+   "+25% +200% +50%"
+  ],
+  [
+   399,
+   3,
+   "+75% +8% +100% +50% ×1.6"
+  ],
+  [
+   114,
+   4,
+   ""
+  ],
+  [
+   92171,
+   9,
+   "+10 +75% +25% +100% +50% INFERNO ×7"
+  ],
+  [
+   14741,
+   15,
+   "+60% +25% +50% INFERNO ×7"
+  ],
+  [
+   319074,
+   6,
+   "+18 +240% +15% +25% +100% INFERNO ×7"
+  ],
+  [
+   464,
+   3,
+   "+32% +50%"
+  ],
+  [
+   784,
+   9,
+   "+200%"
+  ],
+  [
+   19156,
+   11,
+   "+45% ×1.6 INFERNO ×7"
+  ],
+  [
+   1955,
+   4,
+   "+10 +24% +80% +50%"
+  ],
+  [
+   6332,
+   3,
+   "+3 +32% +25% +100%"
+  ],
+  [
+   3304,
+   9,
+   "+8% +200% +50%"
+  ],
+  [
+   21756,
+   6,
+   "+300% +75% +25% +200% INFERNO ×7"
+  ],
+  [
+   2754,
+   5,
+   "+25% +200% +50% INFERNO ×7"
+  ],
+  [
+   1423,
+   13,
+   "+60% +25% +100%"
+  ],
+  [
+   26410,
+   8,
+   "+50% +200% +50% +100%"
+  ],
+  [
+   748,
+   4,
+   "+24% +25% +100%"
+  ],
+  [
+   333,
+   6,
+   "+120% +50% +100%"
+  ],
+  [
+   135450,
+   21,
+   "+50% +100% +50% INFERNO ×7"
+  ],
+  [
+   5130,
+   3,
+   "+25% +16% +160% +25% +100% +50% INFERNO ×7"
+  ],
+  [
+   10931,
+   5,
+   "+18 +32% +50% +100%"
+  ],
+  [
+   385,
+   5,
+   "+48% +50%"
+  ],
+  [
+   560,
+   6,
+   "+25% +100%"
+  ],
+  [
+   3251,
+   7,
+   "+70% +50% +100% +50% +100%"
+  ],
+  [
+   6027,
+   5,
+   "+50% +200% INFERNO ×7"
+  ],
+  [
+   82,
+   2,
+   "×0.75 +75% +200% +50%"
+  ],
+  [
+   11960,
+   12,
+   "×0.8 +6 +144% +40% +50% +200%"
+  ],
+  [
+   58138,
+   7,
+   "+15 +200% +100%"
+  ],
+  [
+   106990,
+   4,
+   "+10 +6 +10% +160% +200% +50% INFERNO ×7"
+  ],
+  [
+   3789,
+   9,
+   "+50% +40% +50% ×1.6 INFERNO ×7"
+  ],
+  [
+   4747,
+   5,
+   "+80% +60% +50% +100% +50% INFERNO ×7"
+  ],
+  [
+   18846,
+   10,
+   "+24% +50% +50% INFERNO ×7"
+  ],
+  [
+   10116,
+   3,
+   "+6 +6 +50% +200% +50%"
+  ],
+  [
+   151,
+   6,
+   "+25% +50%"
+  ],
+  [
+   11058,
+   3,
+   "+10 +72% +100% INFERNO ×7"
+  ],
+  [
+   5595,
+   11,
+   "+200%"
+  ],
+  [
+   794,
+   9,
+   "×0.8 +75% +60%"
+  ],
+  [
+   266,
+   6,
+   "+40% +50%"
+  ],
+  [
+   790,
+   7,
+   "+25% +50%"
+  ],
+  [
+   5837,
+   14,
+   "+60% INFERNO ×7"
+  ],
+  [
+   14246,
+   7,
+   "+6 +48% +180% +60% +100%"
+  ],
+  [
+   1186,
+   3,
+   "+80% +60% INFERNO ×7"
+  ],
+  [
+   3316,
+   4,
+   "+120% +50% +100% INFERNO ×7"
+  ],
+  [
+   9009,
+   7,
+   "+6 +240% +50%"
+  ],
+  [
+   38432,
+   11,
+   "+50% ×1.6"
+  ],
+  [
+   364,
+   1,
+   "+50% +200% +50% INFERNO ×7"
+  ],
+  [
+   3771,
+   11,
+   "+60% +80% +200% +50%"
+  ],
+  [
+   31697,
+   7,
+   "+25% +200% ×1.6 INFERNO ×7"
+  ],
+  [
+   1568,
+   5,
+   "+50% +50% INFERNO ×7"
+  ],
+  [
+   390,
+   2,
+   "+20% +25% +50% ×1.6"
+  ],
+  [
+   195,
+   4,
+   "+36% +50% +50%"
+  ],
+  [
+   231,
+   3,
+   "+16% +50%"
+  ],
+  [
+   184041,
+   6,
+   "+12 +170% +80% +50% +200% +50% +100%"
+  ],
+  [
+   552,
+   4,
+   "+25% +72% +25% +100%"
+  ],
+  [
+   613,
+   9,
+   "+75% +50% +50%"
+  ],
+  [
+   23318,
+   11,
+   "+30% +25% +100% +200% INFERNO ×7"
+  ],
+  [
+   2106,
+   6,
+   "+200% +50% +100% +50%"
+  ],
+  [
+   1823,
+   3,
+   "+6 +20% +25%"
+  ],
+  [
+   2982,
+   4,
+   "+50% +100% +50% +100% INFERNO ×7"
+  ],
+  [
+   1944,
+   10,
+   "×0.8 +40% +80% +25% +100% +50%"
+  ],
+  [
+   569,
+   4,
+   "+25% +100% +50%"
+  ],
+  [
+   125,
+   2,
+   "+20% +18% +80% +100%"
+  ],
+  [
+   717,
+   5,
+   "+20% +100% +50%"
+  ],
+  [
+   422,
+   4,
+   "+50% +200%"
+  ],
+  [
+   23735,
+   9,
+   "+40% +50% +200% +50% INFERNO ×7"
+  ],
+  [
+   13148,
+   3,
+   "+15 +50% +200% +50% ×1.6"
+  ],
+  [
+   9327,
+   9,
+   "+80% +25% INFERNO ×7"
+  ],
+  [
+   490,
+   4,
+   "×0.8 +25% +200% +50%"
+  ],
+  [
+   317548,
+   4,
+   "+45 +50% +100% INFERNO ×7"
+  ],
+  [
+   14953,
+   10,
+   "+18% +80% +25% +200% INFERNO ×7"
+  ],
+  [
+   4368,
+   1,
+   "+15 +25% INFERNO ×7"
+  ],
+  [
+   7854,
+   6,
+   "+10 +200% +50%"
+  ],
+  [
+   2903,
+   4,
+   "×0.8 +160% +50% +200% +50%"
+  ],
+  [
+   0,
+   0,
+   ""
+  ],
+  [
+   1756,
+   8,
+   "+60% +100% +50%"
+  ],
+  [
+   14569,
+   5,
+   "+16 +18 +25% +100%"
+  ],
+  [
+   82664,
+   7,
+   "+8 +6% +50% +200%"
+  ],
+  [
+   1960,
+   11,
+   "×0.85 +5 +50%"
+  ],
+  [
+   3879,
+   5,
+   "+10 +25% +50%"
+  ],
+  [
+   98036,
+   32,
+   "×0.85 ×0.8 +50% +50% INFERNO ×7"
+  ],
+  [
+   11291,
+   7,
+   "+6 +5 +50% ×1.6"
+  ],
+  [
+   944,
+   10,
+   "×0.8 +160% +25% +100% +50%"
+  ],
+  [
+   4410,
+   3,
+   "+6 +100% INFERNO ×7"
+  ],
+  [
+   621,
+   11,
+   "×0.8 +80% +100%"
+  ],
+  [
+   7038,
+   6,
+   "×0.8 +32% +25% +200% INFERNO ×7"
+  ],
+  [
+   95,
+   1,
+   "×0.85 +28% +50%"
+  ],
+  [
+   68450,
+   5,
+   "×0.8 +3 +32% +60% +50% +200% +50% +200% INFERNO ×7"
+  ],
+  [
+   3500,
+   11,
+   ""
+  ],
+  [
+   1670,
+   6,
+   "+60% +200%"
+  ],
+  [
+   129,
+   3,
+   "+25% +50% ×1.6"
+  ],
+  [
+   17024,
+   8,
+   "+50% +50% INFERNO ×7"
+  ],
+  [
+   865,
+   7,
+   "+50% +50%"
+  ],
+  [
+   87808,
+   12,
+   "+24 +5 +8% +24% +120% +25% +200%"
+  ],
+  [
+   2782,
+   4,
+   "+25% +200% +50% INFERNO ×7"
+  ],
+  [
+   42053,
+   4,
+   "+30 +10 +180% +50% +50% ×1.6"
+  ],
+  [
+   234,
+   5,
+   "+45% +50% +50%"
+  ],
+  [
+   5485,
+   5,
+   "+9 +30% +50% +100%"
+  ],
+  [
+   10290,
+   7,
+   "+9 +240% +50% +100%"
+  ],
+  [
+   5019,
+   16,
+   "+40% +50% +100%"
+  ],
+  [
+   606,
+   3,
+   "+50% +100% +50%"
+  ],
+  [
+   53690,
+   11,
+   "+200% +200% INFERNO ×7"
+  ],
+  [
+   500,
+   5,
+   "+66% +50% +100% +50%"
+  ],
+  [
+   2561,
+   7,
+   "+50% INFERNO ×7"
+  ],
+  [
+   43837,
+   16,
+   "+152% +40% +60% +25% INFERNO ×7"
+  ],
+  [
+   62848,
+   10,
+   "+12 +30% +300% +60% +50%"
+  ],
+  [
+   6728,
+   10,
+   "+36% +40% +50% INFERNO ×7"
+  ],
+  [
+   326,
+   5,
+   "×0.8 +40% +100%"
+  ],
+  [
+   257212,
+   11,
+   "+18 +16% +50% INFERNO ×7"
+  ],
+  [
+   24311,
+   9,
+   "+6 +160% +200%"
+  ],
+  [
+   1467,
+   6,
+   "+5 +50%"
+  ],
+  [
+   1429,
+   6,
+   "×0.85 +50% INFERNO ×7"
+  ],
+  [
+   6272,
+   4,
+   "+15 +100%"
+  ],
+  [
+   1171,
+   4,
+   "+200% +50%"
+  ],
+  [
+   800,
+   4,
+   "+3 +60% +25% +200%"
+  ],
+  [
+   34704,
+   12,
+   "×0.8 +15 +25% +200% +50%"
+  ],
+  [
+   298399,
+   8,
+   "+18 +25% +25% +100% ×1.6 INFERNO ×7"
+  ],
+  [
+   81955,
+   14,
+   "+6 +50% INFERNO ×7"
+  ],
+  [
+   43027,
+   9,
+   "+9 +70% +240% +25% +100%"
+  ],
+  [
+   899,
+   4,
+   "+200% +50%"
+  ],
+  [
+   2748,
+   9,
+   "+60% +50% +200% +200%"
+  ],
+  [
+   7457,
+   9,
+   "+90% +40% +60% +25% +100% +100%"
+  ],
+  [
+   240,
+   1,
+   "×0.8 +200% INFERNO ×7"
+  ],
+  [
+   4863,
+   7,
+   "+12 +20% +50% +50%"
+  ],
+  [
+   4679,
+   7,
+   "+5 +12% +100%"
+  ],
+  [
+   5473,
+   21,
+   "+30% +20% +25% +200% +50%"
+  ],
+  [
+   411,
+   5,
+   "+25% +50%"
+  ],
+  [
+   445,
+   7,
+   "+30% +50% ×1.6"
+  ],
+  [
+   8870,
+   10,
+   "+50% +200% INFERNO ×7"
+  ],
+  [
+   3465,
+   6,
+   "+40% +50% +100% +50% INFERNO ×7"
+  ],
+  [
+   153744,
+   10,
+   "+12 +170% +25% +200% +50% INFERNO ×7"
+  ],
+  [
+   34468,
+   6,
+   "+6 +110% +50% +100% +50% INFERNO ×7"
+  ],
+  [
+   11285,
+   6,
+   "+18% +25% +200% INFERNO ×7"
+  ],
+  [
+   2998,
+   14,
+   "+60% +50% +200%"
+  ],
+  [
+   1478,
+   3,
+   "+16% INFERNO ×7"
+  ],
+  [
+   2285,
+   2,
+   "×0.85 +3 +100% +100% ×1.6"
+  ],
+  [
+   5557,
+   8,
+   "+30% +50% INFERNO ×7"
+  ],
+  [
+   1459,
+   2,
+   "+5 +50% +100%"
+  ],
+  [
+   4724,
+   7,
+   "+25% +200% +50% INFERNO ×7"
+  ],
+  [
+   24136,
+   10,
+   "×0.85 +10 +36% +160% +15% +100% +50%"
+  ],
+  [
+   17593,
+   3,
+   "+12 +6 +45% +50% +200%"
+  ],
+  [
+   14991,
+   14,
+   "+6 +18%"
+  ],
+  [
+   6689,
+   4,
+   "+6 +10 +10% +100% +50% +100%"
+  ],
+  [
+   2043,
+   4,
+   "+66% +50% +100% +50%"
+  ],
+  [
+   27888,
+   4,
+   "+8 +15 INFERNO ×7"
+  ],
+  [
+   953,
+   2,
+   "×0.8 +5 +8% +40% +50% +100%"
+  ],
+  [
+   565,
+   5,
+   "×0.85 +40% +50% INFERNO ×7"
+  ],
+  [
+   252,
+   2,
+   "+60% +25% +200% +50%"
+  ],
+  [
+   31648,
+   8,
+   "+10 +50% INFERNO ×7"
+  ],
+  [
+   2763,
+   5,
+   "+80% +100% +50% ×1.6"
+  ],
+  [
+   57,
+   1,
+   "×0.85 +120% +50%"
+  ],
+  [
+   1663,
+   8,
+   "+200% +50%"
+  ],
+  [
+   2540,
+   12,
+   "+50% ×1.6"
+  ],
+  [
+   418,
+   5,
+   "+50%"
+  ],
+  [
+   3808,
+   9,
+   "+50% +200% +50%"
+  ],
+  [
+   11513,
+   3,
+   "+12 +25% +100% +50% INFERNO ×7"
+  ],
+  [
+   64888,
+   9,
+   "+5 +24% +100% +50% INFERNO ×7"
+  ],
+  [
+   5004,
+   7,
+   "+10 +10%"
+  ],
+  [
+   3365,
+   13,
+   "+3 +25% +100% +50%"
+  ],
+  [
+   3150,
+   3,
+   "+3 +25% INFERNO ×7"
+  ],
+  [
+   1349,
+   7,
+   "+40% +200%"
+  ],
+  [
+   3589,
+   9,
+   "+3 +4% +25% +200%"
+  ],
+  [
+   8595,
+   4,
+   "+24 +25% +100% +50%"
+  ],
+  [
+   526,
+   3,
+   "+120% +25%"
+  ],
+  [
+   6096,
+   6,
+   "+5 +24% +25% +100%"
+  ],
+  [
+   2815,
+   5,
+   "+25% +200% +100%"
+  ],
+  [
+   2448,
+   9,
+   "+12% +25% +50% INFERNO ×7"
+  ],
+  [
+   128,
+   1,
+   "+50%"
+  ],
+  [
+   164137,
+   8,
+   "+36 +40% +25% +100%"
+  ],
+  [
+   0,
+   0,
+   ""
+  ],
+  [
+   11041,
+   7,
+   "+10 +25% +54% +50% +50%"
+  ],
+  [
+   0,
+   0,
+   ""
+  ],
+  [
+   2729,
+   4,
+   "+96% +45% INFERNO ×7"
+  ],
+  [
+   1474,
+   9,
+   "+12% +50% +100% ×1.6"
+  ],
+  [
+   1354,
+   4,
+   "+6 +50% +50%"
+  ],
+  [
+   9785,
+   19,
+   "+60% +25% +200% +50%"
+  ],
+  [
+   12330,
+   7,
+   "+10 +24% +45% +50% +200% +50%"
+  ],
+  [
+   4085,
+   16,
+   "+25% +200% +50%"
+  ],
+  [
+   0,
+   0,
+   ""
+  ],
+  [
+   13194,
+   10,
+   "+10% +25% +100% INFERNO ×7"
+  ],
+  [
+   148,
+   7,
+   "+50%"
+  ],
+  [
+   1249,
+   7,
+   "+18% +50%"
+  ],
+  [
+   3428,
+   3,
+   "+18 +76% +25% +200%"
+  ],
+  [
+   91,
+   2,
+   "×0.85 +200% +50%"
+  ],
+  [
+   12840,
+   7,
+   "+28% +50% +200%"
+  ],
+  [
+   4046,
+   7,
+   "+60% +50% INFERNO ×7"
+  ],
+  [
+   2500,
+   10,
+   "+50% +200% +50%"
+  ],
+  [
+   1988,
+   4,
+   "×0.85 ×0.75 +9 +75% +200% ×1.6"
+  ],
+  [
+   2246,
+   12,
+   "+36% +200% +50%"
+  ],
+  [
+   308,
+   6,
+   "+50%"
+  ],
+  [
+   312,
+   3,
+   "+25% +240% +100%"
+  ],
+  [
+   2606,
+   5,
+   "×0.85 +24% +200% +50%"
+  ],
+  [
+   14359,
+   6,
+   "+120% +50% +200% +50% +100%"
+  ],
+  [
+   27904,
+   11,
+   "+150% +50% +200% INFERNO ×7"
+  ],
+  [
+   913,
+   10,
+   "+104% +45% +50% +100%"
+  ],
+  [
+   33615,
+   4,
+   "+10 +108% +200% INFERNO ×7"
+  ],
+  [
+   1211,
+   4,
+   "+25% +200%"
+  ],
+  [
+   847,
+   6,
+   "+100% +50%"
+  ],
+  [
+   6000,
+   10,
+   "+200%"
+  ],
+  [
+   194688,
+   4,
+   "+18 +10 +24% +25% +200% INFERNO ×7"
+  ],
+  [
+   8515,
+   6,
+   "+3 +6 +25% +100% +100%"
+  ],
+  [
+   31345,
+   11,
+   "+160% +25% ×1.6 INFERNO ×7"
+  ],
+  [
+   201,
+   6,
+   "+25% +50%"
+  ],
+  [
+   1498,
+   3,
+   "+6 +100%"
+  ],
+  [
+   15015,
+   8,
+   "+25% INFERNO ×7"
+  ],
+  [
+   22712,
+   3,
+   "×0.85 +24 +24% +50% INFERNO ×7"
+  ],
+  [
+   7475,
+   9,
+   "×0.8 +6 +144% +40% +50% +200%"
+  ],
+  [
+   52,
+   4,
+   "+25%"
+  ],
+  [
+   1296,
+   9,
+   "+25% +100%"
+  ],
+  [
+   117,
+   5,
+   "+15% +25%"
+  ],
+  [
+   1603,
+   10,
+   "+120%"
+  ],
+  [
+   3081,
+   5,
+   "+25% +100% +50% INFERNO ×7"
+  ],
+  [
+   526,
+   9,
+   "×0.8 +25% +200%"
+  ],
+  [
+   69055,
+   22,
+   "+5 +25% +200% +50% ×1.6"
+  ],
+  [
+   846,
+   6,
+   "×0.75 +75% +8% +160% +50% +100% +50% +200%"
+  ],
+  [
+   86259,
+   5,
+   "+6 +9 +32% +50% +100% +50% INFERNO ×7"
+  ],
+  [
+   348,
+   5,
+   "+90% +15% +100% +50%"
+  ],
+  [
+   10775,
+   5,
+   "+50% +200% +50% INFERNO ×7"
+  ],
+  [
+   191028,
+   5,
+   "+15 +300% +200% +50% ×1.6 INFERNO ×7"
+  ],
+  [
+   0,
+   0,
+   ""
+  ],
+  [
+   5264,
+   18,
+   "+40% +25% +200% +50%"
+  ],
+  [
+   2642,
+   5,
+   "+50% INFERNO ×7"
+  ],
+  [
+   3382,
+   4,
+   "+2 +120% +15% +50% +100% +50%"
+  ],
+  [
+   74774,
+   2,
+   "+10 +68% +50% +200% +50% INFERNO ×7"
+  ],
+  [
+   1269,
+   10,
+   "+40% +100% +50%"
+  ],
+  [
+   16664,
+   12,
+   "+120% +50% +100% +50% +200% INFERNO ×7"
+  ],
+  [
+   60,
+   3,
+   "+100%"
+  ],
+  [
+   29736,
+   17,
+   "+50% +100% +50% INFERNO ×7"
+  ],
+  [
+   22906,
+   5,
+   "×0.8 +15 +32% +200%"
+  ],
+  [
+   20600,
+   9,
+   "+160% +25% +200% +50% INFERNO ×7"
+  ],
+  [
+   90,
+   3,
+   "×0.85 ×0.8 +16% +25% +200%"
+  ],
+  [
+   9276,
+   5,
+   "×0.8 +32% +240% +25% +200% +50% INFERNO ×7"
+  ],
+  [
+   3136,
+   12,
+   "+40% +40% +50%"
+  ],
+  [
+   2993,
+   6,
+   "+25% INFERNO ×7"
+  ],
+  [
+   1405,
+   2,
+   "+78% +18% +200% +50% INFERNO ×7"
+  ],
+  [
+   2931,
+   6,
+   "+8% +50% +200% +50% +200%"
+  ],
+  [
+   3016,
+   7,
+   "+25% +200%"
+  ],
+  [
+   157283,
+   9,
+   "+10 +15 +152% +75% +100%"
+  ],
+  [
+   95,
+   3,
+   "+8%"
+  ],
+  [
+   1305,
+   4,
+   "×0.8 +3 +100%"
+  ],
+  [
+   7145,
+   17,
+   "+25% +100% +50%"
+  ],
+  [
+   2245,
+   6,
+   "+5 +50% ×1.6"
+  ],
+  [
+   234,
+   4,
+   "+24% +200%"
+  ],
+  [
+   5634,
+   5,
+   "+15 +25% +100%"
+  ],
+  [
+   34652,
+   10,
+   "+10 +50% +200%"
+  ],
+  [
+   1204,
+   6,
+   "+8% +40% INFERNO ×7"
+  ],
+  [
+   942,
+   10,
+   "+160% +50% +200% +50%"
+  ],
+  [
+   816,
+   4,
+   "+50% +200% +50%"
+  ],
+  [
+   439,
+   4,
+   "+48% +25% +50%"
+  ],
+  [
+   8848,
+   4,
+   "+45% +200% +50% ×1.6 INFERNO ×7"
+  ],
+  [
+   212,
+   2,
+   "+50% +200% +50%"
+  ],
+  [
+   12205,
+   9,
+   "+200% +50% +200% INFERNO ×7"
+  ],
+  [
+   1385,
+   5,
+   "+160%"
+  ],
+  [
+   0,
+   0,
+   ""
+  ],
+  [
+   0,
+   0,
+   ""
+  ],
+  [
+   392,
+   4,
+   "+200% +50%"
+  ],
+  [
+   440,
+   6,
+   "+40%"
+  ],
+  [
+   364,
+   9,
+   ""
+  ],
+  [
+   213,
+   3,
+   "+72% +200%"
+  ],
+  [
+   40838,
+   8,
+   "+16 +15 +10 +24% +30% +100%"
+  ],
+  [
+   360,
+   3,
+   "+50% +16% +50% +100% +50%"
+  ],
+  [
+   81719,
+   8,
+   "+6 +100% +25% +200% +50% INFERNO ×7"
+  ],
+  [
+   605,
+   5,
+   "+42% +300% +25% +100% +50%"
+  ],
+  [
+   878,
+   5,
+   "+40% +50% +100%"
+  ],
+  [
+   20835,
+   3,
+   "+12 +66% +50% INFERNO ×7"
+  ],
+  [
+   44079,
+   7,
+   "+9 +140% +12% +25% +100%"
+  ],
+  [
+   70875,
+   6,
+   "×0.8 +3 +40% +60% +50% +200% +50% +200% INFERNO ×7"
+  ],
+  [
+   49687,
+   17,
+   "×0.85 +9 +24% +25% +200%"
+  ],
+  [
+   0,
+   0,
+   ""
+  ],
+  [
+   87467,
+   5,
+   "+6 +10 +50% +200% INFERNO ×7"
+  ],
+  [
+   5642,
+   10,
+   "+120% +200% INFERNO ×7"
+  ],
+  [
+   35,
+   1,
+   "×0.85 +12% +120% +25%"
+  ],
+  [
+   2730,
+   7,
+   "+6 +25%"
+  ],
+  [
+   10164,
+   6,
+   "+3 +50% +100% +100%"
+  ],
+  [
+   4498,
+   10,
+   "+60% +240% +200% +50%"
+  ],
+  [
+   1044,
+   2,
+   "×0.85 +12 +170% +25%"
+  ],
+  [
+   11057,
+   4,
+   "+8 +50% INFERNO ×7"
+  ],
+  [
+   935,
+   6,
+   "+40% +50% +100% +50%"
+  ],
+  [
+   0,
+   0,
+   ""
+  ],
+  [
+   7457,
+   5,
+   "+50% +160% +50% +100% INFERNO ×7"
+  ],
+  [
+   1102,
+   5,
+   "+25% +50% INFERNO ×7"
+  ],
+  [
+   133837,
+   9,
+   "+5 +45 +25% +200% +50%"
+  ],
+  [
+   27269,
+   3,
+   "+18 +160% +200% INFERNO ×7"
+  ],
+  [
+   7718,
+   2,
+   "+6 +50% +100% INFERNO ×7"
+  ],
+  [
+   10321,
+   10,
+   "+60% +25% INFERNO ×7"
+  ],
+  [
+   3384,
+   9,
+   "+56% +120% +30% +25% +100% ×1.6"
+  ],
+  [
+   9270,
+   3,
+   "+9 +15 +50% +100% ×1.6"
+  ],
+  [
+   12236,
+   5,
+   "+6 +80% +50%"
+  ],
+  [
+   22184,
+   10,
+   "+3 +160% +60% +50% +200% +50%"
+  ],
+  [
+   6056,
+   6,
+   "+76% +15% +50% +200% INFERNO ×7"
+  ],
+  [
+   140646,
+   5,
+   "+18 +120% +60% +25% +200% +200% INFERNO ×7"
+  ],
+  [
+   0,
+   0,
+   ""
+  ],
+  [
+   218,
+   3,
+   "×0.8 +120% +200%"
+  ],
+  [
+   1044,
+   9,
+   "+50% +28%"
+  ],
+  [
+   2707,
+   5,
+   "+18 +50%"
+  ],
+  [
+   808,
+   6,
+   "+40% +200%"
+  ],
+  [
+   166250,
+   28,
+   "+3 +6 +50% +100%"
+  ],
+  [
+   1296,
+   5,
+   "+5 +6"
+  ],
+  [
+   0,
+   0,
+   ""
+  ],
+  [
+   135583,
+   7,
+   "+15 +16% +100% +25% +50% INFERNO ×7"
+  ],
+  [
+   114,
+   2,
+   "+50% +100% +50%"
+  ],
+  [
+   2048,
+   17,
+   "+50% +200%"
+  ],
+  [
+   652,
+   7,
+   "+14% +200% +50%"
+  ],
+  [
+   9045,
+   4,
+   "+6 +12% ×1.6 INFERNO ×7"
+  ],
+  [
+   3370,
+   6,
+   "+5 +25% +50% +100%"
+  ],
+  [
+   18717,
+   5,
+   "+9 +120% +50%"
+  ],
+  [
+   364,
+   2,
+   "+50% +200% +50%"
+  ],
+  [
+   4600,
+   8,
+   "×0.8 +60% +100% INFERNO ×7"
+  ],
+  [
+   116631,
+   8,
+   "+6 +40% +50% +100% INFERNO ×7"
+  ],
+  [
+   3215,
+   4,
+   "+3 +120% +25% +100%"
+  ],
+  [
+   11800,
+   8,
+   "+9 +6 +60% +200% ×1.6"
+  ],
+  [
+   9249,
+   5,
+   "+6 +60% +25% +50%"
+  ],
+  [
+   886,
+   7,
+   "+200% +50%"
+  ],
+  [
+   1321,
+   5,
+   "+66% +240% +45% +25% +50%"
+  ],
+  [
+   1582,
+   3,
+   "+3 +100% +100% ×1.6"
+  ],
+  [
+   25208,
+   9,
+   "+72% +200% ×1.6 INFERNO ×7"
+  ],
+  [
+   154014,
+   11,
+   "+18 +40% +50% +50% INFERNO ×7"
+  ],
+  [
+   475187,
+   10,
+   "+18 +24% +25% +200% +50% +100% INFERNO ×7"
+  ],
+  [
+   11155,
+   9,
+   "+10 +36% +160% +15% +100% +50%"
+  ],
+  [
+   305,
+   4,
+   "+12% +50% +50%"
+  ],
+  [
+   21158,
+   11,
+   "+15 +40% +50%"
+  ],
+  [
+   3950,
+   9,
+   "+25% +100% +50% +200%"
+  ],
+  [
+   1351,
+   9,
+   "×0.8 +60% +25% +200% +50%"
+  ],
+  [
+   3808,
+   11,
+   "+50% +200%"
+  ],
+  [
+   4218,
+   4,
+   "+10 +25%"
+  ],
+  [
+   608,
+   6,
+   "×0.8 +16% +40% +200% +50%"
+  ],
+  [
+   180,
+   2,
+   "+30% +25%"
+  ],
+  [
+   18462,
+   10,
+   "×0.85 +200% ×1.6 INFERNO ×7"
+  ],
+  [
+   11063,
+   7,
+   "+24% +120% +15% +50% INFERNO ×7"
+  ],
+  [
+   32969,
+   4,
+   "+3 +72% +120% +25% ×1.6"
+  ],
+  [
+   129,
+   3,
+   "+25% +50%"
+  ],
+  [
+   348106,
+   9,
+   "+20 +54% +25% +200% +50% ×1.6 INFERNO ×7"
+  ],
+  [
+   98,
+   3,
+   "+25%"
+  ],
+  [
+   59244,
+   7,
+   "+3 +50% +50% +200% ×1.6 INFERNO ×7"
+  ],
+  [
+   84,
+   3,
+   "+100%"
+  ],
+  [
+   958,
+   4,
+   "+5 +12% +100%"
+  ],
+  [
+   1513,
+   6,
+   "+100% +50% +200%"
+  ],
+  [
+   1862,
+   7,
+   "+40% +80% +25% +200% +50%"
+  ],
+  [
+   1365,
+   3,
+   "+3 +25% INFERNO ×7"
+  ],
+  [
+   906,
+   4,
+   "+50% +100%"
+  ],
+  [
+   943,
+   5,
+   "+32% +25% +200% +50% +200%"
+  ],
+  [
+   30865,
+   9,
+   "×0.8 +6 +60% +25% +200% +50% INFERNO ×7"
+  ],
+  [
+   2632,
+   4,
+   "+50% +100% INFERNO ×7"
+  ],
+  [
+   506,
+   3,
+   "+25% +100%"
+  ],
+  [
+   4117,
+   9,
+   "+18% +240% +15% +100% +50% +200%"
+  ],
+  [
+   82790,
+   4,
+   "+20 +25% +75% +50% +100% +50% INFERNO ×7"
+  ],
+  [
+   4842,
+   5,
+   "×0.85 +32% +25% +200% +50% INFERNO ×7"
+  ],
+  [
+   876,
+   6,
+   "+200% +50%"
+  ],
+  [
+   738,
+   5,
+   "+50% +100%"
+  ],
+  [
+   521,
+   1,
+   "×0.85 +72% +100% +25% +200% +50% INFERNO ×7"
+  ],
+  [
+   1212,
+   2,
+   "+25% +200% INFERNO ×7"
+  ],
+  [
+   3013,
+   3,
+   "+6 +80% +25%"
+  ],
+  [
+   2365,
+   4,
+   "+60% +25% +50%"
+  ],
+  [
+   32130,
+   12,
+   "+10 +50% +200% ×1.6"
+  ],
+  [
+   362,
+   2,
+   "+50% +200% +50%"
+  ],
+  [
+   508,
+   3,
+   "+25% INFERNO ×7"
+  ],
+  [
+   116980,
+   13,
+   "+18 +6 +6% +60% +50% +100% +200%"
+  ],
+  [
+   60261,
+   21,
+   "+60% +25% +200% +50% INFERNO ×7"
+  ],
+  [
+   853,
+   2,
+   "+300% +200% +50%"
+  ],
+  [
+   2388,
+   2,
+   "+5 +15% +200% +50%"
+  ],
+  [
+   712,
+   4,
+   "+25% +200%"
+  ],
+  [
+   2854,
+   16,
+   "+76% +24% +200% +50%"
+  ],
+  [
+   90722,
+   13,
+   "+40% +15% +50% +200% INFERNO ×7"
+  ],
+  [
+   9774,
+   13,
+   "+144% +40% +25% +50%"
+  ],
+  [
+   6888,
+   7,
+   "+6% +12% +50% +100% +50%"
+  ],
+  [
+   11646,
+   11,
+   "+50% INFERNO ×7"
+  ],
+  [
+   3445,
+   10,
+   "×0.85 +50% +200%"
+  ],
+  [
+   1575,
+   8,
+   "+56% +100%"
+  ],
+  [
+   3393,
+   9,
+   "+4 +96% +25%"
+  ],
+  [
+   12110,
+   10,
+   "+100% +50% INFERNO ×7"
+  ],
+  [
+   231,
+   2,
+   "+54% +160% +200%"
+  ],
+  [
+   5861,
+   8,
+   "+32% +80% +100% INFERNO ×7"
+  ],
+  [
+   5406,
+   3,
+   "+9 +72% +50% +100%"
+  ],
+  [
+   28975,
+   7,
+   "+6 +50% +50% INFERNO ×7"
+  ],
+  [
+   41793,
+   10,
+   "+45 +152% +50% +100% +50%"
+  ],
+  [
+   155,
+   1,
+   "+60% +100% +50%"
+  ],
+  [
+   38754,
+   7,
+   "+5 +16% +200% +50% INFERNO ×7"
+  ],
+  [
+   546945,
+   35,
+   "+200% +50% +50%"
+  ],
+  [
+   570,
+   6,
+   "×0.85 ×0.8 +50% +50% INFERNO ×7"
+  ],
+  [
+   50232,
+   6,
+   "+12 +200% INFERNO ×7"
+  ],
+  [
+   26089,
+   9,
+   "+25% +100% +50% ×1.6 INFERNO ×7"
+  ],
+  [
+   840,
+   8,
+   "+50%"
+  ],
+  [
+   1740,
+   3,
+   "+120% +300% +50% +200% +100%"
+  ],
+  [
+   474,
+   6,
+   "+28% +50% +100%"
+  ],
+  [
+   18554,
+   7,
+   "+9 +9 +120% +25% +50%"
+  ],
+  [
+   4791,
+   12,
+   "+50% +100% +30% +25%"
+  ],
+  [
+   0,
+   0,
+   ""
+  ],
+  [
+   217,
+   4,
+   "×0.75 +75% +80% +60%"
+  ],
+  [
+   1061,
+   9,
+   "+120% +50%"
+  ],
+  [
+   1132,
+   6,
+   "+32% +50% +100%"
+  ],
+  [
+   11910,
+   10,
+   "×0.8 +3 +18 +80% +50% +100%"
+  ],
+  [
+   939,
+   6,
+   "×0.8 +50% +200%"
+  ],
+  [
+   4243,
+   2,
+   "×0.8 +60% +25% +200% INFERNO ×7"
+  ],
+  [
+   1498,
+   5,
+   "+100% INFERNO ×7"
+  ],
+  [
+   2508,
+   10,
+   "+200%"
+  ],
+  [
+   24455,
+   4,
+   "+25% +100% +50% INFERNO ×7"
+  ],
+  [
+   0,
+   0,
+   ""
+  ],
+  [
+   191,
+   11,
+   "×0.85"
+  ],
+  [
+   4457,
+   11,
+   "×0.85 +60% INFERNO ×7"
+  ],
+  [
+   503,
+   8,
+   "+25% +50%"
+  ],
+  [
+   126,
+   3,
+   "+50%"
+  ],
+  [
+   761,
+   4,
+   "+18% +60% +200% +50%"
+  ],
+  [
+   1612,
+   4,
+   "+40% +50% +100%"
+  ],
+  [
+   7262,
+   4,
+   "+240% +25% INFERNO ×7"
+  ],
+  [
+   443,
+   7,
+   "+50%"
+  ],
+  [
+   5858,
+   5,
+   "+25% +100% +50%"
+  ],
+  [
+   102,
+   1,
+   "+25% ×1.6"
+  ],
+  [
+   336,
+   2,
+   "+42% +300% +25% +100%"
+  ],
+  [
+   408,
+   3,
+   "+25%"
+  ],
+  [
+   150,
+   3,
+   "×0.85 ×0.8 +16% +25% +200%"
+  ],
+  [
+   0,
+   0,
+   ""
+  ],
+  [
+   17245,
+   8,
+   "+4 +16% +100% +50%"
+  ],
+  [
+   397,
+   5,
+   "+32% +100%"
+  ],
+  [
+   3974,
+   9,
+   "+50% +102% +12% +100% +50%"
+  ],
+  [
+   162,
+   6,
+   "+50%"
+  ],
+  [
+   1593,
+   9,
+   "+120% +50% +200%"
+  ],
+  [
+   2004,
+   4,
+   "+40% +75% +50% INFERNO ×7"
+  ],
+  [
+   8618,
+   14,
+   "+3 +75% +25%"
+  ],
+  [
+   205,
+   3,
+   "+80% +100%"
+  ],
+  [
+   12555,
+   9,
+   "+25% +200% +50%"
+  ],
+  [
+   1037,
+   2,
+   "+5 +50% ×1.6"
+  ],
+  [
+   483,
+   9,
+   "+50%"
+  ],
+  [
+   74,
+   2,
+   "×0.8 +50% +8% +120% +25% +100%"
+  ],
+  [
+   20932,
+   10,
+   "+40% +50% +200% +50% INFERNO ×7"
+  ],
+  [
+   466,
+   1,
+   "×0.8 +3 +12% INFERNO ×7"
+  ],
+  [
+   0,
+   0,
+   ""
+  ],
+  [
+   8123,
+   9,
+   "+30% +40% +25% +200% +50% INFERNO ×7"
+  ],
+  [
+   36283,
+   3,
+   "×0.8 +18 +16% +60% INFERNO ×7"
+  ],
+  [
+   34301,
+   21,
+   "+56% +60% +50% +100%"
+  ],
+  [
+   869,
+   5,
+   "+50% +200% +50%"
+  ],
+  [
+   13625,
+   5,
+   "+15 +18 +36% +240% +25% +100%"
+  ],
+  [
+   1100,
+   4,
+   "+120% +45% +25% +100%"
+  ],
+  [
+   11082,
+   10,
+   "+240% +100%"
+  ],
+  [
+   2394,
+   3,
+   "+6 +50% +100% +50%"
+  ],
+  [
+   743,
+   5,
+   "+25% +50% +100%"
+  ],
+  [
+   1105,
+   7,
+   "+56% +50% +200% +50%"
+  ],
+  [
+   121111,
+   9,
+   "+6 +12 +15% +25% +100% +50% INFERNO ×7"
+  ],
+  [
+   314530,
+   8,
+   "+6 +15 +120% +60% +200% INFERNO ×7"
+  ],
+  [
+   600,
+   9,
+   "+50%"
+  ],
+  [
+   3025,
+   4,
+   "+6 +5 +50% ×1.6"
+  ],
+  [
+   208,
+   1,
+   "×0.85 +50% +200% INFERNO ×7"
+  ],
+  [
+   387688,
+   45,
+   "+6 +50% +200%"
+  ],
+  [
+   1656,
+   2,
+   "+80% +50% +200%"
+  ],
+  [
+   454,
+   4,
+   "+4% ×1.6"
+  ],
+  [
+   23058,
+   13,
+   "+5 +102% +30% +50% +100%"
+  ],
+  [
+   1069,
+   10,
+   "×0.8 +40% +20%"
+  ],
+  [
+   7970,
+   9,
+   "×0.85 +25% +200% +50%"
+  ],
+  [
+   211,
+   3,
+   "+40% +50% +50%"
+  ],
+  [
+   791,
+   4,
+   "+30% +50% +100% +50%"
+  ],
+  [
+   17150,
+   3,
+   "+200% +50% INFERNO ×7"
+  ],
+  [
+   804,
+   4,
+   "+80% +100% +50% ×1.6"
+  ],
+  [
+   60985,
+   8,
+   "+24 +5 +72% +12% +120% +25% +200% +50%"
+  ],
+  [
+   1536,
+   6,
+   "+200% +50%"
+  ],
+  [
+   70770,
+   6,
+   "+30 +10 +180% +50% +50% ×1.6"
+  ],
+  [
+   341,
+   4,
+   "+50% +50% ×1.6"
+  ],
+  [
+   15585,
+   4,
+   "+84% +200% +50% INFERNO ×7"
+  ],
+  [
+   7910,
+   4,
+   "+20% +25% +200% +50% INFERNO ×7"
+  ],
+  [
+   7356,
+   15,
+   "+120% +50% +200%"
+  ],
+  [
+   438,
+   4,
+   "+25% +100% +50%"
+  ],
+  [
+   188,
+   4,
+   "+25% +50%"
+  ],
+  [
+   1754,
+   10,
+   "+12% +200% +50%"
+  ],
+  [
+   3658,
+   10,
+   "+150% +300% +25% +100% +200%"
+  ],
+  [
+   7929,
+   10,
+   "+152% +40% +60% +25% INFERNO ×7"
+  ],
+  [
+   122814,
+   3,
+   "+9 +12% +25% +100% +50% INFERNO ×7"
+  ],
+  [
+   4266,
+   5,
+   "×0.8 +50% +50% INFERNO ×7"
+  ],
+  [
+   648,
+   5,
+   "+160% +50% +200% ×1.6"
+  ],
+  [
+   3629,
+   9,
+   "×0.8 +84% +25% +50% INFERNO ×7"
+  ],
+  [
+   10546,
+   6,
+   "+6 +240% +100%"
+  ],
+  [
+   623,
+   10,
+   "+56%"
+  ],
+  [
+   667,
+   6,
+   "+60% +25%"
+  ],
+  [
+   36060,
+   5,
+   "+9 +144% +200% +25% +200% INFERNO ×7"
+  ],
+  [
+   2251,
+   12,
+   "+40% +60% +50%"
+  ],
+  [
+   391,
+   5,
+   "+32% +200%"
+  ],
+  [
+   570,
+   6,
+   "+50% +200% +50%"
+  ],
+  [
+   5622,
+   3,
+   "+6 +25% +50% +50% INFERNO ×7"
+  ],
+  [
+   1592,
+   6,
+   "×0.85 +25% +200% +50%"
+  ],
+  [
+   3220,
+   7,
+   "+24% +25% +100%"
+  ],
+  [
+   6911,
+   10,
+   "+20% +100% +50% INFERNO ×7"
+  ]
+ ]
+}
