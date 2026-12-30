@@ -235,7 +235,9 @@ body.noscroll .wrap{visibility:hidden}      /* nothing behind the takeover needs
 .cell.ice::after{content:attr(data-left);position:absolute;right:4px;bottom:1px;font-size:.58rem;font-weight:bold;color:#dff7ff}
 .cell.held{background:radial-gradient(circle,rgba(150,255,60,.42),rgba(60,160,0,.12));box-shadow:inset 0 0 0 2px #a6ff3c;border-radius:6px}
 .cell.morph{animation:morph .34s ease}
-@keyframes morph{0%{transform:scale(.3) rotate(-50deg);background:hsla(var(--m,115),95%,60%,.75)}60%{transform:scale(1.25)}100%{transform:none}}
+@keyframes morph{0%{transform:scale(.45);opacity:.15}60%{transform:scale(1.14);opacity:1}100%{transform:none}}
+/* only a nuke spreading gets a glow: round, faint, no edges */
+.cell.morph.spread:not([data-sup])::before{content:'';position:absolute;inset:0;z-index:-1;pointer-events:none;background:radial-gradient(circle closest-side,rgba(130,255,90,.5),transparent);animation:spread .34s ease-out both} @keyframes spread{100%{opacity:0}}
 [data-theme=freezer] .cell{cursor:pointer}
 .roundline{display:block;margin:0 auto 8px;background:none;border:0;font-family:inherit;font-size:.74rem;letter-spacing:2px;color:var(--gold2);cursor:pointer} .roundline b{color:var(--gold);font-size:1rem}
 .tabs{display:flex;gap:8px;margin-bottom:12px} .tab{flex:1;font-family:inherit;font-weight:bold;font-size:.82rem;letter-spacing:1px;padding:11px 6px;border-radius:9px;border:2px solid #5b4a80;background:rgba(0,0,0,.4);color:#a797c6;cursor:pointer} .tab.on{background:var(--gold);border-color:var(--gold);color:#1a0b00}

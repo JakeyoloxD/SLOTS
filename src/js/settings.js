@@ -1,5 +1,5 @@
 // ---------- your settings: volume, mute and motion. Each has its own key, so saves are never touched ----------
-const PREF={vol:'mrhouse_volume',mute:'mrhouse_mute',motion:'mrhouse_motion'};
+const PREF={vol:'mrhouse_volume',mute:'mrhouse_mute',motion:'mrhouse_motion',hand:'mrhouse_hand'};
 function pref(k,v){ try{ if(v===undefined) return localStorage.getItem(PREF[k]); localStorage.setItem(PREF[k],v); }catch(e){} return null; }
 let VOL=1, MUTED=pref('mute')==='1', motionPref=pref('motion'); { const v=parseFloat(pref('vol')); if(v>=0&&v<=1) VOL=v; }
 // every sound in the game leaves through this one gain
@@ -13,3 +13,7 @@ const stillSys=matchMedia('(prefers-reduced-motion:reduce)');
 const calm=()=>motionPref ? motionPref==='less' : stillSys.matches;
 function showMotion(){ const on=calm(); document.documentElement.classList.toggle('calm',on); const b=$('motion-btn'); b.setAttribute('aria-pressed',on); b.innerHTML='🍃 LESS MOTION <b>'+(on?'ON':'OFF')+'</b>'; }
 if(stillSys.addEventListener) stillSys.addEventListener('change',showMotion);
+// left-handed: PULL moves under the left thumb and the rows around it flip with it
+let lefty=pref('hand')==='left';
+function showHand(){ document.body.classList.toggle('lefty',lefty); const b=$('hand-btn'), t=lefty?'Left-handed is on. Tap for right-handed':'Flip the buttons for left-handed play'; b.setAttribute('aria-pressed',lefty); b.title=t; b.setAttribute('aria-label',t);  }
+function flipHand(){ lefty=!lefty; pref('hand',lefty?'left':'right'); showHand(); sfx('tick'); toast(lefty?'Left-handed: PULL is on the left':'Right-handed: PULL is on the right'); }

@@ -235,14 +235,13 @@ function animateSpin(res, done){
     after(55,step);
   }
 }
-const FXHUE={magnet:45,climb:85,vine:110,nudge:215,bomb:22,ace:230,atom:115,fire:12,robot:195};
 function runSteps(res,done){
   let i=0; const go=()=>{
     if(i>=res.steps.length){ done(); return; }
     const s=res.steps[i++];
     if(s.fx==='bomb'){ if(speed()<8){ s.src.forEach(p=>{ const q=mid({reel:p[0],row:p[1]}); blast(q[0],q[1],46,5); }); boomSfx(.12); } if(s.cells.length) vib(35); }
     if(s.fx==='vine'&&speed()<8){ const q=mid({reel:s.cells[0].c,row:s.cells[0].r}), top=$('machine').getBoundingClientRect().top; bolts.push({pts:[[q[0]+30,top],[q[0]-8,(top+q[1])/2],q],life:22,c:'#6fd44f'}); fxGo(); }
-    s.cells.forEach(x=>{ setCell(x.c,x.r,x.s); const e=cellAt(x.c,x.r); e.style.setProperty('--m',FXHUE[s.fx]); replay(e,'morph'); });
+    s.cells.forEach(x=>{ setCell(x.c,x.r,x.s); const e=cellAt(x.c,x.r); e.classList.toggle('spread',s.fx==='atom'); replay(e,'morph'); });
     sfx('morph',.5); after(260,go);
   };
   after(res.steps.length?120:0,go);
@@ -461,7 +460,7 @@ function dropNuke(won){
 }
 function sprout(list){                          // the worst symbol visibly turns into mushrooms
   toast('🍄 '+list.map(s=>SY[s].e).join(' and ')+' turned into 🍄 for the rest of the round'); sfx('morph');
-  if(shown) shown.forEach((col,c)=>col.forEach((x,r)=>{ if(isShroomed(x)){ setCell(c,r,'SHROOM'); const e=cellAt(c,r); e.style.setProperty('--m',330); replay(e,'morph'); } }));
+  if(shown) shown.forEach((col,c)=>col.forEach((x,r)=>{ if(isShroomed(x)){ setCell(c,r,'SHROOM'); const e=cellAt(c,r); e.classList.remove('spread'); replay(e,'morph'); } }));
 }
 function doubleUp(){
   if(busy || run.phase!=='play' || !(run.don>0)) return;

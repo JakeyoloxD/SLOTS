@@ -139,11 +139,13 @@ button,input{font-family:inherit;font-variant-numeric:inherit} b{font-weight:800
 .hrow{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:5px 10px;margin-bottom:4px;font-size:.98rem;border-width:2px} .hrow span{min-width:0} .hrow b{font-family:var(--num);white-space:nowrap} .hrow.sum{border-color:#ffcf5a;font-weight:800} .hrow.less b{color:var(--red)} .hsum{margin:12px 0 10px} .hrow .shape i{background:rgba(80,40,10,.22)} .hrow .shape i.on{background:#c2410c} .hrow .shape{vertical-align:middle;margin-right:4px}
 /* rows that change on every pull each get a layer, so the wood behind them is never redrawn */
 .hud,.qbar,.multbar,.bannerrow,.betrow,.pullrow,.minirow,.machine{will-change:transform}
+.lefty .pullrow,.lefty .minirow,.lefty .bannerrow{flex-direction:row-reverse}
+.zen #hand-btn{display:none}
 /* less motion */
 .calm .life i,.calm .life b,.calm .title,.calm .combopill,.calm .cell,.calm .cabinet::after,.calm .meltbar,.calm .floaty,.calm .lever,.calm .zap,.calm .py-fire i,.calm .jackpot-scrim *,.calm .jackpot-scrim::before,.calm .nuke *{animation-duration:.01ms!important;animation-iteration-count:1!important} .calm .jackpot-scrim.flash::before{opacity:0!important}
 
 @media(max-width:600px){
-  .wrap{padding:3px} .wrap .cabinet{padding:8px 9px 10px;border-width:7px;border-radius:15px} .title{font-size:1.45rem} .topbar{margin-bottom:4px}
+  .topbtns{gap:5px} .iconbtn{width:44px} .wrap{padding:3px} .wrap .cabinet{padding:8px 9px 10px;border-width:7px;border-radius:15px} .title{font-size:1.45rem} .topbar{margin-bottom:4px}
   .charms{padding:2px 5px 6px} .multbar{scrollbar-width:none} .panel{border-width:8px;padding:12px;border-radius:16px} .storetop{top:-12px;margin:0 -12px 10px;padding:4px 12px 8px} .stab{font-size:.88rem;padding:0 3px} .pstats{gap:5px}
   .steps .stepchip{font-size:.86rem} .callcard{font-size:.95rem} .donbtn{font-size:.82rem} .banner{font-size:1.15rem} .ccard .crar{display:block}
   /* charms become rows: picture, what it does, price */
@@ -155,7 +157,7 @@ button,input{font-family:inherit;font-variant-numeric:inherit} b{font-weight:800
 @media(max-width:600px){ body:not(.zen) .plateline{display:none} .roundline{position:absolute;left:10px;top:35px;margin:0;padding:0;min-height:20px;font-size:.88rem} .roundline b{font-size:1.05rem} .topbar{min-height:50px} .brand{align-self:flex-start} }
 @media(max-width:600px) and (max-height:760px){ .machine{--fix:520px;padding:7px} .topbar{margin-bottom:2px} .hud{margin-bottom:5px} .stat{padding:1px 3px} .qbar{height:20px;margin-bottom:4px} .charms{min-height:34px;padding:1px 5px 4px;margin-bottom:3px} .charm-chip,.charms.many .charm-chip{width:32px;height:32px;font-size:1.05rem} .multbar{margin-bottom:4px} .multbar .mpill{min-height:23px;padding:1px 8px}
   .marquee{min-height:28px;margin-bottom:6px} .machine{margin-bottom:5px} .bannerrow,.bannerrow .banner{min-height:37px} .bannerrow{margin-bottom:3px} .donbtn{min-height:36px;padding:3px 8px} .controls{gap:6px} .betbtn{min-height:40px} .pullrow{min-height:58px} .minirow{margin-top:3px} .mini{min-height:41px} .menugrid .mini{min-height:48px} .wrap .cabinet{padding:6px 8px 7px} }
-@media(max-width:359px){ .betrow{flex-wrap:wrap} .betrow .betbtn{flex:1 1 40px} .hsrow{flex:1 1 100%;border:0;padding:0} .machine{--fix:556px!important} .stat .v{font-size:1rem} .stab{font-size:.8rem} .chips{grid-template-columns:1fr} }
+@media(max-width:359px){ .title{font-size:1.15rem} .topbtns{gap:4px} .iconbtn{width:39px} .betrow{flex-wrap:wrap} .betrow .betbtn{flex:1 1 40px} .hsrow{flex:1 1 100%;border:0;padding:0} .machine{--fix:556px!important} .stat .v{font-size:1rem} .stab{font-size:.8rem} .chips{grid-template-columns:1fr} }
 @media(max-width:999px){ .charms,.multbar{flex-wrap:nowrap;overflow-x:auto;justify-content:safe center;scrollbar-width:none} .charm-chip,.multbar .mpill{flex:0 0 auto} .charms{padding:2px 5px 6px} .charms::-webkit-scrollbar,.multbar::-webkit-scrollbar{display:none} }
 @media(max-width:600px){ .betrow.many{flex-wrap:wrap} .betrow.many .betbtn{min-width:36px} .betrow.many .hsrow{flex:1 1 100%;border:0;padding:0} .wrap:has(.betrow.many) .machine{--more:46px} }
 /* wide screens: readouts on the left, machine on the right */
