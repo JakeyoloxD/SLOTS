@@ -20,7 +20,7 @@ document.addEventListener('keyup',e=>{ if(e.code==='Space' && (!scrimOn() || mas
 $('next-round-btn').onclick=nextRound;
 $('cash-btn').onclick=()=>{ if(busy) return; if(lastChance()){ run.don=0; settle(); } else roundClear(); };
 $('store-btn').onclick=openStore; $('don-btn').onclick=doubleUp; $('marquee').onclick=openMachine; $('machine-close').onclick=closeMachine; $('store-close').onclick=closeStore;
-$('scrim-handpay').onclick=tapJackpot; $('scrim-pyre').onclick=()=>{ if(fire) fire.tap(); }; $('altar-go').onclick=lightIt; $('altar-back').onclick=()=>{ burnArm=0; showShop(); };
+$('scrim-handpay').onclick=tapJackpot; $('scrim-pyre').onclick=()=>{ if(fire) fire.tap(); }; $('altar-go').onclick=lightIt; $('rank-save').onclick=()=>savePic(rankCanvas,'mr-house-prestige-'+run.burns+'.png'); $('rank-go').onclick=closeRank; $('dead-rank').onclick=()=>showRank(false); $('altar-back').onclick=()=>{ burnArm=0; showShop(); };
 $('fs-btn').onclick=toggleFS; if(installed()) $('fs-btn').hidden=true; $('fs-close').onclick=backFromFS;
 $('win-save').onclick=saveWin; $('win-more').onclick=()=>{ parts=[]; run.won=Math.min(NUKE_MAX,run.nukes); save(); closeAll(); settle(); }; $('win-zen').onclick=()=>{ parts=[]; run.won=Math.min(NUKE_MAX,run.nukes); save(); closeAll(); settle(); enterZen(); }; $('zen-btn').onclick=$('zen-title').onclick=enterZen; $('zen-out').onclick=leaveZen; $('zen-auto').onclick=$('auto-btn').onclick=toggleAuto; $('zen-back').onclick=()=>{ if(run.phase==='title') openOnly('scrim-title'); else closeAll(); };
 $('win-new').onclick=()=>{ run.won=Math.min(NUKE_MAX,run.nukes); startRun(); };

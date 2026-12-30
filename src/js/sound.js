@@ -63,11 +63,12 @@ const SND=(()=>{
   let set='bowls', on=null, bus=null, master=null, bank={}, live=[], heat=0, heatAt=0, turnN=0, lastWin=0, lastSwell=0, lastPop=0, song=null, pos=0;
   try{ const s=localStorage.getItem(KEY); if(SOUNDS[s]) set=s; }catch(e){}
   function out(){ const c=ac(); if(!c) return null; if(!bus){ const l=c.createDynamicsCompressor(), g=master=c.createGain(); l.threshold.value=-12; l.ratio.value=5; l.attack.value=.006; l.release.value=.25; g.gain.value=.75; bus=c.createGain(); bus.connect(l); l.connect(g); g.connect(c.destination); } return c; }
+  let room=null;                                    // the echo itself is worked out once and shared by every note
   // one offline render: draw(ctx,dry,wet) lays the notes down, the echo is mixed in, and the tail fades to nothing
   function bake(sec,echo,draw){
     const c=ac(), sr=c.sampleRate, O=window.OfflineAudioContext||window.webkitOfflineAudioContext, o=new O(echo?2:1,Math.ceil(sr*sec),sr), m=o.createGain(), wet=o.createGain();
     m.gain.setValueAtTime(1,sec*.8); m.gain.linearRampToValueAtTime(0,sec-.005); m.connect(o.destination);
-    if(echo){ const L=sr*2.2|0, b=o.createBuffer(2,L,sr), v=o.createConvolver(); for(let ch=0;ch<2;ch++){ const d=b.getChannelData(ch); let lp=0; for(let i=0;i<L;i++){ lp+=((Math.random()*2-1)-lp)*(.5*(1-i/L)+.04); d[i]=lp*Math.pow(1-i/L,2.6); } } v.buffer=b; wet.gain.value=.55; wet.connect(v); v.connect(m); }
+    if(echo){ const L=sr*2.2|0, v=o.createConvolver(); let b=room; if(!b||b.sampleRate!==sr){ b=room=o.createBuffer(2,L,sr); for(let ch=0;ch<2;ch++){ const d=b.getChannelData(ch); let lp=0; for(let i=0;i<L;i++){ lp+=((Math.random()*2-1)-lp)*(.5*(1-i/L)+.04); d[i]=lp*Math.pow(1-i/L,2.6); } } } v.buffer=b; wet.gain.value=.55; wet.connect(v); v.connect(m); }
     draw((f,d,vol,x)=>{ x=x||{}; const q=o.createOscillator(), g=o.createGain(), t=x.t||0; q.type=x.type||'sine'; q.frequency.setValueAtTime(x.from||f,t); if(x.from) q.frequency.exponentialRampToValueAtTime(f,t+x.gl);
       g.gain.setValueAtTime(.0001,t); g.gain.exponentialRampToValueAtTime(vol,t+(x.a||.005)); g.gain.exponentialRampToValueAtTime(.0001,t+d); q.connect(g); g.connect(m); if(echo){ const s=o.createGain(); s.gain.value=x.w==null?.4:x.w; g.connect(s); s.connect(wet); } q.start(t); q.stop(t+d+.01); },o,m,wet);
     return new Promise((ok,no)=>{ o.oncomplete=e=>ok(e.renderedBuffer); const p=o.startRendering(); if(p&&p.catch) p.catch(no); });

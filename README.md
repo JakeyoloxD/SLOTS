@@ -28,12 +28,14 @@ Full logs land in `tests/.out/`. If Chrome isn't found, set `CHROME` to its path
 | `ui.js` | the screen: bets, reels, win reveal, round flow, shop, store |
 | `scenes.js` | painted scenes and frames, animals, the machine page |
 | `jackpots.js` | jackpot and nuke screens |
-| `burn.js` | Burn It Down: the sacrifice screen and the fire. What each thing is worth is `BURN_PTS` in `engine.js` |
+| `burn.js` | Burn It Down: the sacrifice screen, the fire, the prestige ranks, their frames and the picture. Worths, ranks and the climb curve are `BURN_PTS`, `FIRES`, `BURN_DEBT`, `BURN_STEEP` and `STOKE` in `engine.js` |
 | `panels.js` | last play, symbols page, info page |
 | `fx.js` | confetti and particles |
 | `sound.js` | all sound. Notes are made ahead of time, tuned to 432Hz |
 | `system.js` | messages, overlays, clock, save and load |
 | `fullscreen.js`, `win.js`, `zen.js`, `boot.js` | full screen, win picture, Zen mode and auto play, button wiring |
+
+**Keeping it fast:** restart an animation with `replay(el,'class')`, never by reading `offsetWidth`. Anything that measures the page goes through `frameWork()`, once a frame. Animate wrappers with `transform` or `opacity`, not parts inside an SVG.
 
 `src/page.html` is the markup and `src/style.css` the styling. The files join in the order listed in `build.mjs` and share one scope, so they can call each other freely.
 
@@ -57,6 +59,8 @@ symbol value x shape x bet, then **x Mult** (every "+N" added up), then **x Bonu
 | `browser/layout` | nothing overflows from a small phone to 1920x1080 |
 | `browser/big-jackpots`, `supers`, `win`, `zen`, `parts`, `casual`, `edge-cases` | those features, start to finish |
 | `browser/burn` | Burn It Down on five screen sizes: the offer, what you save, the fire, reloading halfway, and that the next win really is multiplied |
+| `browser/prestige` | fourteen burns in one run, every rank's frame and picture, that a picture only shows for a new rank, memory staying flat, and Zen staying separate |
+| `browser/speed` | mashing and standing still don't make the page lay itself out or repaint more than they should |
 | `browser/counter-climbs` | the total on screen only ever goes up during a pull, and ends on what was paid |
 | `browser/tunes` | wins move each scene's tune on, misses leave it waiting, and the recorded audio is soft with no clicks. Saves `tests/.out/tune-*.wav` to listen to |
 | `browser/sound`, `no-old-sounds` | sounds start, levels stay under the limit, old victory sounds never play |

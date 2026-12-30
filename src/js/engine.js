@@ -92,13 +92,13 @@ function allBets(){
 // er = rounds since the last burn. Every burn makes the climb steeper.
 function quotaFor(er){
   const table=[20,38,65,115,195,330]; let d=table[Math.min(er,6)-1];
-  for(let r=7;r<=er;r++) d*=DEBT_G+DEBT_K*(r-6)*(1+1.2*run.burns);
+  for(let r=7;r<=er;r++) d*=DEBT_G+DEBT_K*(r-6)*(run.burns?BURN_STEEP:1);
   d*=BURN_DEBT**run.burns*(run.px.debt||1); if(lvl('banker')>=5) d*=0.75;
   if(!(d<1e300)) return 1e300;
   if(d<1000) return Math.round(d);
   const p=Math.pow(10,Math.floor(Math.log10(d))-1); return Math.min(1e300,Math.round(d/p)*p);
 }
-const DEBT_G=1.6, DEBT_K=.1, BURN_DEBT=3;      // gentle all the way to a first nuke, then a real climb for anyone who stays
+const DEBT_G=1.6, DEBT_K=.1, BURN_DEBT=2, BURN_STEEP=1.3;      // gentle all the way to a first nuke, then a real climb for anyone who stays
 
 // ---------- charms ----------
 // s is always the effective number of copies: a Ghost copy counts as 2, a Glass copy as 3.
@@ -704,31 +704,36 @@ function overkill(){                     // applied when you pay up; returns wha
 }
 
 // ---------- burn it down ----------
-function burnAt(){ return 8+2*run.burns; }        // each burn has to go two rounds deeper than the last
+function burnAt(){ return run.burns?6:8; }        // the first burn takes the longest. After that, burn as often as you like
 function canBurn(){ return run.phase==='shop' && run.shop && !run.shop.starter && run.er>=burnAt() && !!topCaller(); }
-function topCaller(){ let b=null; CALLER_IDS.forEach(id=>{ if((run.callers[id]||0)>0 && (!b || run.callers[id]>run.callers[b])) b=id; }); return b; }
+const keepGain=id=>Math.min(MAXL-(run.perma[id]||0),run.callers[id]||0);      // a caller can be locked in up to level 5
+function topCaller(){ let b=null; CALLER_IDS.forEach(id=>{ if((run.callers[id]||0)>0 && (!b || keepGain(id)>keepGain(b) || (keepGain(id)===keepGain(b)&&run.callers[id]>run.callers[b]))) b=id; }); return b; }
 // Everything you burn feeds the fire. The rarer it is the hotter it burns, and every round you held on past the first chance makes the lot worth more.
-const BURN_PTS={common:1,uncommon:2,rare:4,finish:3,legend:12,sup:6,level:3,poison:3}, HOLD=.15;
-const FIRES=[[1,'Campfire'],[10,'Bonfire'],[25,'Wildfire'],[50,'Firestorm'],[100,'Hellfire'],[200,'The Sun']];
-const fireName=x=>FIRES.reduce((a,f)=>x>=f[0]?f[1]:a,'');
+const BURN_PTS={common:1,uncommon:2,rare:4,finish:3,legend:12,sup:6,level:3,poison:3}, HOLD=.15, STOKE=1;
+// ranks: [multiplier needed, name, crest, three colours]. Each one has its own frame
+const FIRES=[[1,'Campfire','🪵',['#8a5a2b','#d99a4e','#5a3515']],[10,'Bonfire','🔥',['#ff7a1c','#ffd07a','#8a2a00']],[25,'Wildfire','🌪️',['#ff4a00','#ffb347','#7a1200']],[50,'Firestorm','⚡',['#ff2d2d','#ffe14a','#6a0010']],[100,'Hellfire','😈',['#c4001a','#ff6a5a','#2a0008']],[200,'The Sun','☀️',['#ffc400','#fff6b0','#ff7a00']],
+  [500,'Red Giant','🔴',['#ff3b1f','#ff9d7a','#5a0a00']],[1000,'Nova','💥',['#7fe9ff','#ffffff','#1b6fd6']],[2500,'Neutron Star','🌟',['#b7c8ff','#ffffff','#5a4bff']],[5000,'Black Hole','⚫',['#7a2cff','#ffb060','#05000c']],[10000,'Big Bang','🌌',['#ff4fd8','#7fffd4','#3a1aff']],[25000,'Eternity','♾️',['#ffd700','#ffffff','#ff4fd8']]];
+const fireRank=x=>x>1?FIRES.reduce((a,f,i)=>x>=f[0]?i+1:a,0):0, fireName=x=>FIRES[Math.max(0,fireRank(x)-1)][1];
+const relicSlots=()=>Math.min(6,1+Math.floor(run.burns/3));      // the more you have burned, the more you can carry out
 function pyre(keep,relic,wait){
-  const list=[], put=(e,name,n,each,kind)=>{ if(n>0) list.push({e,name,n,pts:n*each,kind}); };
-  CHARM_IDS.forEach(id=>{ const n=cnt(id)-(id===relic?1:0), c=CHARMS[id]; put(c.e,c.name,n,BURN_PTS[c.rar],c.rar); });
+  const relics=[].concat(relic||[]), list=[], put=(e,name,n,each,kind)=>{ if(n>0) list.push({e,name,n,pts:n*each,kind}); };
+  CHARM_IDS.forEach(id=>{ const n=cnt(id)-(relics.indexOf(id)>=0?1:0), c=CHARMS[id]; put(c.e,c.name,n,BURN_PTS[c.rar],c.rar); });
   let fin=0; for(const id in run.fin) for(const k in run.fin[id]) fin+=run.fin[id][k]; put('🥇','Gold, Ghost and Glass finishes',fin,BURN_PTS.finish,'finish');
   for(const id in run.leg) put(LEGENDS[id].e,LEGENDS[id].name,1,BURN_PTS.legend,'legendary');
   for(const s in run.sup) put(SUPER[s].e,SUPER[s].name,1,BURN_PTS.sup,'super');
   CALLER_IDS.forEach(id=>{ if(id!==keep) put(CALLERS[id].e,CALLERS[id].name,run.callers[id]||0,BURN_PTS.level,'caller'); });
   (run.px.list||[]).forEach(k=>{ const x=list.find(y=>y.poison===k); if(x){ x.n++; x.pts+=BURN_PTS.poison; } else list.push({e:POISONS[k].e,name:POISONS[k].name,n:1,pts:BURN_PTS.poison,kind:'poison',poison:k}); });
   const pts=list.reduce((a,x)=>a+x.pts,0), held=Math.max(0,run.er-burnAt())+(wait||0), hold=1+HOLD*held;
-  return {list,pts,held,hold,gain:Math.max(1,Math.round(pts*hold/10))};
+  return {list,pts,held,hold,gain:Math.max(1,Math.round(pts*hold/10*(1+STOKE*run.burns)))};
 }
 function burnDown(keep,relic){
-  const P=pyre(keep,relic); run.inferno=Math.max(1,run.inferno||1)+P.gain;
-  run.perma[keep]=(run.perma[keep]||0)+(run.callers[keep]||0); run.callers={};
+  const P=pyre(keep,relic), slots=relicSlots(); run.inferno=Math.max(1,run.inferno||1)+P.gain;
+  run.lastBurn={gain:P.gain,rounds:run.er,pile:P.list.slice().sort((a,b)=>b.pts-a.pts).slice(0,18).map(x=>x.e)};
+  run.perma[keep]=Math.max(run.perma[keep]||0,Math.min(MAXL,(run.perma[keep]||0)+(run.callers[keep]||0))); run.callers={};
   run.charms={}; run.fin={}; run.leg={}; run.boost={}; run.valx={}; run.perk={}; run.px=freshPx();
   run.fed=0; run.heat=0; run.streak=0; run.locks=[]; run.melt=0; run.insUsed=0; run._shrooms=0; run._pentacle=0; run.shroomed=[]; run.sup={};
   run.art=run.art[keep]?{[keep]:run.art[keep]}:{}; SLOT_IDS.forEach(k=>{ if(run.paint[k]!==keep) delete run.paint[k]; }); run.pearls=0;
-  run.burns++; run.er=0; run.anger=1; run.bank=Math.round(START_BANK*(1+2*run.burns)); if(relic){ run.charms[relic]=1; run.fin[relic]={gold:1}; } rebuildStrips();
+  run.burns++; run.er=0; run.anger=1; run.bank=Math.max(START_BANK,Math.round(quotaFor(1)*1.5)); [].concat(relic||[]).slice(0,slots).forEach(id=>{ run.charms[id]=1; run.fin[id]={gold:1}; }); rebuildStrips();
   return P;
 }
 

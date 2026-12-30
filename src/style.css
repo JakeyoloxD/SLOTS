@@ -311,7 +311,7 @@ body[data-room='3']{background:radial-gradient(circle at 50% 20%,#4b0d63,#0a0216
 .nukes3{display:flex;justify-content:center;gap:14px;font-size:2.6rem;margin:4px 0 8px} .nukes3 span{filter:grayscale(1);opacity:.3} .nukes3 .ok{filter:none;opacity:1;text-shadow:0 0 18px #ff8a1c}
 .fsl{margin:12px 0 12px 1.3em;padding:0;line-height:1.9} .fsbody{font-size:.95rem}
 
-body.rush .life i,body.rush .life svg,body.rush .monkey .swing2{animation-play-state:paused}
+body.rush .life i,body.rush .life b,body.rush .monkey .swing2{animation-play-state:paused}
 #room{contain:strict;position:fixed;inset:0;z-index:-1;pointer-events:none;overflow:hidden} #room canvas{width:100%;height:100%;display:block} #room .life{--span:100vw;opacity:.92}  #room .fish{width:calc(var(--s)*2.6)} #room .monkey{right:calc(50% - 620px);top:-30px;width:170px;height:283px} #room .cog{display:none} #room .bub{width:16px;height:16px}
 .marquee{display:flex;justify-content:space-between;align-items:center;gap:8px;width:100%;margin:0 0 8px;padding:3px 10px;min-height:28px;border-radius:9px;border:1px solid var(--gold2);background:rgba(0,0,0,.5);color:var(--gold);font-family:inherit;font-weight:bold;font-size:.74rem;letter-spacing:1px;cursor:pointer} #mname.plain{opacity:.6} #lights{display:flex;gap:4px;font-size:.98rem;flex:0 0 auto} #lights i{font-style:normal;filter:grayscale(1) brightness(.6);opacity:.55;transition:filter .4s,opacity .4s} #lights .lit{filter:drop-shadow(0 0 5px var(--gold));opacity:1} #lights .used{text-decoration:none;border-bottom:2px solid var(--green)}
 .scene{position:absolute;inset:0;overflow:hidden;border-radius:inherit;pointer-events:none} .scene canvas{position:absolute;inset:0;width:100%;height:100%} .life{position:absolute;inset:0} .life i{position:absolute;display:block} .life svg{display:block;width:100%;height:100%;overflow:visible}
@@ -319,9 +319,9 @@ body.rush .life i,body.rush .life svg,body.rush .monkey .swing2{animation-play-s
 .machine>.reels,.machine>.meltbar{z-index:1}
 .wrap:not([data-scene='']) .reel{background:rgba(6,4,16,.4);border-color:rgba(255,255,255,.16)} .wrap:not([data-scene='']) .cell{text-shadow:0 0 5px rgba(255,255,255,.75),0 0 12px rgba(255,255,255,.35)}
 .wrap:not([data-frame='']) .machine{border-color:transparent}
-.fish{left:0;width:var(--s);animation:swim var(--d) linear var(--w) infinite;will-change:transform} .fish svg{animation:wag .9s ease-in-out infinite alternate} .f1,.f3{animation-name:swimr} @keyframes swim{0%{transform:translateX(var(--span,min(720px,100vw)))}100%{transform:translateX(-160px)}} @keyframes swimr{0%{transform:translateX(-160px) scaleX(-1)}100%{transform:translateX(var(--span,min(720px,100vw))) scaleX(-1)}} @keyframes wag{0%{transform:rotate(-3deg) scaleX(1)}100%{transform:rotate(3deg) scaleX(.93)}}
+.fish{left:0;width:var(--s);animation:swim var(--d) linear var(--w) infinite;will-change:transform} .wag{display:block;will-change:transform;animation:wag .9s ease-in-out infinite alternate} .f1,.f3{animation-name:swimr} @keyframes swim{0%{transform:translateX(var(--span,min(720px,100vw)))}100%{transform:translateX(-160px)}} @keyframes swimr{0%{transform:translateX(-160px) scaleX(-1)}100%{transform:translateX(var(--span,min(720px,100vw))) scaleX(-1)}} @keyframes wag{0%{transform:rotate(-3deg) scaleX(1)}100%{transform:rotate(3deg) scaleX(.93)}}
 .bub{bottom:-12px;width:9px;height:9px;border-radius:50%;border:1.5px solid rgba(230,255,255,.75);background:radial-gradient(circle at 35% 30%,rgba(255,255,255,.7),transparent 45%);animation:bub var(--d) linear var(--w) infinite} @keyframes bub{0%{transform:none;opacity:0}10%{opacity:.9}100%{transform:translate(12px,-420px) scale(1.5);opacity:0}}
-.monkey{right:5%;top:-14px;width:76px;height:126px;transform-origin:50% 0;animation:sway 3.4s ease-in-out infinite alternate} .monkey .swing2{transform-origin:45px 46px;animation:sway 2.1s ease-in-out infinite alternate-reverse} @keyframes sway{0%{transform:rotate(-13deg)}100%{transform:rotate(13deg)}}
+.monkey{right:5%;top:-14px;width:76px;height:126px;transform-origin:50% 0;animation:sway 3.4s ease-in-out infinite alternate} .monkey .swing2{position:absolute;inset:0;transform-origin:50% 31%;will-change:transform;animation:sway 2.1s ease-in-out infinite alternate-reverse} @keyframes sway{0%{transform:rotate(-13deg)}100%{transform:rotate(13deg)}}
 .fall{top:-14px;width:13px;height:9px;border-radius:0 100% 0 100%;background:var(--c);animation:fall var(--d) linear var(--w) infinite} @keyframes fall{0%{transform:none;opacity:0}8%{opacity:1}50%{transform:translate(34px,190px) rotate(200deg)}100%{transform:translate(-14px,420px) rotate(420deg);opacity:.4}}
 .ember{bottom:-6px;width:4px;height:4px;border-radius:50%;background:#ffcf5a;outline:2px solid rgba(255,106,0,.4);animation:emb var(--d) linear var(--w) infinite} @keyframes emb{0%{transform:none;opacity:1}100%{transform:translate(22px,-330px) scale(.3);opacity:0}} .glow{inset:auto 0 0 0;height:55%;background:linear-gradient(0deg,rgba(255,120,0,.5),transparent);animation:glo 1.3s ease-in-out infinite alternate} @keyframes glo{0%{opacity:.45}100%{opacity:1}}
 .cog{width:var(--s);height:var(--s);animation:cog var(--d) linear infinite} @keyframes cog{100%{transform:rotate(360deg)}} .steam{bottom:12%;width:34px;height:34px;border-radius:50%;background:radial-gradient(circle,rgba(255,245,225,.42),transparent 68%);animation:stm 5s ease-out var(--w) infinite} @keyframes stm{0%{transform:scale(.4);opacity:0}20%{opacity:.9}100%{transform:translate(16px,-190px) scale(3);opacity:0}}
@@ -339,7 +339,7 @@ body.rush .life i,body.rush .life svg,body.rush .monkey .swing2{animation-play-s
 .wrap[data-lever=mechanic] .lever:not(.armed):not(.melt){background:linear-gradient(180deg,#ffe6b0,#c98f45 50%,#6d4418);color:#271503} .wrap[data-lever=mechanic] .lever.go2{animation:crank .4s steps(5)} @keyframes crank{0%{transform:none}50%{transform:translateY(6px) scale(.985)}100%{transform:none}}
 .parts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:9px;margin-bottom:12px} .partbtn{display:flex;gap:10px;align-items:center;text-align:left;font-family:inherit;font-size:.78rem;line-height:1.4;color:var(--ink);background:rgba(0,0,0,.45);border:2px solid var(--gold2);border-radius:11px;padding:8px;cursor:pointer;min-height:58px} .partbtn .thumb{width:92px;height:53px;border-radius:7px;flex:0 0 auto} .partbtn b{display:block;color:var(--gold);font-size:.86rem} .partbtn em{display:block;font-style:normal;font-size:.64rem;letter-spacing:1px;color:var(--cyan)} .partbtn i{display:block;font-style:normal;color:#ffb0a0} .partbtn.selected{border-color:var(--green);box-shadow:0 0 14px rgba(80,255,140,.4)} .partbtn:disabled{opacity:.5;cursor:default}
 .slotrow h4{margin:8px 0 6px;color:var(--cyan);font-size:.86rem} .noart{font-size:.78rem;opacity:.75;margin:0} .redo{color:#8fe9ff;font-weight:bold}
-@media (prefers-reduced-motion:reduce){.life i,.life svg,.monkey .swing2{animation-play-state:paused!important}}
+@media (prefers-reduced-motion:reduce){.life i,.life b{animation-play-state:paused!important}}
 
 #zenbar,#zen-row{display:none} #zen-title{width:100%;margin-top:10px}
 .zen .hud,.zen .qbar,.zen .charms,.zen .multbar,.zen .betrow,.zen .minirow,.zen .complabel,.zen .hint,.zen .roundline,.zen .title,.zen #info-btn,.zen #pay-btn,.zen #don-btn,.zen .brand,.zen .cabinet::before,.zen .cabinet::after{display:none!important}
@@ -395,7 +395,7 @@ body.rush .life i,body.rush .life svg,body.rush .monkey .swing2{animation-play-s
 #scrim-shop .panel,#scrim-store .panel{max-width:min(1020px,100%)}
 .panel #store-close,.panel #next-round-btn{position:sticky;bottom:0;z-index:2;box-shadow:0 -8px 10px 2px #0f0120,0 20px 0 4px #0f0120}
 .sechead{color:var(--cyan);font-size:.7rem;letter-spacing:1px;text-align:center;margin:12px 0 7px;font-weight:bold}
-.odds{display:grid;grid-template-columns:repeat(2,1fr);gap:7px}
+.odds{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px} .oddsbtn{min-width:0}
 @media(min-width:700px){.odds{grid-template-columns:repeat(4,1fr)}}
 .callcard,.oddsbtn{font-family:inherit;color:var(--ink);background:rgba(0,0,0,.5);border:2px solid var(--gold2);border-radius:10px;
   padding:7px 9px;cursor:pointer;display:flex;align-items:center;gap:9px;text-align:left;font-size:.66rem;line-height:1.35}
@@ -479,7 +479,12 @@ body.rush .life i,body.rush .life svg,body.rush .monkey .swing2{animation-play-s
 .py-fire{--k:.6;height:min(38vh,300px);display:flex;align-items:flex-end;justify-content:center;transform:scale(var(--k));transform-origin:50% 100%;transition:transform .25s} .py-fire i{font-style:normal;font-size:min(26vh,190px);line-height:1;margin:0 -.3em;transform-origin:50% 100%;animation:pyflick .5s ease-in-out infinite alternate} .py-fire i:nth-child(1){animation-delay:-.2s;opacity:.85;font-size:min(19vh,140px)} .py-fire i:nth-child(3){animation-delay:-.35s;opacity:.85;font-size:min(19vh,140px)}
 .py-num{font-size:clamp(3.4rem,20vw,7.5rem);font-weight:bold;line-height:1.05;color:#ffe9a8;text-shadow:0 0 24px #ff6a00,0 4px 0 #000} .lit .py-num{animation:pypop .6s cubic-bezier(.2,1.7,.4,1)} .py-sub{font-size:clamp(.8rem,3.4vw,1.2rem);letter-spacing:2px;color:#fff;min-height:1.6em} .py-kept{font-size:.8rem;color:#ffd9b8;min-height:1.5em;opacity:0;transition:opacity .4s} .lit .py-kept{opacity:1}
 @keyframes pyflick{from{transform:scale(1,1) skewX(-3deg)}to{transform:scale(.94,1.09) skewX(3deg)}} @keyframes pypop{0%{transform:scale(.5)}100%{transform:scale(1)}}
-body:has(#scrim-pyre.on) .toast{visibility:hidden}
+body:has(#scrim-rank.on) .toast,body:has(#scrim-pyre.on) .toast{visibility:hidden}
 .mpill.inferno{border-color:#ff7a3c;color:#ffd08a;background:linear-gradient(#5a1500,#2a0700);box-shadow:0 0 10px #ff5a0088}
-.wrap[data-inferno=low] .machine{outline:2px solid #ff7a3c88;outline-offset:2px} .wrap[data-inferno=mid] .machine{outline:3px solid #ff6a00;outline-offset:2px} .wrap[data-inferno=max] .machine{outline:4px solid #ffb347;outline-offset:2px}
 @media(prefers-reduced-motion:reduce){.py-fire i,.py-name.pop,.lit .py-num{animation:none!important}}
+/* a symbol changing never disturbs the rest of the page */
+.cell{contain:layout style}
+.life i{will-change:transform}
+#rankframe{position:absolute;left:0;top:0;pointer-events:none;z-index:3}
+@media(max-width:899px){body:not(.zen) .wrap[data-inferno]:not([data-inferno='']) .cabinet{padding:15px 12px 15px}}
+@media(max-width:480px){.oddsbtn{padding-left:6px;padding-right:6px;gap:5px} .oddsbtn .pr{font-size:.66rem} .oddsbtn .ce{font-size:1.2rem}}

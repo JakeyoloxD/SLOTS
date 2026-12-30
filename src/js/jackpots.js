@@ -46,7 +46,7 @@ function themeFX(k,quick){
   else if(k==='mystic'){ let a=0; every(60,quick?18:34,()=>{ for(let j=0;j<6;j++){ const t=a+j*1.047, r=Math.min(W,H)*(.16+.3*((a*.13)%1)); bit(cx+Math.cos(t)*r,cy+Math.sin(t)*r*.8,-Math.sin(t)*3.4,Math.cos(t)*3,0,hsl(262+R()*60,66),6+R()*6,38); } a+=.24; fxGo(); }); }
   else if(k==='boom'){ every(230,quick?4:8,i=>{ const big=i>=6; blast(big?cx:R()*W,big?cy:R()*H*.85,Math.min(W,H)*(big?.7:.26+R()*.2),big?46:16); boomSfx(big?.6:.28); quake(); }); }
 }
-function quake(){ if(zenOn()) return; const b=document.querySelector('.jp-inner'); b.classList.remove('app-shake'); void b.offsetWidth; b.classList.add('app-shake'); }
+function quake(){ if(zenOn()) return; const b=document.querySelector('.jp-inner'); replay(b,'app-shake'); }
 // The mushroom cloud: a few hundred soft puffs painted once onto a canvas, then only scaled
 let cloudDone=false;
 function paintCloud(){

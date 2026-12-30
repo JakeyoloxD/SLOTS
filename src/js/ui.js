@@ -8,6 +8,18 @@ const fmt = n=>{ n=Math.round(n); if(n<100000) return n.toLocaleString();
   let i=-1; if(n>=1e36){ const e=Math.floor(Math.log10(n)); return (n/Math.pow(10,e)).toFixed(2)+'e'+e; }
   while(n>=1000 && i<UNITS.length-1){ n/=1000; i++; }
   return (Math.floor(n*100)/100)+UNITS[i]; };
+// ---------- cheap drawing ----------
+// Restarting an animation used to force the whole page to be laid out again, hundreds of times a second while mashing.
+// Now the class comes off, and goes back on two frames later, all of them together.
+const replays=new Map(); let replayOn=false;
+function replay(e,cls,still){ if(!e) return; const now=performance.now(), k=e._rp||(e._rp={}); if(now-(k[cls]||-1e9)<90 && e.classList.contains(cls)) return; k[cls]=now;
+  e.classList.remove(cls); let m=replays.get(e); if(!m) replays.set(e,m={}); m[cls]=still||1; if(replayOn) return; replayOn=true;
+  requestAnimationFrame(()=>requestAnimationFrame(()=>{ replayOn=false; const all=[...replays]; replays.clear(); all.forEach(([e,m])=>{ for(const c in m) if(m[c]===1||e.classList.contains(m[c])) e.classList.add(c); }); })); }
+// anything that has to measure the page waits here and runs once, at the end of the frame
+let fitDue=false, paintDue=false, frameRAF=0;
+function soon(){ if(!busy){ frameWork(); return; } if(!frameRAF) frameRAF=requestAnimationFrame(()=>{ frameRAF=0; frameWork(); }); }
+function frameWork(){ if(fitDue){ fitDue=false; fit(); } if(paintDue){ paintDue=false; paintMachine(); frameCabinet(); } }
+const same=(el,sig)=>{ if(el._sig===sig) return true; el._sig=sig; return false; };      // skip rebuilding a row that would come out identical
 const hsl=(h,l)=>'hsl('+h+',95%,'+(l||62)+'%)';
 
 function renderHUD(){
@@ -26,7 +38,7 @@ function renderHUD(){
     : x>=10 ? 'OVERKILL '+fmt(Math.floor(x))+'×' + (x<100?', next prize at 100×':x<1000?', next prize at 1000×':', all 3 prizes') : 'DEBT COVERED. Won '+(x<1?'under 1':Math.floor(x))+'× the debt, first prize at 10×';
   $('meltfill').style.transform='scaleX('+run.melt/100+')'; $('melt').classList.toggle('ready',meltReady());
   $('meltlabel').textContent = meltReady() ? 'MELTDOWN READY' : 'MELTDOWN '+run.melt+'%';
-  renderCharms(); renderMultbar(); renderBets(); applyTheme(); fit();
+  renderCharms(); renderMultbar(); renderBets(); applyTheme(); fitDue=true; soon();
 }
 function renderTrack(){
   const b=getBest(); $('roundline').innerHTML='ROUND <b>'+run.round+'</b> &middot; <span title="Second chances">'+'❤️'.repeat(Math.max(0,run.lives||0))+'🖤'.repeat(Math.max(0,LIVES-(run.lives||0)))+'</span>'+(b>1?' &middot; BEST '+Math.max(b,run.round):'');
@@ -59,18 +71,22 @@ function buildProgress(){
     sec('Blends: two callers with two parts each','<div class="chips">'+Object.keys(MIXES).map(k=>{ const x=k.split('+'), M=MIXES[k], is=theMix()===k; return '<div class="pch'+(is?' ok':'')+'"><b>'+CALLERS[x[0]].e+CALLERS[x[1]].e+' '+M.name+(is?' ✓':'')+'</b>'+M.desc+'</div>'; }).join('')+'</div>')+
     sec('Jackpot lights: '+Object.keys(run.lights).length+' of 7','<div class="cabs sups">'+ORDER.map(k=>'<div class="cb'+(run.lights[k]?' ok':'')+'"><span class="sup2">'+SY[k].e+'</span><small>'+(run.lights[k]?'✓':'not yet')+'</small></div>').join('')+'</div><p class="infotext">Each symbol can jackpot once a round, and every extra one in the same round pays more. Lights stay lit all run. All seven pay 10× the debt and make everything pay +50% forever, then start again.</p>')+
     sec('Callers',CALLER_IDS.map(id=>{ const c=CALLERS[id], L=lvl(id); return '<div class="prow" style="--h:'+c.hue+'"><span class="pe">'+c.e+'</span><div><b>'+c.name+'</b> <em>LV '+L+(run.perma[id]?' 🔒':'')+'</em>'+bar(L/5,c.hue)+'<small>'+(L>=5?c.ult:L>=3?'Level 5: '+c.ult:'Level 3 opens pair bonuses. Level 5: '+c.ult.split(':')[0])+'</small></div></div>'; }).join(''))+
-    sec('Burn It Down'+(run.inferno>1?': ×'+fmtX(run.inferno)+' on every win':''),'<p class="infotext">'+(topCaller()?'Your build would add <b>+'+fmtX(pyre(topCaller()).gain)+'</b> to your multiplier today. ':'')+(run.er>=burnAt()?'You can burn it when you clear this round. ':'It opens when you clear round '+(R+burnAt()-run.er)+'. ')+'Rarer things burn hotter, and every round you hold on after that adds 15%.'+(bestFire()?' Your hottest fire: <b>×'+fmtX(bestFire())+'</b>, '+fireName(bestFire())+'.':'')+'</p><div class="cabs sups">'+FIRES.map(f=>'<div class="cb'+(run.inferno>=f[0]&&run.inferno>1?' ok':'')+'"><span class="sup2">🔥</span>'+f[1]+'<small>×'+f[0]+'</small></div>').join('')+'</div>')+
+    sec('Burn It Down'+(run.inferno>1?': ×'+fmtX(run.inferno)+' on every win':''),'<p class="infotext">'+(topCaller()?'Your build would add <b>+'+fmtX(pyre(topCaller()).gain)+'</b> to your multiplier today. ':'')+(run.er>=burnAt()?'You can burn it when you clear this round. ':'It opens when you clear round '+(R+burnAt()-run.er)+'. ')+'Rarer things burn hotter, every round you hold on after that adds 15%, and each burn stokes the next. Every rank has its own frame.'+(bestFire()?' Your hottest fire: <b>×'+fmtX(bestFire())+'</b>, '+fireName(bestFire())+'.':'')+'</p><div class="cabs sups">'+FIRES.map((f,i)=>'<div class="cb'+(fireRank(run.inferno)===i+1?' here':fireRank(run.inferno)>i?' ok':'')+'"><span class="sup2">'+f[2]+'</span>'+f[1]+'<small>×'+fmt(f[0])+'</small></div>').join('')+'</div>'+(run.inferno>1?'<button class="shopbtn" id="rank-open" style="width:100%;margin-top:8px">'+FIRES[fireRank(run.inferno)-1][2]+' SEE YOUR PRESTIGE PICTURE</button>':'')+'<p class="infotext" style="text-align:center">Burned '+run.burns+' time'+(run.burns===1?'':'s')+' · Callers locked at level 5: '+CALLER_IDS.filter(k=>run.perma[k]>=MAXL).length+' of '+CALLER_IDS.length+' · You can save '+relicSlots()+' charm'+(relicSlots()>1?'s':'')+' next time</p>')+
     sec('Pair bonuses: both callers at level 3','<div class="chips">'+Object.keys(PAIRS).map(k=>{ const x=k.split('+'), p=PAIRS[k], on=pair(x[0],x[1]); return '<div class="pch'+(on?' ok':'')+'"><b>'+CALLERS[x[0]].e+CALLERS[x[1]].e+' '+p.name+(on?' ✓':'')+'</b>'+p.desc+'</div>'; }).join('')+'</div>')+
     sec('Fusions: own the charms, keep the charms',Object.keys(LEGENDS).map(k=>{ const l=LEGENDS[k], ids=Object.keys(l.need), have=ids.reduce((a,x)=>a+Math.min(cnt(x),l.need[x]),0), tot=ids.reduce((a,x)=>a+l.need[x],0), on=run.leg[k];
       return '<div class="prow'+(on?' ok':'')+'"><span class="pe">'+l.e+'</span><div><b>'+l.name+(on?' ✓':'')+'</b> <em>'+ids.map(x=>CHARMS[x].e+' '+CHARMS[x].name+' '+Math.min(cnt(x),l.need[x])+'/'+l.need[x]).join(', ')+'</em>'+bar(on?1:have/tot,300)+'<small>'+l.desc+'</small></div></div>'; }).join(''))+
     sec('Overkill this round: won '+(won<10?won.toFixed(1):fmt(won))+'× the debt',ov)+
     sec('How stacking works','<p class="infotext">Copies add up, and every card shows what you have now and what one more makes it. A <b>Ghost</b> copy counts as 2 and a <b>Glass</b> copy as 3, for every charm. Fusions count real copies only.</p>');
+  const ro=$('rank-open'); if(ro) ro.onclick=()=>showRank(false,()=>openOnly('scrim-pay'));
 }
+let fitSig='';
 // Shrink the cabinet just enough that everything stays on screen, whatever the window height
 function fit(){
-  const w=document.querySelector('.wrap'); let z=1; w.style.zoom=1;
+  const w=document.querySelector('.wrap'), sig=()=>w.getBoundingClientRect().height.toFixed(1)+'|'+innerHeight+'|'+innerWidth+'|'+w.style.zoom; if(sig()===fitSig) return;      // nothing changed size
+  let z=1; w.style.zoom=1;
   for(let i=0;i<3;i++){ const h=w.getBoundingClientRect().height; if(h<=innerHeight) break;
     z=Math.max(0.6, z*innerHeight/h*0.998); w.style.zoom=z; }
+  fitSig=sig();
 }
 addEventListener('resize',()=>{ if(run) fit(); });
 
@@ -89,6 +105,7 @@ function applyTheme(){
 }
 function renderMultbar(){
   const el=$('multbar'), pills=[], add=(t,cls,id,tip)=>pills.push({t,cls,id,tip});
+  if(run.inferno>1) add('🔥 INFERNO ×'+fmtX(run.inferno),'inferno','inferno','What you burned: every win is multiplied by '+fmtX(run.inferno)+' at the very end. High Stakes has its own odds');
   CALLER_IDS.forEach(id=>{ const L=lvl(id); if(!L) return; const c=CALLERS[id];
     add(c.e+' '+L+(run.perma[id]?'🔒':''),'caller','@'+id, c.name+' level '+L+'. '+c.gain(L)+' Price: '+c.price+(L>=5?' '+c.ult:'')); });
   activePairs().forEach(k=>add(PAIRS[k].e+' '+PAIRS[k].name,'pair','',PAIRS[k].name+': '+PAIRS[k].desc));
@@ -101,16 +118,15 @@ function renderMultbar(){
   const mx=theMix(); if(mx) add(MIXES[mx].e+' '+MIXES[mx].name,'pair','part-mix',MIXES[mx].name+': '+MIXES[mx].desc);
   if(run.fed) add('🤖 fed '+run.fed,'','','Every 🤖 is worth +'+Math.round(100*(fedMult()-1))+'%');
   if(run._shrooms) add('🍄 +'+100*run._shrooms+'%','');
-  if(run.inferno>1) add('🔥 INFERNO ×'+fmtX(run.inferno),'inferno','inferno','What you burned: every win is multiplied by '+fmtX(run.inferno)+' at the very end. High Stakes has its own odds');
   const all=foreverMult()-1; if(all>0) add('BONUS +'+Math.round(all*100)+'%','all','','Always on: poisons, Overkill, nukes, lights and legendaries, added up');
   if(run.px.list&&run.px.list.length) add('🐍 '+run.px.list.length,'curse','','Curses: '+Object.entries(run.px.list.reduce((a,k)=>(a[k]=(a[k]||0)+1,a),{})).map(x=>POISONS[x[0]].e+' '+POISONS[x[0]].bad+(x[1]>1?' (x'+x[1]+')':'')).join('; '));
-  el.innerHTML='';
+  if(same(el,JSON.stringify(pills))) return; el.innerHTML='';
   pills.forEach(p=>{ const s=document.createElement('span'); s.className='mpill '+(p.cls||''); s.textContent=p.t; if(p.id) s.dataset.id=p.id;
     if(p.id&&p.id[0]==='@'){ const h=CALLERS[p.id.slice(1)].hue; s.style.borderColor=s.style.color=hsl(h,68); }
     if(p.tip){ s.title=p.tip; s.onclick=()=>toast(p.tip); } el.appendChild(s); });
 }
 function renderCharms(){
-  const el=$('charms'), ids=Object.keys(run.charms).filter(has), legs=Object.keys(run.leg); el.classList.toggle('many', ids.length+legs.length>8);
+  const el=$('charms'), ids=Object.keys(run.charms).filter(has), legs=Object.keys(run.leg); if(same(el,JSON.stringify([run.charms,run.fin,run.leg,run.spinNo%7,run.spinNo%3,run.mulls,run.freeUsed,run.insUsed]))) return; el.classList.toggle('many', ids.length+legs.length>8);
   if(!ids.length && !legs.length){ el.innerHTML='<span class="charm-empty">no charms yet</span>'; return; }
   el.innerHTML='';
   const chip=(e,cls,id,tip,n)=>{ const d=document.createElement('div'); d.className='charm-chip '+cls; d.textContent=e; d.dataset.id=id; d.title=tip; d.onclick=()=>toast(tip);
@@ -122,9 +138,10 @@ function renderCharms(){
     chip(c.e,(c.rar==='rare'?'rare ':'')+(f[0]?'f-'+f[0]:''),id,c.e+' '+c.name+(cnt(id)>1?' x'+cnt(id):'')+': '+c.desc+' Right now: '+stackNow(id)+'.'+(f.length?' '+f.map(x=>finN(id,x)+' '+FINISH[x].name).join(', ')+'.':''),badge); });
 }
 function renderBets(){
-  const row=$('betrow'); row.innerHTML='<span class="lab">BET</span>';
-  const opts=allBets(), off=busy||run.phase!=='play';
+  const row=$('betrow'), opts=allBets(), off=busy||run.phase!=='play';
   if(opts.indexOf(run.bet)<0) run.bet=opts[0];
+  if(same(row,[opts,off,run.bet,armed,run.bank<2,run.spinsLeft<1,meltReady()].join())) return;
+  row.innerHTML='<span class="lab">BET</span>';
   opts.forEach(v=>{
     const b=document.createElement('button'); b.className='betbtn'+(v===run.bet?' sel':''); b.disabled=off; b.textContent=fmt(v);
     b.onclick=()=>{ if(busy)return; run.bet=v; armed=null; refreshControls(); sfx('tick'); }; row.appendChild(b); });
@@ -156,7 +173,7 @@ function buildReels(){
   renderLocks(); renderArt();
 }
 function cellAt(c,r){ const x=$('reels').children[c]; return x&&x.children[r]; }
-function setCell(c,r,s){ const e=cellAt(c,r); if(!e) return; e.textContent=s?SY[s].e:''; e.classList.toggle('off',!s); e.classList.toggle('deadsym',!!s&&dead(s)); if(s&&sup(s)) e.dataset.sup=s; else if(e.dataset.sup) delete e.dataset.sup; if(s) shown[c][r]=s; }
+function setCell(c,r,s){ const e=cellAt(c,r); if(!e) return; const t=s?SY[s].e:''; if(e.textContent!==t) e.textContent=t; e.classList.toggle('off',!s); e.classList.toggle('deadsym',!!s&&dead(s)); if(s&&sup(s)) e.dataset.sup=s; else if(e.dataset.sup) delete e.dataset.sup; if(s) shown[c][r]=s; }
 function setReel(c,g){ for(let r=0;r<run.rows;r++) setCell(c,r,g[c]?g[c][r]:null); }
 function renderLocks(){
   document.querySelectorAll('.cell.ice').forEach(e=>{ e.classList.remove('ice','coral'); delete e.dataset.left; });
@@ -194,7 +211,7 @@ function vStep(now){
   const end=vNow+Math.max(0,Math.min(100,now-vLast))*speed(); vLast=now;
   for(;;){ let b=-1; for(let i=0;i<tasks.length;i++) if(tasks[i].t<=end && (b<0 || tasks[i].t<tasks[b].t)) b=i;
     if(b<0) break; const k=tasks.splice(b,1)[0]; vNow=Math.max(vNow,k.t); k.fn(); }
-  vNow=end;
+  vNow=end; if(fitDue||paintDue) frameWork();
   if(!tasks.length){ cancelAnimationFrame(vRAF); vRAF=0; }
 }
 
@@ -224,7 +241,7 @@ function runSteps(res,done){
     const s=res.steps[i++];
     if(s.fx==='bomb'){ if(speed()<8){ s.src.forEach(p=>{ const q=mid({reel:p[0],row:p[1]}); blast(q[0],q[1],46,5); }); boomSfx(.12); } if(s.cells.length) vib(35); }
     if(s.fx==='vine'&&speed()<8){ const q=mid({reel:s.cells[0].c,row:s.cells[0].r}), top=$('machine').getBoundingClientRect().top; bolts.push({pts:[[q[0]+30,top],[q[0]-8,(top+q[1])/2],q],life:22,c:'#6fd44f'}); fxGo(); }
-    s.cells.forEach(x=>{ setCell(x.c,x.r,x.s); const e=cellAt(x.c,x.r); e.classList.remove('morph'); void e.offsetWidth; e.style.setProperty('--m',FXHUE[s.fx]); e.classList.add('morph'); });
+    s.cells.forEach(x=>{ setCell(x.c,x.r,x.s); const e=cellAt(x.c,x.r); e.style.setProperty('--m',FXHUE[s.fx]); replay(e,'morph'); });
     sfx('morph',.5); after(260,go);
   };
   after(res.steps.length?120:0,go);
@@ -238,13 +255,13 @@ function presentWins(res, done, from){
   from=from||0; const drag=dragOf(res);
   if(!res.wins.length){ done(); return; }
   const pill=$('combopill'), many=res.wins.length; let i=0, tally=0, combo=0; SND.turn(); hushPull();
-  const bump=()=>{ pill.classList.remove('bump'); void pill.offsetWidth; pill.classList.add('bump'); };
+  const bump=()=>replay(pill,'bump');
   const step=()=>{
     if(i>=many){ document.querySelectorAll('.cell.dim').forEach(c=>c.classList.remove('dim')); after(res.stages.length?160:0, ()=>fireStages(res,tally,from,bump,()=>{ after(420,()=>{ pill.classList.remove('on'); done(); }); })); return; }
     const w=res.wins[i++]; if(w.kind==='line'||w.kind==='echo'||w.kind==='arc') combo++;
     document.querySelectorAll('.cell.lit').forEach(c=>c.classList.add('dim'));      // only the shape being counted is bright
     w.cells.forEach(m=>{ const c=cellAt(m.reel,m.row); if(!c) return; c.classList.remove('dim');
-      c.classList.add('lit'); c.classList.remove('pop'); void c.offsetWidth; c.classList.add('pop');
+      c.classList.add('lit'); replay(c,'pop','lit');
       c.style.boxShadow='0 0 16px hsl('+w.hue+',90%,62%), inset 0 0 14px hsl('+w.hue+',95%,55%)'; });
     tally+=res.stages.length ? w.base*drag : w.caps;
     pill.classList.add('on'); pill.style.setProperty('--h', w.hue);
@@ -264,7 +281,7 @@ function fireStages(res, tally, from, bump, done){
   const go=()=>{
     const f=F[i++], last=i===F.length, now = from+(last ? ownWin(res) : f.mul<1 ? tally : tally/drag*f.cum);
     const chip=f.id && document.querySelector('[data-id="'+f.id+'"]');
-    if(chip){ chip.classList.remove('zap'); void chip.offsetWidth; chip.classList.add('zap'); }
+    replay(chip,'zap');
     if(speed()<8) floatAt(chip||pill, f.label, 48);
     $('cp-combo').textContent=f.e+' '+f.label; $('cp-score').textContent='+'+fmt(now); bump();
     if(f.id==='inferno' && speed()<8){ const r=pill.getBoundingClientRect(); embers(r.left+r.width/2,r.bottom,r.width*1.4,30); shakeApp(); }
@@ -274,7 +291,8 @@ function fireStages(res, tally, from, bump, done){
   go();
 }
 function ignite(){ const p=$('combopill'); p.classList.add('fire'); const r=p.getBoundingClientRect(); if(speed()<8) embers(r.left+r.width/2,r.top+r.height/2,r.width,26); }
-function shakeApp(){ if(zenOn()) return; const a=document.querySelector('.wrap'); a.classList.remove('app-shake'); void a.offsetWidth; a.classList.add('app-shake'); setTimeout(()=>a.classList.remove('app-shake'),500); }
+let shakeT=0;
+function shakeApp(){ if(zenOn()) return; const a=document.querySelector('.wrap'); replay(a,'app-shake'); clearTimeout(shakeT); shakeT=setTimeout(()=>a.classList.remove('app-shake'),550); }
 function floatWin(cells, hue, amt){ const m=cells[Math.floor(cells.length/2)]; floatAt(m&&cellAt(m.reel,m.row)||$('reels'), amt, hue); }
 function floatAt(target, txt, hue){
   const r=target.getBoundingClientRect(), el=document.createElement('div'); el.className='floaty'; el.textContent=txt;
@@ -301,7 +319,7 @@ const i3=(k,a,b,c)=>[a,b,c][k%3];
 // a super symbol brings its own effect, whoever your caller is
 function superFX(w){
   const pts=w.cells.map(mid), R=Math.random, k=w.symbol;
-  if(k==='BELL'){ bolts.push({pts,life:16,c:'#fff2a0'}); vib([18,18,18,18,18]); w.cells.forEach(m=>{ const e=cellAt(m.reel,m.row); e.classList.remove('buzz'); void e.offsetWidth; e.classList.add('buzz'); }); }
+  if(k==='BELL'){ bolts.push({pts,life:16,c:'#fff2a0'}); vib([18,18,18,18,18]); w.cells.forEach(m=>{ const e=cellAt(m.reel,m.row); replay(e,'buzz'); }); }
   if(k==='ROBOT'){ pts.forEach(p=>blast(p[0],p[1],40,4)); vib(40); return; }
   pts.forEach(p=>{ for(let i=0;i<4;i++){ const a=R()*6.28,v=1+R()*3;
     if(k==='CHERRY') bit(p[0]+(R()-.5)*34,p[1]+8,(R()-.5)*1.4,-1.6-R()*3,-.05,hsl(6+R()*40,57),8,36);
@@ -336,7 +354,7 @@ function refreshControls(){
   cash.innerHTML = lc ? 'GIVE UP<small>face the House</small>' : 'CASH OUT<small>pay '+fmt(run.quota)+'</small>';
   $('store-btn').disabled = busy || !play || lc;
   const don=$('don-btn'); don.hidden = busy || !play || lc || !(run.don>0); don.innerHTML='🎲 DOUBLE OR NOTHING <b>'+fmt(Math.min(run.don,run.bank))+'</b>';
-  renderHUD(); renderLocks(); renderMarquee(); renderAuto(); paintMachine(); SND.layer(run.paint.sound); SND.scene(run.paint.scene);
+  renderHUD(); renderLocks(); renderMarquee(); renderAuto(); syncParts(); paintDue=true; soon(); SND.layer(run.paint.sound); SND.scene(run.paint.scene);
   if(run.zen) renderZen(); else{ const o=zenOpen(); $('zen-btn').textContent=o?'🌙 ZEN':'🔒 ZEN'; $('zen-title').textContent=o?'🌙 ZEN MODE':'🔒 ZEN MODE: beat the House to unlock'; }
 }
 // Where a run stands between spins. Also used after loading a save.
@@ -399,15 +417,15 @@ function pull(){
     if(res.win<=0){ banner(run.zen?'':free?'FREE SPIN — no win':'NO WIN','miss'); settle(); return; }
     if(res.jackpot){ banner('JACKPOT!!! +'+fmt(res.win)+' caps','big'); if(!nuke) confetti(2); showJackpot(res.win, ()=>allSeven(res.sevenPay), theme, nuke); return; }
     const all=!hs&&!res.casc&&fullOf(res.grid);
-    if(all){ banner('FULL GRID! +'+fmt(res.win)+' caps','big'); toast(SY[all].e+' already hit its jackpot this round. It\'s ready again next round',true); if(speed()<8) confetti(1.2); shakeApp(); const L=$('lights').children[ORDER.indexOf(all)]; if(L){ L.classList.remove('blink'); void L.offsetWidth; L.classList.add('blink'); } settle(); return; }
+    if(all){ banner('FULL GRID! +'+fmt(res.win)+' caps','big'); toast(SY[all].e+' already hit its jackpot this round. It\'s ready again next round',true); if(speed()<8) confetti(1.2); shakeApp(); const L=$('lights').children[ORDER.indexOf(all)]; if(L){ replay(L,'blink'); } settle(); return; }
     banner((hs?'×'+(res.win/bet).toFixed(1)+' ':'')+'+'+fmt(res.win)+' caps','win');
     if(hs){ confetti(1.2); cannon(-1,40); cannon(1,40); shakeApp(); } else if(res.win>=run.quota*0.5 && speed()<8) confetti(0.6);
     settle();
   };
   const reveal=()=>presentAll(res, finish);
-  const used0=run.mulls-(tries.length-1), total=stk('mulligan'); let k=0; $('lever').classList.remove('go2'); void $('lever').offsetWidth; $('lever').classList.add('go2');
+  const used0=run.mulls-(tries.length-1), total=stk('mulligan'); let k=0; replay($('lever'),'go2');
   const show=()=>animateSpin(tries[k], ()=>{ if(++k>=tries.length){ reveal(); return; }
-    const chip=document.querySelector('[data-id="mulligan"]'); if(chip){ chip.classList.remove('zap'); void chip.offsetWidth; chip.classList.add('zap'); }
+    const chip=document.querySelector('[data-id="mulligan"]'); replay(chip,'zap');
     banner(used0+k>total ? '🌀 WHIRLPOOL' : '♻️ MULLIGAN '+(used0+k)+' / '+total,'win'); sfx('morph'); after(450,show); });
   show();
 }
@@ -419,7 +437,7 @@ function presentAll(res,done){
     if(speed()<8) Object.values(hit).forEach(m=>{ const p=mid(m); for(let i=0;i<4;i++) bit(p[0]+(Math.random()-.5)*36,p[1],(Math.random()-.5)*2.4,-1.5-Math.random()*2.5,-.02,i3(i,'#d8fffa','#7fe9ff','#ffffff'),6,34); }); fxGo(); SND.pops(Object.keys(hit).length,k+2,speed());
     clearLights(); Object.values(hit).forEach(m=>{ const e=cellAt(m.reel,m.row); if(e) e.classList.add('popped'); });
     after(BEAT*.75,()=>{ document.querySelectorAll('.cell.popped').forEach(e=>e.classList.remove('popped'));
-      x.grid.forEach((col,c)=>col.forEach((s,r)=>{ const e=cellAt(c,r); if(shown[c][r]!==s||hit[c+','+r]){ setCell(c,r,s); e.classList.remove('rise'); void e.offsetWidth; e.classList.add('rise'); } }));
+      x.grid.forEach((col,c)=>col.forEach((s,r)=>{ const e=cellAt(c,r); if(shown[c][r]!==s||hit[c+','+r]){ setCell(c,r,s); replay(e,'rise'); } }));
       prev=x.res; const had=sum; sum+=x.res.win; after(BEAT,()=>presentWins(x.res,next,had)); }); };
   presentWins(res,next);
 }
@@ -436,7 +454,7 @@ function dropNuke(won){
 }
 function sprout(list){                          // the worst symbol visibly turns into mushrooms
   toast('🍄 '+list.map(s=>SY[s].e).join(' and ')+' turned into 🍄 for the rest of the round'); sfx('morph');
-  if(shown) shown.forEach((col,c)=>col.forEach((x,r)=>{ if(isShroomed(x)){ setCell(c,r,'SHROOM'); const e=cellAt(c,r); e.style.setProperty('--m',330); e.classList.remove('morph'); void e.offsetWidth; e.classList.add('morph'); } }));
+  if(shown) shown.forEach((col,c)=>col.forEach((x,r)=>{ if(isShroomed(x)){ setCell(c,r,'SHROOM'); const e=cellAt(c,r); e.style.setProperty('--m',330); replay(e,'morph'); } }));
 }
 function doubleUp(){
   if(busy || run.phase!=='play' || !(run.don>0)) return;
@@ -496,10 +514,10 @@ function saveBest(){ if(run.round>getBest()) try{ localStorage.setItem('mrhouse_
 function showDead(){
   refreshControls();
   $('dead-lead').textContent = run.won ? 'You beat the House in round '+run.winRound+' and kept going anyway. It got you in the end.' : 'You couldn\'t pay the debt. Mr. House doesn\'t do payment plans. The Securitrons escort you out of the Lucky 38 — permanently.';
-  $('dead-stats').innerHTML = (run.round>=getBest()&&run.round>1?'<b style="color:var(--green)">YOUR BEST RUN</b><br>':'Best: Round '+getBest()+'<br>')+'Reached <b>Round '+run.round+'</b>'+(run.burns?' after <b>'+run.burns+'</b> burn'+(run.burns>1?'s':''):'')+(run.nukes?' and <b>'+run.nukes+'</b> nuke'+(run.nukes>1?'s':''):'')+(run.inferno>1?', inferno <b>×'+fmtX(run.inferno)+'</b>':'')+'<br>Total won this run: <b>'+fmt(run.totalWon)+'</b> caps<br>'+
+  $('dead-stats').innerHTML = (run.round>=getBest()&&run.round>1?'<b style="color:var(--green)">YOUR BEST RUN</b><br>':'Best: Round '+getBest()+'<br>')+'Reached <b>Round '+run.round+'</b>'+(run.burns?' after <b>'+run.burns+'</b> burn'+(run.burns>1?'s':''):'')+(run.nukes?' and <b>'+run.nukes+'</b> nuke'+(run.nukes>1?'s':''):'')+(run.inferno>1?', prestige rank <b>'+fireName(run.inferno)+' ×'+fmtX(run.inferno)+'</b>':'')+'<br>Total won this run: <b>'+fmt(run.totalWon)+'</b> caps<br>'+
     'Biggest single win: <b>'+fmt(run.bestWin)+'</b> caps<br>Charms: <b>'+Object.values(run.charms).reduce((a,b)=>a+b,0)+'</b> &middot; Legendaries: <b>'+Object.keys(run.leg).length+'</b><br>'+
     (machineName()?'Machine: <b>'+machineName()+'</b><br>':'')+'Callers: '+(CALLER_IDS.filter(lvl).map(id=>CALLERS[id].e+lvl(id)).join(' ')||'none');
-  openOnly('scrim-dead');
+  $('dead-rank').hidden=!(run.inferno>1); openOnly('scrim-dead');
 }
 
 // ---------- round end ----------

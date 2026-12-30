@@ -18,6 +18,7 @@
 <div id="room" aria-hidden="true"></div>
 <div class="wrap">
   <div class="cabinet">
+    <div id="rankframe" aria-hidden="true"></div>
     <div class="topbar">
       <div class="brand"><b>ROBCO INDUSTRIES</b><br><span id="plate">JUNK CABINET</span><br><span class="clock" id="clock">--:-- --</span></div>
       <div style="display:flex;gap:6px">
@@ -115,11 +116,11 @@
 
 <div class="scrim" id="scrim-burn">
   <div class="panel">
-    <h2>BURN IT DOWN</h2>
+    <h2 id="altar-title">BURN IT DOWN</h2>
     <p class="lead">Give up your build. The more it was worth, the more every win after it pays.</p>
     <div class="altar" id="altar-num"></div>
     <p class="hold" id="altar-hold"></p>
-    <div id="altar-relics"><div class="sechead">Save one charm. It comes out of the fire Gold</div><div class="relics" id="altar-charms"></div></div>
+    <div id="altar-relics"><div class="sechead" id="altar-save"></div><div class="relics" id="altar-charms"></div></div>
     <div class="sechead">Which caller stays for good?</div><div class="relics" id="altar-callers"></div>
     <div class="sechead">What burns, and what each is worth</div>
     <div class="ashes" id="altar-list"></div>
@@ -128,6 +129,8 @@
   </div>
 </div>
 <div class="scrim" id="scrim-pyre"><div class="py-toss" id="py-toss"></div><div class="py-in"><div class="py-name" id="py-name"></div><div class="py-fire" id="py-fire"><i>🔥</i><i>🔥</i><i>🔥</i></div><div class="py-num" id="py-num"></div><div class="py-sub" id="py-sub"></div><div class="py-kept" id="py-kept"></div></div></div>
+
+<div class="scrim" id="scrim-rank"><div class="winbox"><img id="rank-img" alt="Your prestige rank, multiplier and what you burned"><div class="winbtns"><button class="shopbtn" id="rank-save">SAVE PICTURE</button><button class="shopbtn" id="rank-go">KEEP CLIMBING</button></div></div></div>
 
 <div class="scrim" id="scrim-store">
   <div class="panel">
@@ -151,6 +154,7 @@
     <h2 style="color:var(--red);text-shadow:0 0 14px var(--red)">FORECLOSED</h2>
     <p class="lead" id="dead-lead"></p>
     <div id="dead-stats" class="infotext" style="text-align:center;margin-bottom:12px"></div>
+    <button class="shopbtn" id="dead-rank" style="width:100%;margin-bottom:8px" hidden>🔥 SEE YOUR PRESTIGE PICTURE</button>
     <button class="go" id="again-btn">TRY AGAIN</button>
   </div>
 </div>

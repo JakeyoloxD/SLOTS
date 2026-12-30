@@ -324,7 +324,7 @@ body[data-room='3']{background:radial-gradient(circle at 50% 20%,#4b0d63,#0a0216
 .nukes3{display:flex;justify-content:center;gap:14px;font-size:2.6rem;margin:4px 0 8px} .nukes3 span{filter:grayscale(1);opacity:.3} .nukes3 .ok{filter:none;opacity:1;text-shadow:0 0 18px #ff8a1c}
 .fsl{margin:12px 0 12px 1.3em;padding:0;line-height:1.9} .fsbody{font-size:.95rem}
 
-body.rush .life i,body.rush .life svg,body.rush .monkey .swing2{animation-play-state:paused}
+body.rush .life i,body.rush .life b,body.rush .monkey .swing2{animation-play-state:paused}
 #room{contain:strict;position:fixed;inset:0;z-index:-1;pointer-events:none;overflow:hidden} #room canvas{width:100%;height:100%;display:block} #room .life{--span:100vw;opacity:.92}  #room .fish{width:calc(var(--s)*2.6)} #room .monkey{right:calc(50% - 620px);top:-30px;width:170px;height:283px} #room .cog{display:none} #room .bub{width:16px;height:16px}
 .marquee{display:flex;justify-content:space-between;align-items:center;gap:8px;width:100%;margin:0 0 8px;padding:3px 10px;min-height:28px;border-radius:9px;border:1px solid var(--gold2);background:rgba(0,0,0,.5);color:var(--gold);font-family:inherit;font-weight:bold;font-size:.74rem;letter-spacing:1px;cursor:pointer} #mname.plain{opacity:.6} #lights{display:flex;gap:4px;font-size:.98rem;flex:0 0 auto} #lights i{font-style:normal;filter:grayscale(1) brightness(.6);opacity:.55;transition:filter .4s,opacity .4s} #lights .lit{filter:drop-shadow(0 0 5px var(--gold));opacity:1} #lights .used{text-decoration:none;border-bottom:2px solid var(--green)}
 .scene{position:absolute;inset:0;overflow:hidden;border-radius:inherit;pointer-events:none} .scene canvas{position:absolute;inset:0;width:100%;height:100%} .life{position:absolute;inset:0} .life i{position:absolute;display:block} .life svg{display:block;width:100%;height:100%;overflow:visible}
@@ -332,9 +332,9 @@ body.rush .life i,body.rush .life svg,body.rush .monkey .swing2{animation-play-s
 .machine>.reels,.machine>.meltbar{z-index:1}
 .wrap:not([data-scene='']) .reel{background:rgba(6,4,16,.4);border-color:rgba(255,255,255,.16)} .wrap:not([data-scene='']) .cell{text-shadow:0 0 5px rgba(255,255,255,.75),0 0 12px rgba(255,255,255,.35)}
 .wrap:not([data-frame='']) .machine{border-color:transparent}
-.fish{left:0;width:var(--s);animation:swim var(--d) linear var(--w) infinite;will-change:transform} .fish svg{animation:wag .9s ease-in-out infinite alternate} .f1,.f3{animation-name:swimr} @keyframes swim{0%{transform:translateX(var(--span,min(720px,100vw)))}100%{transform:translateX(-160px)}} @keyframes swimr{0%{transform:translateX(-160px) scaleX(-1)}100%{transform:translateX(var(--span,min(720px,100vw))) scaleX(-1)}} @keyframes wag{0%{transform:rotate(-3deg) scaleX(1)}100%{transform:rotate(3deg) scaleX(.93)}}
+.fish{left:0;width:var(--s);animation:swim var(--d) linear var(--w) infinite;will-change:transform} .wag{display:block;will-change:transform;animation:wag .9s ease-in-out infinite alternate} .f1,.f3{animation-name:swimr} @keyframes swim{0%{transform:translateX(var(--span,min(720px,100vw)))}100%{transform:translateX(-160px)}} @keyframes swimr{0%{transform:translateX(-160px) scaleX(-1)}100%{transform:translateX(var(--span,min(720px,100vw))) scaleX(-1)}} @keyframes wag{0%{transform:rotate(-3deg) scaleX(1)}100%{transform:rotate(3deg) scaleX(.93)}}
 .bub{bottom:-12px;width:9px;height:9px;border-radius:50%;border:1.5px solid rgba(230,255,255,.75);background:radial-gradient(circle at 35% 30%,rgba(255,255,255,.7),transparent 45%);animation:bub var(--d) linear var(--w) infinite} @keyframes bub{0%{transform:none;opacity:0}10%{opacity:.9}100%{transform:translate(12px,-420px) scale(1.5);opacity:0}}
-.monkey{right:5%;top:-14px;width:76px;height:126px;transform-origin:50% 0;animation:sway 3.4s ease-in-out infinite alternate} .monkey .swing2{transform-origin:45px 46px;animation:sway 2.1s ease-in-out infinite alternate-reverse} @keyframes sway{0%{transform:rotate(-13deg)}100%{transform:rotate(13deg)}}
+.monkey{right:5%;top:-14px;width:76px;height:126px;transform-origin:50% 0;animation:sway 3.4s ease-in-out infinite alternate} .monkey .swing2{position:absolute;inset:0;transform-origin:50% 31%;will-change:transform;animation:sway 2.1s ease-in-out infinite alternate-reverse} @keyframes sway{0%{transform:rotate(-13deg)}100%{transform:rotate(13deg)}}
 .fall{top:-14px;width:13px;height:9px;border-radius:0 100% 0 100%;background:var(--c);animation:fall var(--d) linear var(--w) infinite} @keyframes fall{0%{transform:none;opacity:0}8%{opacity:1}50%{transform:translate(34px,190px) rotate(200deg)}100%{transform:translate(-14px,420px) rotate(420deg);opacity:.4}}
 .ember{bottom:-6px;width:4px;height:4px;border-radius:50%;background:#ffcf5a;outline:2px solid rgba(255,106,0,.4);animation:emb var(--d) linear var(--w) infinite} @keyframes emb{0%{transform:none;opacity:1}100%{transform:translate(22px,-330px) scale(.3);opacity:0}} .glow{inset:auto 0 0 0;height:55%;background:linear-gradient(0deg,rgba(255,120,0,.5),transparent);animation:glo 1.3s ease-in-out infinite alternate} @keyframes glo{0%{opacity:.45}100%{opacity:1}}
 .cog{width:var(--s);height:var(--s);animation:cog var(--d) linear infinite} @keyframes cog{100%{transform:rotate(360deg)}} .steam{bottom:12%;width:34px;height:34px;border-radius:50%;background:radial-gradient(circle,rgba(255,245,225,.42),transparent 68%);animation:stm 5s ease-out var(--w) infinite} @keyframes stm{0%{transform:scale(.4);opacity:0}20%{opacity:.9}100%{transform:translate(16px,-190px) scale(3);opacity:0}}
@@ -352,7 +352,7 @@ body.rush .life i,body.rush .life svg,body.rush .monkey .swing2{animation-play-s
 .wrap[data-lever=mechanic] .lever:not(.armed):not(.melt){background:linear-gradient(180deg,#ffe6b0,#c98f45 50%,#6d4418);color:#271503} .wrap[data-lever=mechanic] .lever.go2{animation:crank .4s steps(5)} @keyframes crank{0%{transform:none}50%{transform:translateY(6px) scale(.985)}100%{transform:none}}
 .parts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:9px;margin-bottom:12px} .partbtn{display:flex;gap:10px;align-items:center;text-align:left;font-family:inherit;font-size:.78rem;line-height:1.4;color:var(--ink);background:rgba(0,0,0,.45);border:2px solid var(--gold2);border-radius:11px;padding:8px;cursor:pointer;min-height:58px} .partbtn .thumb{width:92px;height:53px;border-radius:7px;flex:0 0 auto} .partbtn b{display:block;color:var(--gold);font-size:.86rem} .partbtn em{display:block;font-style:normal;font-size:.64rem;letter-spacing:1px;color:var(--cyan)} .partbtn i{display:block;font-style:normal;color:#ffb0a0} .partbtn.selected{border-color:var(--green);box-shadow:0 0 14px rgba(80,255,140,.4)} .partbtn:disabled{opacity:.5;cursor:default}
 .slotrow h4{margin:8px 0 6px;color:var(--cyan);font-size:.86rem} .noart{font-size:.78rem;opacity:.75;margin:0} .redo{color:#8fe9ff;font-weight:bold}
-@media (prefers-reduced-motion:reduce){.life i,.life svg,.monkey .swing2{animation-play-state:paused!important}}
+@media (prefers-reduced-motion:reduce){.life i,.life b{animation-play-state:paused!important}}
 
 #zenbar,#zen-row{display:none} #zen-title{width:100%;margin-top:10px}
 .zen .hud,.zen .qbar,.zen .charms,.zen .multbar,.zen .betrow,.zen .minirow,.zen .complabel,.zen .hint,.zen .roundline,.zen .title,.zen #info-btn,.zen #pay-btn,.zen #don-btn,.zen .brand,.zen .cabinet::before,.zen .cabinet::after{display:none!important}
@@ -408,7 +408,7 @@ body.rush .life i,body.rush .life svg,body.rush .monkey .swing2{animation-play-s
 #scrim-shop .panel,#scrim-store .panel{max-width:min(1020px,100%)}
 .panel #store-close,.panel #next-round-btn{position:sticky;bottom:0;z-index:2;box-shadow:0 -8px 10px 2px #0f0120,0 20px 0 4px #0f0120}
 .sechead{color:var(--cyan);font-size:.7rem;letter-spacing:1px;text-align:center;margin:12px 0 7px;font-weight:bold}
-.odds{display:grid;grid-template-columns:repeat(2,1fr);gap:7px}
+.odds{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px} .oddsbtn{min-width:0}
 @media(min-width:700px){.odds{grid-template-columns:repeat(4,1fr)}}
 .callcard,.oddsbtn{font-family:inherit;color:var(--ink);background:rgba(0,0,0,.5);border:2px solid var(--gold2);border-radius:10px;
   padding:7px 9px;cursor:pointer;display:flex;align-items:center;gap:9px;text-align:left;font-size:.66rem;line-height:1.35}
@@ -492,10 +492,15 @@ body.rush .life i,body.rush .life svg,body.rush .monkey .swing2{animation-play-s
 .py-fire{--k:.6;height:min(38vh,300px);display:flex;align-items:flex-end;justify-content:center;transform:scale(var(--k));transform-origin:50% 100%;transition:transform .25s} .py-fire i{font-style:normal;font-size:min(26vh,190px);line-height:1;margin:0 -.3em;transform-origin:50% 100%;animation:pyflick .5s ease-in-out infinite alternate} .py-fire i:nth-child(1){animation-delay:-.2s;opacity:.85;font-size:min(19vh,140px)} .py-fire i:nth-child(3){animation-delay:-.35s;opacity:.85;font-size:min(19vh,140px)}
 .py-num{font-size:clamp(3.4rem,20vw,7.5rem);font-weight:bold;line-height:1.05;color:#ffe9a8;text-shadow:0 0 24px #ff6a00,0 4px 0 #000} .lit .py-num{animation:pypop .6s cubic-bezier(.2,1.7,.4,1)} .py-sub{font-size:clamp(.8rem,3.4vw,1.2rem);letter-spacing:2px;color:#fff;min-height:1.6em} .py-kept{font-size:.8rem;color:#ffd9b8;min-height:1.5em;opacity:0;transition:opacity .4s} .lit .py-kept{opacity:1}
 @keyframes pyflick{from{transform:scale(1,1) skewX(-3deg)}to{transform:scale(.94,1.09) skewX(3deg)}} @keyframes pypop{0%{transform:scale(.5)}100%{transform:scale(1)}}
-body:has(#scrim-pyre.on) .toast{visibility:hidden}
+body:has(#scrim-rank.on) .toast,body:has(#scrim-pyre.on) .toast{visibility:hidden}
 .mpill.inferno{border-color:#ff7a3c;color:#ffd08a;background:linear-gradient(#5a1500,#2a0700);box-shadow:0 0 10px #ff5a0088}
-.wrap[data-inferno=low] .machine{outline:2px solid #ff7a3c88;outline-offset:2px} .wrap[data-inferno=mid] .machine{outline:3px solid #ff6a00;outline-offset:2px} .wrap[data-inferno=max] .machine{outline:4px solid #ffb347;outline-offset:2px}
 @media(prefers-reduced-motion:reduce){.py-fire i,.py-name.pop,.lit .py-num{animation:none!important}}
+/* a symbol changing never disturbs the rest of the page */
+.cell{contain:layout style}
+.life i{will-change:transform}
+#rankframe{position:absolute;left:0;top:0;pointer-events:none;z-index:3}
+@media(max-width:899px){body:not(.zen) .wrap[data-inferno]:not([data-inferno='']) .cabinet{padding:15px 12px 15px}}
+@media(max-width:480px){.oddsbtn{padding-left:6px;padding-right:6px;gap:5px} .oddsbtn .pr{font-size:.66rem} .oddsbtn .ce{font-size:1.2rem}}
 </style>
 </head>
 <body>
@@ -503,6 +508,7 @@ body:has(#scrim-pyre.on) .toast{visibility:hidden}
 <div id="room" aria-hidden="true"></div>
 <div class="wrap">
   <div class="cabinet">
+    <div id="rankframe" aria-hidden="true"></div>
     <div class="topbar">
       <div class="brand"><b>ROBCO INDUSTRIES</b><br><span id="plate">JUNK CABINET</span><br><span class="clock" id="clock">--:-- --</span></div>
       <div style="display:flex;gap:6px">
@@ -600,11 +606,11 @@ body:has(#scrim-pyre.on) .toast{visibility:hidden}
 
 <div class="scrim" id="scrim-burn">
   <div class="panel">
-    <h2>BURN IT DOWN</h2>
+    <h2 id="altar-title">BURN IT DOWN</h2>
     <p class="lead">Give up your build. The more it was worth, the more every win after it pays.</p>
     <div class="altar" id="altar-num"></div>
     <p class="hold" id="altar-hold"></p>
-    <div id="altar-relics"><div class="sechead">Save one charm. It comes out of the fire Gold</div><div class="relics" id="altar-charms"></div></div>
+    <div id="altar-relics"><div class="sechead" id="altar-save"></div><div class="relics" id="altar-charms"></div></div>
     <div class="sechead">Which caller stays for good?</div><div class="relics" id="altar-callers"></div>
     <div class="sechead">What burns, and what each is worth</div>
     <div class="ashes" id="altar-list"></div>
@@ -613,6 +619,8 @@ body:has(#scrim-pyre.on) .toast{visibility:hidden}
   </div>
 </div>
 <div class="scrim" id="scrim-pyre"><div class="py-toss" id="py-toss"></div><div class="py-in"><div class="py-name" id="py-name"></div><div class="py-fire" id="py-fire"><i>🔥</i><i>🔥</i><i>🔥</i></div><div class="py-num" id="py-num"></div><div class="py-sub" id="py-sub"></div><div class="py-kept" id="py-kept"></div></div></div>
+
+<div class="scrim" id="scrim-rank"><div class="winbox"><img id="rank-img" alt="Your prestige rank, multiplier and what you burned"><div class="winbtns"><button class="shopbtn" id="rank-save">SAVE PICTURE</button><button class="shopbtn" id="rank-go">KEEP CLIMBING</button></div></div></div>
 
 <div class="scrim" id="scrim-store">
   <div class="panel">
@@ -636,6 +644,7 @@ body:has(#scrim-pyre.on) .toast{visibility:hidden}
     <h2 style="color:var(--red);text-shadow:0 0 14px var(--red)">FORECLOSED</h2>
     <p class="lead" id="dead-lead"></p>
     <div id="dead-stats" class="infotext" style="text-align:center;margin-bottom:12px"></div>
+    <button class="shopbtn" id="dead-rank" style="width:100%;margin-bottom:8px" hidden>🔥 SEE YOUR PRESTIGE PICTURE</button>
     <button class="go" id="again-btn">TRY AGAIN</button>
   </div>
 </div>
@@ -800,13 +809,13 @@ function allBets(){
 // er = rounds since the last burn. Every burn makes the climb steeper.
 function quotaFor(er){
   const table=[20,38,65,115,195,330]; let d=table[Math.min(er,6)-1];
-  for(let r=7;r<=er;r++) d*=DEBT_G+DEBT_K*(r-6)*(1+1.2*run.burns);
+  for(let r=7;r<=er;r++) d*=DEBT_G+DEBT_K*(r-6)*(run.burns?BURN_STEEP:1);
   d*=BURN_DEBT**run.burns*(run.px.debt||1); if(lvl('banker')>=5) d*=0.75;
   if(!(d<1e300)) return 1e300;
   if(d<1000) return Math.round(d);
   const p=Math.pow(10,Math.floor(Math.log10(d))-1); return Math.min(1e300,Math.round(d/p)*p);
 }
-const DEBT_G=1.6, DEBT_K=.1, BURN_DEBT=3;      // gentle all the way to a first nuke, then a real climb for anyone who stays
+const DEBT_G=1.6, DEBT_K=.1, BURN_DEBT=2, BURN_STEEP=1.3;      // gentle all the way to a first nuke, then a real climb for anyone who stays
 
 // ---------- charms ----------
 // s is always the effective number of copies: a Ghost copy counts as 2, a Glass copy as 3.
@@ -1412,31 +1421,36 @@ function overkill(){                     // applied when you pay up; returns wha
 }
 
 // ---------- burn it down ----------
-function burnAt(){ return 8+2*run.burns; }        // each burn has to go two rounds deeper than the last
+function burnAt(){ return run.burns?6:8; }        // the first burn takes the longest. After that, burn as often as you like
 function canBurn(){ return run.phase==='shop' && run.shop && !run.shop.starter && run.er>=burnAt() && !!topCaller(); }
-function topCaller(){ let b=null; CALLER_IDS.forEach(id=>{ if((run.callers[id]||0)>0 && (!b || run.callers[id]>run.callers[b])) b=id; }); return b; }
+const keepGain=id=>Math.min(MAXL-(run.perma[id]||0),run.callers[id]||0);      // a caller can be locked in up to level 5
+function topCaller(){ let b=null; CALLER_IDS.forEach(id=>{ if((run.callers[id]||0)>0 && (!b || keepGain(id)>keepGain(b) || (keepGain(id)===keepGain(b)&&run.callers[id]>run.callers[b]))) b=id; }); return b; }
 // Everything you burn feeds the fire. The rarer it is the hotter it burns, and every round you held on past the first chance makes the lot worth more.
-const BURN_PTS={common:1,uncommon:2,rare:4,finish:3,legend:12,sup:6,level:3,poison:3}, HOLD=.15;
-const FIRES=[[1,'Campfire'],[10,'Bonfire'],[25,'Wildfire'],[50,'Firestorm'],[100,'Hellfire'],[200,'The Sun']];
-const fireName=x=>FIRES.reduce((a,f)=>x>=f[0]?f[1]:a,'');
+const BURN_PTS={common:1,uncommon:2,rare:4,finish:3,legend:12,sup:6,level:3,poison:3}, HOLD=.15, STOKE=1;
+// ranks: [multiplier needed, name, crest, three colours]. Each one has its own frame
+const FIRES=[[1,'Campfire','🪵',['#8a5a2b','#d99a4e','#5a3515']],[10,'Bonfire','🔥',['#ff7a1c','#ffd07a','#8a2a00']],[25,'Wildfire','🌪️',['#ff4a00','#ffb347','#7a1200']],[50,'Firestorm','⚡',['#ff2d2d','#ffe14a','#6a0010']],[100,'Hellfire','😈',['#c4001a','#ff6a5a','#2a0008']],[200,'The Sun','☀️',['#ffc400','#fff6b0','#ff7a00']],
+  [500,'Red Giant','🔴',['#ff3b1f','#ff9d7a','#5a0a00']],[1000,'Nova','💥',['#7fe9ff','#ffffff','#1b6fd6']],[2500,'Neutron Star','🌟',['#b7c8ff','#ffffff','#5a4bff']],[5000,'Black Hole','⚫',['#7a2cff','#ffb060','#05000c']],[10000,'Big Bang','🌌',['#ff4fd8','#7fffd4','#3a1aff']],[25000,'Eternity','♾️',['#ffd700','#ffffff','#ff4fd8']]];
+const fireRank=x=>x>1?FIRES.reduce((a,f,i)=>x>=f[0]?i+1:a,0):0, fireName=x=>FIRES[Math.max(0,fireRank(x)-1)][1];
+const relicSlots=()=>Math.min(6,1+Math.floor(run.burns/3));      // the more you have burned, the more you can carry out
 function pyre(keep,relic,wait){
-  const list=[], put=(e,name,n,each,kind)=>{ if(n>0) list.push({e,name,n,pts:n*each,kind}); };
-  CHARM_IDS.forEach(id=>{ const n=cnt(id)-(id===relic?1:0), c=CHARMS[id]; put(c.e,c.name,n,BURN_PTS[c.rar],c.rar); });
+  const relics=[].concat(relic||[]), list=[], put=(e,name,n,each,kind)=>{ if(n>0) list.push({e,name,n,pts:n*each,kind}); };
+  CHARM_IDS.forEach(id=>{ const n=cnt(id)-(relics.indexOf(id)>=0?1:0), c=CHARMS[id]; put(c.e,c.name,n,BURN_PTS[c.rar],c.rar); });
   let fin=0; for(const id in run.fin) for(const k in run.fin[id]) fin+=run.fin[id][k]; put('🥇','Gold, Ghost and Glass finishes',fin,BURN_PTS.finish,'finish');
   for(const id in run.leg) put(LEGENDS[id].e,LEGENDS[id].name,1,BURN_PTS.legend,'legendary');
   for(const s in run.sup) put(SUPER[s].e,SUPER[s].name,1,BURN_PTS.sup,'super');
   CALLER_IDS.forEach(id=>{ if(id!==keep) put(CALLERS[id].e,CALLERS[id].name,run.callers[id]||0,BURN_PTS.level,'caller'); });
   (run.px.list||[]).forEach(k=>{ const x=list.find(y=>y.poison===k); if(x){ x.n++; x.pts+=BURN_PTS.poison; } else list.push({e:POISONS[k].e,name:POISONS[k].name,n:1,pts:BURN_PTS.poison,kind:'poison',poison:k}); });
   const pts=list.reduce((a,x)=>a+x.pts,0), held=Math.max(0,run.er-burnAt())+(wait||0), hold=1+HOLD*held;
-  return {list,pts,held,hold,gain:Math.max(1,Math.round(pts*hold/10))};
+  return {list,pts,held,hold,gain:Math.max(1,Math.round(pts*hold/10*(1+STOKE*run.burns)))};
 }
 function burnDown(keep,relic){
-  const P=pyre(keep,relic); run.inferno=Math.max(1,run.inferno||1)+P.gain;
-  run.perma[keep]=(run.perma[keep]||0)+(run.callers[keep]||0); run.callers={};
+  const P=pyre(keep,relic), slots=relicSlots(); run.inferno=Math.max(1,run.inferno||1)+P.gain;
+  run.lastBurn={gain:P.gain,rounds:run.er,pile:P.list.slice().sort((a,b)=>b.pts-a.pts).slice(0,18).map(x=>x.e)};
+  run.perma[keep]=Math.max(run.perma[keep]||0,Math.min(MAXL,(run.perma[keep]||0)+(run.callers[keep]||0))); run.callers={};
   run.charms={}; run.fin={}; run.leg={}; run.boost={}; run.valx={}; run.perk={}; run.px=freshPx();
   run.fed=0; run.heat=0; run.streak=0; run.locks=[]; run.melt=0; run.insUsed=0; run._shrooms=0; run._pentacle=0; run.shroomed=[]; run.sup={};
   run.art=run.art[keep]?{[keep]:run.art[keep]}:{}; SLOT_IDS.forEach(k=>{ if(run.paint[k]!==keep) delete run.paint[k]; }); run.pearls=0;
-  run.burns++; run.er=0; run.anger=1; run.bank=Math.round(START_BANK*(1+2*run.burns)); if(relic){ run.charms[relic]=1; run.fin[relic]={gold:1}; } rebuildStrips();
+  run.burns++; run.er=0; run.anger=1; run.bank=Math.max(START_BANK,Math.round(quotaFor(1)*1.5)); [].concat(relic||[]).slice(0,slots).forEach(id=>{ run.charms[id]=1; run.fin[id]={gold:1}; }); rebuildStrips();
   return P;
 }
 
@@ -1499,6 +1513,18 @@ const fmt = n=>{ n=Math.round(n); if(n<100000) return n.toLocaleString();
   let i=-1; if(n>=1e36){ const e=Math.floor(Math.log10(n)); return (n/Math.pow(10,e)).toFixed(2)+'e'+e; }
   while(n>=1000 && i<UNITS.length-1){ n/=1000; i++; }
   return (Math.floor(n*100)/100)+UNITS[i]; };
+// ---------- cheap drawing ----------
+// Restarting an animation used to force the whole page to be laid out again, hundreds of times a second while mashing.
+// Now the class comes off, and goes back on two frames later, all of them together.
+const replays=new Map(); let replayOn=false;
+function replay(e,cls,still){ if(!e) return; const now=performance.now(), k=e._rp||(e._rp={}); if(now-(k[cls]||-1e9)<90 && e.classList.contains(cls)) return; k[cls]=now;
+  e.classList.remove(cls); let m=replays.get(e); if(!m) replays.set(e,m={}); m[cls]=still||1; if(replayOn) return; replayOn=true;
+  requestAnimationFrame(()=>requestAnimationFrame(()=>{ replayOn=false; const all=[...replays]; replays.clear(); all.forEach(([e,m])=>{ for(const c in m) if(m[c]===1||e.classList.contains(m[c])) e.classList.add(c); }); })); }
+// anything that has to measure the page waits here and runs once, at the end of the frame
+let fitDue=false, paintDue=false, frameRAF=0;
+function soon(){ if(!busy){ frameWork(); return; } if(!frameRAF) frameRAF=requestAnimationFrame(()=>{ frameRAF=0; frameWork(); }); }
+function frameWork(){ if(fitDue){ fitDue=false; fit(); } if(paintDue){ paintDue=false; paintMachine(); frameCabinet(); } }
+const same=(el,sig)=>{ if(el._sig===sig) return true; el._sig=sig; return false; };      // skip rebuilding a row that would come out identical
 const hsl=(h,l)=>'hsl('+h+',95%,'+(l||62)+'%)';
 
 function renderHUD(){
@@ -1517,7 +1543,7 @@ function renderHUD(){
     : x>=10 ? 'OVERKILL '+fmt(Math.floor(x))+'×' + (x<100?', next prize at 100×':x<1000?', next prize at 1000×':', all 3 prizes') : 'DEBT COVERED. Won '+(x<1?'under 1':Math.floor(x))+'× the debt, first prize at 10×';
   $('meltfill').style.transform='scaleX('+run.melt/100+')'; $('melt').classList.toggle('ready',meltReady());
   $('meltlabel').textContent = meltReady() ? 'MELTDOWN READY' : 'MELTDOWN '+run.melt+'%';
-  renderCharms(); renderMultbar(); renderBets(); applyTheme(); fit();
+  renderCharms(); renderMultbar(); renderBets(); applyTheme(); fitDue=true; soon();
 }
 function renderTrack(){
   const b=getBest(); $('roundline').innerHTML='ROUND <b>'+run.round+'</b> &middot; <span title="Second chances">'+'❤️'.repeat(Math.max(0,run.lives||0))+'🖤'.repeat(Math.max(0,LIVES-(run.lives||0)))+'</span>'+(b>1?' &middot; BEST '+Math.max(b,run.round):'');
@@ -1550,18 +1576,22 @@ function buildProgress(){
     sec('Blends: two callers with two parts each','<div class="chips">'+Object.keys(MIXES).map(k=>{ const x=k.split('+'), M=MIXES[k], is=theMix()===k; return '<div class="pch'+(is?' ok':'')+'"><b>'+CALLERS[x[0]].e+CALLERS[x[1]].e+' '+M.name+(is?' ✓':'')+'</b>'+M.desc+'</div>'; }).join('')+'</div>')+
     sec('Jackpot lights: '+Object.keys(run.lights).length+' of 7','<div class="cabs sups">'+ORDER.map(k=>'<div class="cb'+(run.lights[k]?' ok':'')+'"><span class="sup2">'+SY[k].e+'</span><small>'+(run.lights[k]?'✓':'not yet')+'</small></div>').join('')+'</div><p class="infotext">Each symbol can jackpot once a round, and every extra one in the same round pays more. Lights stay lit all run. All seven pay 10× the debt and make everything pay +50% forever, then start again.</p>')+
     sec('Callers',CALLER_IDS.map(id=>{ const c=CALLERS[id], L=lvl(id); return '<div class="prow" style="--h:'+c.hue+'"><span class="pe">'+c.e+'</span><div><b>'+c.name+'</b> <em>LV '+L+(run.perma[id]?' 🔒':'')+'</em>'+bar(L/5,c.hue)+'<small>'+(L>=5?c.ult:L>=3?'Level 5: '+c.ult:'Level 3 opens pair bonuses. Level 5: '+c.ult.split(':')[0])+'</small></div></div>'; }).join(''))+
-    sec('Burn It Down'+(run.inferno>1?': ×'+fmtX(run.inferno)+' on every win':''),'<p class="infotext">'+(topCaller()?'Your build would add <b>+'+fmtX(pyre(topCaller()).gain)+'</b> to your multiplier today. ':'')+(run.er>=burnAt()?'You can burn it when you clear this round. ':'It opens when you clear round '+(R+burnAt()-run.er)+'. ')+'Rarer things burn hotter, and every round you hold on after that adds 15%.'+(bestFire()?' Your hottest fire: <b>×'+fmtX(bestFire())+'</b>, '+fireName(bestFire())+'.':'')+'</p><div class="cabs sups">'+FIRES.map(f=>'<div class="cb'+(run.inferno>=f[0]&&run.inferno>1?' ok':'')+'"><span class="sup2">🔥</span>'+f[1]+'<small>×'+f[0]+'</small></div>').join('')+'</div>')+
+    sec('Burn It Down'+(run.inferno>1?': ×'+fmtX(run.inferno)+' on every win':''),'<p class="infotext">'+(topCaller()?'Your build would add <b>+'+fmtX(pyre(topCaller()).gain)+'</b> to your multiplier today. ':'')+(run.er>=burnAt()?'You can burn it when you clear this round. ':'It opens when you clear round '+(R+burnAt()-run.er)+'. ')+'Rarer things burn hotter, every round you hold on after that adds 15%, and each burn stokes the next. Every rank has its own frame.'+(bestFire()?' Your hottest fire: <b>×'+fmtX(bestFire())+'</b>, '+fireName(bestFire())+'.':'')+'</p><div class="cabs sups">'+FIRES.map((f,i)=>'<div class="cb'+(fireRank(run.inferno)===i+1?' here':fireRank(run.inferno)>i?' ok':'')+'"><span class="sup2">'+f[2]+'</span>'+f[1]+'<small>×'+fmt(f[0])+'</small></div>').join('')+'</div>'+(run.inferno>1?'<button class="shopbtn" id="rank-open" style="width:100%;margin-top:8px">'+FIRES[fireRank(run.inferno)-1][2]+' SEE YOUR PRESTIGE PICTURE</button>':'')+'<p class="infotext" style="text-align:center">Burned '+run.burns+' time'+(run.burns===1?'':'s')+' · Callers locked at level 5: '+CALLER_IDS.filter(k=>run.perma[k]>=MAXL).length+' of '+CALLER_IDS.length+' · You can save '+relicSlots()+' charm'+(relicSlots()>1?'s':'')+' next time</p>')+
     sec('Pair bonuses: both callers at level 3','<div class="chips">'+Object.keys(PAIRS).map(k=>{ const x=k.split('+'), p=PAIRS[k], on=pair(x[0],x[1]); return '<div class="pch'+(on?' ok':'')+'"><b>'+CALLERS[x[0]].e+CALLERS[x[1]].e+' '+p.name+(on?' ✓':'')+'</b>'+p.desc+'</div>'; }).join('')+'</div>')+
     sec('Fusions: own the charms, keep the charms',Object.keys(LEGENDS).map(k=>{ const l=LEGENDS[k], ids=Object.keys(l.need), have=ids.reduce((a,x)=>a+Math.min(cnt(x),l.need[x]),0), tot=ids.reduce((a,x)=>a+l.need[x],0), on=run.leg[k];
       return '<div class="prow'+(on?' ok':'')+'"><span class="pe">'+l.e+'</span><div><b>'+l.name+(on?' ✓':'')+'</b> <em>'+ids.map(x=>CHARMS[x].e+' '+CHARMS[x].name+' '+Math.min(cnt(x),l.need[x])+'/'+l.need[x]).join(', ')+'</em>'+bar(on?1:have/tot,300)+'<small>'+l.desc+'</small></div></div>'; }).join(''))+
     sec('Overkill this round: won '+(won<10?won.toFixed(1):fmt(won))+'× the debt',ov)+
     sec('How stacking works','<p class="infotext">Copies add up, and every card shows what you have now and what one more makes it. A <b>Ghost</b> copy counts as 2 and a <b>Glass</b> copy as 3, for every charm. Fusions count real copies only.</p>');
+  const ro=$('rank-open'); if(ro) ro.onclick=()=>showRank(false,()=>openOnly('scrim-pay'));
 }
+let fitSig='';
 // Shrink the cabinet just enough that everything stays on screen, whatever the window height
 function fit(){
-  const w=document.querySelector('.wrap'); let z=1; w.style.zoom=1;
+  const w=document.querySelector('.wrap'), sig=()=>w.getBoundingClientRect().height.toFixed(1)+'|'+innerHeight+'|'+innerWidth+'|'+w.style.zoom; if(sig()===fitSig) return;      // nothing changed size
+  let z=1; w.style.zoom=1;
   for(let i=0;i<3;i++){ const h=w.getBoundingClientRect().height; if(h<=innerHeight) break;
     z=Math.max(0.6, z*innerHeight/h*0.998); w.style.zoom=z; }
+  fitSig=sig();
 }
 addEventListener('resize',()=>{ if(run) fit(); });
 
@@ -1580,6 +1610,7 @@ function applyTheme(){
 }
 function renderMultbar(){
   const el=$('multbar'), pills=[], add=(t,cls,id,tip)=>pills.push({t,cls,id,tip});
+  if(run.inferno>1) add('🔥 INFERNO ×'+fmtX(run.inferno),'inferno','inferno','What you burned: every win is multiplied by '+fmtX(run.inferno)+' at the very end. High Stakes has its own odds');
   CALLER_IDS.forEach(id=>{ const L=lvl(id); if(!L) return; const c=CALLERS[id];
     add(c.e+' '+L+(run.perma[id]?'🔒':''),'caller','@'+id, c.name+' level '+L+'. '+c.gain(L)+' Price: '+c.price+(L>=5?' '+c.ult:'')); });
   activePairs().forEach(k=>add(PAIRS[k].e+' '+PAIRS[k].name,'pair','',PAIRS[k].name+': '+PAIRS[k].desc));
@@ -1592,16 +1623,15 @@ function renderMultbar(){
   const mx=theMix(); if(mx) add(MIXES[mx].e+' '+MIXES[mx].name,'pair','part-mix',MIXES[mx].name+': '+MIXES[mx].desc);
   if(run.fed) add('🤖 fed '+run.fed,'','','Every 🤖 is worth +'+Math.round(100*(fedMult()-1))+'%');
   if(run._shrooms) add('🍄 +'+100*run._shrooms+'%','');
-  if(run.inferno>1) add('🔥 INFERNO ×'+fmtX(run.inferno),'inferno','inferno','What you burned: every win is multiplied by '+fmtX(run.inferno)+' at the very end. High Stakes has its own odds');
   const all=foreverMult()-1; if(all>0) add('BONUS +'+Math.round(all*100)+'%','all','','Always on: poisons, Overkill, nukes, lights and legendaries, added up');
   if(run.px.list&&run.px.list.length) add('🐍 '+run.px.list.length,'curse','','Curses: '+Object.entries(run.px.list.reduce((a,k)=>(a[k]=(a[k]||0)+1,a),{})).map(x=>POISONS[x[0]].e+' '+POISONS[x[0]].bad+(x[1]>1?' (x'+x[1]+')':'')).join('; '));
-  el.innerHTML='';
+  if(same(el,JSON.stringify(pills))) return; el.innerHTML='';
   pills.forEach(p=>{ const s=document.createElement('span'); s.className='mpill '+(p.cls||''); s.textContent=p.t; if(p.id) s.dataset.id=p.id;
     if(p.id&&p.id[0]==='@'){ const h=CALLERS[p.id.slice(1)].hue; s.style.borderColor=s.style.color=hsl(h,68); }
     if(p.tip){ s.title=p.tip; s.onclick=()=>toast(p.tip); } el.appendChild(s); });
 }
 function renderCharms(){
-  const el=$('charms'), ids=Object.keys(run.charms).filter(has), legs=Object.keys(run.leg); el.classList.toggle('many', ids.length+legs.length>8);
+  const el=$('charms'), ids=Object.keys(run.charms).filter(has), legs=Object.keys(run.leg); if(same(el,JSON.stringify([run.charms,run.fin,run.leg,run.spinNo%7,run.spinNo%3,run.mulls,run.freeUsed,run.insUsed]))) return; el.classList.toggle('many', ids.length+legs.length>8);
   if(!ids.length && !legs.length){ el.innerHTML='<span class="charm-empty">no charms yet</span>'; return; }
   el.innerHTML='';
   const chip=(e,cls,id,tip,n)=>{ const d=document.createElement('div'); d.className='charm-chip '+cls; d.textContent=e; d.dataset.id=id; d.title=tip; d.onclick=()=>toast(tip);
@@ -1613,9 +1643,10 @@ function renderCharms(){
     chip(c.e,(c.rar==='rare'?'rare ':'')+(f[0]?'f-'+f[0]:''),id,c.e+' '+c.name+(cnt(id)>1?' x'+cnt(id):'')+': '+c.desc+' Right now: '+stackNow(id)+'.'+(f.length?' '+f.map(x=>finN(id,x)+' '+FINISH[x].name).join(', ')+'.':''),badge); });
 }
 function renderBets(){
-  const row=$('betrow'); row.innerHTML='<span class="lab">BET</span>';
-  const opts=allBets(), off=busy||run.phase!=='play';
+  const row=$('betrow'), opts=allBets(), off=busy||run.phase!=='play';
   if(opts.indexOf(run.bet)<0) run.bet=opts[0];
+  if(same(row,[opts,off,run.bet,armed,run.bank<2,run.spinsLeft<1,meltReady()].join())) return;
+  row.innerHTML='<span class="lab">BET</span>';
   opts.forEach(v=>{
     const b=document.createElement('button'); b.className='betbtn'+(v===run.bet?' sel':''); b.disabled=off; b.textContent=fmt(v);
     b.onclick=()=>{ if(busy)return; run.bet=v; armed=null; refreshControls(); sfx('tick'); }; row.appendChild(b); });
@@ -1647,7 +1678,7 @@ function buildReels(){
   renderLocks(); renderArt();
 }
 function cellAt(c,r){ const x=$('reels').children[c]; return x&&x.children[r]; }
-function setCell(c,r,s){ const e=cellAt(c,r); if(!e) return; e.textContent=s?SY[s].e:''; e.classList.toggle('off',!s); e.classList.toggle('deadsym',!!s&&dead(s)); if(s&&sup(s)) e.dataset.sup=s; else if(e.dataset.sup) delete e.dataset.sup; if(s) shown[c][r]=s; }
+function setCell(c,r,s){ const e=cellAt(c,r); if(!e) return; const t=s?SY[s].e:''; if(e.textContent!==t) e.textContent=t; e.classList.toggle('off',!s); e.classList.toggle('deadsym',!!s&&dead(s)); if(s&&sup(s)) e.dataset.sup=s; else if(e.dataset.sup) delete e.dataset.sup; if(s) shown[c][r]=s; }
 function setReel(c,g){ for(let r=0;r<run.rows;r++) setCell(c,r,g[c]?g[c][r]:null); }
 function renderLocks(){
   document.querySelectorAll('.cell.ice').forEach(e=>{ e.classList.remove('ice','coral'); delete e.dataset.left; });
@@ -1685,7 +1716,7 @@ function vStep(now){
   const end=vNow+Math.max(0,Math.min(100,now-vLast))*speed(); vLast=now;
   for(;;){ let b=-1; for(let i=0;i<tasks.length;i++) if(tasks[i].t<=end && (b<0 || tasks[i].t<tasks[b].t)) b=i;
     if(b<0) break; const k=tasks.splice(b,1)[0]; vNow=Math.max(vNow,k.t); k.fn(); }
-  vNow=end;
+  vNow=end; if(fitDue||paintDue) frameWork();
   if(!tasks.length){ cancelAnimationFrame(vRAF); vRAF=0; }
 }
 
@@ -1715,7 +1746,7 @@ function runSteps(res,done){
     const s=res.steps[i++];
     if(s.fx==='bomb'){ if(speed()<8){ s.src.forEach(p=>{ const q=mid({reel:p[0],row:p[1]}); blast(q[0],q[1],46,5); }); boomSfx(.12); } if(s.cells.length) vib(35); }
     if(s.fx==='vine'&&speed()<8){ const q=mid({reel:s.cells[0].c,row:s.cells[0].r}), top=$('machine').getBoundingClientRect().top; bolts.push({pts:[[q[0]+30,top],[q[0]-8,(top+q[1])/2],q],life:22,c:'#6fd44f'}); fxGo(); }
-    s.cells.forEach(x=>{ setCell(x.c,x.r,x.s); const e=cellAt(x.c,x.r); e.classList.remove('morph'); void e.offsetWidth; e.style.setProperty('--m',FXHUE[s.fx]); e.classList.add('morph'); });
+    s.cells.forEach(x=>{ setCell(x.c,x.r,x.s); const e=cellAt(x.c,x.r); e.style.setProperty('--m',FXHUE[s.fx]); replay(e,'morph'); });
     sfx('morph',.5); after(260,go);
   };
   after(res.steps.length?120:0,go);
@@ -1729,13 +1760,13 @@ function presentWins(res, done, from){
   from=from||0; const drag=dragOf(res);
   if(!res.wins.length){ done(); return; }
   const pill=$('combopill'), many=res.wins.length; let i=0, tally=0, combo=0; SND.turn(); hushPull();
-  const bump=()=>{ pill.classList.remove('bump'); void pill.offsetWidth; pill.classList.add('bump'); };
+  const bump=()=>replay(pill,'bump');
   const step=()=>{
     if(i>=many){ document.querySelectorAll('.cell.dim').forEach(c=>c.classList.remove('dim')); after(res.stages.length?160:0, ()=>fireStages(res,tally,from,bump,()=>{ after(420,()=>{ pill.classList.remove('on'); done(); }); })); return; }
     const w=res.wins[i++]; if(w.kind==='line'||w.kind==='echo'||w.kind==='arc') combo++;
     document.querySelectorAll('.cell.lit').forEach(c=>c.classList.add('dim'));      // only the shape being counted is bright
     w.cells.forEach(m=>{ const c=cellAt(m.reel,m.row); if(!c) return; c.classList.remove('dim');
-      c.classList.add('lit'); c.classList.remove('pop'); void c.offsetWidth; c.classList.add('pop');
+      c.classList.add('lit'); replay(c,'pop','lit');
       c.style.boxShadow='0 0 16px hsl('+w.hue+',90%,62%), inset 0 0 14px hsl('+w.hue+',95%,55%)'; });
     tally+=res.stages.length ? w.base*drag : w.caps;
     pill.classList.add('on'); pill.style.setProperty('--h', w.hue);
@@ -1755,7 +1786,7 @@ function fireStages(res, tally, from, bump, done){
   const go=()=>{
     const f=F[i++], last=i===F.length, now = from+(last ? ownWin(res) : f.mul<1 ? tally : tally/drag*f.cum);
     const chip=f.id && document.querySelector('[data-id="'+f.id+'"]');
-    if(chip){ chip.classList.remove('zap'); void chip.offsetWidth; chip.classList.add('zap'); }
+    replay(chip,'zap');
     if(speed()<8) floatAt(chip||pill, f.label, 48);
     $('cp-combo').textContent=f.e+' '+f.label; $('cp-score').textContent='+'+fmt(now); bump();
     if(f.id==='inferno' && speed()<8){ const r=pill.getBoundingClientRect(); embers(r.left+r.width/2,r.bottom,r.width*1.4,30); shakeApp(); }
@@ -1765,7 +1796,8 @@ function fireStages(res, tally, from, bump, done){
   go();
 }
 function ignite(){ const p=$('combopill'); p.classList.add('fire'); const r=p.getBoundingClientRect(); if(speed()<8) embers(r.left+r.width/2,r.top+r.height/2,r.width,26); }
-function shakeApp(){ if(zenOn()) return; const a=document.querySelector('.wrap'); a.classList.remove('app-shake'); void a.offsetWidth; a.classList.add('app-shake'); setTimeout(()=>a.classList.remove('app-shake'),500); }
+let shakeT=0;
+function shakeApp(){ if(zenOn()) return; const a=document.querySelector('.wrap'); replay(a,'app-shake'); clearTimeout(shakeT); shakeT=setTimeout(()=>a.classList.remove('app-shake'),550); }
 function floatWin(cells, hue, amt){ const m=cells[Math.floor(cells.length/2)]; floatAt(m&&cellAt(m.reel,m.row)||$('reels'), amt, hue); }
 function floatAt(target, txt, hue){
   const r=target.getBoundingClientRect(), el=document.createElement('div'); el.className='floaty'; el.textContent=txt;
@@ -1792,7 +1824,7 @@ const i3=(k,a,b,c)=>[a,b,c][k%3];
 // a super symbol brings its own effect, whoever your caller is
 function superFX(w){
   const pts=w.cells.map(mid), R=Math.random, k=w.symbol;
-  if(k==='BELL'){ bolts.push({pts,life:16,c:'#fff2a0'}); vib([18,18,18,18,18]); w.cells.forEach(m=>{ const e=cellAt(m.reel,m.row); e.classList.remove('buzz'); void e.offsetWidth; e.classList.add('buzz'); }); }
+  if(k==='BELL'){ bolts.push({pts,life:16,c:'#fff2a0'}); vib([18,18,18,18,18]); w.cells.forEach(m=>{ const e=cellAt(m.reel,m.row); replay(e,'buzz'); }); }
   if(k==='ROBOT'){ pts.forEach(p=>blast(p[0],p[1],40,4)); vib(40); return; }
   pts.forEach(p=>{ for(let i=0;i<4;i++){ const a=R()*6.28,v=1+R()*3;
     if(k==='CHERRY') bit(p[0]+(R()-.5)*34,p[1]+8,(R()-.5)*1.4,-1.6-R()*3,-.05,hsl(6+R()*40,57),8,36);
@@ -1827,7 +1859,7 @@ function refreshControls(){
   cash.innerHTML = lc ? 'GIVE UP<small>face the House</small>' : 'CASH OUT<small>pay '+fmt(run.quota)+'</small>';
   $('store-btn').disabled = busy || !play || lc;
   const don=$('don-btn'); don.hidden = busy || !play || lc || !(run.don>0); don.innerHTML='🎲 DOUBLE OR NOTHING <b>'+fmt(Math.min(run.don,run.bank))+'</b>';
-  renderHUD(); renderLocks(); renderMarquee(); renderAuto(); paintMachine(); SND.layer(run.paint.sound); SND.scene(run.paint.scene);
+  renderHUD(); renderLocks(); renderMarquee(); renderAuto(); syncParts(); paintDue=true; soon(); SND.layer(run.paint.sound); SND.scene(run.paint.scene);
   if(run.zen) renderZen(); else{ const o=zenOpen(); $('zen-btn').textContent=o?'🌙 ZEN':'🔒 ZEN'; $('zen-title').textContent=o?'🌙 ZEN MODE':'🔒 ZEN MODE: beat the House to unlock'; }
 }
 // Where a run stands between spins. Also used after loading a save.
@@ -1890,15 +1922,15 @@ function pull(){
     if(res.win<=0){ banner(run.zen?'':free?'FREE SPIN — no win':'NO WIN','miss'); settle(); return; }
     if(res.jackpot){ banner('JACKPOT!!! +'+fmt(res.win)+' caps','big'); if(!nuke) confetti(2); showJackpot(res.win, ()=>allSeven(res.sevenPay), theme, nuke); return; }
     const all=!hs&&!res.casc&&fullOf(res.grid);
-    if(all){ banner('FULL GRID! +'+fmt(res.win)+' caps','big'); toast(SY[all].e+' already hit its jackpot this round. It\'s ready again next round',true); if(speed()<8) confetti(1.2); shakeApp(); const L=$('lights').children[ORDER.indexOf(all)]; if(L){ L.classList.remove('blink'); void L.offsetWidth; L.classList.add('blink'); } settle(); return; }
+    if(all){ banner('FULL GRID! +'+fmt(res.win)+' caps','big'); toast(SY[all].e+' already hit its jackpot this round. It\'s ready again next round',true); if(speed()<8) confetti(1.2); shakeApp(); const L=$('lights').children[ORDER.indexOf(all)]; if(L){ replay(L,'blink'); } settle(); return; }
     banner((hs?'×'+(res.win/bet).toFixed(1)+' ':'')+'+'+fmt(res.win)+' caps','win');
     if(hs){ confetti(1.2); cannon(-1,40); cannon(1,40); shakeApp(); } else if(res.win>=run.quota*0.5 && speed()<8) confetti(0.6);
     settle();
   };
   const reveal=()=>presentAll(res, finish);
-  const used0=run.mulls-(tries.length-1), total=stk('mulligan'); let k=0; $('lever').classList.remove('go2'); void $('lever').offsetWidth; $('lever').classList.add('go2');
+  const used0=run.mulls-(tries.length-1), total=stk('mulligan'); let k=0; replay($('lever'),'go2');
   const show=()=>animateSpin(tries[k], ()=>{ if(++k>=tries.length){ reveal(); return; }
-    const chip=document.querySelector('[data-id="mulligan"]'); if(chip){ chip.classList.remove('zap'); void chip.offsetWidth; chip.classList.add('zap'); }
+    const chip=document.querySelector('[data-id="mulligan"]'); replay(chip,'zap');
     banner(used0+k>total ? '🌀 WHIRLPOOL' : '♻️ MULLIGAN '+(used0+k)+' / '+total,'win'); sfx('morph'); after(450,show); });
   show();
 }
@@ -1910,7 +1942,7 @@ function presentAll(res,done){
     if(speed()<8) Object.values(hit).forEach(m=>{ const p=mid(m); for(let i=0;i<4;i++) bit(p[0]+(Math.random()-.5)*36,p[1],(Math.random()-.5)*2.4,-1.5-Math.random()*2.5,-.02,i3(i,'#d8fffa','#7fe9ff','#ffffff'),6,34); }); fxGo(); SND.pops(Object.keys(hit).length,k+2,speed());
     clearLights(); Object.values(hit).forEach(m=>{ const e=cellAt(m.reel,m.row); if(e) e.classList.add('popped'); });
     after(BEAT*.75,()=>{ document.querySelectorAll('.cell.popped').forEach(e=>e.classList.remove('popped'));
-      x.grid.forEach((col,c)=>col.forEach((s,r)=>{ const e=cellAt(c,r); if(shown[c][r]!==s||hit[c+','+r]){ setCell(c,r,s); e.classList.remove('rise'); void e.offsetWidth; e.classList.add('rise'); } }));
+      x.grid.forEach((col,c)=>col.forEach((s,r)=>{ const e=cellAt(c,r); if(shown[c][r]!==s||hit[c+','+r]){ setCell(c,r,s); replay(e,'rise'); } }));
       prev=x.res; const had=sum; sum+=x.res.win; after(BEAT,()=>presentWins(x.res,next,had)); }); };
   presentWins(res,next);
 }
@@ -1927,7 +1959,7 @@ function dropNuke(won){
 }
 function sprout(list){                          // the worst symbol visibly turns into mushrooms
   toast('🍄 '+list.map(s=>SY[s].e).join(' and ')+' turned into 🍄 for the rest of the round'); sfx('morph');
-  if(shown) shown.forEach((col,c)=>col.forEach((x,r)=>{ if(isShroomed(x)){ setCell(c,r,'SHROOM'); const e=cellAt(c,r); e.style.setProperty('--m',330); e.classList.remove('morph'); void e.offsetWidth; e.classList.add('morph'); } }));
+  if(shown) shown.forEach((col,c)=>col.forEach((x,r)=>{ if(isShroomed(x)){ setCell(c,r,'SHROOM'); const e=cellAt(c,r); e.style.setProperty('--m',330); replay(e,'morph'); } }));
 }
 function doubleUp(){
   if(busy || run.phase!=='play' || !(run.don>0)) return;
@@ -1987,10 +2019,10 @@ function saveBest(){ if(run.round>getBest()) try{ localStorage.setItem('mrhouse_
 function showDead(){
   refreshControls();
   $('dead-lead').textContent = run.won ? 'You beat the House in round '+run.winRound+' and kept going anyway. It got you in the end.' : 'You couldn\'t pay the debt. Mr. House doesn\'t do payment plans. The Securitrons escort you out of the Lucky 38 — permanently.';
-  $('dead-stats').innerHTML = (run.round>=getBest()&&run.round>1?'<b style="color:var(--green)">YOUR BEST RUN</b><br>':'Best: Round '+getBest()+'<br>')+'Reached <b>Round '+run.round+'</b>'+(run.burns?' after <b>'+run.burns+'</b> burn'+(run.burns>1?'s':''):'')+(run.nukes?' and <b>'+run.nukes+'</b> nuke'+(run.nukes>1?'s':''):'')+(run.inferno>1?', inferno <b>×'+fmtX(run.inferno)+'</b>':'')+'<br>Total won this run: <b>'+fmt(run.totalWon)+'</b> caps<br>'+
+  $('dead-stats').innerHTML = (run.round>=getBest()&&run.round>1?'<b style="color:var(--green)">YOUR BEST RUN</b><br>':'Best: Round '+getBest()+'<br>')+'Reached <b>Round '+run.round+'</b>'+(run.burns?' after <b>'+run.burns+'</b> burn'+(run.burns>1?'s':''):'')+(run.nukes?' and <b>'+run.nukes+'</b> nuke'+(run.nukes>1?'s':''):'')+(run.inferno>1?', prestige rank <b>'+fireName(run.inferno)+' ×'+fmtX(run.inferno)+'</b>':'')+'<br>Total won this run: <b>'+fmt(run.totalWon)+'</b> caps<br>'+
     'Biggest single win: <b>'+fmt(run.bestWin)+'</b> caps<br>Charms: <b>'+Object.values(run.charms).reduce((a,b)=>a+b,0)+'</b> &middot; Legendaries: <b>'+Object.keys(run.leg).length+'</b><br>'+
     (machineName()?'Machine: <b>'+machineName()+'</b><br>':'')+'Callers: '+(CALLER_IDS.filter(lvl).map(id=>CALLERS[id].e+lvl(id)).join(' ')||'none');
-  openOnly('scrim-dead');
+  $('dead-rank').hidden=!(run.inferno>1); openOnly('scrim-dead');
 }
 
 // ---------- round end ----------
@@ -2202,10 +2234,10 @@ function canvasOf(w,h,dpr){ const c=document.createElement('canvas'); c.width=Ma
 // ---------- things that move ----------
 function fishSvg(a,b,c,kind){ const body=kind===1?'M10 25 Q28 2 58 25 Q28 48 10 25Z':kind===2?'M8 25 Q34 8 62 25 Q34 42 8 25Z':'M14 25 Q30 -4 52 25 Q30 54 14 25Z';
   return '<svg viewBox="0 0 80 50"><path d="M54 25 L78 8 Q70 25 78 42Z" fill="'+b+'"/><path d="M26 10 Q38 -4 46 13Z" fill="'+b+'"/><path d="'+body+'" fill="'+a+'"/>'+(kind===2?'<path d="M12 24 Q36 16 60 25 Q36 30 12 24Z" fill="'+c+'"/>':'<path d="M30 '+(kind===1?11:7)+' Q36 25 30 '+(kind===1?39:43)+' L37 '+(kind===1?39:41)+' Q43 25 37 '+(kind===1?11:9)+'Z" fill="'+c+'"/><path d="M46 14 Q50 25 46 36 L50 33 Q53 25 50 17Z" fill="'+c+'"/>')+'<circle cx="20" cy="21" r="4.6" fill="#fff"/><circle cx="19" cy="21" r="2.5" fill="#111"/><path d="M33 27 Q42 24 40 33Z" fill="'+b+'"/></svg>'; }
-const MONKEY='<svg viewBox="0 0 90 150"><path d="M45 0 Q58 26 46 46" stroke="#6b3f1e" stroke-width="7" fill="none" stroke-linecap="round"/><g class="swing2"><path d="M30 84 Q8 104 18 128" stroke="#7b4a24" stroke-width="9" fill="none" stroke-linecap="round"/><path d="M60 84 Q84 98 78 122" stroke="#7b4a24" stroke-width="9" fill="none" stroke-linecap="round"/><ellipse cx="45" cy="68" rx="20" ry="25" fill="#8a5429"/><ellipse cx="45" cy="72" rx="12" ry="17" fill="#e8bd86"/><circle cx="22" cy="108" r="9" fill="#e8bd86"/><circle cx="68" cy="108" r="9" fill="#e8bd86"/><circle cx="45" cy="108" r="23" fill="#8a5429"/><path d="M30 112 Q29 97 45 101 Q61 97 60 112 Q58 128 45 128 Q32 128 30 112Z" fill="#f3cf9d"/><circle cx="38" cy="110" r="3.4" fill="#22130a"/><circle cx="52" cy="110" r="3.4" fill="#22130a"/><path d="M37 118 Q45 126 53 118" stroke="#7a3b1a" stroke-width="2.6" fill="none" stroke-linecap="round"/><path d="M40 130 Q45 140 52 131" stroke="#8a5429" stroke-width="5" fill="none"/></g></svg>';
+const MONKEY='<svg viewBox="0 0 90 150"><path d="M45 0 Q58 26 46 46" stroke="#6b3f1e" stroke-width="7" fill="none" stroke-linecap="round"/></svg><b class="swing2"><svg viewBox="0 0 90 150"><path d="M30 84 Q8 104 18 128" stroke="#7b4a24" stroke-width="9" fill="none" stroke-linecap="round"/><path d="M60 84 Q84 98 78 122" stroke="#7b4a24" stroke-width="9" fill="none" stroke-linecap="round"/><ellipse cx="45" cy="68" rx="20" ry="25" fill="#8a5429"/><ellipse cx="45" cy="72" rx="12" ry="17" fill="#e8bd86"/><circle cx="22" cy="108" r="9" fill="#e8bd86"/><circle cx="68" cy="108" r="9" fill="#e8bd86"/><circle cx="45" cy="108" r="23" fill="#8a5429"/><path d="M30 112 Q29 97 45 101 Q61 97 60 112 Q58 128 45 128 Q32 128 30 112Z" fill="#f3cf9d"/><circle cx="38" cy="110" r="3.4" fill="#22130a"/><circle cx="52" cy="110" r="3.4" fill="#22130a"/><path d="M37 118 Q45 126 53 118" stroke="#7a3b1a" stroke-width="2.6" fill="none" stroke-linecap="round"/><path d="M40 130 Q45 140 52 131" stroke="#8a5429" stroke-width="5" fill="none"/></svg></b>';
 function gearSvg(c){ let d=''; for(let i=0;i<12;i++) d+='<rect x="44" y="0" width="12" height="18" rx="2" transform="rotate('+i*30+' 50 50)" fill="'+c+'"/>'; return '<svg viewBox="0 0 100 100">'+d+'<circle cx="50" cy="50" r="38" fill="'+c+'"/><circle cx="50" cy="50" r="25" fill="#1b100a"/><path d="M50 22V78M26 36L74 64M26 64L74 36" stroke="'+c+'" stroke-width="7"/><circle cx="50" cy="50" r="9" fill="#ffe7b5"/></svg>'; }
 const LIFE={
-  diver:()=>[['#ffd23f','#ff9a1f','#1b4fd6',1],['#ff6fa8','#c43fd0','#fff0f8',3],['#28e0d0','#0c8fd0','#fff36b',2],['#b98cff','#6d3fe0','#ffe066',3],['#ff8a5c','#ffd9a0','#4a1f7a',2]].map((f,i)=>'<i class="fish f'+i+'" style="top:'+[14,58,34,74,6][i]+'%;--d:'+[17,23,13,28,20][i]+'s;--w:'+[-4,-15,-7,-3,-12][i]+'s;--s:'+[44,36,30,52,34][i]+'px">'+fishSvg(...f)+'</i>').join('')+[8,30,52,71,90].map((x,i)=>'<i class="bub" style="left:'+x+'%;--d:'+(5+i*1.3)+'s;--w:-'+i*2+'s"></i>').join(''),
+  diver:()=>[['#ffd23f','#ff9a1f','#1b4fd6',1],['#ff6fa8','#c43fd0','#fff0f8',3],['#28e0d0','#0c8fd0','#fff36b',2],['#b98cff','#6d3fe0','#ffe066',3],['#ff8a5c','#ffd9a0','#4a1f7a',2]].map((f,i)=>'<i class="fish f'+i+'" style="top:'+[14,58,34,74,6][i]+'%;--d:'+[17,23,13,28,20][i]+'s;--w:'+[-4,-15,-7,-3,-12][i]+'s;--s:'+[44,36,30,52,34][i]+'px"><b class="wag">'+fishSvg(...f)+'</b></i>').join('')+[8,30,52,71,90].map((x,i)=>'<i class="bub" style="left:'+x+'%;--d:'+(5+i*1.3)+'s;--w:-'+i*2+'s"></i>').join(''),
   guide:()=>'<i class="monkey">'+MONKEY+'</i>'+[18,44,69,88].map((x,i)=>'<i class="fall" style="left:'+x+'%;--d:'+(9+i*2.3)+'s;--w:-'+i*3+'s;--c:'+['#7cc04f','#ffcf4a','#4f9e44','#ff8fb8'][i]+'"></i>').join(''),
   arsonist:()=>[6,17,29,41,54,66,78,91].map((x,i)=>'<i class="ember" style="left:'+x+'%;--d:'+(3+i%4*1.1)+'s;--w:-'+i*.9+'s"></i>').join('')+'<i class="glow"></i>',
   mechanic:()=>[['#c98f45',6,60,96,14],['#8c97a0',82,8,80,11],['#9a6530',70,66,64,9]].map(x=>'<i class="cog" style="left:'+x[1]+'%;top:'+x[2]+'%;--s:'+x[3]+'px;--d:'+x[4]+'s">'+gearSvg(x[0])+'</i>').join('')+[28,60].map((x,i)=>'<i class="steam" style="left:'+x+'%;--w:-'+i*2+'s"></i>').join('')
@@ -2213,9 +2245,10 @@ const LIFE={
 
 // ---------- putting it on the machine ----------
 let painted='';
+function syncParts(){ const w=document.querySelector('.wrap'), P=run.paint; SLOT_IDS.forEach(s=>{ if((w.dataset[s]||'')!==(P[s]||'')) w.dataset[s]=P[s]||''; }); }
 function paintMachine(force){
-  const m=$('machine'), P=run.paint, w=document.querySelector('.wrap'), key=[P.scene,P.frame,m.clientWidth,m.clientHeight,innerWidth,innerHeight,run.zen?1:0].join();
-  SLOT_IDS.forEach(s=>{ if((w.dataset[s]||'')!==(P[s]||'')) w.dataset[s]=P[s]||''; });
+  const m=$('machine'), P=run.paint, key=[P.scene,P.frame,m.clientWidth,m.clientHeight,innerWidth,innerHeight,run.zen?1:0].join();
+  syncParts();
   if(key===painted && !force) return; painted=key; const dpr=Math.min(2,devicePixelRatio||1);
   const sc=$('scene'), room=$('room'), fr=$('mframe'); sc.innerHTML=''; room.innerHTML=''; fr.innerHTML=''; document.body.dataset.scene=P.scene||'';
   if(P.scene){ const W=m.clientWidth,H=m.clientHeight; let [c,g]=canvasOf(W,H,dpr); SCENES[P.scene](g,W,H); g.fillStyle='rgba(0,0,0,.2)'; g.fillRect(0,0,W,H); sc.appendChild(c); const l=document.createElement('div'); l.className='life'; l.innerHTML=LIFE[P.scene](); sc.appendChild(l);
@@ -2312,7 +2345,7 @@ function themeFX(k,quick){
   else if(k==='mystic'){ let a=0; every(60,quick?18:34,()=>{ for(let j=0;j<6;j++){ const t=a+j*1.047, r=Math.min(W,H)*(.16+.3*((a*.13)%1)); bit(cx+Math.cos(t)*r,cy+Math.sin(t)*r*.8,-Math.sin(t)*3.4,Math.cos(t)*3,0,hsl(262+R()*60,66),6+R()*6,38); } a+=.24; fxGo(); }); }
   else if(k==='boom'){ every(230,quick?4:8,i=>{ const big=i>=6; blast(big?cx:R()*W,big?cy:R()*H*.85,Math.min(W,H)*(big?.7:.26+R()*.2),big?46:16); boomSfx(big?.6:.28); quake(); }); }
 }
-function quake(){ if(zenOn()) return; const b=document.querySelector('.jp-inner'); b.classList.remove('app-shake'); void b.offsetWidth; b.classList.add('app-shake'); }
+function quake(){ if(zenOn()) return; const b=document.querySelector('.jp-inner'); replay(b,'app-shake'); }
 // The mushroom cloud: a few hundred soft puffs painted once onto a canvas, then only scaled
 let cloudDone=false;
 function paintCloud(){
@@ -2375,35 +2408,37 @@ function bigCelebration(J,quick){
 const FIRE_KEY='mrhouse_fire';
 function bestFire(){ try{ return +localStorage.getItem(FIRE_KEY)||0; }catch(e){ return 0; } }
 const infernoOf=P=>Math.max(1,run.inferno||1)+P.gain;
-let altar={keep:null,relic:null};
+let altar={keep:null,relics:null};
 function renderBurn(){
   const box=$('burnbox'), s=run.shop; box.innerHTML=''; if(s.starter || s.burned) return;
   if(!canBurn()){ if(run.er>=burnAt()-3) box.innerHTML='<div class="burnhint">🔥 Burn It Down opens after round '+(run.round+burnAt()-run.er)+'. The bigger your build, the hotter it burns</div>'; return; }
   const P=pyre(topCaller()), x=infernoOf(P), b=document.createElement('button'); b.className='burnbtn';
   b.innerHTML='🔥 BURN IT DOWN<strong>'+fireName(x)+' ×'+fmtX(x)+'</strong><small>Sacrifice your build and every win after it is multiplied by '+fmtX(x)+'. Hold on one more round and it is worth about ×'+fmtX(infernoOf(pyre(topCaller(),null,1)))+' or more.</small>';
-  b.onclick=()=>{ altar={keep:topCaller(),relic:null}; renderAltar(); openOnly('scrim-burn'); sfx('tick'); }; box.appendChild(b);
+  b.onclick=()=>{ altar={keep:topCaller(),relics:null}; renderAltar(); openOnly('scrim-burn'); sfx('tick'); }; box.appendChild(b);
 }
 let burnArm=0;
 function renderAltar(){
-  const own=CHARM_IDS.filter(id=>cnt(id)>0), P=pyre(altar.keep,altar.relic), x=infernoOf(P), had=run.inferno>1, up=FIRES.find(f=>f[0]>x), c=CALLERS[altar.keep];
+  const own=CHARM_IDS.filter(id=>cnt(id)>0), P=pyre(altar.keep,altar.relics), x=infernoOf(P), had=run.inferno>1, up=FIRES.find(f=>f[0]>x), c=CALLERS[altar.keep], slots=Math.min(relicSlots(),own.length), took=altar.relics||[];
+  $('altar-title').textContent='BURN IT DOWN'+(run.burns?' · #'+(run.burns+1):''); $('altar-save').textContent=slots>1?'Save up to '+slots+' charms. They come out of the fire Gold':'Save one charm. It comes out of the fire Gold'+(run.burns<3?'. From your 4th burn you can save two':'');
   $('altar-num').innerHTML='<b>'+fireName(x).toUpperCase()+'</b><strong>'+(had?'<s>×'+fmtX(run.inferno)+'</s> ':'')+'×'+fmtX(x)+'</strong><small>on every win, for the rest of the run</small>'+
-    '<div class="pbar"><div style="width:'+(up?Math.min(100,x/up[0]*100):100)+'%;background:linear-gradient(90deg,#ff4a00,#ffd23f)"></div></div><small>'+(up?up[1]+' at ×'+up[0]:'It does not get hotter than this')+(bestFire()?' · Your hottest: ×'+fmtX(bestFire()):'')+'</small>';
+    '<div class="pbar"><div style="width:'+(up?Math.min(100,x/up[0]*100):100)+'%;background:linear-gradient(90deg,#ff4a00,#ffd23f)"></div></div><small>'+(up?'Next rank: '+up[2]+' '+up[1]+' at ×'+fmt(up[0]):'It does not get hotter than this')+(bestFire()?' · Your hottest: ×'+fmtX(bestFire()):'')+'</small>';
   $('altar-hold').innerHTML=P.held?'⏳ You held on '+P.held+' round'+(P.held>1?'s':'')+' longer than you had to: <b>+'+Math.round((P.hold-1)*100)+'%</b>':'⏳ This is your first chance. Every round you hold on from here adds <b>+'+Math.round(HOLD*100)+'%</b> to the fire';
   $('altar-list').innerHTML=P.list.slice().sort((a,b)=>b.pts-a.pts).map(i=>'<div class="ash k-'+i.kind+'"><span>'+i.e+'</span><div>'+i.name+(i.n>1?' x'+i.n:'')+'<small>'+(i.kind==='caller'?i.n+' level'+(i.n>1?'s':''):i.kind)+'</small></div><b>+'+i.pts+'</b></div>').join('')||'<p class="infotext">Nothing to burn.</p>';
-  const pick=(el,items,sel,set)=>{ el.innerHTML=''; items.forEach(i=>{ const b=document.createElement('button'); b.className='relic'+(sel===i.id?' selected':''); b.setAttribute('aria-pressed',sel===i.id); b.innerHTML='<span>'+i.e+'</span>'+i.t; b.onclick=()=>{ set(i.id); burnArm=0; sfx('tick'); renderAltar(); }; el.appendChild(b); }); };
+  const pick=(el,items,sel,set)=>{ el.innerHTML=''; items.forEach(i=>{ const b=document.createElement('button'); const on=sel(i.id); b.className='relic'+(on?' selected':''); b.setAttribute('aria-pressed',on); b.innerHTML='<span>'+i.e+'</span>'+i.t; b.onclick=()=>{ set(i.id); burnArm=0; sfx('tick'); renderAltar(); }; el.appendChild(b); }); };
   $('altar-relics').hidden=!own.length;
-  pick($('altar-charms'),own.map(id=>({id,e:CHARMS[id].e,t:CHARMS[id].name})).concat({id:'',e:'🔥',t:'Save nothing'}),altar.relic,v=>{ altar.relic=v; });
-  pick($('altar-callers'),CALLER_IDS.filter(id=>run.callers[id]>0).map(id=>({id,e:CALLERS[id].e,t:CALLERS[id].name+' '+lvl(id)})),altar.keep,v=>{ altar.keep=v; });
-  const need=own.length&&altar.relic===null, hot=burnArm&&Date.now()-burnArm<4000, go=$('altar-go');
-  go.classList.toggle('need',!!need); go.textContent=need?'SAVE ONE CHARM ↕':hot?'TAP AGAIN. NO GOING BACK':'🔥 LIGHT IT';
-  $('altar-keep').textContent='You also keep: the '+run.cols+'×'+run.rows+' machine, '+(isArtist(altar.keep)?'everything '+c.name+' built, ':'')+'nukes, Overkill bonuses and lights. '+c.e+' '+c.name+' stays at level '+lvl(altar.keep)+' for good. The debt starts again from '+fmt(burnedDebt())+'.';
+  pick($('altar-charms'),own.map(id=>({id,e:CHARMS[id].e,t:CHARMS[id].name})).concat({id:'',e:'🔥',t:'Save nothing'}),v=>v?took.indexOf(v)>=0:!!altar.relics&&!took.length,v=>{ altar.relics= !v?[] : took.indexOf(v)>=0?took.filter(x=>x!==v) : took.concat(v).slice(-slots); });
+  pick($('altar-callers'),CALLER_IDS.filter(id=>run.callers[id]>0).map(id=>({id,e:CALLERS[id].e,t:CALLERS[id].name+' '+(run.perma[id]>=MAXL?'🔒 full':keepAt(id))})),v=>v===altar.keep,v=>{ altar.keep=v; });
+  const need=own.length&&!altar.relics, hot=burnArm&&Date.now()-burnArm<4000, go=$('altar-go');
+  go.classList.toggle('need',!!need); go.textContent=need?(slots>1?'SAVE SOME CHARMS ↕':'SAVE ONE CHARM ↕'):hot?'TAP AGAIN. NO GOING BACK':'🔥 LIGHT IT';
+  $('altar-keep').textContent='You also keep: the '+run.cols+'×'+run.rows+' machine, '+(isArtist(altar.keep)?'everything '+c.name+' built, ':'')+'nukes, Overkill bonuses and lights. '+c.e+' '+c.name+' stays at level '+keepAt(altar.keep)+' for good (5 is the most). The debt starts again from '+fmt(burnedDebt())+'.';
 }
-function burnedDebt(){ const o=[run.burns,run.px,run.callers,run.perma], k=altar.keep; run.burns++; run.px=freshPx(); run.perma=Object.assign({},run.perma,{[k]:lvl(k)}); run.callers={}; const d=quotaFor(1); [run.burns,run.px,run.callers,run.perma]=o; return d; }
+const keepAt=id=>Math.max(run.perma[id]||0,Math.min(MAXL,lvl(id)));
+function burnedDebt(){ const o=[run.burns,run.px,run.callers,run.perma], k=altar.keep; run.burns++; run.px=freshPx(); run.perma=Object.assign({},run.perma,{[k]:keepAt(k)}); run.callers={}; const d=quotaFor(1); [run.burns,run.px,run.callers,run.perma]=o; return d; }
 function lightIt(){
   if(run.phase!=='shop'||!canBurn()) return;
   if($('altar-go').classList.contains('need')){ $('altar-relics').scrollIntoView({behavior:'smooth',block:'center'}); return; }
   if(!(burnArm&&Date.now()-burnArm<4000)){ burnArm=Date.now(); renderAltar(); setTimeout(()=>{ if(burnArm&&run.phase==='shop'&&$('scrim-burn').classList.contains('on')){ burnArm=0; renderAltar(); } },4100); return; }
-  burnArm=0; const had=Math.max(1,run.inferno||1), relic=altar.relic||null, keep=altar.keep, P=burnDown(keep,relic), best=bestFire(), record=run.inferno>best;
+  burnArm=0; const had=Math.max(1,run.inferno||1), relic=altar.relics||[], keep=altar.keep, P=burnDown(keep,relic), best=bestFire(), record=run.inferno>best;
   if(record) try{ localStorage.setItem(FIRE_KEY,run.inferno); }catch(e){}
   openDraft(false,{}); run.shop.poison=null; run.shop.burned=true; save();                     // it is done and saved before the show starts
   showPyre(P,had,{relic,keep,record:record&&best>0});
@@ -2414,13 +2449,13 @@ function showPyre(P,had,o){
   const bin=[]; P.list.forEach(i=>{ const k=Math.min(i.n,3); for(let j=0;j<k;j++) bin.push([i.e,i.pts/k]); }); const toss=shuffle(bin).sort((a,b)=>a[1]-b[1]).slice(-70), sum=toss.reduce((a,x)=>a+x[1],0)||1;
   const T=[], at=(ms,fn)=>T.push(setTimeout(fn,ms)), still=matchMedia('(prefers-reduced-motion:reduce)').matches, num=$('py-num'), tag=$('py-name'), sub=$('py-sub'), box=$('scrim-pyre'), flame=$('py-fire');
   const end=run.inferno, raw=P.gain/P.hold; let fed=0, done=false, doneAt=0, last='';
-  const show=x=>{ num.textContent='×'+fmtX(x>=10?Math.round(x):Math.round(x*10)/10); const n=fireName(x); if(n!==last){ last=n; tag.textContent=n.toUpperCase(); tag.classList.remove('pop'); void tag.offsetWidth; tag.classList.add('pop'); } flame.style.setProperty('--k',(.55+Math.min(1.25,Math.log10(Math.max(1,x))*.52)).toFixed(2)); };
+  const show=x=>{ num.textContent='×'+fmtX(x>=10?Math.round(x):Math.round(x*10)/10); const n=fireName(x); if(n!==last){ last=n; tag.textContent=n.toUpperCase(); replay(tag,'pop'); } flame.style.setProperty('--k',(.55+Math.min(1.25,Math.log10(Math.max(1,x))*.52)).toFixed(2)); };
   const centre=()=>{ const r=flame.getBoundingClientRect(); return [r.left+r.width/2,r.top+r.height*.62]; };
   $('py-toss').innerHTML=''; sub.textContent='EVERYTHING BURNS'; box.classList.remove('lit'); show(had); openOnly('scrim-pyre'); shakeApp(); vib([60,40,120]);
   const finish=()=>{ if(done) return; done=true; doneAt=performance.now(); T.forEach(clearTimeout); $('py-toss').innerHTML=''; show(end); box.classList.add('lit');
-    sub.textContent=(o.record?'YOUR HOTTEST FIRE EVER. ':'')+'EVERY WIN PAYS ×'+fmtX(end); $('py-kept').textContent=CALLERS[o.keep].e+' '+CALLERS[o.keep].name+' stays'+(o.relic?' · '+CHARMS[o.relic].e+' '+CHARMS[o.relic].name+' comes out Gold':'');
+    sub.textContent=(o.record?'YOUR HOTTEST FIRE EVER. ':'')+'EVERY WIN PAYS ×'+fmtX(end); $('py-kept').textContent=CALLERS[o.keep].e+' '+CALLERS[o.keep].name+' stays'+(o.relic.length?' · '+o.relic.map(k=>CHARMS[k].e+' '+CHARMS[k].name).join(', ')+(o.relic.length>1?' come':' comes')+' out Gold':'');
     const [x,y]=centre(); blast(x,y,Math.min(420,innerWidth*.6),40); embers(innerWidth/2,innerHeight,innerWidth,110); fxGo(); boomSfx(.5); SND.jackpot(false); coinRain(1500,['🔥','✨']); vib([200,80,300]); fire.t=setTimeout(close,3600); };
-  const close=()=>{ if(!fire) return; clearTimeout(fire.t); T.forEach(clearTimeout); fire=null; coinsOff=true; parts=parts.filter(p=>!p.spr); showShop(); toast('🔥 '+fireName(end)+': every win pays ×'+fmtX(end)); };
+  const close=()=>{ if(!fire) return; clearTimeout(fire.t); T.forEach(clearTimeout); fire=null; coinsOff=true; parts=parts.filter(p=>!p.spr); if(fireRank(end)>fireRank(had)) showRank(true); else showShop(); toast('🔥 '+fireName(end)+': every win pays ×'+fmtX(end)); };
   fire={tap(){ if(!done) finish(); else if(performance.now()-doneAt>500) close(); }};
   let t=700; toss.forEach((x,i)=>{ at(t,()=>{
       const land=()=>{ if(done) return; fed+=x[1]; show(had+raw*fed/sum); const p=centre(); for(let k=0;k<5;k++) bit(p[0]+(Math.random()-.5)*50,p[1],(Math.random()-.5)*5,-3-Math.random()*5,-.02,hsl(10+Math.random()*38,60),7,34); fxGo(); SND.pops(2,Math.min(12,i/toss.length*12|0),2); };
@@ -2432,6 +2467,53 @@ function showPyre(P,had,o){
     for(let k=1;k<=12;k++) at(t+350+k*45,()=>show(had+raw+(P.gain-raw)*k/12)); t+=1250; }
   at(t,finish);
 }
+
+// ---------- ranks: a frame for the machine, and a picture to keep ----------
+// One painter for both. w,h: outer size. t: thickness. Every rank adds something the last one did not have.
+function paintRank(g,w,h,t,rank){
+  const F=FIRES[rank-1]; if(!F) return; const [A,B,C]=F[3], big=rank>=6; let q;
+  g.save(); g.lineJoin='round'; q=g.createLinearGradient(0,0,w,h);
+  if(rank>=11) ['#ff4fd8','#ffd700','#7fffd4','#5a7bff','#ff4fd8'].forEach((c,i)=>q.addColorStop(i/4,c)); else [C,A,B,A,C].forEach((c,i)=>q.addColorStop(i/4,c));
+  g.shadowColor=A; g.shadowBlur=t*(.3+rank*.05); g.strokeStyle=q; g.lineWidth=t*.62; g.strokeRect(t*.5,t*.5,w-t,h-t); g.shadowBlur=0;
+  g.strokeStyle='rgba(0,0,0,.55)'; g.lineWidth=Math.max(1,t*.07); g.strokeRect(t*.2,t*.2,w-t*.4,h-t*.4); g.strokeRect(t*.8,t*.8,w-t*1.6,h-t*1.6);
+  if(rank>=2) edge(w,h,t*.5,(x,y,a,i)=>{ g.fillStyle=i%2?B:C; g.beginPath(); g.arc(x,y,t*(i%2?.13:.09),0,6.3); g.fill(); },t*1.2);
+  if(rank>=3&&rank<=7) edge(w,h,t*.5,(x,y,a,i)=>{ if(i%2) return; const L=t*(.55+(i*37%10)/16), dx=x<t?-1:x>w-t?1:0, dy=y<t?-1:y>h-t?1:0; g.fillStyle=i%4?A:B; g.beginPath(); const px=dy?1:0,py=dy?0:1; g.moveTo(x-px*t*.28,y-py*t*.28); g.quadraticCurveTo(x-dx*L*.7,y-dy*L*.7,x-dx*L,y-dy*L-(dy?0:t*.2)); g.quadraticCurveTo(x-dx*L*.4,y-dy*L*.4,x+px*t*.28,y+py*t*.28); g.fill(); },t*.8);
+  if(rank>=5){ g.strokeStyle=B; g.lineWidth=Math.max(1,t*.08); g.strokeRect(t*1.12,t*1.12,w-t*2.24,h-t*2.24); }
+  if(rank>=8) edge(w,h,t*.5,(x,y,a,i)=>{ const r=t*(i%3?.2:.42); g.fillStyle='#fff'; g.beginPath(); for(let k=0;k<8;k++){ const R=k%2?r*.28:r, z=k*Math.PI/4; g.lineTo(x+Math.cos(z)*R,y+Math.sin(z)*R); } g.fill(); },t*2.1);
+  if(rank>=9){ g.setLineDash([t*.5,t*.35]); g.strokeStyle=A; g.lineWidth=Math.max(1,t*.09); g.strokeRect(t*1.34,t*1.34,w-t*2.68,h-t*2.68); g.setLineDash([]); }
+  const cr=t*(big?.95:.72); corners(w,h,t,(x,y)=>{ const o=g.createRadialGradient(x,y,1,x,y,cr); o.addColorStop(0,'#fff'); o.addColorStop(.35,B); o.addColorStop(.75,A); o.addColorStop(1,C); g.fillStyle=o; g.beginPath(); g.arc(x,y,cr,0,6.3); g.fill();
+    if(big){ g.strokeStyle=B; g.lineWidth=Math.max(1,t*.08); for(let k=0;k<12;k++){ const z=k*Math.PI/6; g.beginPath(); g.moveTo(x+Math.cos(z)*cr*1.05,y+Math.sin(z)*cr*1.05); g.lineTo(x+Math.cos(z)*cr*1.35,y+Math.sin(z)*cr*1.35); g.stroke(); } }
+    g.font=cr*1.1+'px sans-serif'; g.textAlign='center'; g.textBaseline='middle'; g.fillStyle='#fff'; g.fillText(F[2],x,y+cr*.06); });
+  g.restore();
+}
+let ranked='';
+function frameCabinet(){                      // sits over the edge of the cabinet. Only redrawn when the rank or the size changes
+  const r=run.zen?0:fireRank(run.inferno||1), box=$('rankframe'), cab=box.parentNode, w=cab.offsetWidth, h=cab.offsetHeight, key=[r,w,h].join(); if(key===ranked) return; ranked=key; box.innerHTML=''; if(!r) return;
+  const t=innerWidth>=900?24:15, pad=Math.min(t*.6,Math.max(0,cab.getBoundingClientRect().left-1)), [c,g]=canvasOf(w+pad*2,h+pad*2,Math.min(2,devicePixelRatio||1)); paintRank(g,w+pad*2,h+pad*2,t,r); c.style.cssText='position:absolute;left:'+(-pad-cab.clientLeft)+'px;top:'+(-pad-cab.clientTop)+'px;width:'+(w+pad*2)+'px;height:'+(h+pad*2)+'px'; box.appendChild(c);
+}
+let rankCanvas=null;
+function drawRank(){
+  const W=1080,H=1350,c=rankCanvas=document.createElement('canvas'),g=c.getContext('2d'), x=run.inferno, r=Math.max(1,fireRank(x)), F=FIRES[r-1], [A,B,C]=F[3], L=run.lastBurn||{pile:[],gain:0,rounds:0}; c.width=W; c.height=H;
+  const text=(t,x,y,size,col,w)=>{ g.font='bold '+size+'px "Courier New",monospace'; while(w&&g.measureText(t).width>w&&size>14){ size-=2; g.font='bold '+size+'px "Courier New",monospace'; } g.fillStyle=col; g.fillText(t,x,y); };
+  let q=g.createRadialGradient(W/2,520,30,W/2,520,1000); q.addColorStop(0,A); q.addColorStop(.3,C); q.addColorStop(1,'#050008'); g.fillStyle=q; g.fillRect(0,0,W,H);
+  const S=rnd(7+r); for(let i=0;i<40+r*22;i++){ g.globalAlpha=.25+S()*.7; g.fillStyle=i%3?'#fff':B; g.beginPath(); g.arc(S()*W,S()*H,.8+S()*(r>5?2.6:1.6),0,6.3); g.fill(); } g.globalAlpha=1;
+  g.save(); g.translate(W/2,520); g.fillStyle=B; g.globalAlpha=.07; for(let i=0;i<24;i++){ g.rotate(Math.PI/12); g.beginPath(); g.moveTo(0,0); g.lineTo(1400,-80); g.lineTo(1400,80); g.fill(); } g.restore();
+  g.fillStyle='rgba(4,0,10,.35)'; g.fillRect(0,0,W,H); paintRank(g,W,H,56,r);
+  g.textAlign='center'; g.textBaseline='middle'; text('MR. HOUSE  ·  LUCKY 38',W/2,136,32,B); g.font='150px sans-serif'; g.fillStyle='#fff'; g.fillText(F[2],W/2,262);
+  g.shadowColor=A; g.shadowBlur=40; text(F[1].toUpperCase(),W/2,404,104,'#fff',W-200); text('×'+fmtX(x),W/2,556,210,B,W-190); g.shadowBlur=0; text('ON EVERY WIN',W/2,674,36,'#fff');
+  text('PRESTIGE '+run.burns+(machineName()?'  ·  '+machineName():''),W/2,740,40,B,W-200);
+  const cell=(x,y,a,b)=>{ g.fillStyle='rgba(0,0,0,.5)'; g.fillRect(x-145,y-56,290,112); text(a,x,y-13,48,'#fff',270); text(b,x,y+33,22,B); };
+  [[run.round,'ROUND'],['+'+fmtX(L.gain),'LAST FIRE'],[L.rounds,'ROUNDS CLIMBED'],[fmt(run.bestWin),'BIGGEST WIN'],[CALLER_IDS.filter(k=>run.perma[k]>=MAXL).length+'/'+CALLER_IDS.length,'CALLERS MAXED'],[run.nukes,'NUKES']].forEach((s,i)=>cell(W/2+(i%3-1)*304,838+(i/3|0)*130,String(s[0]),s[1]));
+  if(L.pile.length){ text('INTO THE FIRE',W/2,1064,26,'#fff'); g.fillStyle='#fff'; const P=L.pile, w=Math.min(70,(W-230)/Math.min(9,P.length)); g.font='50px sans-serif'; P.forEach((e,i)=>{ const row=i/9|0, n=Math.min(9,P.length-row*9); g.fillText(e,W/2+(i%9-(n-1)/2)*w,1118+row*64); }); }
+  text(new Date().toLocaleDateString(undefined,{day:'numeric',month:'short',year:'numeric'}),W/2,1252,26,B); return c;
+}
+// a new rank shows the picture by itself. You can also open it from the progress page or when a run ends
+let rankBack=null;
+function showRank(fresh,back){
+  rankBack=back||null; $('rank-img').src=drawRank().toDataURL('image/png'); $('rank-go').textContent=run.phase==='dead'||back?'BACK':'KEEP CLIMBING'; openOnly('scrim-rank');
+  if(fresh){ $('scrim-rank').classList.add('fresh'); setTimeout(()=>$('scrim-rank').classList.remove('fresh'),900); confetti(1.6); vib([60,40,200]); }
+}
+function closeRank(){ if(rankBack) rankBack(); else if(run.phase==='dead') openOnly('scrim-dead'); else if(run.phase==='shop') showShop(); else { closeAll(); refreshControls(); } }
 function stopCelebration(){
   coinsOff=true;
   hpTimers.forEach(t=>clearInterval(t)); hpTimers=[];
@@ -2499,7 +2581,7 @@ function buildInfo(){
     P('Double or nothing.','After a win you can flip a fair coin for it, as many times as you dare. If your last spin leaves you short, that flip is your last chance.')+
     P('Overkill.','Win 10, 100 or 1000 times the debt in one round for prizes you can\'t get any other way. The House never raises your debt for winning.')+
     P('Poison.','From round '+POISON_FROM+' you can take one permanent curse a round. Each one pays you for it, or say no.')+
-    P('Burn It Down.','From round '+burnAt()+' of a climb you can sacrifice your build. Everything in it feeds the fire: rarer charms, legendaries, super symbols, caller levels, even curses. Every round you hold on past the first chance adds 15%. In return every win is multiplied for the rest of the run, and burns add up. You keep the bigger machine, one charm and one caller. The debt starts low again, then climbs faster. Each burn needs two more rounds than the last.')+
+    P('Burn It Down.','From round '+burnAt()+' of a climb you can sacrifice your build. Everything in it feeds the fire: rarer charms, legendaries, super symbols, caller levels, even curses. Every round you hold on past the first chance adds 15%. In return every win is multiplied for the rest of the run, and burns add up. Burn as often as you like: after the first, every '+6+' rounds. Each burn stokes the next one hotter, every third lets you save one more charm, and each rank has its own frame and picture. You keep the bigger machine, the charms you save and one caller. The debt starts low again, but twice as high as last time.')+
     P('Zen mode.','Beat the House once and it opens for good. No bets, no debt, no losing. It keeps its own save, so your run waits for you.')+
     P('Speed.','Mash space or the lever. The result is decided before the reels move, so speed never changes the odds. D flips the coin.')+
     '<div class="plate"><b>Compliance theatre (flavour only):</b> This cabinet pretends to meet the ANZ Gaming Machine National Standard Rev 12.1: the RNG is a CSPRNG with unbiased rejection sampling (§8.14–8.15), it shows a 12-hour clock, '+
@@ -2629,11 +2711,12 @@ const SND=(()=>{
   let set='bowls', on=null, bus=null, master=null, bank={}, live=[], heat=0, heatAt=0, turnN=0, lastWin=0, lastSwell=0, lastPop=0, song=null, pos=0;
   try{ const s=localStorage.getItem(KEY); if(SOUNDS[s]) set=s; }catch(e){}
   function out(){ const c=ac(); if(!c) return null; if(!bus){ const l=c.createDynamicsCompressor(), g=master=c.createGain(); l.threshold.value=-12; l.ratio.value=5; l.attack.value=.006; l.release.value=.25; g.gain.value=.75; bus=c.createGain(); bus.connect(l); l.connect(g); g.connect(c.destination); } return c; }
+  let room=null;                                    // the echo itself is worked out once and shared by every note
   // one offline render: draw(ctx,dry,wet) lays the notes down, the echo is mixed in, and the tail fades to nothing
   function bake(sec,echo,draw){
     const c=ac(), sr=c.sampleRate, O=window.OfflineAudioContext||window.webkitOfflineAudioContext, o=new O(echo?2:1,Math.ceil(sr*sec),sr), m=o.createGain(), wet=o.createGain();
     m.gain.setValueAtTime(1,sec*.8); m.gain.linearRampToValueAtTime(0,sec-.005); m.connect(o.destination);
-    if(echo){ const L=sr*2.2|0, b=o.createBuffer(2,L,sr), v=o.createConvolver(); for(let ch=0;ch<2;ch++){ const d=b.getChannelData(ch); let lp=0; for(let i=0;i<L;i++){ lp+=((Math.random()*2-1)-lp)*(.5*(1-i/L)+.04); d[i]=lp*Math.pow(1-i/L,2.6); } } v.buffer=b; wet.gain.value=.55; wet.connect(v); v.connect(m); }
+    if(echo){ const L=sr*2.2|0, v=o.createConvolver(); let b=room; if(!b||b.sampleRate!==sr){ b=room=o.createBuffer(2,L,sr); for(let ch=0;ch<2;ch++){ const d=b.getChannelData(ch); let lp=0; for(let i=0;i<L;i++){ lp+=((Math.random()*2-1)-lp)*(.5*(1-i/L)+.04); d[i]=lp*Math.pow(1-i/L,2.6); } } } v.buffer=b; wet.gain.value=.55; wet.connect(v); v.connect(m); }
     draw((f,d,vol,x)=>{ x=x||{}; const q=o.createOscillator(), g=o.createGain(), t=x.t||0; q.type=x.type||'sine'; q.frequency.setValueAtTime(x.from||f,t); if(x.from) q.frequency.exponentialRampToValueAtTime(f,t+x.gl);
       g.gain.setValueAtTime(.0001,t); g.gain.exponentialRampToValueAtTime(vol,t+(x.a||.005)); g.gain.exponentialRampToValueAtTime(.0001,t+d); q.connect(g); g.connect(m); if(echo){ const s=o.createGain(); s.gain.value=x.w==null?.4:x.w; g.connect(s); s.connect(wet); } q.start(t); q.stop(t+d+.01); },o,m,wet);
     return new Promise((ok,no)=>{ o.oncomplete=e=>ok(e.renderedBuffer); const p=o.startRendering(); if(p&&p.catch) p.catch(no); });
@@ -2827,8 +2910,9 @@ function drawWin(){
   const ch=Object.keys(B.charms).sort((a,b)=>B.charms[b]-B.charms[a]).map(k=>CHARMS[k].e); if(ch.length) em(ch.slice(0,18),1174,50);
   text('WIN #'+run.winNo+'  ·  '+run.winDate,W/2,1244,32,'#ffd9a0'); return c;
 }
-function saveWin(){
-  winCanvas.toBlob(b=>{ const name='mr-house-win-'+run.winNo+'.png'; let f=null; try{ f=new File([b],name,{type:'image/png'}); }catch(e){}
+function saveWin(){ savePic(winCanvas,'mr-house-win-'+run.winNo+'.png'); }
+function savePic(canvas,name){
+  canvas.toBlob(b=>{ let f=null; try{ f=new File([b],name,{type:'image/png'}); }catch(e){}
     if(f && matchMedia('(pointer:coarse)').matches && navigator.canShare && navigator.canShare({files:[f]})){ navigator.share({files:[f]}).catch(()=>{}); return; }
     const a=document.createElement('a'); a.href=URL.createObjectURL(b); a.download=name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(a.href),4000); },'image/png');
 }
@@ -2909,7 +2993,7 @@ document.addEventListener('keyup',e=>{ if(e.code==='Space' && (!scrimOn() || mas
 $('next-round-btn').onclick=nextRound;
 $('cash-btn').onclick=()=>{ if(busy) return; if(lastChance()){ run.don=0; settle(); } else roundClear(); };
 $('store-btn').onclick=openStore; $('don-btn').onclick=doubleUp; $('marquee').onclick=openMachine; $('machine-close').onclick=closeMachine; $('store-close').onclick=closeStore;
-$('scrim-handpay').onclick=tapJackpot; $('scrim-pyre').onclick=()=>{ if(fire) fire.tap(); }; $('altar-go').onclick=lightIt; $('altar-back').onclick=()=>{ burnArm=0; showShop(); };
+$('scrim-handpay').onclick=tapJackpot; $('scrim-pyre').onclick=()=>{ if(fire) fire.tap(); }; $('altar-go').onclick=lightIt; $('rank-save').onclick=()=>savePic(rankCanvas,'mr-house-prestige-'+run.burns+'.png'); $('rank-go').onclick=closeRank; $('dead-rank').onclick=()=>showRank(false); $('altar-back').onclick=()=>{ burnArm=0; showShop(); };
 $('fs-btn').onclick=toggleFS; if(installed()) $('fs-btn').hidden=true; $('fs-close').onclick=backFromFS;
 $('win-save').onclick=saveWin; $('win-more').onclick=()=>{ parts=[]; run.won=Math.min(NUKE_MAX,run.nukes); save(); closeAll(); settle(); }; $('win-zen').onclick=()=>{ parts=[]; run.won=Math.min(NUKE_MAX,run.nukes); save(); closeAll(); settle(); enterZen(); }; $('zen-btn').onclick=$('zen-title').onclick=enterZen; $('zen-out').onclick=leaveZen; $('zen-auto').onclick=$('auto-btn').onclick=toggleAuto; $('zen-back').onclick=()=>{ if(run.phase==='title') openOnly('scrim-title'); else closeAll(); };
 $('win-new').onclick=()=>{ run.won=Math.min(NUKE_MAX,run.nukes); startRun(); };

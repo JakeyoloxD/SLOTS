@@ -27,8 +27,9 @@ function drawWin(){
   const ch=Object.keys(B.charms).sort((a,b)=>B.charms[b]-B.charms[a]).map(k=>CHARMS[k].e); if(ch.length) em(ch.slice(0,18),1174,50);
   text('WIN #'+run.winNo+'  ·  '+run.winDate,W/2,1244,32,'#ffd9a0'); return c;
 }
-function saveWin(){
-  winCanvas.toBlob(b=>{ const name='mr-house-win-'+run.winNo+'.png'; let f=null; try{ f=new File([b],name,{type:'image/png'}); }catch(e){}
+function saveWin(){ savePic(winCanvas,'mr-house-win-'+run.winNo+'.png'); }
+function savePic(canvas,name){
+  canvas.toBlob(b=>{ let f=null; try{ f=new File([b],name,{type:'image/png'}); }catch(e){}
     if(f && matchMedia('(pointer:coarse)').matches && navigator.canShare && navigator.canShare({files:[f]})){ navigator.share({files:[f]}).catch(()=>{}); return; }
     const a=document.createElement('a'); a.href=URL.createObjectURL(b); a.download=name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(a.href),4000); },'image/png');
 }
