@@ -645,6 +645,8 @@ button,input{font-family:inherit;font-variant-numeric:inherit} b{font-weight:800
 .board{display:grid;grid-template-columns:1.35fr 1.1fr 1fr .9fr;gap:5px;width:100%;margin:0 0 7px;padding:4px;border:2px solid var(--gold2);border-radius:12px;background:linear-gradient(180deg,#0a0301,#2c1307);cursor:pointer;color:inherit}
 .pz{display:flex;flex-direction:column;align-items:center;justify-content:center;min-width:0;min-height:38px;border-radius:8px;border:2px solid var(--pc);background:linear-gradient(180deg,color-mix(in srgb,var(--pc) 34%,#0b0402),#0b0402)} .pz small{font-family:var(--big);font-size:.75rem;letter-spacing:.7px;line-height:1.1;color:var(--pc)} .pz b{font-family:var(--num);font-size:.98rem;line-height:1.15;color:#fff;white-space:nowrap}
 .pz-grand,.p-grand{--pc:#ffcf3f} .pz-major,.p-major{--pc:#ff7fc4} .pz-minor,.p-minor{--pc:#63d8e8} .pz-mini,.p-mini{--pc:#a9e36a} .pz-grand b{font-size:1.12rem}
+/* a line that is still alive */
+.cell.live{border-radius:10px;background:radial-gradient(circle at 50% 50%,rgba(255,226,122,.42),rgba(255,226,122,0) 72%)} .rulebtn{margin-bottom:8px}
 /* 💰 landing, and the reels holding their breath */
 .cell.bagpop{animation:bagpop .32s} @keyframes bagpop{40%{transform:scale(1.28)}} .machine.tense{border-color:#ffe27a} .machine.tense .reels{animation:tense .5s ease-in-out infinite} @keyframes tense{50%{opacity:.82}}
 .bags{position:absolute;display:grid;gap:4px;pointer-events:none;z-index:3} .bag{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;min-width:0;min-height:0;border-radius:9px;border:2px solid #ffe9a0;background:radial-gradient(circle at 50% 30%,#ffd560,#b86a10 75%,#7a3d06);animation:bagin .26s both} .bag span{font-size:calc(var(--cell)*.42);line-height:1} .bag b{font-family:var(--num);font-size:clamp(.72rem,calc(var(--cell)*.2),1.25rem);line-height:1.1;color:#2b1200;white-space:nowrap}
@@ -903,9 +905,9 @@ button,input{font-family:inherit;font-variant-numeric:inherit} b{font-weight:800
   <div class="panel" role="dialog" aria-modal="true">
     <div class="tabs"><button class="tab" data-tab="progress">📈 PROGRESS</button><button class="tab" data-tab="symbols">🎰 SYMBOLS</button></div>
     <div id="tab-progress"></div><div id="tab-symbols" hidden>
-    <p class="lead">Match one symbol across any shape below, in any row, column or diagonal. Chance and value include your charms, calls and boosts.</p>
+    <p class="lead" id="pt-lead">Match one symbol across any shape below, in any row, column or diagonal. Chance and value include your charms, calls and boosts.</p>
     <table class="ptable" id="paytable-tbl"></table>
-    <div class="plate">On a fresh 5×3 with no charms, about 48% of spins hit something. A bare full-grid Jackpot is so rare you will never see one by accident. Build it with Luck, mutation and frozen symbols.</div></div>
+    <div class="plate" id="pt-note">On a fresh 5×3 with no charms, about 48% of spins hit something. A bare full-grid Jackpot is so rare you will never see one by accident. Build it with Luck, mutation and frozen symbols.</div></div>
     <div class="closew"><button class="shopbtn" data-close="scrim-pay">CLOSE</button></div>
   </div>
 </div>
@@ -1009,9 +1011,9 @@ const SUPER = {
   ATOM:   {e:'☣️', name:'The Nuke',     cost:2,  power:'Always mutates a neighbour. Fill the grid with ☣️ for a NUKE and beat the House'}
 };
 const sup=s=>!!(run && run.sup && run.sup[s]);
-function mkSym(id,e,name,does){ return { base:e, get e(){ return sup(id)?SUPER[id].e:e; }, get name(){ return sup(id)?SUPER[id].name:name; }, get does(){ return sup(id)?SUPER[id].power:does; } }; }
+function mkSym(id,e,name,does){ return { base:e, get e(){ return sup(id)?SUPER[id].e:e; }, get name(){ return sup(id)?SUPER[id].name:name; }, get does(){ return slotText(sup(id)?SUPER[id].power:does); } }; }
 // game text is written with the plain symbols; this swaps in the ones you have upgraded
-function sx(t){ if(run&&run.sup) for(const k in run.sup) if(SUPER[k]) t=t.split(SY[k].base).join(SUPER[k].e); return t; }
+function sx(t){ t=slotText(t); if(run&&run.sup) for(const k in run.sup) if(SUPER[k]) t=t.split(SY[k].base).join(SUPER[k].e); return t; }
 const SY = {
   ATOM:   mkSym('ATOM','☢️','Atom','Half the time, mutates a neighbour into ☢️'),
   ROBOT:  mkSym('ROBOT','🤖','Securitron','Eats a 🍒 next to it. Each one adds 2% to its value for the rest of the run'),
@@ -1089,7 +1091,7 @@ function allBets(){
 }
 // er = rounds since the last burn. Every burn makes the climb steeper.
 function quotaFor(er){
-  const table=[20,38,65,115,195,330]; let d=table[Math.min(er,6)-1];
+  const table=slotOn()?SLOT_DEBT:[20,38,65,115,195,330]; let d=table[Math.min(er,6)-1];
   for(let r=7;r<=er;r++) d*=DEBT_G+DEBT_K*(r-6)*(run.burns?BURN_STEEP:1);
   d*=BURN_DEBT**run.burns*(run.px.debt||1); if(lvl('banker')>=5) d*=0.75;
   if(!(d<1e300)) return 1e300;
@@ -1131,7 +1133,13 @@ const CHARMS = {
   insurance:   {e:'🛡️', name:'Jackpot Insurance', rar:'rare', price:24, desc:'When you would be foreclosed, get 5 free spins instead. One use per copy.'},
   lucky_cat:   {e:'🐱', name:'Lucky Cat', rar:'common', price:14, desc:'3+ shapes in one spin: +3 Mult.'},
   shrooms:     {e:'🍄', name:'Shrooms', rar:'uncommon', price:22, desc:'3+ shapes in one spin: every symbol is worth +100% for the rest of the round, and your worst symbol turns into 🍄 on every reel. A 2nd copy turns two.'},
-  pentacle:    {e:'⭐', name:'Pentacle', rar:'rare', price:30, desc:'5+ shapes in one spin: +2 Mult for the rest of the round.'}
+  pentacle:    {e:'⭐', name:'Pentacle', rar:'rare', price:30, desc:'5+ shapes in one spin: +2 Mult for the rest of the round.'},
+  // these change how the machine runs, and only turn up on machines that start as a real slot
+  spare_key:   {e:'🗝️', name:'Spare Key', rar:'rare', price:28, desc:'A Lockdown gives one more pull before it closes, every time it resets.', max:2, slot:1},
+  bag_man:     {e:'🧳', name:'Bag Man', rar:'common', price:14, desc:'+1 💰 on every reel.', slot:1},
+  sweetener:   {e:'🍬', name:'Sweetener', rar:'uncommon', price:20, desc:'MINI, MINOR and MAJOR turn up twice as often in a Lockdown.', slot:1},
+  sticky:      {e:'🍯', name:'Sticky Bells', rar:'uncommon', price:18, desc:'Up to 2 🔔 that did not win stay put for the next pull.', slot:1},
+  nudge:       {e:'👉', name:'Nudge', rar:'uncommon', price:20, desc:'When the first two reels line up and the third misses, 1 time in 4 the third reel spins again.', max:3, slot:1}
 };
 const CHARM_IDS = Object.keys(CHARMS);
 const FINISH = {
@@ -1153,12 +1161,15 @@ const STACK = {
   big_shapes:s=>'+'+100*s+'%', securitron:s=>(1+s)+' per bite', diamond_cut:s=>'-'+s+' 💎, +'+50*s+'%', atom_infusion:s=>'+'+s+' mutation'+(s>1?'s':'')+', +'+50*s+'%',
   cherry_bomb:s=>'+'+2*s+' bunch, +'+s+' value', scatter_caps:s=>'+'+100*s+'%, +'+6*s+'% bar', four_leaf:s=>'+'+2*s+' Luck', rabbit_foot:s=>'+'+4*s+' Luck', atom_surplus:s=>'+'+s+' ☢️',
   loaded:s=>s+' swap'+(s>1?'s':''), deadline:s=>'+'+3*s+' spins', mulligan:s=>s+' re-spin'+(s>1?'s':''), comp:s=>s+' free spin'+(s>1?'s':''), interest:s=>20*s+'%',
-  high_roller:s=>'+'+25*s+'%, '+s+' tier'+(s>1?'s':''), insurance:s=>s+' save'+(s>1?'s':''), lucky_cat:s=>'+'+3*s, shrooms:s=>'+'+100*s+'%, '+Math.min(2,s)+' to 🍄', pentacle:s=>'+'+2*s
+  high_roller:s=>'+'+25*s+'%, '+s+' tier'+(s>1?'s':''), insurance:s=>s+' save'+(s>1?'s':''), lucky_cat:s=>'+'+3*s, shrooms:s=>'+'+100*s+'%, '+Math.min(2,s)+' to 🍄', pentacle:s=>'+'+2*s,
+  spare_key:s=>'+'+s+' pull'+(s>1?'s':''), bag_man:s=>'+'+s+' 💰', sweetener:s=>(1+s)+' times as often', sticky:s=>'up to '+2*s+' 🔔', nudge:s=>25*s+'% of the time'
 };
-function stackNow(id){ return STACK[id](stk(id)); }
+const MULT_CHARMS=['overclock','snowball','power_surge','lucky_seven','last_call','middle_man','loner','full_house','corner_store','holy_pattern','lucky_cat','pentacle'];
+const stackTxt=(id,n)=>{ const t=STACK[id](n); return slotOn()&&MULT_CHARMS.indexOf(id)>=0 ? t.replace(/\+(\d+)/,(m,x)=>'+'+x*10+'%') : t; };
+function stackNow(id){ return stackTxt(id,stk(id)); }
 function stackLine(o){                       // what taking this offer would do
   const id=offId(o), f=offFin(o), n=stk(id), add=f==='ghost'?2:f==='glass'?3:1, m=CHARMS[id].max, to=m?Math.min(m,n+add):n+add;
-  return n ? 'You have '+STACK[id](n)+' → <b>'+STACK[id](to)+'</b>' : add>1 ? 'Gives <b>'+STACK[id](to)+'</b>' : ''; }
+  return n ? 'You have '+stackTxt(id,n)+' → <b>'+stackTxt(id,to)+'</b>' : add>1 ? 'Gives <b>'+stackTxt(id,to)+'</b>' : ''; }
 function takeCharm(o){ const id=offId(o), f=offFin(o); run.charms[id]=cnt(id)+1;
   if(f){ run.fin[id]=run.fin[id]||{}; run.fin[id][f]=finN(id,f)+1; } rebuildStrips(); return checkFusions(); }
 
@@ -1179,7 +1190,7 @@ function fuseHint(id){ for(const l in LEGENDS){ const n=LEGENDS[l].need; if(n[id
 // ---------- the phone: five callers ----------
 const CALLERS = {
   reactor: {e:'☢️', name:'The Reactor', hue:115, tag:'Mutation',
-    gain:L=>'+1 ☢️ on every reel. ☢️ worth +'+50*L+'%'+(L%2===0?', and mutates '+(L>>1)+' more neighbour'+(L>3?'s':''):'')+'.',
+    gain:L=>(slotOn()?'☢️ on every reel: +'+Math.ceil(L/2)+'. ☢️ worth +'+20*L+'%':'+1 ☢️ on every reel. ☢️ worth +'+50*L+'%')+(L%2===0?', and mutates '+(L>>1)+' more neighbour'+(L>3?'s':''):'')+'.',
     price:'8% of mutations burn out into ⚱️ ash, which matches nothing.', ult:'CHAIN REACTION: fresh ☢️ mutate too.'},
   arsonist:{e:'🔥', name:'The Arsonist', hue:8, tag:'Risk',
     gain:L=>'High Stakes pay +'+20*L+'%. Each miss stores Heat (max 5). Your next win pays +'+20*L+'% per Heat.',
@@ -1192,9 +1203,9 @@ const CALLERS = {
     price:'The store costs 10% more per level.', ult:'CREDIT LINE: the debt drops by 25%.'},
   mechanic:{e:'🔧', name:'The Mechanic', hue:215, tag:'Combos',
     gain:L=>'Each extra shape in a spin pays +'+20*L+'% more than the last, for up to 5. '+Math.min(90,10*L)+'% chance a shape arcs and pays again.',
-    price:'Spins with only one shape pay 30% less.', ult:'OVERLOAD: arcs can arc again, up to 5 times.'},
+    get price(){ return slotOn()?'The store costs 5% more per level.':'Spins with only one shape pay 30% less.'; }, ult:'OVERLOAD: arcs can arc again, up to 5 times.'},
   diver:   {e:'🐠', name:'The Diver', hue:172, tag:'Patience',
-    gain:L=>'Every pull with 2 or more shapes leaves a pearl. Each pearl adds +'+2*L+'% to everything for the rest of the run, up to '+PEARL_MAX+' pearls.',
+    gain:L=>(slotOn()?'Every pull that wins':'Every pull with 2 or more shapes')+' leaves a pearl. Each pearl adds +'+2*L+'% to everything for the rest of the run, up to '+PEARL_MAX+' pearls.',
     price:'Three misses in a row and a pearl drifts away.', ult:'WHIRLPOOL: your first miss each round is sucked down and refilled.'},
   guide:   {e:'🐒', name:'The Jungle Guide', hue:78, tag:'Variety',
     gain:L=>'Every different symbol you have won with this round adds +'+6*L+'% to everything.',
@@ -1304,7 +1315,7 @@ function artShape(cells){
 }
 function leverMult(){ return on('lever','diver')?1.6:on('lever','guide')?.8:1; }
 // the parts that move symbols: magnet, climb, then a vine or a nudge if the pull is still a miss
-function shapeCount(g){ return patternsFor(run.cols,run.rows).filter(p=>{ const f=p.cells[0], s=g[f.reel][f.row]; return !dead(s) && p.cells.every(m=>g[m.reel][m.row]===s); }).length; }
+function shapeCount(g){ return matches(g).length; }
 function commonest(g){ const n={}; g.forEach(c=>c.forEach(x=>{ if(!dead(x)) n[x]=(n[x]||0)+1; })); let t=null; for(const s in n) if(!t||n[s]>n[t]||(n[s]===n[t]&&SYMVAL[s]>SYMVAL[t])) t=s; return t; }
 function artReact(g,steps){
   const C=run.cols,R=run.rows, open=(c,r)=>g[c][r]!=='BROKEN' && !isLocked(c,r);
@@ -1330,11 +1341,12 @@ const allLines=res=>res.wins.concat(...(res.casc||[]).map(x=>x.res.wins)).filter
 function artAfter(res,won){
   const C=run.cols,R=run.rows, lines=allLines(res), g=res.end||res.grid; run.pulls++; run.wonYet=run.wonYet||won;
   run.tide = run.tide>=R ? 0 : run.tide+1;
-  if(won){ run.missRow=0; lines.forEach(w=>{ run.seen[w.symbol]=1; }); if(lvl('diver') && lines.length>=2) run.pearls=Math.min(PEARL_MAX,run.pearls+1); }
+  if(won){ run.missRow=0; lines.forEach(w=>{ run.seen[w.symbol]=1; }); if(lvl('diver') && lines.length>=(slotOn()?1:2)) run.pearls=Math.min(PEARL_MAX,run.pearls+1); }
   else if(++run.missRow>=3){ run.missRow=0; if(run.pearls>0) run.pearls--; }
   if(won && on('scene','guide') && run.vines.length<6){ const f=[]; for(let c=0;c<C;c++) for(let r=0;r<R;r++) if(g[c][r]!=='BROKEN'&&!run.vines.some(v=>v[0]===c&&v[1]===r)) f.push([c,r]); if(f.length) run.vines.push(f[RNG.bounded(f.length)]); }
   run.burning=[]; if(won && on('reels','arsonist')){ const hit={}; lines.forEach(w=>w.cells.forEach(m=>{ hit[m.reel+','+m.row]=1; })); const nb={}; Object.keys(hit).forEach(k=>{ const p=k.split(','); around(+p[0],+p[1]).forEach(q=>{ if(!hit[q]&&g[q[0]][q[1]]!=='BROKEN') nb[q]=q; }); }); run.burning=Object.values(nb); }
   if(on('frame','diver')){ let b=null; for(let c=0;c<C;c++) for(let r=0;r<R;r++) if(!dead(g[c][r])&&!isLocked(c,r)){ const v=symVal(g[c][r],3); if(!b||v>b.v) b={v,c,r}; } if(b) run.locks.push({c:b.c,r:b.r,s:g[b.c][b.r],left:1,coral:1}); }
+  if(has('sticky')){ const hit={}; lines.forEach(w=>w.cells.forEach(m=>{ hit[m.reel+','+m.row]=1; })); const f=[]; for(let c=0;c<C;c++) for(let r=0;r<R;r++) if(g[c][r]==='BELL'&&!hit[c+','+r]&&!isLocked(c,r)) f.push([c,r]); f.slice(0,2*stk('sticky')).forEach(p=>run.locks.push({c:p[0],r:p[1],s:'BELL',left:1,coral:1})); }
   if(lvl('guide')>=5) rebuildStrips();
 }
 const PEARL_MAX=50;
@@ -1375,8 +1387,8 @@ function cabTier(r){ let t=0; CABS.forEach((c,i)=>{ if(r>=c.at) t=i; }); return 
 
 // ---------- the road ahead: everything that opens later, and when ----------
 function milestones(){
-  const m=[], R=run.round;
-  for(let i=run.grown;i<GROW.length;i++) m.push({at:Math.max(R,GROW[i].at), e:'🎰', name:GROW[i].name, desc:'Buy a '+GROW[i].name+' in the store', open:i===run.grown&&R>=GROW[i].at});
+  const m=[], R=run.round; if(slotOn()) RULE_IDS.filter(k=>!rule(k)).forEach(k=>m.push({at:Math.max(R,RULES[k].at),e:RULES[k].e,name:RULES[k].name,desc:RULES[k].desc+'. Buy it in the store',open:R>=RULES[k].at}));
+  for(let i=run.grown;i<GROW.length;i++) m.push({at:Math.max(R,growAt(GROW[i])), e:'🎰', name:GROW[i].name, desc:'Buy a '+GROW[i].name+' in the store', open:i===run.grown&&R>=growAt(GROW[i])});
   m.push({at:Math.max(R,R+burnAt()-run.er), e:'🔥', name:'Burn It Down', desc:'Sacrifice your build for a huge multiplier on your next climb, when you clear the round', open:run.er>=burnAt()});
   if(R<POISON_FROM) m.push({at:POISON_FROM, e:'🐍', name:'Poisons', desc:'A permanent curse every round, each with a big reward'});
   if(R<SUPER_FROM) m.push({at:SUPER_FROM, e:'🌶️', name:'Super symbols', desc:'Upgrade a symbol in the store: worth ×2, with a stronger power'});
@@ -1418,7 +1430,7 @@ function freshRun(){
 function rebuildStrips(){
   const c=Object.assign({}, BASE_COUNTS), add=(s,n)=>{ c[s]=Math.max(0,(c[s]||0)+n); };
   for(const k in run.boost) add(k,run.boost[k]);
-  add('ATOM', stk('atom_surplus')+lvl('reactor'));
+  add('ATOM', stk('atom_surplus')+(slotOn()?Math.ceil(lvl('reactor')/2):lvl('reactor'))); add('CAPS',stk('bag_man'));
   if(has('diamond_cut')) c.DIAMOND=Math.max(1,c.DIAMOND-stk('diamond_cut'));
   const l=stk('loaded'); if(l){ add('ROBOT',l); add('DIAMOND',l); add('BELL',-l); add('CHERRY',-l); }
   (run.shroomed||[]).forEach(s=>{ c.SHROOM=(c.SHROOM||0)+c[s]; c[s]=0; });
@@ -1458,7 +1470,7 @@ function rollGrid(){
   const m=stk('mirror'); if(m>=1) g[C-1]=g[0].slice(); if(m>=2) g[C-2]=g[1].slice();
   run.locks.forEach(l=>{ g[l.c][l.r]=l.s; });
   run.px.broken.forEach(b=>{ g[b[0]][b[1]]='BROKEN'; });
-  const L=Math.min(luckLevel(),luckCap()); if(L>0) applyLuck(g,L);
+  const L=Math.min(luckLevel(),luckCap()); if(L>0&&(!slotOn()||RNG.chance(.3))) applyLuck(g,L);
   if(run.zen && RNG.bounded(90)===0){ const o=ORDER.filter(s=>s!=='ATOM'&&jackpotOpen(s)||s==='ATOM'&&!run.jk.ATOM), s=o[RNG.bounded(o.length||1)]||'BELL'; return g.map(c=>c.map(()=>s)); }      // zen has no luck to build, so now and then the whole grid blooms
   return g;
 }
@@ -1479,7 +1491,7 @@ function react(g){
   for(let c=1;c<C;c++) for(let r=0;r<R;r++) if(g[c][r]==='ACE' && open(c,r) && !dead(g[c-1][r]) && g[c-1][r]!=='ACE' && RNG.chance(sup('ACE')?.5:ACE_COPY)){ g[c][r]=g[c-1][r]; ch.push({c,r,s:g[c][r]}); }
   if(ch.length) steps.push({fx:'ace',cells:ch});
   const LR=lvl('reactor'), extra=stk('atom_infusion')+(LR>>1);
-  const mutate=(src)=>{ const out=[]; src.forEach(p=>{ shuffle(around(p[0],p[1]).filter(q=>open(q[0],q[1])&&g[q[0]][q[1]]!=='ATOM'&&!dead(g[q[0]][q[1]]))).slice(0,extra+(sup('ATOM')||RNG.chance(MUTATE)?1:0)).forEach(q=>{
+  const mutate=(src)=>{ const out=[]; src.forEach(p=>{ shuffle(around(p[0],p[1]).filter(q=>open(q[0],q[1])&&g[q[0]][q[1]]!=='ATOM'&&!dead(g[q[0]][q[1]]))).slice(0,extra+(sup('ATOM')||RNG.chance(slotOn()?.3:MUTATE)?1:0)).forEach(q=>{
       const s = LR && RNG.chance(.08) ? 'ASH' : 'ATOM'; g[q[0]][q[1]]=s; out.push({c:q[0],r:q[1],s}); if(s==='ATOM') mutations++; }); }); return out; };
   let atoms=[]; for(let c=0;c<C;c++) for(let r=0;r<R;r++) if(g[c][r]==='ATOM') atoms.push([c,r]);
   ch=mutate(atoms); if(ch.length) steps.push({fx:'atom',cells:ch});
@@ -1502,7 +1514,7 @@ function react(g){
 }
 
 // ---------- what things are worth ----------
-function cherryBunch(n){ n+=2*stk('cherry_bomb')+(sup('CHERRY')?2:0); return n<5 ? 1 : 2+Math.floor((n-5)/3); }
+function cherryBunch(n){ n+=2*stk('cherry_bomb')+(sup('CHERRY')?2:0)-(slotOn()?2:0); return n<5 ? 1 : 2+Math.floor((n-5)/3); }
 function fedMult(){ return Math.min(4,1+.02*run.fed); }
 function symVal(sym, nCherry){
   let v=SYMVAL[sym]||0, up=run._shrooms||0; const x=run.valx[sym]||1;       // up = every "+% value", added together
@@ -1511,12 +1523,12 @@ function symVal(sym, nCherry){
   if(sym==='ROBOT') up+=fedMult()-1;
   if(sym==='DIAMOND'){ const n0=Math.max(1,strips.filter(x=>x==='DIAMOND').length), n=sup('DIAMOND')?Math.min(2,n0):n0; v*=Math.max(.4,4/n); up+=.5*stk('diamond_cut'); }
   if(sym==='CAPS') up+=stk('scatter_caps');
-  if(sym==='ATOM') up+=.5*lvl('reactor')+.5*stk('atom_infusion');
+  if(sym==='ATOM') up+=(slotOn()?.2:.5)*lvl('reactor')+.5*stk('atom_infusion');
   if(sup(sym)) v*=SUPER_VAL;
   return v*(1+up);
 }
 // Every flat bonus adds into one Mult. Nothing multiplies a multiplier, so the numbers stay readable.
-function multG(){ return 1+3*stk('overclock')+2*stk('snowball')*snowStreak()+5*stk('holy_pattern')+2*(run._pentacle||0)+(run.px.sym||0)+5*(run.px.pat||0); }
+function multG(){ return 1+MULT_STEP()*(3*stk('overclock')+2*stk('snowball')*snowStreak()+5*stk('holy_pattern')+2*(run._pentacle||0)+(run.px.sym||0)+5*(run.px.pat||0)); }
 function foreverMult(){ return run.px.pay+.25*run.over+run.nukes+.5*run.seven+(run.leg.supernova?2:0)+(run.leg.infinity?1:0); }
 function snowStreak(){ return Math.min(10,run.streak); }
 function steadyMult(){ return multG()*foreverMult()*leverMult(); }   // multipliers that are always on
@@ -1525,9 +1537,8 @@ function payUp(x){ return Math.min(1e300, Math.max(1, Math.round(x))); }
 
 // Score a finished grid. Each shape has a base; then every charm, caller and curse multiplies the lot, one at a time.
 function score(g, bet, o){
-  o=o||{}; const C=run.cols,R=run.rows,P=patternsFor(C,R), trig=[];
+  o=o||{}; const C=run.cols,R=run.rows,P=patternsFor(C,R), trig=matches(g);
   let nCh=0,nSk=0; g.forEach((col,c)=>col.forEach((x,r)=>{ if(x==='CHERRY') nCh++; if(x==='SKULL') nSk++; }));
-  P.forEach(p=>{ const f=p.cells[0], s=g[f.reel][f.row]; if(dead(s)) return; for(const m of p.cells) if(g[m.reel][m.row]!==s) return; trig.push({p,sym:s}); });
   const whole=fullOf(g); if(whole && g.some(c=>c.indexOf('BROKEN')>=0)){ const j=P[P.length-1]; trig.push({p:Object.assign({},j,{cells:j.cells.filter(m=>g[m.reel][m.row]!=='BROKEN')}),sym:whole}); }      // a cracked spot can't hold a symbol, so it doesn't count against a full grid
   let shapes=trig.filter(t=>!trig.some(u=>u.p!==t.p && !u.p.jack && (t.p.mask&u.p.mask)===t.p.mask && u.p.mask!==t.p.mask));
   const mid=Math.floor(R/2); if(has('middle_man')) shapes=shapes.filter(t=>t.p.cells.some(m=>m.row===mid));
@@ -1548,7 +1559,7 @@ function score(g, bet, o){
   // the multiplier chain
   const F=[], add=(e,id,label,mul)=>{ if(Math.abs(mul-1)>1e-9) F.push({e,id,label,mul}); };
   if(wins.length){
-    let q=1; const pl=(e,id,n)=>{ if(n>0){ add(e,id,'+'+n,(q+n)/q); q+=n; } };
+    let q=1; const U=MULT_STEP(), pl=(e,id,n)=>{ if(n>0){ add(e,id,U<1?'+'+n*10+'%':'+'+n,(q+n*U)/q); q+=n*U; } };
     pl('⚡','overclock',3*stk('overclock')); pl('☃️','snowball',2*stk('snowball')*snowStreak()); pl('🎯','holy_pattern',5*stk('holy_pattern')); pl('⭐','pentacle',2*(run._pentacle||0)); pl('🕷️','',run.px.sym||0); pl('🎈','',5*(run.px.pat||0));
     if(has('power_surge') && run.spinNo%3===0) pl('🔋','power_surge',6*stk('power_surge'));
     if(has('lucky_seven') && run.spinNo%7===0) pl('7️⃣','lucky_seven',15*stk('lucky_seven'));
@@ -1580,7 +1591,7 @@ function score(g, bet, o){
     // the only things that scale the whole lot: the lever, and what a caller costs you
     if(LG && kinds===1) add('🐒','@guide','×0.85',.85);
     if(LA && !o.melt && bet<allBets().slice(-1)[0]) add('🔥','@arsonist','×0.75',.75);
-    if(LM && nShapes===1) add('🔧','@mechanic','×0.7',.7);
+    if(LM && nShapes===1 && !slotOn()) add('🔧','@mechanic','×0.7',.7);
     if(leverMult()!==1) add('🕹️','part-lever','×'+leverMult(),leverMult());
     if(o.match) add('🔥','part-lever','×'+o.match,o.match);
     if(run.inferno>1) add('🔥','inferno','INFERNO ×'+fmtX(run.inferno),run.inferno);      // what you burned, on top of everything
@@ -1599,7 +1610,8 @@ function leftCol(w){ let m=99; (w.cells||[]).forEach(c=>{ if(c.reel<m) m=c.reel;
 
 function doSpin(bet){
   const raw=rollGrid(), g=raw.map(c=>c.slice()), bags=bagsIn(raw), hit=bags.length>=bagNeed(), ice=run.locks; if(hit) run.locks=ice.concat(bags.filter(b=>!isLocked(b[0],b[1])).map(b=>({c:b[0],r:b[1],s:'CAPS'})));      // enough 💰: nothing may touch them
-  const re=react(g); artReact(g,re.steps); run.locks=ice;
+  if(slotOn()) slotLines(raw).forEach(t=>t.p.cells.forEach(m=>{ if(!isLocked(m.reel,m.row)) run.locks=run.locks.concat({c:m.reel,r:m.row,s:t.sym}); }));      // a line you can see is a line you get paid for
+  const re=react(g); artReact(g,re.steps); if(slotOn()) nudge(g,re.steps); run.locks=ice;
   const match=on('lever','arsonist') ? (RNG.chance(.5)?1.8:.5) : 0, res=score(g,bet,{mut:re.mutations,match});
   if(hit) res.bags=bags; res.raw=raw; res.steps=re.steps; res.match=match;
   if(on('reels','diver') && res.win>0 && !res.jackpot){ res.casc=[]; let at=g, w=res.wins;
@@ -1627,6 +1639,7 @@ function hsPlace(small){
   return null;
 }
 function doStakes(stake){
+  if(slotOn()) return slotStakes(stake);
   let small=hsGrid(), g=hsPlace(small); while(!g){ small=hsGrid(); g=hsPlace(small); }
   const C=run.cols,R=run.rows,P=patternsFor(C,R), trig=[], unit=hsUnit();
   P.forEach(p=>{ const f=p.cells[0], s=g[f.reel][f.row]; for(const m of p.cells) if(g[m.reel][m.row]!==s) return; trig.push({p,sym:s}); });
@@ -1643,7 +1656,7 @@ function bagsIn(g){ const L=[]; g.forEach((col,c)=>col.forEach((s,r)=>{ if(s==='
 function meltReady(){ return run.melt>=100; }
 // What an ordinary pull is worth on your machine right now, for every cap you bet. It plays a few dozen pulls on a copy of the run, so
 // charms, callers and burns all count exactly as they do on the reels. The prizes on the board are multiples of this.
-const WORTH_PULLS=80;
+const WORTH_PULLS=80, SLOT_K={15:.3,20:.25,24:.16,30:.14}, BAG_FILL=3;
 function measureWorth(){
   const real=run, st=strips; let v=1; try{ const pack=JSON.stringify(real), W=[]; for(let i=0;i<WORTH_PULLS;i++){ if(i%20===0){ run=JSON.parse(pack); run.phase='play'; run.locks=[]; run.bank=Math.min(run.bank,run.quota); run.spinsLeft=5; rebuildStrips(); } run.spinNo++; const x=doSpin(1000); W.push(x.jackpot?0:x.win); }
     W.sort((a,b)=>a-b); const k=W.slice(0,Math.floor(W.length*.95)); v=k.reduce((a,b)=>a+b,0)/k.length/1000; } finally { run=real; strips=st; }
@@ -1653,18 +1666,18 @@ const worthKey=()=>JSON.stringify([run.charms,run.fin,run.leg,run.callers,run.pe
 function pullWorth(){ const k=worthKey(); if(!run.worth||run.worth.k!==k){ const was=run.worth, v=measureWorth(); run.worth={k,r:run.round,v:was&&was.r===run.round&&was.b===run.burns?Math.max(was.v,v):v,b:run.burns}; } return run.worth.v; }
 // Major and Grand creep up with every pull until somebody wins them
 function pot(id){ return id==='major'?1+(run.pot&&run.pot.major||0):id==='grand'?1+(run.pot&&run.pot.grand||0):1; }
-function prizeOf(id,bet){ const x=id==='grand'?GRAND_X:PRIZES.find(p=>p.id===id).x; return payUp(x*pot(id)*bet*pullWorth()); }
+function prizeOf(id,bet){ const x=id==='grand'?(slotOn()?GRAND_X/2:GRAND_X):PRIZES.find(p=>p.id===id).x; return payUp(x*pot(id)*bet*pullWorth()); }
 function growPots(){ const P=run.pot||(run.pot={major:0,grand:0}); P.major=Math.min(2,P.major+.01); P.grand=Math.min(4,P.grand+.01); }
 function newBag(bet,unit,won){
-  let x=RNG.bounded(10000); for(const p of PRIZES){ if(x<p.odds){ if(p.id!=='mini'&&won[p.id]) break; won[p.id]=1; return {prize:p.id,v:prizeOf(p.id,bet)}; } x-=p.odds; }
+  let x=RNG.bounded(10000); const sw=1+(slotOn()?stk('sweetener'):0); for(const p of PRIZES){ if(x<p.odds*sw){ if(p.id!=='mini'&&won[p.id]) break; won[p.id]=1; return {prize:p.id,v:prizeOf(p.id,bet)}; } x-=p.odds*sw; }
   let t=RNG.bounded(100); for(const [w,o] of BAG_WAYS){ if(t<o) return {v:payUp(w*unit)}; t-=o; } return {v:payUp(unit)}; }
 // the whole thing is decided here, before anything moves
 function lockSpin(bet){
   const C=run.cols,R=run.rows,all=[],have={},won={}, broken=(c,r)=>run.px.broken.some(b=>b[0]===c&&b[1]===r); for(let c=0;c<C;c++) for(let r=0;r<R;r++) if(!broken(c,r)) all.push([c,r]);
-  const furnace=theMix()==='arsonist+mechanic'?1.5:1, unit=(BAG_K[C*R]||.24)*bet*pullWorth()*furnace*(1+.5*stk('scatter_caps'))*(sup('CAPS')?1.5:1), bags=[], put=(p,t)=>{ have[p[0]+','+p[1]]=1; const b=Object.assign({c:p[0],r:p[1],t},newBag(bet,unit,won)); bags.push(b); return b; };
+  const furnace=theMix()==='arsonist+mechanic'?1.5:1, unit=(slotOn()?SLOT_K[C*R]||.5:BAG_K[C*R]||.24)*bet*pullWorth()*furnace*(1+.5*stk('scatter_caps'))*(sup('CAPS')?1.5:1), bags=[], put=(p,t)=>{ have[p[0]+','+p[1]]=1; const b=Object.assign({c:p[0],r:p[1],t},newBag(bet,unit,won)); bags.push(b); return b; };
   let start=(run.bags||[]).filter(p=>all.some(q=>q[0]===p[0]&&q[1]===p[1])); if(start.length<bagNeed()) start=start.concat(shuffle(all.filter(q=>!start.some(p=>p[0]===q[0]&&p[1]===q[1]))).slice(0,bagNeed()-start.length)); start.forEach(p=>put(p,0));
-  const rolls=[]; let left=LOCK_PULLS; const lure=Math.min(1.6,.75+symShare('CAPS')*1.9), rate=lure*(BAG_RATE[C*R]||1.2)/all.length;
-  while(left>0 && bags.length<all.length){ left--; const fresh=all.filter(p=>!have[p[0]+','+p[1]]&&RNG.chance(rate*(1+.6*bags.length/all.length))).map(p=>put(p,rolls.length+1)); if(fresh.length) left=LOCK_PULLS; rolls.push({left,fresh}); }
+  const rolls=[]; let left=lockPulls(); const lure=Math.min(1.6,.75+symShare('CAPS')*1.9), rate=lure*(BAG_RATE[C*R]||1.2)/all.length;
+  while(left>0 && bags.length<all.length){ left--; const fresh=all.filter(p=>!have[p[0]+','+p[1]]&&RNG.chance(rate*(1+.6*bags.length/all.length))).map(p=>put(p,rolls.length+1)); if(fresh.length) left=lockPulls(); rolls.push({left,fresh}); }
   const full=bags.length>=all.length, grand=full?prizeOf('grand',bet):0; let win=grand; bags.forEach(b=>{ win=Math.min(1e300,win+b.v); });
   const g=Array.from({length:C},(_,c)=>Array.from({length:R},(_,r)=>broken(c,r)?'BROKEN':have[c+','+r]?'CAPS':'')); for(let c=0;c<C;c++) for(let r=0;r<R;r++) if(!g[c][r]){ do g[c][r]=rollSym(); while(g[c][r]==='CAPS'&&strips.some(s=>s!=='CAPS')); }
   if(won.major&&run.pot) run.pot.major=0; if(full&&run.pot) run.pot.grand=0; run.bags=null;
@@ -1677,6 +1690,7 @@ function afterMath(res, hs){
   if(!hs) markJack(res);
   if(won){ run.heat=on('scene','arsonist')?(run.heat>>1)+1:0; if(!hs) run.streak++; run.melt=Math.min(100,run.melt+Math.round((on('sound','mechanic')?1.5:1)*(3+(theMix()==='guide+mechanic'?3:0)+Math.min(9,res.comboCount)+res.wins.filter(w=>w.kind==='line'&&w.symbol==='CAPS').length*6*(1+stk('scatter_caps'))*(sup('CAPS')?2:1)))); }
   else { if(LA||on('scene','arsonist')) run.heat=Math.min(5,run.heat+(pair('arsonist','freezer')?2:1)); if(!hs) run.streak=0; }
+  if(slotOn()&&!hs) run.melt=Math.min(100,run.melt+BAG_FILL*bagsIn(res.raw).length);
   if(res.bags){ run.bags=res.bags; run.melt=100; }
   res.shattered=[];
   if(won) for(const id in run.fin){ for(let i=finN(id,'glass');i>0;i--) if(RNG.bounded(25)===0){ run.fin[id].glass--; run.charms[id]--; res.shattered.push(id); } if(run.charms[id]<=0) delete run.charms[id]; }
@@ -1707,7 +1721,7 @@ function stockCount(){ return Math.min(8, offerCount()); }
 function finishChance(){ return Math.min(.35, .05+.015*run.round); }
 function rollDraft(n){
   const r=run.round, w={common:Math.max(1,6-Math.floor(r/2)), uncommon:3+Math.floor(r/4), rare:1+Math.floor(r/3)};
-  const pool=CHARM_IDS.filter(id=>!(CHARMS[id].max && stk(id)>=CHARMS[id].max)), pick=[];
+  const pool=CHARM_IDS.filter(id=>charmFits(id)&&!(CHARMS[id].max && stk(id)>=CHARMS[id].max)), pick=[];
   while(pick.length<n && pool.length){
     let t=0; pool.forEach(id=>{ t+=w[CHARMS[id].rar]; }); let x=RNG.bounded(t), i=0; while((x-=w[CHARMS[pool[i]].rar])>=0) i++;
     const id=pool.splice(i,1)[0]; pick.push(id+(RNG.chance(finishChance()) ? ':'+['gold','gold','gold','ghost','ghost','glass','glass'][RNG.bounded(7)] : ''));
@@ -1767,7 +1781,7 @@ function fallout(won){
   delete run.sup.ATOM; if(run.boost.ATOM>0) run.boost.ATOM=0;                // the reels cool back down to ☢️
   const n=Object.keys(run.charms).reduce((a,k)=>a+cnt(k),0), fins=[]; for(const id in run.fin) for(const f in run.fin[id]) for(let i=0;i<run.fin[id][f];i++) fins.push(f);
   const legs=Object.keys(run.leg).length; run.charms={}; run.fin={}; run.leg={};
-  const pool=CHARM_IDS.filter(id=>!CHARMS[id].max);
+  const pool=CHARM_IDS.filter(id=>!CHARMS[id].max&&charmFits(id));
   for(let i=0;i<n;i++){ const id=pool[RNG.bounded(pool.length)]; run.charms[id]=cnt(id)+1; if(i<fins.length){ run.fin[id]=run.fin[id]||{}; run.fin[id][fins[i]]=finN(id,fins[i])+1; } }
   shuffle(Object.keys(LEGENDS)).slice(0,legs).forEach(k=>{ run.leg[k]=1; });
   const ids=Object.keys(run.callers).filter(k=>run.callers[k]>0), lv=ids.map(k=>run.callers[k]), to=shuffle(CALLER_IDS); run.callers={}; lv.forEach((v,i)=>{ run.callers[to[i]]=v; });
@@ -1791,23 +1805,77 @@ function newStore(){ run.store={stock:rollDraft(stockCount()), buys:0, boosts:0,
 function storeDebt(){ return quotaFor(run.phase==='shop' && !(run.shop&&run.shop.starter) ? run.er+1 : run.er); }
 const BOOST_COST={ATOM:.30,ROBOT:.24,DIAMOND:.20,CAPS:.16,ACE:.14,BELL:.12,CHERRY:.12};
 function ladder(b,n){ return Math.pow(b,n*(n+1)/2); }      // each buy costs more than the last, and the steps get bigger
-function priceMul(){ return (run.px.price||1)*(1+.1*lvl('banker'))*(theMix()==='arsonist+guide'?.9:1); }
+function priceMul(){ return (run.px.price||1)*(1+.1*lvl('banker')+(slotOn()?.05*lvl('mechanic'):0))*(theMix()==='arsonist+guide'?.9:1); }
 function storePrice(kind,id){
   const d=storeDebt(), s=run.store, m=priceMul(), up=x=>Math.min(1e300,Math.ceil(x*m));
   if(kind==='charm'){ const c=CHARMS[offId(id)]; return up(Math.max(c.price, d*({common:.35,uncommon:.6,rare:1})[c.rar])*ladder(1.9,s.buys)*(offFin(id)?1.5:1)); }
   if(kind==='boost') return up(Math.max(50*BOOST_COST[id], d*BOOST_COST[id])*ladder(1.4,s.boosts));
   if(kind==='restock') return up(Math.max(5, d*.06)*ladder(1.6,s.restocks));
   if(kind==='grow') return up(d*.8);
+  if(kind==='rule') return up(d*RULES[id].cost);
   if(kind==='super') return up(Math.max(40,d*SUPER[id].cost));
   if(kind==='reroll') return up(Math.max(6,d*.08)*ladder(1.5,run.shop.rerolls));
   return up(Math.max(12, d*.2)*ladder(2,s.spins));
 }
-function growOpen(){ const g=nextGrow(); return g && run.round+(run.phase==='shop'?1:0)>=g.at ? g : null; }
+function growOpen(){ const g=nextGrow(); return g && run.round+(run.phase==='shop'?1:0)>=growAt(g) ? g : null; }
+const growAt=g=>g.at+(slotOn()?3:0);
 function growNow(){ const g=nextGrow(); run.cols=g.c; run.rows=g.r; run.grown++; run.locks=[]; }
 // You can only walk away with so much. Spend the rest in the store before you leave.
 const CARRY=8;
 function carryCap(){ return quotaFor(run.er+1)*CARRY; }
 function canBuy(p){ return run.bank-p >= 1; }
+// ---------- the slot rules. New runs start as a real slot: lines from the first reel, about 1 pull in 3 wins. You buy your way out of the rules ----------
+// run.slot is set on every new run. Runs saved before this, and Zen, keep the old rules.
+const slotOn=()=>!!(run&&run.slot);
+const LINE_PAY={3:1,4:1.5,5:3,6:6}, EXTRA_CELL=.2;      // what a line pays by how many reels it crosses. Each spare matching symbol joined on adds a fifth
+const RULES={
+  col:   {e:'📏', name:'Columns',     at:2, cost:.35, desc:'3 of a kind stacked in one reel pays too'},
+  square:{e:'🧱', name:'Squares',     at:2, cost:.3,  desc:'4 of a kind in a 2×2 square pays ×3'},
+  any:   {e:'🎯', name:'Second Start', at:3, cost:.6,  desc:'Lines can start on the second reel as well as the first'},
+  big:   {e:'👁️', name:'Triangles and the Eye', at:4, cost:.4, desc:'The big shapes pay. Rare: ×40 for a triangle, ×60 for the Eye'}
+};
+const RULE_IDS=Object.keys(RULES), rule=k=>!!(run.rules&&run.rules[k]), ruleCount=()=>RULE_IDS.filter(rule).length;
+const ruleOpen=k=>slotOn()&&!rule(k)&&run.round+(run.phase==='shop'?1:0)>=RULES[k].at;
+function breakRule(k){ (run.rules=run.rules||{})[k]=1; }
+// charms that need several shapes in one pull are no use to a machine that only pays lines, so they wait until you have broken 2 rules
+const NEEDS_SHAPES=['lucky_cat','pentacle','shrooms','full_house','middle_man','corner_store','mirror','big_shapes'];
+const charmFits=id=>slotOn() ? ruleCount()>=2||NEEDS_SHAPES.indexOf(id)<0 : !CHARMS[id].slot;
+const MULT_STEP=()=>slotOn()?.1:1;                // the same charms, but '+3 Mult' is worth +30%
+const slotText=t=>slotOn()?t.replace(/\+(\d+) Mult\b/g,(m,n)=>'+'+n*10+'% Mult').replace('more matching symbols each spin','more matching symbols, 3 pulls in 10').replace('Half the time, mutates','3 times in 10, mutates').replace('×2 at 5 on the grid','×2 at 7 on the grid').replace('from 3 on the grid instead of 5','from 5 on the grid instead of 7'):t;
+// Every line of one symbol: the same symbol on reel after reel, straight or stepping one row at a time, never doubling back. Longest wins, and everything joined to it lights up.
+function path(g,s,c0,c1,dir){ const S=[]; for(let c=c0;c<=c1;c++){ const col=[]; for(let r=0;r<run.rows;r++) if(g[c][r]===s&&(c===c0||S[S.length-1].some(q=>r===q||r===q+dir))) col.push(r); if(!col.length) break; S.push(col); }
+  for(let i=S.length-2;i>=0;i--) S[i]=S[i].filter(r=>S[i+1].some(q=>q===r||q===r+dir)); return S; }
+function longest(g,s,c0,c1){ const a=path(g,s,c0,c1,1), b=path(g,s,c0,c1,-1), n=Math.max(a.length,b.length), cells=[], seen={}; [a,b].forEach(S=>{ if(S.length===n) S.forEach((col,i)=>col.forEach(r=>{ const k=(c0+i)+','+r; if(!seen[k]){ seen[k]=1; cells.push([c0+i,r]); } })); }); return {n,cells:cells.sort((x,y)=>x[0]-y[0]||x[1]-y[1])}; }
+function slotLines(g){
+  const C=run.cols,R=run.rows,out=[], syms=new Set(); g.forEach(c=>c.forEach(s=>{ if(!dead(s)) syms.add(s); }));
+  for(const s of syms) for(let c0=0;c0<=(rule('any')?1:0);c0++){ const x=longest(g,s,c0,C-1), L=x.n; if(L<3) continue;
+    const p=mkPat('LINE'+L,LINE_PAY[L]*(1+EXTRA_CELL*(x.cells.length-L)),x.cells,R); p.hue=[0,0,0,205,50,320,285][L]; p.len=L; if(!out.some(o=>o.sym===s&&(o.p.mask&p.mask)===p.mask)) out.push({p,sym:s}); }
+  return out;
+}
+const SLOT_SHAPES={};
+function slotShapes(){            // the bought shapes that fit this machine
+  const C=run.cols,R=run.rows,k=C+'x'+R+RULE_IDS.map(x=>rule(x)?1:0).join(''); if(SLOT_SHAPES[k]) return SLOT_SHAPES[k]; const P=[];
+  patternsFor(C,R).forEach(p=>{ const v=p.name.slice(0,3)==='VER', m=v&&rule('col')?LINE_PAY[p.cells.length]:rule('big')&&(p.name==='ABOVE'||p.name==='BELOW')?40:rule('big')&&p.name==='EYE'?60:p.jack?250:0; if(m) P.push(Object.assign({},p,{mult:m})); });
+  if(rule('square')) for(let c=0;c<C-1;c++) for(let r=0;r<R-1;r++){ const q=mkPat('SQUARE',3,[[c,r],[c,r+1],[c+1,r],[c+1,r+1]],R); q.hue=140; P.push(q); }
+  return SLOT_SHAPES[k]=P;
+}
+// everything on this grid that matches, before smaller shapes inside bigger ones are dropped
+function matches(g){ const P=slotOn()?slotShapes():patternsFor(run.cols,run.rows), out=slotOn()?slotLines(g):[];
+  P.forEach(p=>{ const f=p.cells[0], s=g[f.reel][f.row]; if(dead(s)) return; for(const m of p.cells) if(g[m.reel][m.row]!==s) return; out.push({p,sym:s}); }); return out; }
+// how far a line has got by the time reel c has stopped: the cells it is on, and its length. This is what the reels hold their breath for
+function alive(g,c){ let best=null; for(let c0=0;c0<=(rule('any')?Math.min(1,c):0);c0++) new Set(g[c0]).forEach(s=>{ if(dead(s)) return; const x=longest(g,s,c0,c), v=x.n*100+SYMVAL[s]; if(x.n>1&&x.n===c-c0+1&&(!best||v>best.v)) best={v,n:x.n,s,cells:x.cells}; }); return best; }
+// High Stakes on a slot: one pull in three wins, and it pays back a touch less than it takes
+const HS_LINE={3:2,4:4,5:8,6:14};
+function slotStakes(stake){
+  const C=run.cols,R=run.rows, win=RNG.chance(1/3), unit=(rollerPay()+.2*lvl('arsonist')+heatPay()), had=run.rules; let g,L; run.rules={};
+  hsGrid(); for(let i=0;i<4000;i++){ g=Array.from({length:C},()=>Array.from({length:R},()=>hsReel[RNG.bounded(hsReel.length)])); L=slotLines(g).sort((a,b)=>b.p.len-a.p.len).slice(0,1); if(!!L.length===win) break; } run.rules=had;
+  const wins=L.map(t=>{ const b=stake*unit*HS_LINE[t.p.len]; return {kind:'line',label:t.p.name,hue:t.p.hue,symbol:t.sym,cells:t.p.cells,base:b,caps:payUp(b),size:t.p.cells.length,tier:LINE_PAY[t.p.len]}; });
+  return {grid:g,raw:g,steps:[],stages:[],wins,comboCount:wins.length,win:wins.reduce((a,w)=>a+w.caps,0),base:0,skulls:0,jackpot:false,classic:true};
+}
+// Nudge: the first two reels lined up and the third let you down, so now and then it goes round again
+function nudge(g,steps){ if(!has('nudge')||slotLines(g).length) return; const a=alive(g,1); if(!a||!RNG.chance(Math.min(.75,.25*stk('nudge')))) return; const ch=[]; for(let r=0;r<run.rows;r++) if(g[2][r]!=='BROKEN'&&!isLocked(2,r)){ g[2][r]=rollSym(); ch.push({c:2,r,s:g[2][r]}); } if(ch.length) steps.push({fx:'nudge',cells:ch}); }
+const lockPulls=()=>LOCK_PULLS+(slotOn()?stk('spare_key'):0);
+const SLOT_BANK=28, SLOT_DEBT=[32,46,105,340,1250,4200];      // you start short of the first debt, so the first pull already matters
 
 // ========================================================
 //  UI
@@ -1864,7 +1932,7 @@ function renderHUD(){
 }
 function renderTrack(){
   const b=getBest(); html($('roundline'),'ROUND <b>'+run.round+'</b> &middot; <span title="Second chances">'+'❤️'.repeat(Math.max(0,run.lives||0))+'🖤'.repeat(Math.max(0,LIVES-(run.lives||0)))+'</span>'+(b>1?' &middot; BEST '+Math.max(b,run.round):''));
-  html($('store-btn'),'🛒 STORE'+(growOpen()?' <small>'+nextGrow().name+' ready</small>':'')); $('store-btn').classList.toggle('glow',!!growOpen());
+  html($('store-btn'),'🛒 STORE'+(storeNews()?' <small>'+storeNews()+' ready</small>':'')); $('store-btn').classList.toggle('glow',!!storeNews());
 }
 // ---------- the progress page ----------
 function showTab(t){ $('tab-progress').hidden=t!=='progress'; $('tab-symbols').hidden=t!=='symbols';
@@ -1956,7 +2024,7 @@ function renderCharms(){
   ids.forEach(id=>{ const c=CHARMS[id], f=['glass','ghost','gold'].filter(x=>finN(id,x)>0);
     let badge=cnt(id)>1?'x'+cnt(id):''; if(id==='lucky_seven') badge=(7-run.spinNo%7)+''; if(id==='power_surge') badge=(3-run.spinNo%3)+'';
     if(id==='mulligan') badge=''+(stk(id)-run.mulls); if(id==='comp') badge=Math.max(0,stk(id)-run.freeUsed); if(id==='insurance') badge=Math.max(0,insuranceLeft());
-    chip(c.e,(c.rar==='rare'?'rare ':'')+(f[0]?'f-'+f[0]:''),id,c.e+' '+c.name+(cnt(id)>1?' x'+cnt(id):'')+': '+c.desc+' Right now: '+stackNow(id)+'.'+(f.length?' '+f.map(x=>finN(id,x)+' '+FINISH[x].name).join(', ')+'.':''),badge); });
+    chip(c.e,(c.rar==='rare'?'rare ':'')+(f[0]?'f-'+f[0]:''),id,c.e+' '+c.name+(cnt(id)>1?' x'+cnt(id):'')+': '+sx(c.desc)+' Right now: '+stackNow(id)+'.'+(f.length?' '+f.map(x=>finN(id,x)+' '+FINISH[x].name).join(', ')+'.':''),badge); });
   patchRow(el,list,make,(d,x)=>{ if(d.title!==x.tip){ d.title=x.tip; d.setAttribute('aria-label',x.tip); } const s=d.querySelector('.stk'); if(s) txt(s,x.n); });
 }
 function renderBets(){
@@ -2057,7 +2125,7 @@ function animateSpin(res, done){
     let slow=0; const step=()=>{
       if(speed()>=8) ticks=1;
       if(wait&&c===stopped&&!slow){ slow=1; ticks+=wait; }
-      if(--ticks<=0){ setReel(c,res.raw); wait=bagReel(res,c); if(++stopped===C) runSteps(res,done); return; }
+      if(--ticks<=0){ setReel(c,res.raw); wait=bagReel(res,c); wait=Math.max(wait,lineReel(res,c)); if(++stopped===C){ $('machine').classList.remove('tense'); runSteps(res,done); } return; }
       for(let r=0;r<run.rows;r++) if(!ice[c+','+r] && res.raw[c] && res.raw[c][r]!=='BROKEN') txt(cellAt(c,r),SY[randSym()].e);
       if(c===stopped) sfx('tick',0.22); after(wait&&slow?70:55,step);          // one soft tick for the whole machine, not one per reel
     };
@@ -2082,8 +2150,8 @@ const dragOf=res=>res.stages.reduce((a,f)=>f.mul<1?a*f.mul:a,1);
 const ownWin=res=>res.wins.reduce((a,w)=>a+w.caps,0);      // this grid alone: a chain's first result also carries what its later bubbles pay
 function presentWins(res, done, from){
   from=from||0; const drag=dragOf(res);
-  if(!res.wins.length){ done(); return; }
-  const pill=$('combopill'), many=res.wins.length; let i=0, tally=0, combo=0; SND.turn(); hushPull();
+  if(!res.wins.length){ after(speed()<8?160:0,()=>{ clearLive(); done(); }); return; }
+  clearLive(); const pill=$('combopill'), many=res.wins.length; let i=0, tally=0, combo=0; SND.turn(); hushPull();
   const bump=()=>replay(pill,'bump');
   const step=()=>{
     if(i>=many){ document.querySelectorAll('.cell.dim').forEach(c=>c.classList.remove('dim')); after(res.stages.length?160:0, ()=>fireStages(res,tally,from,bump,()=>{ after(420,()=>{ pill.classList.remove('on'); done(); }); })); return; }
@@ -2092,7 +2160,7 @@ function presentWins(res, done, from){
     w.cells.forEach(m=>{ const c=cellAt(m.reel,m.row); if(!c) return; c.classList.remove('dim');
       c.classList.add('lit'); replay(c,'pop','lit');
       c.style.boxShadow='0 0 16px hsl('+w.hue+',90%,62%), inset 0 0 14px hsl('+w.hue+',95%,55%)'; });
-    tally+=res.stages.length ? w.base*drag : w.caps;
+    drawLine(w); tally+=res.stages.length ? w.base*drag : w.caps;
     pill.classList.add('on'); pill.style.setProperty('--h', w.hue);
     $('cp-combo').textContent = w.kind==='arc'?'⚡ ARC ×'+combo : w.kind==='echo'?'🔁 ECHO ×'+combo : combo>1 ? 'COMBO ×'+combo : 'WIN';
     $('cp-score').textContent = '+'+fmt(from+tally); bump();
@@ -2163,7 +2231,7 @@ function superFX(w){
 }
 
 // ---------- flow ----------
-function startRun(){ run=freshRun(); rebuildStrips(); clearLights(); openDraft(true,{}); }
+function startRun(){ run=freshRun(); let old=0; try{ old=localStorage.getItem('mrhouse_rules')==='old'; }catch(e){} if(!old) Object.assign(run,{slot:1,rules:{},bank:SLOT_BANK,quota:SLOT_DEBT[0]}); rebuildStrips(); clearLights(); openDraft(true,{}); }
 function startRound(){
   run.phase='play'; armed=null; run.mulls=0; run.freeUsed=0; run.freeSpins=0; run.phoenix=false; run.streak=0; run.locks=[]; run.autoLock=true; run.don=0; run.roundWon=0; run.nukeWon=0; artRound(); artView=null;
   if(!run.leg.third_eye){ run._shrooms=0; run._pentacle=0; run.shroomed=[]; }
@@ -2336,7 +2404,7 @@ function showDead(){
 
 // ---------- round end ----------
 function openDraft(starter, x){
-  shopStep=null;  run.phase='shop'; const poison = !starter && run.round+1>=POISON_FROM;
+  shopStep=null;  run.phase='shop'; if(run.slot&&!starter&&run.round===5) toast('🎰 That is the five rounds I tuned. Keep going if you like, but round 6 on is not balanced yet',true); const poison = !starter && run.round+1>=POISON_FROM;
   run.shop={starter, interest:x.interest||0, tax:x.tax||0, over:x.over||[], pool:rollDraft(offerCount()), selected:null, call:starter?null:rollCall(), callSel:null, poison:poison?rollPoison():null, poisonSel:null, rerolls:0, bonus:0};
   newStore(); save(); showShop();
 }
@@ -2430,6 +2498,7 @@ function renderShopRow(){
 function announce(l){ l.forEach(id=>{ const g=LEGENDS[id]; toast('✨ FUSION! '+g.e+' '+g.name+': '+g.desc); confetti(2); sfx('jackpot'); }); }
 
 // ---------- store panel ----------
+const storeNews=()=>{ const k=slotOn()&&RULE_IDS.filter(ruleOpen).find(k=>canBuy(storePrice('rule',k))); return k?RULES[k].name:growOpen()?nextGrow().name:''; };
 function openStore(){
   if(busy || lastChance() || (run.phase!=='play' && run.phase!=='shop')) return;
   if(!run.store) newStore(); storeTab='charms'; renderStore(); openOnly('scrim-store'); sfx('tick');
@@ -2448,10 +2517,13 @@ function renderStore(){ keepFocus('scrim-store',drawStore); }
 function drawStore(){
   const s=run.store, d=storeDebt(), left=run.bank-d, inPlay=run.phase==='play';
   $('store-lead').innerHTML='<div><small>CAPS</small><b>'+fmt(run.bank)+'</b></div><div><small>'+(inPlay?'DEBT':'NEXT DEBT')+'</small><b>'+fmt(d)+'</b></div><div class="'+(left>=0?'up':'dn')+'"><small>'+(left>=0?'SPARE':'SHORT')+'</small><b>'+fmt(Math.abs(left))+'</b></div>';
-  showStoreTab(storeTab); $('st-machine').classList.toggle('dot',!!growOpen());
+  showStoreTab(storeTab); $('st-machine').classList.toggle('dot',!!storeNews());
   const gb=$('growbox'), g=nextGrow(), open=growOpen(); gb.innerHTML='';
+  if(slotOn()) RULE_IDS.filter(k=>!rule(k)).forEach(k=>{ const R=RULES[k], ok=ruleOpen(k), p=storePrice('rule',k), b=document.createElement('button'); b.className='growbtn rulebtn'; b.disabled=!ok||!canBuy(p);
+    b.innerHTML=R.e+' BREAK A RULE: '+R.name.toUpperCase()+' <small>'+R.desc+'</small> <span class="pr">'+(ok?fmt(p):'opens round '+R.at)+'</span>';
+    b.onclick=()=>{ if(b.disabled||!canBuy(p)) return; run.bank-=p; breakRule(k); confetti(1.5); vib(40); bought(R.e+' '+R.name+': '+R.desc); }; gb.appendChild(b); });
   if(g){ const p=storePrice('grow'), b=document.createElement('button'); b.className='growbtn'; b.disabled=!open||!canBuy(p);
-    b.innerHTML='🎰 GROW THE MACHINE: '+g.name.toUpperCase()+' <small>'+run.cols+'×'+run.rows+' → '+g.c+'×'+g.r+(g.r>run.rows||g.c>run.cols?', '+(patternsFor(g.c,g.r).length-patternsFor(run.cols,run.rows).length)+' more ways to win':'')+'</small> <span class="pr">'+(open?fmt(p):'opens round '+g.at)+'</span>';
+    b.innerHTML='🎰 GROW THE MACHINE: '+g.name.toUpperCase()+' <small>'+run.cols+'×'+run.rows+' → '+g.c+'×'+g.r+(g.r>run.rows||g.c>run.cols?', '+(patternsFor(g.c,g.r).length-patternsFor(run.cols,run.rows).length)+' more ways to win':'')+'</small> <span class="pr">'+(open?fmt(p):'opens round '+growAt(g))+'</span>';
     b.onclick=()=>{ if(b.disabled||!canBuy(p)) return; run.bank-=p; growNow(); run.grid=null; buildReels(); confetti(1.5); bought('The machine is now '+run.cols+'×'+run.rows); }; gb.appendChild(b); }
   const el=$('store-charms'); el.innerHTML=''; fitCards(el,s.stock.length||1);
   if(!s.stock.length) el.innerHTML='<div class="ccard sold">SOLD OUT. Restock below.</div>';
@@ -2464,7 +2536,7 @@ function drawStore(){
   const su=$('store-super'); su.innerHTML='';
   SUPER_ORDER.forEach(sym=>{ const S=SUPER[sym], why=superOpen(sym), p=storePrice('super',sym), b=document.createElement('button');
     b.className='superbtn'+(why==='OWNED'?' own':'')+(sym==='ATOM'?' big':''); b.disabled=!!why||!canBuy(p);
-    b.innerHTML='<span class="ce">'+SY[sym].base+'<u>→</u>'+S.e+'</span><span><b>'+S.name+'</b> worth ×2<br>'+S.power+'</span><span class="pr">'+(why||fmt(p))+'</span>';
+    b.innerHTML='<span class="ce">'+SY[sym].base+'<u>→</u>'+S.e+'</span><span><b>'+S.name+'</b> worth ×2<br>'+slotText(S.power)+'</span><span class="pr">'+(why||fmt(p))+'</span>';
     b.onclick=()=>{ if(b.disabled||!canBuy(p)) return; const had=Object.keys(run.sup).length; run.bank-=p; s.supers++; goSuper(sym); buildReels(); confetti(1.5); vib([40,40,90]); toast(SY[sym].base+' is now '+S.e+' '+S.name+'. '+S.power,true);
       if(sym!=='ATOM'&&had===NUKE_NEEDS-1) toast('☣️ The Nuke is unlocked. Buy it in the store',true); sfx('next'); save(); refreshControls(); renderStore(); };
     su.appendChild(b); });
@@ -2952,6 +3024,14 @@ function bagReel(res,c){                       // a reel just stopped: ring for 
   if(now>had&&now>=2) SND.pops(1,Math.min(11,now),speed());
   const near=c<run.cols-1&&now>=need-2&&now<need; $('machine').classList.toggle('tense',near); if(near&&now>had) banner(need-now===1?'ONE MORE 💰':'TWO MORE 💰','big'); return near?9:0;
 }
+// ---------- a line that is still alive. The cells it is on light up, and the next reel takes longer the further it has got ----------
+function lineReel(res,c){
+  if(!slotOn()||speed()>=8) return 0; const had=run.rules; if(res.classic) run.rules={}; const a=c>0?alive(res.raw,c):null; run.rules=had; const was=document.querySelectorAll('.cell.live').length; clearLive();
+  if(!a) return 0; a.cells.forEach(p=>{ const e=cellAt(p[0],p[1]); if(e) e.classList.add('live'); }); const more=c<run.cols-1, rich=SYMVAL[a.s]>=2.5; if(a.n>2||(rich&&!was)) SND.pops(1,Math.min(11,a.n*2),speed());
+  if(!more) return 0; if(a.n>=3) $('machine').classList.add('tense'); return a.n===2?(res.classic?9:rich?8:4):a.n===3?(res.classic?13:9):15; }
+function clearLive(){ document.querySelectorAll('.cell.live').forEach(e=>e.classList.remove('live')); }
+// the payline itself, drawn through the middle of the winning cells
+function drawLine(w){ if(!w.label||w.label.slice(0,4)!=='LINE'||speed()>=8) return; const by={}; w.cells.forEach(m=>{ (by[m.reel]=by[m.reel]||[]).push(m); }); let at=null; const pts=Object.keys(by).sort((a,b)=>a-b).map(k=>{ const m=by[k].slice().sort((x,y)=>at?Math.abs(x.row-at.row)-Math.abs(y.row-at.row):0)[0]; at=m; return mid(m); }); bolts.push({pts,flat:1,life:26,c:'hsl('+w.hue+',95%,70%)'}); fxGo(); }
 // ---------- the feature ----------
 function bagTile(b){ const e=document.createElement('div'); e.className='bag'+(b.prize?' bag-prize p-'+b.prize:''); e.style.gridArea=(b.r+1)+'/'+(b.c+1); e.innerHTML='<span>'+SY.CAPS.e+'</span><b>'+(b.v===undefined?'':b.prize?b.prize.toUpperCase():short(b.v))+'</b>'; return e; }
 function bagLayer(){ const B=$('bags'); if(!auraAt) measureAura(); const [x,y,w,h]=auraAt; B.style.cssText='left:'+x+'px;top:'+y+'px;width:'+w+'px;height:'+h+'px;grid-template-columns:repeat('+run.cols+',1fr);grid-template-rows:repeat('+run.rows+',1fr)'; return B; }
@@ -2965,15 +3045,15 @@ function lockdown(){
   const tell=(left,back)=>{ txt(pill,left?'🔒 '+left+(left===1?' PULL LEFT':' PULLS LEFT'):'🔒 LOCKED'); pill.classList.toggle('last',left===1); if(back&&speed()<8) replay(pill,'pop'); banner('LOCKDOWN','big',Object.keys(held).length+' of '+total+' locked. Fill them all for the GRAND'); };
   const drop=(b,i)=>{ held[b.c+','+b.r]=1; setCell(b.c,b.r,'CAPS'); B.appendChild(bagTile(b)); SND.pops(1,Math.min(11,i),speed()); if(b.prize){ vib(40); if(speed()<8) shakeApp(); } };
   const inOrder=(L,gap,done)=>{ let i=0; const go=()=>{ if(i>=L.length){ done(); return; } drop(L[i],Object.keys(held).length); i++; after(gap,go); }; go(); };
-  let k=0; const roll=()=>{ if(k>=res.rolls.length){ after(350,collect); return; } const x=res.rolls[k++], from=k>1?res.rolls[k-2].left:LOCK_PULLS; tell(from-1);
+  let k=0; const roll=()=>{ if(k>=res.rolls.length){ after(350,collect); return; } const x=res.rolls[k++], from=k>1?res.rolls[k-2].left:lockPulls(); tell(from-1);
     let t=speed()>=8?1:total-Object.keys(held).length<=2?16:from===1?11:7; const tick=()=>{ for(let c=0;c<C;c++) for(let r=0;r<R;r++) if(!held[c+','+r]&&res.grid[c][r]!=='BROKEN') txt(cellAt(c,r),SY[randSym()].e); sfx('tick',.22);
-      if(--t>0){ after(60,tick); return; } inOrder(x.fresh,170,()=>{ if(x.fresh.length) tell(LOCK_PULLS,true); after(x.fresh.length?240:200,roll); }); }; tick(); };
+      if(--t>0){ after(60,tick); return; } inOrder(x.fresh,170,()=>{ if(x.fresh.length) tell(lockPulls(),true); after(x.fresh.length?240:200,roll); }); }; tick(); };
   // count them up, small to big, prizes last
   const collect=()=>{ tell(0); pill.hidden=true; for(let c=0;c<C;c++) for(let r=0;r<R;r++) if(!held[c+','+r]) setCell(c,r,res.grid[c][r]); const L=[...B.children].map((e,i)=>[e,res.bags.find(b=>b.c+1===+e.style.gridColumnStart&&b.r+1===+e.style.gridRowStart)]).sort((a,b)=>(a[1].prize?1:0)-(b[1].prize?1:0)||a[1].v-b[1].v), cp=$('combopill'); let sum=0, i=0; cp.classList.add('on'); cp.style.setProperty('--h',48);
     const next=()=>{ if(i>=L.length){ after(500,()=>finish(cp)); return; } const [e,b]=L[i++]; sum=Math.min(1e300,sum+b.v); e.classList.add('paid'); txt($('cp-combo'),b.prize?b.prize.toUpperCase()+' JACKPOT':'💰 '+i+' of '+L.length); txt($('cp-score'),'+'+fmt(sum)); replay(cp,'bump'); SND.pops(b.prize?4:1,Math.min(11,i),speed()); if(b.prize&&speed()<8){ shakeApp(); cannon(i%2?-1:1,30); } after(b.prize?BEAT*2:L.length>14?BEAT/4:BEAT/2,next); }; next(); };
   const finish=cp=>{ cp.classList.remove('on'); m.classList.remove('lockdown'); pill.hidden=true; B.innerHTML=''; B._w=''; run.bank=banked; renderHUD(); banner(res.full?'THE GRAND!':'LOCKDOWN PAID','big','+'+fmt(res.win)+' caps'); if(speed()<8){ cannon(-1,50); cannon(1,50); }
     if(res.full) showJackpot(res.win,()=>allSeven(res.sevenPay),'GRAND',null); else after(300,settle); };
-  tell(LOCK_PULLS); inOrder(res.bags.filter(b=>!b.t),90,()=>after(250,roll));
+  tell(lockPulls()); inOrder(res.bags.filter(b=>!b.t),90,()=>after(250,roll));
 }
 function stopCelebration(){
   coinsOff=true;
@@ -3018,6 +3098,10 @@ function buildPaytable(){
   ORDER.filter(s=>!isShroomed(s)).concat(run.shroomed.length||has('shrooms')?['SHROOM']:[]).forEach(s=>{ html+='<tr><td class="sym">'+SY[s].e+'</td><td>'+pctTxt(symChance(s))+'</td><td>'+fmtVal(symVal(s,0))+'</td><td class="nm">'+SY[s].does+'</td></tr>'; });
   html+='<tr><th colspan="4">Shapes on your '+run.cols+'×'+run.rows+' machine</th></tr>';
   const seen={}, C=run.cols, RR=run.rows;
+  if(slotOn()){ const d=(on,t,m)=>{ let g=''; for(let y=0;y<RR;y++) for(let c=0;c<C;c++) g+='<i'+(on.some(p=>p[0]===c&&p[1]===y)?' class="on"':'')+'></i>'; html+='<tr><td><span class="shape" style="grid-template-columns:repeat('+C+',9px)">'+g+'</span></td><td colspan="2">'+t+'</td><td>×'+m+'</td></tr>'; }, M=RR>>1, line=L=>Array.from({length:L},(_,i)=>[i,M]);
+    for(let L=3;L<=C;L++) d(line(L),L+' reels in a row from the first'+(rule('any')?' or second':''),LINE_PAY[L]); d([[0,0],[1,1],[2,2]],'Lines can step up or down one row at a time',1); d([[0,M],[1,M],[1,M-1],[2,M]],'Each extra match joined to a line','1.2');
+    if(rule('col')) d([[1,0],[1,1],[1,2]],'3 in one reel',1); if(rule('square')) d([[1,0],[2,0],[1,1],[2,1]],'Square',3); if(rule('big')){ d([[0,2],[1,1],[2,0],[3,1],[4,2],[1,2],[2,2],[3,2]],'Triangle, either way up',40); d([[1,0],[2,0],[3,0],[0,1],[1,1],[3,1],[4,1],[1,2],[2,2],[3,2]],'The Eye',60); }
+    const all=[]; for(let c=0;c<C;c++) for(let y=0;y<RR;y++) all.push([c,y]); d(all,'Jackpot: the whole grid',250); RULE_IDS.filter(k=>!rule(k)).forEach(k=>{ html+='<tr><td class="sym">🔒</td><td colspan="3">'+RULES[k].name+': '+RULES[k].desc+'. In the store from round '+RULES[k].at+'</td></tr>'; }); $('pt-lead').textContent='Lines pay from the first reel. A win is the symbol\'s value, times the line, times your bet. Chance and value include your charms, calls and boosts.'; $('pt-note').textContent='On a fresh machine about 1 pull in 3 wins, and the reels alone pay back a bit less than you bet. Lockdowns, charms and broken rules are how you get ahead.'; $('paytable-tbl').innerHTML=html; return; }
   patternsFor(C,RR).forEach(p=>{ if(seen[p.name]) return; seen[p.name]=1;
     let g=''; for(let y=0;y<RR;y++) for(let c=0;c<C;c++) g+='<i'+(p.mask>>(c*RR+y)&1?' class="on"':'')+'></i>';
     html+='<tr><td colspan="3"><span class="shape" style="grid-template-columns:repeat('+C+',9px)">'+g+'</span></td><td>×'+p.mult+'</td></tr>'; });
@@ -3030,15 +3114,16 @@ function buildInfo(){
     P('Progress.','Tap ▤ or the round number for the progress page: your cabinet, machine, callers, fusions, and every unlock still ahead.')+
     P('The cabinet.','It starts as junk and gets better the deeper you go: '+CABS.map(c=>c.name+' (round '+c.at+')').join(', ')+'. Looks only.')+
     P('The symbols act.','When the reels stop, symbols change each other before anything pays. ♠️ copies, ☢️ mutates, 🤖 eats. The Symbols page (▤) says what each one does.')+
-    P('Scoring.','Matching symbols in any shape pay. A smaller shape inside a bigger one does not count, except under the Jackpot. A win is the symbols, times your Mult, times your Bonus %. Every +Mult adds to one number and every +% adds to the other.')+
+    (slotOn()?P('Lines.','A win is the same symbol on the first 3 reels or more, straight or stepping one row at a time. About 1 pull in 3 wins. When a line is still alive its symbols glow and the next reel slows down. The result is already decided, the machine just makes you wait for it.')+P('Breaking the rules.','The store sells the rules themselves: columns, squares, lines from the second reel, then the big shapes. Each one switches on for the rest of the run.'):'')+
+    P('Scoring.',slotOn()?'A win is the symbols, times the line, times your Mult, times your Bonus %. Charms add to Mult and Bonus, and nothing multiplies a multiplier.':'Matching symbols in any shape pay. A smaller shape inside a bigger one does not count, except under the Jackpot. A win is the symbols, times your Mult, times your Bonus %. Every +Mult adds to one number and every +% adds to the other.')+
     P('Callers.','Each round you take one call. The same caller again means a higher level, stronger powers and more of their colour on the machine. Two callers at level 3 unlock a pair bonus. Level 5 unlocks something big.')+
     P('Your machine.','🐠 🐒 🔥 🔧 are builders. Each time you side with one, they redo a part: scene, frame, reels, lever or sound. Painting over a part keeps the old one, so you can swap between rounds. Give two builders two parts each and they blend. Each scene also has its own tune, and your wins play it. The Sound part picks the instrument.')+
     P('Jackpots.','Fill the whole grid with one symbol. Cracked spots don\'t count. Each symbol can only jackpot once a round, and each extra one that round pays more. The seven lights stay lit all run, and lighting all seven pays 10 times the debt and makes everything pay +50% forever.')+
     P('Finishes and fusions.','Gold, Ghost and Glass charms carry a bonus. Own the right charms and they fuse into a legendary, and you keep the ingredients.')+
     P('Super symbols.','From round '+SUPER_FROM+' the store upgrades '+SUPER_BUYS+' symbols a round. A super symbol is worth ×2, has a stronger power and its own jackpot. Burning loses them.')+
     P('The nuke.','Own any '+NUKE_NEEDS+' other supers and you can buy ☣️. Fill the grid with it for a NUKE: '+NUKE_PAY+' times a normal jackpot, everything pays +100% for good. Then the fallout rerolls every charm and legendary, shuffles your caller levels, and turns ☣️ back into ☢️. One nuke beats the House. Two more in the same run upgrade your win picture.')+
-    P('Lockdown.','Land enough 💰 in one pull (5 on the smallest machine, one more each time it grows) or fill the bar with wins. The 💰 lock in place and you get 3 free pulls. Every new 💰 locks too and puts you back to 3. Then they all pay. Some hold a MINI, MINOR or MAJOR jackpot. Fill every spot for the GRAND.')+
-    P('High Stakes.','Half or all of your caps on one pull at Mr. House\'s own odds, as often as you like. About 40% of pulls hit and the rest lose the lot. A line at least doubles your stake.')+
+    P('Lockdown.','Land enough 💰 in one pull (5 on the smallest machine, one more each time it grows) or fill the bar with wins'+(slotOn()?' and with every 💰 you see':'')+'. The 💰 lock in place and you get '+lockPulls()+' free pulls. Every new 💰 locks too and puts you back to '+lockPulls()+'. Then they all pay. Some hold a MINI, MINOR or MAJOR jackpot. Fill every spot for the GRAND.')+
+    P('High Stakes.','Half or all of your caps on one pull at Mr. House\'s own odds, as often as you like. '+(slotOn()?'1 pull in 3 hits':'About 40% of pulls hit')+' and the rest lose the lot. A line at least doubles your stake.')+
     P('Double or nothing.','After a win you can flip a fair coin for it, as many times as you dare. If your last spin leaves you short, that flip is your last chance.')+
     P('Overkill.','Win 10, 100 or 1000 times the debt in one round for prizes you can\'t get any other way. The House never raises your debt for winning.')+
     P('Poison.','From round '+POISON_FROM+' you can take one permanent curse a round. Each one pays you for it, or say no.')+
@@ -3091,8 +3176,8 @@ function bit(x,y,vx,vy,g,c,s,life){ if(parts.length<fxCap&&!calm()) parts.push({
 function embers(x,y,w,n){ for(let i=0;i<n;i++) bit(x+(Math.random()-.5)*w,y,(Math.random()-.5)*1.6,-1.5-Math.random()*5,-.03,hsl(8+Math.random()*40,58),7,50+Math.random()*30); fxGo(); }
 let bolts=[];
 function drawBolts(f){ if(!bolts.length) return; fxc.setTransform(1,0,0,1,0,0); fxc.lineJoin='round';
-  bolts=bolts.filter(b=>(b.life-=f)>0); bolts.forEach(b=>{ fxc.globalAlpha=Math.min(1,b.life/8); fxc.strokeStyle=b.c; fxc.lineWidth=3; fxc.beginPath();
-    b.pts.forEach((p,i)=>{ if(!i){ fxc.moveTo(p[0],p[1]); return; } const q=b.pts[i-1]; for(let k=1;k<4;k++) fxc.lineTo(q[0]+(p[0]-q[0])*k/4+(Math.random()-.5)*18,q[1]+(p[1]-q[1])*k/4+(Math.random()-.5)*18); fxc.lineTo(p[0],p[1]); }); fxc.stroke(); }); }
+  bolts=bolts.filter(b=>(b.life-=f)>0); bolts.forEach(b=>{ fxc.globalAlpha=Math.min(1,b.life/8); fxc.strokeStyle=b.c; fxc.lineWidth=b.flat?6:3; fxc.lineCap='round'; fxc.beginPath();
+    b.pts.forEach((p,i)=>{ if(!i){ fxc.moveTo(p[0],p[1]); return; } const q=b.pts[i-1]; if(!b.flat) for(let k=1;k<4;k++) fxc.lineTo(q[0]+(p[0]-q[0])*k/4+(Math.random()-.5)*18,q[1]+(p[1]-q[1])*k/4+(Math.random()-.5)*18); fxc.lineTo(p[0],p[1]); }); fxc.stroke(); }); }
 // Coins are drawn from emoji once, then stamped as images
 let coinSpr=null;
 function coins(){ if(!coinSpr) coinSpr=['💰','💵'].map(e=>{ const c=document.createElement('canvas'); c.width=c.height=48;

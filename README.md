@@ -24,6 +24,7 @@ Full logs land in `tests/.out/`. If Chrome isn't found, set `CHROME` to its path
 | File in `src/js/` | What it holds |
 |---|---|
 | `core.js` | random numbers, number formatting |
+| `slot.js` | the slot rules for new runs: lines from the first reel, the rules you can break, High Stakes odds, debts. `run.slot` switches them on |
 | `engine.js` | every rule: symbols, shapes, charms, callers, poisons, scoring, High Stakes, Lockdown, debt, store prices |
 | `ui.js` | the screen: bets, reels, win reveal, round flow, shop, store |
 | `scenes.js` | painted scenes and frames, animals, the machine page |

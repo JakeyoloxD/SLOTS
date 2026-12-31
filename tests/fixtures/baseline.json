@@ -317,6 +317,48 @@
    "rar": "rare",
    "price": 30,
    "desc": "5+ shapes in one spin: +2 Mult for the rest of the round."
+  },
+  "spare_key": {
+   "e": "🗝️",
+   "name": "Spare Key",
+   "rar": "rare",
+   "price": 28,
+   "desc": "A Lockdown gives one more pull before it closes, every time it resets.",
+   "max": 2,
+   "slot": 1
+  },
+  "bag_man": {
+   "e": "🧳",
+   "name": "Bag Man",
+   "rar": "common",
+   "price": 14,
+   "desc": "+1 💰 on every reel.",
+   "slot": 1
+  },
+  "sweetener": {
+   "e": "🍬",
+   "name": "Sweetener",
+   "rar": "uncommon",
+   "price": 20,
+   "desc": "MINI, MINOR and MAJOR turn up twice as often in a Lockdown.",
+   "slot": 1
+  },
+  "sticky": {
+   "e": "🍯",
+   "name": "Sticky Bells",
+   "rar": "uncommon",
+   "price": 18,
+   "desc": "Up to 2 🔔 that did not win stay put for the next pull.",
+   "slot": 1
+  },
+  "nudge": {
+   "e": "👉",
+   "name": "Nudge",
+   "rar": "uncommon",
+   "price": 20,
+   "desc": "When the first two reels line up and the third misses, 1 time in 4 the third reel spins again.",
+   "max": 3,
+   "slot": 1
   }
  },
  "LEGENDS": {

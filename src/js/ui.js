@@ -54,7 +54,7 @@ function renderHUD(){
 }
 function renderTrack(){
   const b=getBest(); html($('roundline'),'ROUND <b>'+run.round+'</b> &middot; <span title="Second chances">'+'❤️'.repeat(Math.max(0,run.lives||0))+'🖤'.repeat(Math.max(0,LIVES-(run.lives||0)))+'</span>'+(b>1?' &middot; BEST '+Math.max(b,run.round):''));
-  html($('store-btn'),'🛒 STORE'+(growOpen()?' <small>'+nextGrow().name+' ready</small>':'')); $('store-btn').classList.toggle('glow',!!growOpen());
+  html($('store-btn'),'🛒 STORE'+(storeNews()?' <small>'+storeNews()+' ready</small>':'')); $('store-btn').classList.toggle('glow',!!storeNews());
 }
 // ---------- the progress page ----------
 function showTab(t){ $('tab-progress').hidden=t!=='progress'; $('tab-symbols').hidden=t!=='symbols';
@@ -146,7 +146,7 @@ function renderCharms(){
   ids.forEach(id=>{ const c=CHARMS[id], f=['glass','ghost','gold'].filter(x=>finN(id,x)>0);
     let badge=cnt(id)>1?'x'+cnt(id):''; if(id==='lucky_seven') badge=(7-run.spinNo%7)+''; if(id==='power_surge') badge=(3-run.spinNo%3)+'';
     if(id==='mulligan') badge=''+(stk(id)-run.mulls); if(id==='comp') badge=Math.max(0,stk(id)-run.freeUsed); if(id==='insurance') badge=Math.max(0,insuranceLeft());
-    chip(c.e,(c.rar==='rare'?'rare ':'')+(f[0]?'f-'+f[0]:''),id,c.e+' '+c.name+(cnt(id)>1?' x'+cnt(id):'')+': '+c.desc+' Right now: '+stackNow(id)+'.'+(f.length?' '+f.map(x=>finN(id,x)+' '+FINISH[x].name).join(', ')+'.':''),badge); });
+    chip(c.e,(c.rar==='rare'?'rare ':'')+(f[0]?'f-'+f[0]:''),id,c.e+' '+c.name+(cnt(id)>1?' x'+cnt(id):'')+': '+sx(c.desc)+' Right now: '+stackNow(id)+'.'+(f.length?' '+f.map(x=>finN(id,x)+' '+FINISH[x].name).join(', ')+'.':''),badge); });
   patchRow(el,list,make,(d,x)=>{ if(d.title!==x.tip){ d.title=x.tip; d.setAttribute('aria-label',x.tip); } const s=d.querySelector('.stk'); if(s) txt(s,x.n); });
 }
 function renderBets(){
@@ -247,7 +247,7 @@ function animateSpin(res, done){
     let slow=0; const step=()=>{
       if(speed()>=8) ticks=1;
       if(wait&&c===stopped&&!slow){ slow=1; ticks+=wait; }
-      if(--ticks<=0){ setReel(c,res.raw); wait=bagReel(res,c); if(++stopped===C) runSteps(res,done); return; }
+      if(--ticks<=0){ setReel(c,res.raw); wait=bagReel(res,c); wait=Math.max(wait,lineReel(res,c)); if(++stopped===C){ $('machine').classList.remove('tense'); runSteps(res,done); } return; }
       for(let r=0;r<run.rows;r++) if(!ice[c+','+r] && res.raw[c] && res.raw[c][r]!=='BROKEN') txt(cellAt(c,r),SY[randSym()].e);
       if(c===stopped) sfx('tick',0.22); after(wait&&slow?70:55,step);          // one soft tick for the whole machine, not one per reel
     };
@@ -272,8 +272,8 @@ const dragOf=res=>res.stages.reduce((a,f)=>f.mul<1?a*f.mul:a,1);
 const ownWin=res=>res.wins.reduce((a,w)=>a+w.caps,0);      // this grid alone: a chain's first result also carries what its later bubbles pay
 function presentWins(res, done, from){
   from=from||0; const drag=dragOf(res);
-  if(!res.wins.length){ done(); return; }
-  const pill=$('combopill'), many=res.wins.length; let i=0, tally=0, combo=0; SND.turn(); hushPull();
+  if(!res.wins.length){ after(speed()<8?160:0,()=>{ clearLive(); done(); }); return; }
+  clearLive(); const pill=$('combopill'), many=res.wins.length; let i=0, tally=0, combo=0; SND.turn(); hushPull();
   const bump=()=>replay(pill,'bump');
   const step=()=>{
     if(i>=many){ document.querySelectorAll('.cell.dim').forEach(c=>c.classList.remove('dim')); after(res.stages.length?160:0, ()=>fireStages(res,tally,from,bump,()=>{ after(420,()=>{ pill.classList.remove('on'); done(); }); })); return; }
@@ -282,7 +282,7 @@ function presentWins(res, done, from){
     w.cells.forEach(m=>{ const c=cellAt(m.reel,m.row); if(!c) return; c.classList.remove('dim');
       c.classList.add('lit'); replay(c,'pop','lit');
       c.style.boxShadow='0 0 16px hsl('+w.hue+',90%,62%), inset 0 0 14px hsl('+w.hue+',95%,55%)'; });
-    tally+=res.stages.length ? w.base*drag : w.caps;
+    drawLine(w); tally+=res.stages.length ? w.base*drag : w.caps;
     pill.classList.add('on'); pill.style.setProperty('--h', w.hue);
     $('cp-combo').textContent = w.kind==='arc'?'⚡ ARC ×'+combo : w.kind==='echo'?'🔁 ECHO ×'+combo : combo>1 ? 'COMBO ×'+combo : 'WIN';
     $('cp-score').textContent = '+'+fmt(from+tally); bump();
@@ -353,7 +353,7 @@ function superFX(w){
 }
 
 // ---------- flow ----------
-function startRun(){ run=freshRun(); rebuildStrips(); clearLights(); openDraft(true,{}); }
+function startRun(){ run=freshRun(); let old=0; try{ old=localStorage.getItem('mrhouse_rules')==='old'; }catch(e){} if(!old) Object.assign(run,{slot:1,rules:{},bank:SLOT_BANK,quota:SLOT_DEBT[0]}); rebuildStrips(); clearLights(); openDraft(true,{}); }
 function startRound(){
   run.phase='play'; armed=null; run.mulls=0; run.freeUsed=0; run.freeSpins=0; run.phoenix=false; run.streak=0; run.locks=[]; run.autoLock=true; run.don=0; run.roundWon=0; run.nukeWon=0; artRound(); artView=null;
   if(!run.leg.third_eye){ run._shrooms=0; run._pentacle=0; run.shroomed=[]; }
@@ -526,7 +526,7 @@ function showDead(){
 
 // ---------- round end ----------
 function openDraft(starter, x){
-  shopStep=null;  run.phase='shop'; const poison = !starter && run.round+1>=POISON_FROM;
+  shopStep=null;  run.phase='shop'; if(run.slot&&!starter&&run.round===5) toast('🎰 That is the five rounds I tuned. Keep going if you like, but round 6 on is not balanced yet',true); const poison = !starter && run.round+1>=POISON_FROM;
   run.shop={starter, interest:x.interest||0, tax:x.tax||0, over:x.over||[], pool:rollDraft(offerCount()), selected:null, call:starter?null:rollCall(), callSel:null, poison:poison?rollPoison():null, poisonSel:null, rerolls:0, bonus:0};
   newStore(); save(); showShop();
 }
@@ -620,6 +620,7 @@ function renderShopRow(){
 function announce(l){ l.forEach(id=>{ const g=LEGENDS[id]; toast('✨ FUSION! '+g.e+' '+g.name+': '+g.desc); confetti(2); sfx('jackpot'); }); }
 
 // ---------- store panel ----------
+const storeNews=()=>{ const k=slotOn()&&RULE_IDS.filter(ruleOpen).find(k=>canBuy(storePrice('rule',k))); return k?RULES[k].name:growOpen()?nextGrow().name:''; };
 function openStore(){
   if(busy || lastChance() || (run.phase!=='play' && run.phase!=='shop')) return;
   if(!run.store) newStore(); storeTab='charms'; renderStore(); openOnly('scrim-store'); sfx('tick');
@@ -638,10 +639,13 @@ function renderStore(){ keepFocus('scrim-store',drawStore); }
 function drawStore(){
   const s=run.store, d=storeDebt(), left=run.bank-d, inPlay=run.phase==='play';
   $('store-lead').innerHTML='<div><small>CAPS</small><b>'+fmt(run.bank)+'</b></div><div><small>'+(inPlay?'DEBT':'NEXT DEBT')+'</small><b>'+fmt(d)+'</b></div><div class="'+(left>=0?'up':'dn')+'"><small>'+(left>=0?'SPARE':'SHORT')+'</small><b>'+fmt(Math.abs(left))+'</b></div>';
-  showStoreTab(storeTab); $('st-machine').classList.toggle('dot',!!growOpen());
+  showStoreTab(storeTab); $('st-machine').classList.toggle('dot',!!storeNews());
   const gb=$('growbox'), g=nextGrow(), open=growOpen(); gb.innerHTML='';
+  if(slotOn()) RULE_IDS.filter(k=>!rule(k)).forEach(k=>{ const R=RULES[k], ok=ruleOpen(k), p=storePrice('rule',k), b=document.createElement('button'); b.className='growbtn rulebtn'; b.disabled=!ok||!canBuy(p);
+    b.innerHTML=R.e+' BREAK A RULE: '+R.name.toUpperCase()+' <small>'+R.desc+'</small> <span class="pr">'+(ok?fmt(p):'opens round '+R.at)+'</span>';
+    b.onclick=()=>{ if(b.disabled||!canBuy(p)) return; run.bank-=p; breakRule(k); confetti(1.5); vib(40); bought(R.e+' '+R.name+': '+R.desc); }; gb.appendChild(b); });
   if(g){ const p=storePrice('grow'), b=document.createElement('button'); b.className='growbtn'; b.disabled=!open||!canBuy(p);
-    b.innerHTML='🎰 GROW THE MACHINE: '+g.name.toUpperCase()+' <small>'+run.cols+'×'+run.rows+' → '+g.c+'×'+g.r+(g.r>run.rows||g.c>run.cols?', '+(patternsFor(g.c,g.r).length-patternsFor(run.cols,run.rows).length)+' more ways to win':'')+'</small> <span class="pr">'+(open?fmt(p):'opens round '+g.at)+'</span>';
+    b.innerHTML='🎰 GROW THE MACHINE: '+g.name.toUpperCase()+' <small>'+run.cols+'×'+run.rows+' → '+g.c+'×'+g.r+(g.r>run.rows||g.c>run.cols?', '+(patternsFor(g.c,g.r).length-patternsFor(run.cols,run.rows).length)+' more ways to win':'')+'</small> <span class="pr">'+(open?fmt(p):'opens round '+growAt(g))+'</span>';
     b.onclick=()=>{ if(b.disabled||!canBuy(p)) return; run.bank-=p; growNow(); run.grid=null; buildReels(); confetti(1.5); bought('The machine is now '+run.cols+'×'+run.rows); }; gb.appendChild(b); }
   const el=$('store-charms'); el.innerHTML=''; fitCards(el,s.stock.length||1);
   if(!s.stock.length) el.innerHTML='<div class="ccard sold">SOLD OUT. Restock below.</div>';
@@ -654,7 +658,7 @@ function drawStore(){
   const su=$('store-super'); su.innerHTML='';
   SUPER_ORDER.forEach(sym=>{ const S=SUPER[sym], why=superOpen(sym), p=storePrice('super',sym), b=document.createElement('button');
     b.className='superbtn'+(why==='OWNED'?' own':'')+(sym==='ATOM'?' big':''); b.disabled=!!why||!canBuy(p);
-    b.innerHTML='<span class="ce">'+SY[sym].base+'<u>→</u>'+S.e+'</span><span><b>'+S.name+'</b> worth ×2<br>'+S.power+'</span><span class="pr">'+(why||fmt(p))+'</span>';
+    b.innerHTML='<span class="ce">'+SY[sym].base+'<u>→</u>'+S.e+'</span><span><b>'+S.name+'</b> worth ×2<br>'+slotText(S.power)+'</span><span class="pr">'+(why||fmt(p))+'</span>';
     b.onclick=()=>{ if(b.disabled||!canBuy(p)) return; const had=Object.keys(run.sup).length; run.bank-=p; s.supers++; goSuper(sym); buildReels(); confetti(1.5); vib([40,40,90]); toast(SY[sym].base+' is now '+S.e+' '+S.name+'. '+S.power,true);
       if(sym!=='ATOM'&&had===NUKE_NEEDS-1) toast('☣️ The Nuke is unlocked. Buy it in the store',true); sfx('next'); save(); refreshControls(); renderStore(); };
     su.appendChild(b); });

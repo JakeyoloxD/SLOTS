@@ -21,8 +21,8 @@ function bit(x,y,vx,vy,g,c,s,life){ if(parts.length<fxCap&&!calm()) parts.push({
 function embers(x,y,w,n){ for(let i=0;i<n;i++) bit(x+(Math.random()-.5)*w,y,(Math.random()-.5)*1.6,-1.5-Math.random()*5,-.03,hsl(8+Math.random()*40,58),7,50+Math.random()*30); fxGo(); }
 let bolts=[];
 function drawBolts(f){ if(!bolts.length) return; fxc.setTransform(1,0,0,1,0,0); fxc.lineJoin='round';
-  bolts=bolts.filter(b=>(b.life-=f)>0); bolts.forEach(b=>{ fxc.globalAlpha=Math.min(1,b.life/8); fxc.strokeStyle=b.c; fxc.lineWidth=3; fxc.beginPath();
-    b.pts.forEach((p,i)=>{ if(!i){ fxc.moveTo(p[0],p[1]); return; } const q=b.pts[i-1]; for(let k=1;k<4;k++) fxc.lineTo(q[0]+(p[0]-q[0])*k/4+(Math.random()-.5)*18,q[1]+(p[1]-q[1])*k/4+(Math.random()-.5)*18); fxc.lineTo(p[0],p[1]); }); fxc.stroke(); }); }
+  bolts=bolts.filter(b=>(b.life-=f)>0); bolts.forEach(b=>{ fxc.globalAlpha=Math.min(1,b.life/8); fxc.strokeStyle=b.c; fxc.lineWidth=b.flat?6:3; fxc.lineCap='round'; fxc.beginPath();
+    b.pts.forEach((p,i)=>{ if(!i){ fxc.moveTo(p[0],p[1]); return; } const q=b.pts[i-1]; if(!b.flat) for(let k=1;k<4;k++) fxc.lineTo(q[0]+(p[0]-q[0])*k/4+(Math.random()-.5)*18,q[1]+(p[1]-q[1])*k/4+(Math.random()-.5)*18); fxc.lineTo(p[0],p[1]); }); fxc.stroke(); }); }
 // Coins are drawn from emoji once, then stamped as images
 let coinSpr=null;
 function coins(){ if(!coinSpr) coinSpr=['💰','💵'].map(e=>{ const c=document.createElement('canvas'); c.width=c.height=48;
