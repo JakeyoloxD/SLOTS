@@ -637,6 +637,31 @@ button,input{font-family:inherit;font-variant-numeric:inherit} b{font-weight:800
 .toast{top:max(8px,env(safe-area-inset-top));bottom:auto;transform:translateX(-50%) translateY(-160%);font-size:.98rem;font-weight:800;color:var(--ink);border:3px solid var(--gold2);background:linear-gradient(180deg,var(--wood),var(--wood2));box-shadow:0 8px 20px #000} .toast.on{transform:translateX(-50%) translateY(0)}
 .jp-title,.py-name{font-family:var(--big);font-weight:400} .jp-amt,.py-num{font-family:var(--num)} .jp-sub,.py-sub,.py-kept{font-family:var(--read);font-weight:800;letter-spacing:1px} .jp-sub{font-size:clamp(.85rem,2.6vw,1rem)} .floaty{font-family:var(--num)} .py-kept{font-size:1rem}
 #scrim-burn .closew{background:var(--wood2);margin:12px -14px 0;padding:8px 14px;box-shadow:0 -8px 12px var(--wood2),0 14px 0 var(--wood2)}
+/* looking at a card before you lock it in */
+.ccard.peek,.callcard.peek,.partbtn.peek{border-color:#0c6f96!important;box-shadow:0 0 0 4px #7fe3ff,0 4px 0 rgba(0,0,0,.45)!important;filter:none!important}
+.lockhint{display:block;margin-top:5px;font-weight:800;color:#0c5568} .ccard.peek .tag{color:#0c5568!important;font-weight:800}
+.burnbtn strong i,.altar strong i{font-style:normal;color:#ffb45a} .burnbtn strong,.altar strong{white-space:normal} .burnbtn strong span,.altar strong span{white-space:nowrap}
+/* full grid streaks */
+.aura{position:absolute;pointer-events:none;opacity:0;transition:opacity .25s;will-change:opacity} .aura canvas{width:100%;height:100%;display:block} .aura.spin{opacity:.12!important;transition-duration:.1s}
+.aura.beat canvas{animation:beat 1.6s ease-in-out infinite} @keyframes beat{50%{opacity:.62}} body.rush .aura.beat canvas,body.rush .drift i{animation-play-state:paused}
+.drift{position:absolute;inset:0;overflow:hidden;pointer-events:none;border-radius:10px} .drift i{position:absolute;bottom:-26px;font-style:normal;opacity:0;animation:driftup 6s linear infinite} @keyframes driftup{12%{opacity:.85}80%{opacity:.7}100%{transform:translate(14px,-420px) rotate(40deg);opacity:0}}
+.streakpill{position:absolute;left:50%;top:-13px;transform:translateX(-50%);z-index:6;padding:2px 13px;border-radius:14px;border:2px solid var(--c,#ffcf5a);background:#160a05;color:#fff3dc;font-family:var(--big);font-size:.95rem;letter-spacing:.5px;white-space:nowrap;pointer-events:none} .streakpill.pop{animation:pillpop .3s} @keyframes pillpop{40%{transform:translateX(-50%) scale(1.2)}}
+#streakshow{display:none;position:fixed;inset:0;z-index:45;pointer-events:none;overflow:hidden;text-align:center} #streakshow.on{display:block}
+#streakshow>*{position:absolute;left:50%;top:42%} .ss-sky{width:180vmax;height:180vmax;margin:-90vmax;animation:ssfade var(--ms) both}
+.ss-rays{width:150vmax;height:150vmax;margin:-75vmax;animation:ssrays var(--ms) linear both}
+.ss-hero{text-shadow:0 0 26px var(--a),0 0 8px #fff;font-size:min(38vw,190px);line-height:1;margin:calc(min(38vw,190px)*-.55) 0 0 calc(min(38vw,190px)*-.65);width:calc(min(38vw,190px)*1.3);animation:ss-in var(--ms) both} .t3 .ss-hero,.t4 .ss-hero,.t5 .ss-hero{font-size:min(46vw,240px);margin:calc(min(46vw,240px)*-.55) 0 0 calc(min(46vw,240px)*-.65);width:calc(min(46vw,240px)*1.3)}
+.ss-name,.ss-num{font-family:var(--big);width:100vw;margin-left:-50vw;color:#fff;animation:ssname var(--ms) both;-webkit-text-stroke:6px #2a1005;paint-order:stroke fill} .ss-name{font-size:min(9vw,54px);margin-top:min(24vw,130px);color:var(--b)} .ss-num{font-size:min(6vw,32px);margin-top:min(36vw,200px)} .t3 .ss-name,.t4 .ss-name,.t5 .ss-name{margin-top:min(29vw,160px)} .t3 .ss-num,.t4 .ss-num,.t5 .ss-num{margin-top:min(41vw,230px)}
+.ss-orbit{animation:ssorbit var(--ms) linear both} .ss-orbit i{position:absolute;font-style:normal;font-size:34px;left:-17px;top:-20px;transform:rotate(var(--d)) translateY(max(-42vw,-240px))}
+@keyframes ssfade{0%,100%{opacity:0}20%,70%{opacity:.55}} @keyframes ssrays{0%{transform:rotate(0) scale(.6);opacity:0}15%,75%{opacity:.6}100%{transform:rotate(50deg) scale(1.1);opacity:0}} @keyframes ssorbit{0%{transform:rotate(0) scale(.2);opacity:0}15%,80%{opacity:1}100%{transform:rotate(200deg) scale(1.2);opacity:0}}
+@keyframes ssname{0%,8%{transform:scale(.4);opacity:0}18%{transform:scale(1.08);opacity:1}24%,82%{transform:none;opacity:1}100%{opacity:0}} @keyframes ss-in{0%{transform:scale(.2);opacity:0}14%{transform:scale(1.15);opacity:1}20%,82%{transform:none;opacity:1}100%{transform:scale(1.5);opacity:0}}
+.m-swing .ss-hero{transform-origin:50% 8%;animation-name:ssswing} @keyframes ssswing{0%{transform:scale(.2);opacity:0}12%{transform:rotate(26deg);opacity:1}28%{transform:rotate(-24deg)}44%{transform:rotate(19deg)}60%{transform:rotate(-14deg)}76%{transform:rotate(8deg);opacity:1}100%{transform:scale(1.4);opacity:0}}
+.m-flip .ss-hero{animation-name:ssflip} @keyframes ssflip{0%{transform:perspective(700px) rotateY(-540deg) scale(.2);opacity:0}40%{transform:perspective(700px) rotateY(0);opacity:1}80%{transform:perspective(700px) rotateY(0);opacity:1}100%{transform:perspective(700px) rotateY(180deg) scale(1.3);opacity:0}}
+.m-bounce .ss-hero{animation-name:ssbounce} @keyframes ssbounce{0%{transform:translateY(60vh);opacity:1}18%{transform:translateY(-12vh)}32%{transform:none}42%{transform:translateY(-5vh)}52%{transform:none}60%{transform:translateY(-2vh)}68%,82%{transform:none;opacity:1}100%{transform:scale(1.4);opacity:0}}
+.m-turn .ss-hero{animation-name:ssturn} @keyframes ssturn{0%{transform:perspective(700px) rotateY(0) scale(.2);opacity:0}15%{opacity:1}80%{transform:perspective(700px) rotateY(720deg);opacity:1}100%{transform:perspective(700px) rotateY(800deg) scale(1.5);opacity:0}}
+.m-jolt .ss-hero{animation-name:ssjolt} @keyframes ssjolt{0%{transform:scale(2.4);opacity:0}10%{transform:none;opacity:1}14%,22%,30%{transform:translate(-9px,4px) rotate(-5deg)}18%,26%,34%{transform:translate(9px,-4px) rotate(5deg)}40%,82%{transform:none;opacity:1}100%{transform:scale(1.5);opacity:0}}
+.m-throb .ss-hero{animation-name:ssthrob} @keyframes ssthrob{0%{transform:scale(.2);opacity:0}14%{transform:scale(1.1);opacity:1}28%{transform:scale(.9)}42%{transform:scale(1.18)}56%{transform:scale(.92)}70%{transform:scale(1.28)}82%{transform:none;opacity:1}100%{transform:rotate(120deg) scale(1.8);opacity:0}}
+.m-sway .ss-hero{animation-name:sssway} @keyframes sssway{0%{transform:translateY(-50vh) rotate(-40deg);opacity:0}25%{transform:rotate(14deg);opacity:1}45%{transform:rotate(-10deg)}65%{transform:rotate(7deg)}82%{transform:none;opacity:1}100%{transform:translateY(30vh) rotate(30deg);opacity:0}}
+.calm .aura canvas{animation:none!important} .calm #streakshow .ss-rays,.calm #streakshow .ss-orbit{display:none} .calm #streakshow .ss-hero{animation-name:ssfade2} .calm #streakshow .ss-name,.calm #streakshow .ss-num{animation-name:ssfade2} @keyframes ssfade2{0%,100%{opacity:0}15%,80%{opacity:1}}
 /* shop */
 .step.off,.spane[hidden]{display:none}
 .steps{gap:6px;flex-wrap:nowrap;margin-bottom:8px} .stepchip{flex:1 1 0;min-width:0;min-height:44px;display:flex;align-items:center;justify-content:center;gap:5px;padding:3px 6px;font-family:var(--read);font-weight:800;font-size:.9rem;line-height:1.1;color:var(--dim);background:rgba(15,6,2,.6);border:2px solid rgba(220,154,52,.6);border-radius:11px;cursor:pointer} .stepchip span{white-space:normal;padding:0;border:0;color:inherit;overflow:hidden;text-overflow:ellipsis} .stepchip i{color:inherit;font-family:var(--num);flex:0 0 auto} .steps .stepchip.done{color:#c9ffae;border-color:#6fbf4a} .steps .stepchip.now{background:var(--paper);border-color:#ffe39a;color:#4a1d04} .steps .stepchip span{background:none!important}
@@ -665,7 +690,7 @@ button,input{font-family:inherit;font-variant-numeric:inherit} b{font-weight:800
   .steps .stepchip{font-size:.86rem} .callcard{font-size:.95rem} .donbtn{font-size:.82rem} .banner{font-size:1.15rem} .ccard .crar{display:block}
   /* charms become rows: picture, what it does, price */
   #draft,#store-charms,.calls{--k:1} #draft>*,#store-charms>*{display:grid;grid-template-columns:42px 1fr auto;column-gap:9px;row-gap:1px;text-align:left;align-items:start;align-content:center;padding:7px 10px;min-height:62px}
-  .ccard .ce{grid-row:1/9;font-size:1.9rem;align-self:center;text-align:center} .ccard .cn{grid-column:2;grid-row:1} .ccard .crar{display:block;grid-column:3;grid-row:1;line-height:1.5} .ccard .cd,.ccard .cstack,.ccard .cfuse,.ccard .cown{grid-column:2/4} .ccard .cd{font-size:.94rem;line-height:1.22} .ccard .tag{grid-column:3;justify-self:end;padding:0;margin:0} .ccard .tag.free{display:none} .ccard.sold{display:block!important;text-align:center!important}
+  .ccard .ce{grid-row:1/9;font-size:1.9rem;align-self:center;text-align:center} .ccard .cn{grid-column:2;grid-row:1} .ccard .crar{display:block;grid-column:3;grid-row:1;line-height:1.5} .ccard .cd,.ccard .cstack,.ccard .cfuse,.ccard .cown{grid-column:2/4} .ccard .cd{font-size:.94rem;line-height:1.22} .ccard .tag{grid-column:3;justify-self:end;padding:0;margin:0} .ccard .tag.free{display:none} .ccard.peek .tag{grid-column:2/4;justify-self:start;margin-top:2px} .ccard.sold{display:block!important;text-align:center!important}
   .cabs{grid-template-columns:repeat(3,1fr)} .cabs.sizes{grid-template-columns:repeat(4,1fr)} .cabs.sups{grid-template-columns:repeat(3,1fr)} .pstats{grid-template-columns:repeat(3,1fr)!important} .odds{grid-template-columns:1fr 1fr}
 }
 @media(max-width:600px){#scrim-burn .closew{margin:12px -12px 0;padding:8px 12px}}
@@ -737,10 +762,12 @@ button,input{font-family:inherit;font-variant-numeric:inherit} b{font-weight:800
     <div class="machine" id="machine">
       <div class="scene" id="scene" aria-hidden="true"></div>
       <div class="reels" id="reels"></div>
+      <div class="aura" id="aura" aria-hidden="true"><canvas></canvas></div><div class="drift" id="drift" aria-hidden="true"></div>
       <div class="payline" id="payline"></div>
       <div class="mframe" id="mframe" aria-hidden="true"></div>
       <div class="meltbar" id="melt"><div class="meltfill" id="meltfill"></div><span id="meltlabel">MELTDOWN 0%</span></div>
       <div class="combopill" id="combopill"><div class="cp-combo" id="cp-combo">COMBO ×1</div><div class="cp-score" id="cp-score">+0</div></div>
+      <div class="streakpill" id="streakpill" hidden></div>
     </div>
 
 
@@ -902,6 +929,7 @@ button,input{font-family:inherit;font-variant-numeric:inherit} b{font-weight:800
 </div>
 <div class="scrim" id="scrim-how"><div class="panel" role="dialog" aria-modal="true" style="max-width:520px"><h2>HOW IT PAID</h2><div id="how-body"></div><div class="closew"><button class="shopbtn" data-close="scrim-how">CLOSE</button></div></div></div>
 
+<div id="streakshow" aria-hidden="true"></div>
 <div class="toast" id="toast"></div>
 
 <script>
@@ -1678,7 +1706,7 @@ function burnDown(keep,relic){
   run.lastBurn={gain:P.gain,rounds:run.er,pile:P.list.slice().sort((a,b)=>b.pts-a.pts).slice(0,18).map(x=>x.e)};
   run.perma[keep]=Math.max(run.perma[keep]||0,Math.min(MAXL,(run.perma[keep]||0)+(run.callers[keep]||0))); run.callers={};
   run.charms={}; run.fin={}; run.leg={}; run.boost={}; run.valx={}; run.perk={}; run.px=freshPx();
-  run.fed=0; run.heat=0; run.streak=0; run.locks=[]; run.melt=0; run.insUsed=0; run._shrooms=0; run._pentacle=0; run.shroomed=[]; run.sup={};
+  run.fed=0; run.heat=0; run.streak=0; if(run.full) run.full.n=0; run.locks=[]; run.melt=0; run.insUsed=0; run._shrooms=0; run._pentacle=0; run.shroomed=[]; run.sup={};
   run.art=run.art[keep]?{[keep]:run.art[keep]}:{}; SLOT_IDS.forEach(k=>{ if(run.paint[k]!==keep) delete run.paint[k]; }); run.pearls=0;
   run.burns++; run.er=0; run.anger=1; run.bank=Math.max(START_BANK,Math.round(quotaFor(1)*1.5)); [].concat(relic||[]).slice(0,slots).forEach(id=>{ run.charms[id]=1; run.fin[id]={gold:1}; }); rebuildStrips();
   return P;
@@ -1759,7 +1787,7 @@ const stale=()=>{ sized=true; geo.clear(); };
 addEventListener('resize',stale); addEventListener('scroll',()=>geo.clear(),{passive:true,capture:true});
 if(window.ResizeObserver){ const ro=new ResizeObserver(()=>{ stale(); if(run){ fitDue=paintDue=true; if(!frameRAF) frameRAF=requestAnimationFrame(()=>{ frameRAF=0; frameWork(); }); } }); ['.wrap','#machine','#charms','#multbar'].forEach(q=>ro.observe(document.querySelector(q))); }
 function soon(){ if(!busy&&!mashing()){ frameWork(); return; } if(!frameRAF) frameRAF=requestAnimationFrame(()=>{ frameRAF=0; frameWork(); }); }
-function frameWork(){ const k=[run.paint.scene,run.paint.frame,run.zen?1:0,run.rows,run.cols,run.inferno].join(); if(window.ResizeObserver&&!sized&&k===frameKey&&(busy||mashing())){ fitDue=paintDue=false; return; } sized=false; frameKey=k; if(fitDue){ fitDue=false; fit(); } if(paintDue){ paintDue=false; paintMachine(); frameCabinet(); } }
+function frameWork(){ const k=[run.paint.scene,run.paint.frame,run.zen?1:0,run.rows,run.cols,run.inferno].join(); if(window.ResizeObserver&&!sized&&k===frameKey&&(busy||mashing())){ fitDue=paintDue=false; return; } sized=false; frameKey=k; if(fitDue){ fitDue=false; fit(); } if(paintDue){ paintDue=false; paintMachine(); frameCabinet(); measureAura(); paintAura(); } }
 const same=(el,sig)=>{ if(el._sig===sig) return true; el._sig=sig; return false; };      // skip rebuilding a row that would come out identical
 // change text or markup only when it is different, and keep the same text node so the browser has less to redo
 function txt(e,t){ t=String(t); const n=e.firstChild; if(n&&n.nodeType===3&&!n.nextSibling){ if(n.data!==t) n.data=t; } else if(n||t) e.textContent=t; }
@@ -1920,7 +1948,7 @@ function buildReels(){
       if(sup(shown[c][r])) cell.dataset.sup=shown[c][r]; cell.onclick=()=>toggleLock(c,r); reel.appendChild(cell); }
     reels.appendChild(reel);
   }
-  renderLocks(); renderArt();
+  renderLocks(); renderArt(); auraAt=null; paintAura();
 }
 function cellAt(c,r){ const x=$('reels').children[c]; return x&&x.children[r]; }
 function setCell(c,r,s){ const e=cellAt(c,r); if(!e) return; txt(e,s?SY[s].e:''); e.classList.toggle('off',!s); e.classList.toggle('deadsym',!!s&&dead(s)); if(s&&sup(s)) e.dataset.sup=s; else if(e.dataset.sup) delete e.dataset.sup; if(s) shown[c][r]=s; }
@@ -2122,7 +2150,7 @@ function settle(){
     if(run.spinsLeft<=0){ if(met){ roundClear(); return; } if(!lastChance()){ foreclose(); return; } }
     else if(!met && run.bank<1 && !freeNow()){ foreclose(); return; }
   }
-  refreshControls(); save();
+  refreshControls(); if($('aura').classList.contains('spin')) paintAura(); save();
 }
 function banner(txt, cls, small){ const b=$('banner'); b.textContent=txt; b.className='banner'+(cls?(' '+cls):''); if(small){ const s=document.createElement('small'); s.textContent=small; b.appendChild(s); } explain(null); if(txt && speed()<2) $('say').textContent=txt+(small?'. '+small:''); }
 // what a pull really did to your caps. Paying back less than it cost is never dressed up as a win
@@ -2148,7 +2176,7 @@ function pull(){
   else run.freeSpins--;
   if(!run.zen) run.spinsLeft--; if(!hs) run.spinNo++; artView=snapArt();
   refreshControls(); banner(hs?(hs==='all'?'ALL IN: ':'HALF: ')+fmt(bet)+' ON THE LINE':free?'FREE SPIN':'', hs?'miss':'');
-  $('machine').classList.toggle('stakes', !!hs); sfx('pull');
+  $('machine').classList.toggle('stakes', !!hs); if(speed()<8) $('aura').classList.add('spin'); sfx('pull');
 
   const iced=run.locks.slice(), top=mullMax(), go=()=>{ const x=hs?doStakes(bet):doSpin(bet); x.iced=iced; return x; };
   const shr0=run.shroomed.length, tries=[go()]; let res=tries[0];
@@ -2161,7 +2189,7 @@ function pull(){
   if(run.zen) zenCount(res);
   afterMath(res,!!hs); if(res.sevenPay){ gain(res.sevenPay); run.nukeWon=Math.min(1e300,run.nukeWon+res.sevenPay); } if(!hs){ run.grid=(res.end||res.grid).map(c=>c.map(x=>isShroomed(x)?'SHROOM':x)); autoFreeze(run.grid); }
   if(run.bank<1 && lvl('arsonist')>=5 && !run.phoenix){ run.phoenix=true; phoenix=true; run.bank=Math.ceil(run.quota/2); }
-  recordPlay(res, bet, free);
+  recordPlay(res, bet, free); const fs=countFull(res,!!hs);
   const theme=jackTheme(res), nuke=isNuke(res) ? dropNuke(res.win) : null;
   save(); if(nuke) nuke.rewind();
   const banked=run.bank; run.bank=before;         // the screen catches up once the reveal finishes
@@ -2173,13 +2201,13 @@ function pull(){
     res.shattered.forEach(id=>toast('💔 Glass '+CHARMS[id].name+' shattered'));
     if(phoenix) toast('🔥 Phoenix! You rise with '+fmt(run.bank)+' caps');
     if(skull){ toast('💀💀💀 The skulls eat '+fmt(skull)+' caps'); shakeApp(); sfx('miss'); }
-    renderHUD();
+    renderHUD(); landStreak(fs);
     if(hs && res.win<=0){ banner((hs==='all'?'OBLITERATED':'BURNED')+' -'+fmt(bet-refund)+' caps','miss'); tell(); shakeApp(); sfx('miss');
       after(hs==='all'?900:300, settle); return; }
     if(res.win<=0){ line(); if(!run.zen) tell(); settle(); return; }
-    if(res.jackpot){ banner('JACKPOT!!! +'+fmt(res.win)+' caps','big'); tell(); if(!nuke) confetti(2); showJackpot(res.win, ()=>allSeven(res.sevenPay), theme, nuke); return; }
+    if(res.jackpot){ banner('JACKPOT!!! +'+fmt(res.win)+' caps','big'); tell(); if(!nuke) confetti(2); showJackpot(res.win, ()=>{ streakShow(fs); allSeven(res.sevenPay); }, theme, nuke); return; }
     const all=!hs&&!res.casc&&fullOf(res.grid);
-    if(all){ banner('FULL GRID! +'+fmt(res.win)+' caps','big'); tell(); toast(SY[all].e+' already hit its jackpot this round. It\'s ready again next round',true); if(speed()<8) confetti(1.2); shakeApp(); const L=$('lights').children[ORDER.indexOf(all)]; if(L){ replay(L,'blink'); } settle(); return; }
+    if(all){ banner('FULL GRID!','big','+'+fmt(res.win)+' caps'); tell(); streakShow(fs); if(!fs||fs.n<3) toast(SY[all].e+' already hit its jackpot this round. It\'s ready again next round',true); if(speed()<8) confetti(1.2); shakeApp(); const L=$('lights').children[ORDER.indexOf(all)]; if(L){ replay(L,'blink'); } settle(); return; }
     line(hs?'×'+(res.win/bet).toFixed(1)+' ':''); tell();
     if(hs){ confetti(1.2); cannon(-1,40); cannon(1,40); shakeApp(); } else if(res.win>cost && res.win>=run.quota*0.5 && speed()<8) confetti(0.6);
     settle();
@@ -2237,7 +2265,7 @@ function meltdown(){
   const theme=jackTheme(jack), nuke=jack&&isNuke(jack) ? dropNuke(total) : null;
   save(); if(nuke) nuke.rewind();
   const banked=nuke?nuke.bank:run.bank; run.bank=before; refreshControls();
-  const m=$('machine'); m.classList.add('meltdown'); shownClassic=false; sfx('jackpot'); shakeApp();
+  const m=$('machine'); m.classList.add('meltdown'); $('aura').classList.add('spin'); shownClassic=false; sfx('jackpot'); shakeApp();
   let i=0, sum=0;
   const next=()=>{
     if(i>=S.length){ m.classList.remove('meltdown'); clearLights(); if(nuke) nuke.land(); run.bank=banked; if(run.shroomed.length>shr0) sprout(run.shroomed.slice(shr0)); renderHUD(); banner('MELTDOWN +'+fmt(total)+' caps','big'); cannon(-1,50); cannon(1,50);
@@ -2288,7 +2316,7 @@ function openDraft(starter, x){
   run.shop={starter, interest:x.interest||0, tax:x.tax||0, over:x.over||[], pool:rollDraft(offerCount()), selected:null, call:starter?null:rollCall(), callSel:null, poison:poison?rollPoison():null, poisonSel:null, rerolls:0, bonus:0};
   newStore(); save(); showShop();
 }
-function showShop(){ refreshControls(); if(!shopSteps().every(x=>x.done)) shopStep=null; $('shop-title').textContent = run.shop.starter ? 'STARTING STAKE' : run.shop.burned ? 'FROM THE ASHES' : 'ROUND '+run.round+' CLEARED'; renderShop(); openOnly('scrim-shop'); }
+function showShop(){ peek=null; refreshControls(); if(!shopSteps().every(x=>x.done)) shopStep=null; $('shop-title').textContent = run.shop.starter ? 'STARTING STAKE' : run.shop.burned ? 'FROM THE ASHES' : 'ROUND '+run.round+' CLEARED'; renderShop(); openOnly('scrim-shop'); }
 function shopNeed(){ const s=run.shop; return !s.selected?'PICK A CHARM':(s.call&&s.callSel===null)?'PICK A CALL':needPart()?'PICK A PART':(s.poison&&!s.poisonSel)?'POISON OR NOT?':''; }
 // one decision on screen at a time. Tap a finished one to change it
 let shopStep=null;
@@ -2305,20 +2333,29 @@ function renderShop(){ keepFocus('scrim-shop',drawShop); }
 function drawShop(){
   const s=run.shop, cap=carryCap();
   $('shop-lead').innerHTML = s.starter
-    ? 'Before you sit down, Mr. House lets you pick one charm on the house. Tap to select. It locks in when you hit the button below.'
+    ? 'Before you sit down, Mr. House lets you pick one charm on the house. Tap one to look at it, tap it again to lock it in.'
     : 'You have <b>'+fmt(run.bank)+' caps</b>'+(s.interest>0?' (incl. <b>+'+fmt(s.interest)+'</b> interest)':'')+(s.tax>0?' (the Taxman took <b>'+fmt(s.tax)+'</b>)':'')+
       '. Debt: '+fmt(run.quota)+' → <b>'+fmt(quotaFor(run.er+1))+'</b>.'+(run.bank>cap?' <b style="color:var(--red)">You can only leave with '+fmt(cap)+'. Spend '+fmt(run.bank-cap)+' in the store or lose it.</b>':'');
   $('overbox').innerHTML = s.over.map(o=>'<div class="overline"><b>OVERKILL '+o[0]+'</b> '+o[1]+'</div>').join('');
   const list=shopSteps(), cur=stepNow(); $('steps').innerHTML='';
   if(!s.starter) list.forEach((x,i)=>{ const b=document.createElement('button'); b.className='stepchip'+(x.done?' done':'')+(x.id===cur?' now':''); b.dataset.step=x.id; b.innerHTML='<i>'+(x.done?'✓':i+1)+'</i><span>'+(x.pick||x.name)+'</span>'; b.title=x.done?'Change this pick':x.name; if(x.id===cur) b.setAttribute('aria-current','step');
-    b.disabled=x.id==='part'&&!x.on; b.onclick=()=>{ shopStep=x.id; renderShop(); sfx('tick'); }; $('steps').appendChild(b); });
+    b.disabled=x.id==='part'&&!x.on; b.onclick=()=>{ peek=null; shopStep=x.id; renderShop(); sfx('tick'); }; $('steps').appendChild(b); });
   ['charm','call','part','poison'].forEach(k=>$('step-'+k).classList.toggle('off',k!==cur));
   $('newbox').innerHTML = s.starter ? '' : milestones().filter(m=>m.at===run.round+1 && !m.open).map(m=>'<div class="newline"><b>NEW NEXT ROUND</b> '+m.e+' '+m.name+': '+m.desc+'</div>').join('');
   $('h-call').textContent='📞 Who do you side with?'; $('h-charm').textContent=s.starter?'':'Pick a free charm';
   renderDraft(); renderCall(); renderParts(); renderPoison(); renderBurn(); renderShopRow();
-  const b=$('next-round-btn'), need=shopNeed(); b.disabled=false; b.classList.toggle('need',!!need); b.textContent = need ? need : (s.starter ? 'SIT DOWN & PLAY ▶' : 'NEXT ROUND ▶');
+  const b=$('next-round-btn'), need=shopNeed(); b.disabled=false; b.classList.toggle('need',!!need&&!peek); b.textContent = peek ? lockLabel() : need ? need : (s.starter ? 'SIT DOWN & PLAY ▶' : 'NEXT ROUND ▶');
 }
-function pickCard(cls,sel,html,fn,hue){ const b=document.createElement('button'); b.className='callcard '+cls+(sel?' selected':''); b.setAttribute('aria-pressed',!!sel); b.innerHTML=html; if(hue!=null) b.style.setProperty('--h',hue); b.onclick=()=>{ fn(); stepOn(); save(); renderShop(); sfx('tick'); }; return b; }
+// The first tap only shows you: the card lights up and nothing is decided. The second tap on the same card, or the big button, locks it in
+let peek=null;
+const LOCKHINT='<span class="lockhint">👆 TAP AGAIN TO LOCK IN</span>';
+const peeking=(k,id)=>!!peek&&peek.k===k&&peek.id===id;
+function choose(k,id,go){ if(!peeking(k,id)){ peek={k,id,go}; renderShop(); sfx('tick'); return; } peek=null; go(); stepOn(); save(); renderShop(); sfx('hit'); }
+function pickCard(cls,k,id,sel,html,fn,hue){ const b=document.createElement('button'), look=peeking(k,id); sel=sel&&!peek; if(look) html+=LOCKHINT; b.className='callcard '+cls+(sel?' selected':'')+(look?' peek':''); b.setAttribute('aria-pressed',!!sel); b.innerHTML=html; if(hue!=null) b.style.setProperty('--h',hue); b.onclick=()=>choose(k,id,fn); return b; }
+// what the big button does while you are looking at something
+function lockLabel(){ const s=run.shop, o=peek.k==='call'&&s.call[peek.id], c=o&&o.c&&CALLERS[o.c], more=shopSteps().some(x=>!x.done&&x.id!==peek.k&&!(x.id==='part'&&peek.k==='call'))||!!(c&&artLeft(o.c).length);
+  if(!more) return s.starter?'LOCK IT IN & PLAY ▶':'LOCK IN & NEXT ROUND ▶';
+  return 'LOCK IN '+(peek.k==='charm'?CHARMS[offId(peek.id)].name:peek.k==='call'?(c?c.name:'the gift'):peek.k==='part'?SLOTS[peek.id].name:peek.id==='none'?'no poison':POISONS[peek.id].name).toUpperCase(); }
 function giftText(g){ const t=GIFTS[g].t; return sx(typeof t==='function'?t():t); }
 function renderCall(){
   const s=run.shop, box=$('callbox'), el=$('calls'); box.hidden=!s.call; el.innerHTML=''; if(!s.call) return;
@@ -2330,13 +2367,13 @@ function renderCall(){
         (n===5?'<br><u>'+c.ult+'</u>':n<5?'<br><small>At level 5: '+c.ult.split(':')[0]+'</small>':'')+pairs.map(p=>'<br><u>'+p.e+' '+p.name.toUpperCase()+': '+p.desc+'</u>').join('')+
         (artLeft(o.c).length?'<br><span class="redo">🎨 Redoes a part of your machine</span>':'')+'<br><i>'+sx(c.price)+'</i><br><span class="gift">🎁 '+giftText(o.g)+'</span></span>'; }
     else html='<span class="ce">🎁</span><span><b>House Gift</b><br>'+giftText(o.g)+'</span>';
-    el.appendChild(pickCard('caller',s.callSel===i,html,()=>{ if(s.callSel!==i) s.callSlot=null; s.callSel=i; },hue)); });
+    el.appendChild(pickCard('caller','call',i,s.callSel===i,html,()=>{ if(s.callSel!==i) s.callSlot=null; s.callSel=i; },hue)); });
 }
 function renderPoison(){
   const s=run.shop, box=$('poisonbox'), el=$('poisons'); box.hidden=!s.poison; el.innerHTML=''; if(!s.poison) return; fitCards(el,4);
   s.poison.forEach(k=>{ const p=POISONS[k];
-    el.appendChild(pickCard('poison',s.poisonSel===k,'<span class="ce">'+p.e+'</span><span><b>'+p.name+'</b><br><i>'+sx(p.bad)+'</i><br><span class="gift">'+p.good+'</span></span>',()=>{ s.poisonSel=k; })); });
-  el.appendChild(pickCard('poison',s.poisonSel==='none','<span class="ce">🙅</span><span><b>No poison</b><br><span class="gift">Stay clean this round</span></span>',()=>{ s.poisonSel='none'; }));
+    el.appendChild(pickCard('poison','poison',k,s.poisonSel===k,'<span class="ce">'+p.e+'</span><span><b>'+p.name+'</b><br><i>'+sx(p.bad)+'</i><br><span class="gift">'+p.good+'</span></span>',()=>{ s.poisonSel=k; })); });
+  el.appendChild(pickCard('poison','poison','none',s.poisonSel==='none','<span class="ce">🙅</span><span><b>No poison</b><br><span class="gift">Stay clean this round</span></span>',()=>{ s.poisonSel='none'; }));
 }
 function charmCard(o, priceLabel){
   const id=offId(o), f=offFin(o), c=CHARMS[id], card=document.createElement('button'), n=cnt(id), h=fuseHint(id);
@@ -2349,8 +2386,8 @@ function charmCard(o, priceLabel){
 function fitCards(el,n){ el.style.setProperty('--c', n<=4 ? n : n<=6 ? 3 : n<=8 ? 4 : n<=10 ? 5 : 6); }
 function renderDraft(){
   const el=$('draft'), s=run.shop; el.innerHTML=''; fitCards(el,s.pool.length);
-  s.pool.forEach(o=>{ const card=charmCard(o, s.selected===o ? '✓ PICKED' : 'FREE'); card.setAttribute('aria-pressed',s.selected===o); if(s.selected===o) card.classList.add('selected');
-    card.onclick=()=>{ s.selected=o; stepOn(); save(); renderShop(); sfx('tick'); }; el.appendChild(card); });
+  s.pool.forEach(o=>{ const look=peeking('charm',o), sel=s.selected===o&&!peek, card=charmCard(o, look ? 'TAP AGAIN TO LOCK IN' : sel ? '✓ LOCKED IN' : 'FREE'); card.setAttribute('aria-pressed',sel); if(sel) card.classList.add('selected'); if(look) card.classList.add('peek');
+    card.onclick=()=>choose('charm',o,()=>{ s.selected=o; }); el.appendChild(card); });
 }
 function shopBtn(row,label,price,off,fn){
   const b=document.createElement('button'); b.className='shopbtn'; b.innerHTML=label+(price===null?'':' <span class="pr">'+fmt(price)+'</span>');
@@ -2360,8 +2397,8 @@ function shopBtn(row,label,price,off,fn){
 function renderShopRow(){
   const s=run.shop, row=$('shoprow'); row.innerHTML=''; if(s.starter) return;
   const p=storePrice('reroll'), re=fn=>()=>{ s.rerolls++; fn(); sfx('tick'); save(); renderHUD(); renderShop(); };
-  shopBtn(row,'🎲 New charms',p,false,re(()=>{ s.pool=rollDraft(offerCount()); s.selected=null; shopStep='charm'; }));
-  shopBtn(row,'📞 New calls',p,false,re(()=>{ s.call=rollCall(); s.callSel=null; s.callSlot=null; shopStep='call'; }));
+  shopBtn(row,'🎲 New charms',p,false,re(()=>{ s.pool=rollDraft(offerCount()); s.selected=null; peek=null; shopStep='charm'; }));
+  shopBtn(row,'📞 New calls',p,false,re(()=>{ s.call=rollCall(); s.callSel=null; s.callSlot=null; peek=null; shopStep='call'; }));
   shopBtn(row,'🛒 Store',null,false,openStore);
   shopBtn(row,'🎲 Surprise me',null,false,surprise);
   shopBtn(row,'🎨 Your machine',null,false,openMachine);
@@ -2375,7 +2412,7 @@ function openStore(){
 }
 // one tap: random picks for anything you have not chosen, no poison, straight into the next round
 function surprise(){
-  const s=run.shop, any=a=>a[RNG.bounded(a.length)]; if(!s) return;
+  const s=run.shop, any=a=>a[RNG.bounded(a.length)]; if(!s) return; peek=null;
   if(!s.selected) s.selected=any(s.pool); if(s.call&&s.callSel===null){ s.callSel=RNG.bounded(s.call.length); s.callSlot=null; } if(needPart()) s.callSlot=any(artLeft(s.call[s.callSel].c)); if(s.poison&&!s.poisonSel) s.poisonSel='none';
   nextRound();
 }
@@ -2421,7 +2458,8 @@ function drawStore(){
 
 function nextRound(){
   const s=run.shop; if(run.phase!=='shop' || !s) return;
-  const need=shopNeed(); if(need){ shopStep=need.includes('CHARM')?'charm':need.includes('CALL')?'call':need.includes('PART')?'part':'poison'; renderShop(); return; }   // take you to what is missing
+  const looked=!!peek; if(peek){ const go=peek.go; peek=null; go(); }
+  const need=shopNeed(); if(need){ if(looked){ stepOn(); save(); renderShop(); sfx('hit'); return; } shopStep=need.includes('CHARM')?'charm':need.includes('CALL')?'call':need.includes('PART')?'part':'poison'; renderShop(); return; }   // take you to what is missing
   const legs0=Object.keys(run.leg); takeCharm(s.selected); let msg='Locked in '+CHARMS[offId(s.selected)].name;
   if(s.call){ const o=s.call[s.callSel], had=activePairs(), mix0=theMix(), slot=s.callSlot, got=takeCall(o,slot); if(slot&&WORK[slot][o.c]) toast('🎨 '+CALLERS[o.c].name+' built the '+WORK[slot][o.c][0].replace(/^The /,'')); if(theMix()&&theMix()!==mix0){ const M=MIXES[theMix()]; toast(M.e+' '+M.name.toUpperCase()+': '+M.desc); confetti(1.5); } msg='📞 '+(o.c?CALLERS[o.c].name+' is now level '+lvl(o.c):'Gift')+(got?'. '+got:'');
     activePairs().filter(k=>had.indexOf(k)<0).forEach(k=>{ toast(PAIRS[k].e+' '+PAIRS[k].name.toUpperCase()+' unlocked: '+PAIRS[k].desc); confetti(2); }); }
@@ -2564,9 +2602,9 @@ function renderMachine(){
 function renderParts(){
   const s=run.shop, box=$('partbox'), el=$('parts-pick'); const o=s.call&&s.callSel!==null&&s.call[s.callSel], left=o&&o.c?artLeft(o.c):[]; box.hidden=!left.length; el.innerHTML=''; if(!left.length) return;
   $('h-part').textContent='🎨 '+CALLERS[o.c].name+' wants to redo part of your machine. Which one?';
-  left.forEach(slot=>{ const b=document.createElement('button'), old=run.paint[slot]; b.className='partbtn'+(s.callSlot===slot?' selected':''); b.setAttribute('aria-pressed',s.callSlot===slot); b.appendChild(thumb(slot,o.c));
-    const t=document.createElement('span'); t.innerHTML='<em>'+SLOTS[slot].name.toUpperCase()+'</em><b>'+WORK[slot][o.c][0]+'</b>'+WORK[slot][o.c][1]+'.'+(old?'<i>Paints over '+WORK[slot][old][0]+'. You keep it to swap back.</i>':''); b.appendChild(t);
-    b.onclick=()=>{ s.callSlot=slot; stepOn(); save(); renderShop(); sfx('tick'); }; el.appendChild(b); });
+  left.forEach(slot=>{ const b=document.createElement('button'), old=run.paint[slot]; const look=peeking('part',slot); b.className='partbtn'+(s.callSlot===slot&&!peek?' selected':'')+(look?' peek':''); b.setAttribute('aria-pressed',s.callSlot===slot); b.appendChild(thumb(slot,o.c));
+    const t=document.createElement('span'); t.innerHTML='<em>'+SLOTS[slot].name.toUpperCase()+'</em><b>'+WORK[slot][o.c][0]+'</b>'+WORK[slot][o.c][1]+'.'+(old?'<i>Paints over '+WORK[slot][old][0]+'. You keep it to swap back.</i>':''); if(look) t.insertAdjacentHTML('beforeend',LOCKHINT); b.appendChild(t);
+    b.onclick=()=>choose('part',slot,()=>{ s.callSlot=slot; }); el.appendChild(b); });
 }
 function needPart(){ const s=run.shop, o=s.call&&s.callSel!==null&&s.call[s.callSel]; return !!(o&&o.c&&artLeft(o.c).length&&artLeft(o.c).indexOf(s.callSlot)<0); }
 
@@ -2686,14 +2724,16 @@ function renderBurn(){
   const box=$('burnbox'), s=run.shop; box.innerHTML=''; if(s.starter || s.burned) return;
   if(!canBurn()){ if(run.er>=burnAt()-3) box.innerHTML='<div class="burnhint">🔥 Burn It Down opens after round '+(run.round+burnAt()-run.er)+'. The bigger your build, the hotter it burns</div>'; return; }
   const P=pyre(topCaller()), x=infernoOf(P), b=document.createElement('button'); b.className='burnbtn';
-  b.innerHTML='🔥 BURN IT DOWN<strong>'+fireName(x)+' ×'+fmtX(x)+'</strong><small>Sacrifice your build and every win after it is multiplied by '+fmtX(x)+'. Hold on one more round and it is worth about ×'+fmtX(infernoOf(pyre(topCaller(),null,1)))+' or more.</small>';
+  b.innerHTML='🔥 BURN IT DOWN'+fireSum(P,x)+'<small>'+(run.inferno>1?'This fire is added to the one you already have. ':'')+'Every win after it is multiplied by '+fmtX(x)+'. Hold on one more round and this fire is worth about +'+fmtX(pyre(topCaller(),null,1).gain)+' or more.</small>';
   b.onclick=()=>{ altar={keep:topCaller(),relics:null}; renderAltar(); openOnly('scrim-burn'); sfx('tick'); }; box.appendChild(b);
 }
+// always the whole sum, so it can't look as if the new fire replaces the old one
+function fireSum(P,x){ return '<strong>'+(run.inferno>1?'×'+fmtX(run.inferno)+' <i>+ '+fmtX(P.gain)+'</i> ':'')+'<span>'+(run.inferno>1?'= ':'')+'×'+fmtX(x)+'</span></strong>'; }
 let burnArm=0;
 function renderAltar(){
   const own=CHARM_IDS.filter(id=>cnt(id)>0), P=pyre(altar.keep,altar.relics), x=infernoOf(P), had=run.inferno>1, up=FIRES.find(f=>f[0]>x), c=CALLERS[altar.keep], slots=Math.min(relicSlots(),own.length), took=altar.relics||[];
   $('altar-title').textContent='BURN IT DOWN'+(run.burns?' · #'+(run.burns+1):''); $('altar-save').textContent=slots>1?'Save up to '+slots+' charms. They come out of the fire Gold':'Save one charm. It comes out of the fire Gold'+(run.burns<3?'. From your 4th burn you can save two':'');
-  $('altar-num').innerHTML='<b>'+fireName(x).toUpperCase()+'</b><strong>'+(had?'<s>×'+fmtX(run.inferno)+'</s> ':'')+'×'+fmtX(x)+'</strong><small>on every win, for the rest of the run</small>'+
+  $('altar-num').innerHTML='<b>'+fireName(x).toUpperCase()+'</b>'+fireSum(P,x)+'<small>'+(had?'What you had, plus this fire. ':'')+'On every win, for the rest of the run</small>'+
     '<div class="pbar"><div style="width:'+(up?Math.min(100,x/up[0]*100):100)+'%;background:linear-gradient(90deg,#ff4a00,#ffd23f)"></div></div><small>'+(up?'Next rank: '+up[2]+' '+up[1]+' at ×'+fmt(up[0]):'It does not get hotter than this')+(bestFire()?' · Your hottest: ×'+fmtX(bestFire()):'')+'</small>';
   $('altar-hold').innerHTML=P.held?'⏳ You held on '+P.held+' round'+(P.held>1?'s':'')+' longer than you had to: <b>+'+Math.round((P.hold-1)*100)+'%</b>':'⏳ This is your first chance. Every round you hold on from here adds <b>+'+Math.round(HOLD*100)+'%</b> to the fire';
   $('altar-list').innerHTML=P.list.slice().sort((a,b)=>b.pts-a.pts).map(i=>'<div class="ash k-'+i.kind+'"><span>'+i.e+'</span><div>'+i.name+(i.n>1?' x'+i.n:'')+'<small>'+(i.kind==='caller'?i.n+' level'+(i.n>1?'s':''):i.kind)+'</small></div><b>+'+i.pts+'</b></div>').join('')||'<p class="infotext">Nothing to burn.</p>';
@@ -2724,9 +2764,9 @@ function showPyre(P,had,o){
   const end=run.inferno, raw=P.gain/P.hold; let fed=0, done=false, doneAt=0, last='';
   const show=x=>{ num.textContent='×'+fmtX(x>=10?Math.round(x):Math.round(x*10)/10); const n=fireName(x); if(n!==last){ last=n; tag.textContent=n.toUpperCase(); replay(tag,'pop'); } flame.style.setProperty('--k',(.55+Math.min(1.25,Math.log10(Math.max(1,x))*.52)).toFixed(2)); };
   const centre=()=>{ const r=flame.getBoundingClientRect(); return [r.left+r.width/2,r.top+r.height*.62]; };
-  $('py-toss').innerHTML=''; sub.textContent='EVERYTHING BURNS'; box.classList.remove('lit'); show(had); openOnly('scrim-pyre'); shakeApp(); vib([60,40,120]);
+  $('py-toss').innerHTML=''; sub.textContent=had>1?'×'+fmtX(had)+' AND CLIMBING':'EVERYTHING BURNS'; box.classList.remove('lit'); show(had); openOnly('scrim-pyre'); shakeApp(); vib([60,40,120]);
   const finish=()=>{ if(done) return; done=true; doneAt=performance.now(); T.forEach(clearTimeout); $('py-toss').innerHTML=''; show(end); box.classList.add('lit');
-    sub.textContent=(o.record?'YOUR HOTTEST FIRE EVER. ':'')+'EVERY WIN PAYS ×'+fmtX(end); $('py-kept').textContent=CALLERS[o.keep].e+' '+CALLERS[o.keep].name+' stays'+(o.relic.length?' · '+o.relic.map(k=>CHARMS[k].e+' '+CHARMS[k].name).join(', ')+(o.relic.length>1?' come':' comes')+' out Gold':'');
+    sub.textContent=(o.record?'YOUR HOTTEST FIRE EVER. ':'')+(had>1?'×'+fmtX(had)+' + '+fmtX(P.gain)+'. ':'')+'EVERY WIN PAYS ×'+fmtX(end); $('py-kept').textContent=CALLERS[o.keep].e+' '+CALLERS[o.keep].name+' stays'+(o.relic.length?' · '+o.relic.map(k=>CHARMS[k].e+' '+CHARMS[k].name).join(', ')+(o.relic.length>1?' come':' comes')+' out Gold':'');
     const [x,y]=centre(); blast(x,y,Math.min(420,innerWidth*.6),40); embers(innerWidth/2,innerHeight,innerWidth,110); fxGo(); boomSfx(.5); SND.jackpot(false); coinRain(1500,['🔥','✨']); vib([200,80,300]); fire.t=setTimeout(close,3600); };
   const close=()=>{ if(!fire) return; clearTimeout(fire.t); T.forEach(clearTimeout); fire=null; coinsOff=true; parts=parts.filter(p=>!p.spr); if(fireRank(end)>fireRank(had)) showRank(true); else showShop(); toast('🔥 '+fireName(end)+': every win pays ×'+fmtX(end)); };
   fire={tap(){ if(!done) finish(); else if(performance.now()-doneAt>500) close(); }};
@@ -2787,6 +2827,81 @@ function showRank(fresh,back){
   if(fresh){ $('scrim-rank').classList.add('fresh'); setTimeout(()=>$('scrim-rank').classList.remove('fresh'),900); confetti(1.6); vib([60,40,200]); }
 }
 function closeRank(){ if(rankBack) rankBack(); else if(run.phase==='dead') openOnly('scrim-dead'); else if(run.phase==='shop') showShop(); else { closeAll(); refreshControls(); } }
+// ---------- full grid streaks: fill the machine with the same symbol pull after pull and it glows brighter and brighter ----------
+// Only for show: it never changes what a pull pays. The glow is one picture laid over the reels. It is drawn once per step and then only its
+// opacity changes, which costs a phone next to nothing.
+// colours, the name of its show, how the big symbol moves, what flies about
+const STREAK={
+  CHERRY:{c:['#ff3f6b','#ffb3cf'],n:'BLOSSOM STORM',m:'sway',fly:'drift',bits:['🌸']},
+  BELL:{c:['#ffc21f','#fff0a0'],n:'RING THE HOUSE DOWN',m:'swing',fly:'rings',bits:['🔔','✨']},
+  ACE:{c:['#8f7bff','#ffffff'],n:'THE WHOLE DECK',m:'flip',fly:'deal',bits:['♠️','♥️','♦️','♣️']},
+  CAPS:{c:['#ffb400','#c9ff7a'],n:'MONEY FOUNTAIN',m:'bounce',fly:'fountain',bits:['💰','💵']},
+  DIAMOND:{c:['#4fd8ff','#ffffff'],n:'PRISM',m:'turn',fly:'spokes',bits:['💎','✨']},
+  ROBOT:{c:['#ff5a4a','#8fe6ff'],n:'FULL POWER',m:'jolt',fly:'bolts',bits:['⚡']},
+  ATOM:{c:['#7dff3c','#f4ff9a'],n:'CHAIN REACTION',m:'throb',fly:'wave',bits:['☢️','✨']},
+  SHROOM:{c:['#ff6ad5','#9dffb0'],n:'WONDERLAND',m:'sway',fly:'float',bits:['🍄','🌈']}};
+// evolved symbols get their own show
+const HOT={CHERRY:{c:['#ff4a00','#ffd23f'],n:'HEATWAVE',bits:['🔥']},BELL:{c:['#ffe14a','#9ff1ff'],n:'LIGHTS UP',m:'throb',bits:['💡','⚡']},ACE:{c:['#ff4d7d','#ffc2d2'],n:'ALL HEART',m:'throb',fly:'float',bits:['♥️','🍀']},
+  CAPS:{c:['#ffc400','#fff8d8'],n:'SOLID GOLD',bits:['🪙','🏆']},DIAMOND:{c:['#9d4dff','#f0c8ff'],n:'FORTUNE TELLER',m:'throb',bits:['🔮','✨']},ROBOT:{c:['#ff6a00','#ffdd55'],n:'DEMOLITION',fly:'wave',bits:['💣','💥']},ATOM:{c:['#4dff6a','#eaff70'],n:'FALLOUT',bits:['☣️','✨']}};
+const lookOf=s=>Object.assign({},STREAK[s]||STREAK.BELL,sup(s)&&HOT[s]||{});
+const STEP=10, streakTier=n=>Math.min(5,Math.floor(n/STEP));
+// counted when the pull is decided and saved with it. High Stakes has its own reels, so it neither builds nor breaks one
+function countFull(res,hs){
+  const f=run.full||(run.full={s:'',n:0,best:0}), was=[f.s,f.n]; if(hs) return null;
+  const s=[res.grid].concat((res.casc||[]).map(x=>x.grid)).map(fullOf).find(Boolean)||'';
+  f.n=s?(s===f.s?f.n+1:1):0; f.s=s; f.best=Math.max(f.best,f.n); return {was,s,n:f.n};
+}
+let auraKey='', auraAt=null;
+function measureAura(){ const r=$('reels'); auraAt=[r.offsetLeft,r.offsetTop,r.offsetWidth,r.offsetHeight]; }
+function paintAura(){
+  const f=run&&run.full, on=f&&f.n>=2&&shown, box=$('aura'), pill=$('streakpill');
+  box.classList.remove('spin'); pill.hidden=!on; if(!on){ box.style.opacity=0; if(auraKey){ auraKey=''; $('drift').innerHTML=''; box.classList.remove('beat'); } return; }
+  txt(pill,SY[f.s].e+' STREAK '+f.n); pill.title='Best streak: '+f.best; if(!auraAt) measureAura();
+  const t=streakTier(f.n), L=lookOf(f.s), into=f.n<STEP?(f.n-1)/(STEP-1):.78+.22*(f.n%STEP)/(STEP-1); box.style.opacity=(f.n<STEP?.18+.72*into:into).toFixed(2); box.classList.toggle('beat',f.n>=5);
+  const mask=shown.map(c=>c.map(x=>x===f.s?1:0).join('')).join('-'), key=[f.s,t,sup(f.s)?1:0,mask,auraAt].join('|'); if(key===auraKey) return; auraKey=key; pill.style.setProperty('--c',L.c[0]);
+  const [x0,y0,w,h]=auraAt, c=box.firstChild, d=Math.min(2,devicePixelRatio||1), g=c.getContext('2d'), P=14, C=run.cols, R=run.rows, cw=w/C, ch=h/R; c.width=(w+P*2)*d; c.height=(h+P*2)*d; box.style.cssText+=';left:'+(x0-P)+'px;top:'+(y0-P)+'px;width:'+(w+P*2)+'px;height:'+(h+P*2)+'px'; g.scale(d,d); g.translate(P,P);
+  const mid=(i,j)=>[cw*(i+.5),ch*(j+.5)], lit=(i,j)=>shown[i]&&shown[i][j]===f.s, ink=(i,j)=>t>=4?'hsl('+((i*47+j*61)%360)+',100%,66%)':L.c[0], rad=Math.min(cw*.62,ch*.72)*(1+.07*t);
+  if(t>=2){ g.lineCap='round'; for(const [lw,al,col] of [[7,.28,L.c[0]],[2,.85,L.c[1]]]){ g.lineWidth=lw; g.globalAlpha=al; g.strokeStyle=col; g.beginPath(); for(let i=0;i<C;i++) for(let j=0;j<R;j++) if(lit(i,j)) [[1,0],[0,1]].forEach(([a,b])=>{ if(!lit(i+a,j+b)) return; const p=mid(i,j), q=mid(i+a,j+b), k=a?.36:.4; g.moveTo(p[0]+(q[0]-p[0])*k,p[1]+(q[1]-p[1])*k); g.lineTo(q[0]-(q[0]-p[0])*k,q[1]-(q[1]-p[1])*k); }); g.stroke(); } g.globalAlpha=1; }
+  for(let i=0;i<C;i++) for(let j=0;j<R;j++) if(lit(i,j)){ const [x,y]=mid(i,j), q=g.createRadialGradient(x,y,rad*.34,x,y,rad); q.addColorStop(0,'rgba(255,255,255,0)'); q.addColorStop(.3,ink(i,j)); q.addColorStop(1,'rgba(0,0,0,0)'); g.globalAlpha=.85; g.fillStyle=q; g.beginPath(); g.arc(x,y,rad,0,6.3); g.fill(); g.globalAlpha=1;
+    if(t>=1){ g.strokeStyle=L.c[1]; g.lineWidth=1.5+t*.4; g.beginPath(); g.arc(x,y,rad*.72,0,6.3); g.stroke(); }
+    if(t>=3){ g.fillStyle='#fff'; for(let k=0;k<4;k++){ const z=Math.PI/4+k*Math.PI/2, X=x+Math.cos(z)*rad*.72, Y=y+Math.sin(z)*rad*.72; g.beginPath(); for(let v=0;v<8;v++){ const e=v%2?1.3:4.2; g.lineTo(X+Math.cos(v*Math.PI/4)*e,Y+Math.sin(v*Math.PI/4)*e); } g.fill(); } } }
+  if(t>=1){ g.shadowColor=L.c[0]; g.shadowBlur=10; g.strokeStyle=L.c[1]; g.lineWidth=2+t*.5; g.strokeRect(-6,-6,w+12,h+12); }
+  // from the first show on, a few of them float up through the machine
+  const D=$('drift'); D.innerHTML=''; if(t>=1&&!calm()) for(let k=0;k<Math.min(10,3+t*2);k++){ const e=document.createElement('i'); e.textContent=L.bits[k%L.bits.length]; e.style.cssText='left:'+(4+(k*37)%90)+'%;animation-duration:'+(4.5+(k*13)%5*.7)+'s;animation-delay:-'+(k*1.3)+'s;font-size:'+(13+(k*7)%9)+'px'; D.appendChild(e); }
+}
+// once the pull has landed: brighten, or let go
+function landStreak(k){
+  if(!k) { paintAura(); return; } paintAura();
+  if(k.n>=2&&speed()<8) replay($('streakpill'),'pop'); if(k.was[1]>=5&&k.n<=1&&k.was[0]) toast(SY[k.was[0]].e+' streak over at '+k.was[1]+(run.full.best>k.was[1]?'. Best: '+run.full.best:run.full.best===k.was[1]?', your best yet':''));
+}
+let showT=0;
+// light rays and sky are small pictures stretched large, so the phone never has to draw anything screen-sized
+const LIGHT={};
+function lightPic(kind,col){ const k=kind+col; if(LIGHT[k]) return LIGHT[k]; const S=kind==='rays'?360:48, c=document.createElement('canvas'), g=c.getContext('2d'), m=S/2; c.width=c.height=S; const q=g.createRadialGradient(m,m,S*.04,m,m,m*.98); q.addColorStop(0,col); q.addColorStop(1,'rgba(0,0,0,0)'); g.fillStyle=q;
+  if(kind==='sky') g.fillRect(0,0,S,S); else for(let i=0;i<18;i++){ const a=i*Math.PI/9; g.beginPath(); g.moveTo(m,m); g.arc(m,m,m,a,a+.13); g.fill(); } c.className='ss-'+kind; return LIGHT[k]=c; }
+function streakShow(k){
+  if(!k||k.n<STEP||k.n%STEP) return; const t=streakTier(k.n), L=lookOf(k.s), box=$('streakshow'), fast=speed()>=8, ms=fast?1300:1900+t*250;
+  if(fast&&box.className&&box.dataset.s===k.s){ const e=box.querySelector('.ss-num'); if(e) txt(e,k.n+' IN A ROW'); return; }                   // mashing gets there before the last one is over: it just counts on
+  box.className='on m-'+L.m+' t'+t; box.style.setProperty('--a',L.c[0]); box.style.setProperty('--b',L.c[1]); box.style.setProperty('--ms',ms+'ms');
+  box.innerHTML=(t>=3&&!fast?'<div class="ss-orbit">'+Array.from({length:8},(_,i)=>'<i style="--d:'+i*45+'deg">'+L.bits[i%L.bits.length]+'</i>').join('')+'</div>':'')+'<div class="ss-hero">'+SY[k.s].e+'</div><div class="ss-name">'+L.n+'</div><div class="ss-num">'+k.n+' IN A ROW</div>';
+  if(t>=2) box.prepend(lightPic('rays',L.c[0])); if(t>=4) box.prepend(lightPic('sky',L.c[0]));
+  box.dataset.s=k.s; clearTimeout(showT); showT=setTimeout(()=>{ box.className=''; box.innerHTML=''; },ms); vib(t>=3?[50,40,90]:60);
+  for(let i=0;i<Math.min(4,1+t);i++) setTimeout(()=>SND.pops(4,Math.min(11,2+i*3),1),i*190);
+  if(!fast) for(let w=0;w<Math.min(4,t);w++) setTimeout(()=>{ if(box.className) flyBits(L,t,w); },w*330);
+}
+function flyBits(L,t,w){
+  if(calm()) return; const X=innerWidth, Y=innerHeight, cx=X/2, cy=Y*.42, sp=emojiSpr(L.bits), n=10+t*3, R=Math.random;
+  const add=(x,y,vx,vy,g,s,life,rv)=>{ if(parts.length<fxCap) parts.push({x,y,vx,vy,g,s,spr:sp[R()*sp.length|0],life:life||80,rot:0,rv:rv===undefined?(R()-.5)*.15:rv}); };
+  if(L.fly==='drift') for(let i=0;i<n*1.6;i++) add(R()*X*1.3-X*.3,-20-R()*Y*.3,1.6+R()*2,2+R()*2.4,.004,16+R()*16,170,.03);
+  else if(L.fly==='rings') for(let i=0;i<n;i++){ const a=i/n*6.283+w*.3, v=5+w; add(cx,cy,Math.cos(a)*v,Math.sin(a)*v,0,24,62,0); }
+  else if(L.fly==='deal') for(let i=0;i<n;i++) add(w%2?X+10:-10,Y*.75,(w%2?-1:1)*(3+i*.55),-7-R()*4,.16,30,120,.22);
+  else if(L.fly==='fountain') for(let i=0;i<n*1.4;i++) add(cx+(R()-.5)*40,Y,(R()-.5)*7,-(13+R()*9)*Math.sqrt(Y/800),.3,24+R()*18,130);
+  else if(L.fly==='spokes') for(let i=0;i<n;i++){ const a=(i%8)*Math.PI/4+w*.39, v=2.5+(i/8|0)*2.2; add(cx,cy,Math.cos(a)*v,Math.sin(a)*v,0,22,70,.06); }
+  else if(L.fly==='bolts'){ for(let i=0;i<3+t;i++){ const a=R()*6.283, r=X*.5+R()*80; bolts.push({pts:[[cx,cy],[cx+Math.cos(a)*r*.5+(R()-.5)*50,cy+Math.sin(a)*r*.5+(R()-.5)*50],[cx+Math.cos(a)*r,cy+Math.sin(a)*r]],life:16,c:i%2?L.c[1]:'#fff'}); } for(let i=0;i<8;i++) add(cx,cy,(R()-.5)*12,-R()*9,.25,22,60); }
+  else if(L.fly==='wave'){ blast(cx,cy,Math.min(420,X*(.5+.12*w)),16); for(let i=0;i<n;i++){ const a=R()*6.283; add(cx,cy,Math.cos(a)*(3+R()*4),Math.sin(a)*(3+R()*4)-1,-.02,20+R()*12,74); } }
+  else for(let i=0;i<n;i++) add(R()*X,Y+20,Math.sin(i)*1.2,-3-R()*3,-.004,20+R()*18,170,.02);
+  fxGo();
+}
 function stopCelebration(){
   coinsOff=true;
   hpTimers.forEach(t=>clearInterval(t)); hpTimers=[];

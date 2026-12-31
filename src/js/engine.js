@@ -731,7 +731,7 @@ function burnDown(keep,relic){
   run.lastBurn={gain:P.gain,rounds:run.er,pile:P.list.slice().sort((a,b)=>b.pts-a.pts).slice(0,18).map(x=>x.e)};
   run.perma[keep]=Math.max(run.perma[keep]||0,Math.min(MAXL,(run.perma[keep]||0)+(run.callers[keep]||0))); run.callers={};
   run.charms={}; run.fin={}; run.leg={}; run.boost={}; run.valx={}; run.perk={}; run.px=freshPx();
-  run.fed=0; run.heat=0; run.streak=0; run.locks=[]; run.melt=0; run.insUsed=0; run._shrooms=0; run._pentacle=0; run.shroomed=[]; run.sup={};
+  run.fed=0; run.heat=0; run.streak=0; if(run.full) run.full.n=0; run.locks=[]; run.melt=0; run.insUsed=0; run._shrooms=0; run._pentacle=0; run.shroomed=[]; run.sup={};
   run.art=run.art[keep]?{[keep]:run.art[keep]}:{}; SLOT_IDS.forEach(k=>{ if(run.paint[k]!==keep) delete run.paint[k]; }); run.pearls=0;
   run.burns++; run.er=0; run.anger=1; run.bank=Math.max(START_BANK,Math.round(quotaFor(1)*1.5)); [].concat(relic||[]).slice(0,slots).forEach(id=>{ run.charms[id]=1; run.fin[id]={gold:1}; }); rebuildStrips();
   return P;

@@ -31,6 +31,7 @@ Full logs land in `tests/.out/`. If Chrome isn't found, set `CHROME` to its path
 | `burn.js` | Burn It Down: the sacrifice screen, the fire, the prestige ranks, their frames and the picture. Worths, ranks and the climb curve are `BURN_PTS`, `FIRES`, `BURN_DEBT`, `BURN_STEEP` and `STOKE` in `engine.js` |
 | `settings.js` | volume, mute, less motion |
 | `how.js` | the page that shows how a pull was paid |
+| `streak.js` | full grid streaks: the glow and the show every 10 |
 | `panels.js` | last play, symbols page, info page |
 | `fx.js` | confetti and particles |
 | `sound.js` | all sound. Notes are made ahead of time, tuned to 432Hz. Sets are listed in `SOUNDS`, built in `RECIPE`, balanced in `GAIN` |
@@ -61,6 +62,7 @@ symbol value x shape x bet, then **x Mult** (every "+N" added up), then **x Bonu
 | `browser/random-clicks` | presses things at random and watches for errors, stuck screens and negative caps |
 | `browser/controls` | buttons stay put, keyboard, honest result line, volume, motion, shop steps |
 | `browser/heavy` | speed of a late, busy machine on a slowed-down phone |
+| `browser/streak` | full grid streaks: counting, glow, shows, reset, speed |
 | `browser/layout` | nothing overflows from a small phone to 1920x1080 |
 | `browser/big-jackpots`, `supers`, `win`, `zen`, `parts`, `casual`, `edge-cases` | those features, start to finish |
 | `browser/burn` | Burn It Down on five screen sizes: the offer, what you save, the fire, reloading halfway, and that the next win really is multiplied |

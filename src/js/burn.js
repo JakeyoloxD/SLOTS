@@ -8,14 +8,16 @@ function renderBurn(){
   const box=$('burnbox'), s=run.shop; box.innerHTML=''; if(s.starter || s.burned) return;
   if(!canBurn()){ if(run.er>=burnAt()-3) box.innerHTML='<div class="burnhint">🔥 Burn It Down opens after round '+(run.round+burnAt()-run.er)+'. The bigger your build, the hotter it burns</div>'; return; }
   const P=pyre(topCaller()), x=infernoOf(P), b=document.createElement('button'); b.className='burnbtn';
-  b.innerHTML='🔥 BURN IT DOWN<strong>'+fireName(x)+' ×'+fmtX(x)+'</strong><small>Sacrifice your build and every win after it is multiplied by '+fmtX(x)+'. Hold on one more round and it is worth about ×'+fmtX(infernoOf(pyre(topCaller(),null,1)))+' or more.</small>';
+  b.innerHTML='🔥 BURN IT DOWN'+fireSum(P,x)+'<small>'+(run.inferno>1?'This fire is added to the one you already have. ':'')+'Every win after it is multiplied by '+fmtX(x)+'. Hold on one more round and this fire is worth about +'+fmtX(pyre(topCaller(),null,1).gain)+' or more.</small>';
   b.onclick=()=>{ altar={keep:topCaller(),relics:null}; renderAltar(); openOnly('scrim-burn'); sfx('tick'); }; box.appendChild(b);
 }
+// always the whole sum, so it can't look as if the new fire replaces the old one
+function fireSum(P,x){ return '<strong>'+(run.inferno>1?'×'+fmtX(run.inferno)+' <i>+ '+fmtX(P.gain)+'</i> ':'')+'<span>'+(run.inferno>1?'= ':'')+'×'+fmtX(x)+'</span></strong>'; }
 let burnArm=0;
 function renderAltar(){
   const own=CHARM_IDS.filter(id=>cnt(id)>0), P=pyre(altar.keep,altar.relics), x=infernoOf(P), had=run.inferno>1, up=FIRES.find(f=>f[0]>x), c=CALLERS[altar.keep], slots=Math.min(relicSlots(),own.length), took=altar.relics||[];
   $('altar-title').textContent='BURN IT DOWN'+(run.burns?' · #'+(run.burns+1):''); $('altar-save').textContent=slots>1?'Save up to '+slots+' charms. They come out of the fire Gold':'Save one charm. It comes out of the fire Gold'+(run.burns<3?'. From your 4th burn you can save two':'');
-  $('altar-num').innerHTML='<b>'+fireName(x).toUpperCase()+'</b><strong>'+(had?'<s>×'+fmtX(run.inferno)+'</s> ':'')+'×'+fmtX(x)+'</strong><small>on every win, for the rest of the run</small>'+
+  $('altar-num').innerHTML='<b>'+fireName(x).toUpperCase()+'</b>'+fireSum(P,x)+'<small>'+(had?'What you had, plus this fire. ':'')+'On every win, for the rest of the run</small>'+
     '<div class="pbar"><div style="width:'+(up?Math.min(100,x/up[0]*100):100)+'%;background:linear-gradient(90deg,#ff4a00,#ffd23f)"></div></div><small>'+(up?'Next rank: '+up[2]+' '+up[1]+' at ×'+fmt(up[0]):'It does not get hotter than this')+(bestFire()?' · Your hottest: ×'+fmtX(bestFire()):'')+'</small>';
   $('altar-hold').innerHTML=P.held?'⏳ You held on '+P.held+' round'+(P.held>1?'s':'')+' longer than you had to: <b>+'+Math.round((P.hold-1)*100)+'%</b>':'⏳ This is your first chance. Every round you hold on from here adds <b>+'+Math.round(HOLD*100)+'%</b> to the fire';
   $('altar-list').innerHTML=P.list.slice().sort((a,b)=>b.pts-a.pts).map(i=>'<div class="ash k-'+i.kind+'"><span>'+i.e+'</span><div>'+i.name+(i.n>1?' x'+i.n:'')+'<small>'+(i.kind==='caller'?i.n+' level'+(i.n>1?'s':''):i.kind)+'</small></div><b>+'+i.pts+'</b></div>').join('')||'<p class="infotext">Nothing to burn.</p>';
@@ -46,9 +48,9 @@ function showPyre(P,had,o){
   const end=run.inferno, raw=P.gain/P.hold; let fed=0, done=false, doneAt=0, last='';
   const show=x=>{ num.textContent='×'+fmtX(x>=10?Math.round(x):Math.round(x*10)/10); const n=fireName(x); if(n!==last){ last=n; tag.textContent=n.toUpperCase(); replay(tag,'pop'); } flame.style.setProperty('--k',(.55+Math.min(1.25,Math.log10(Math.max(1,x))*.52)).toFixed(2)); };
   const centre=()=>{ const r=flame.getBoundingClientRect(); return [r.left+r.width/2,r.top+r.height*.62]; };
-  $('py-toss').innerHTML=''; sub.textContent='EVERYTHING BURNS'; box.classList.remove('lit'); show(had); openOnly('scrim-pyre'); shakeApp(); vib([60,40,120]);
+  $('py-toss').innerHTML=''; sub.textContent=had>1?'×'+fmtX(had)+' AND CLIMBING':'EVERYTHING BURNS'; box.classList.remove('lit'); show(had); openOnly('scrim-pyre'); shakeApp(); vib([60,40,120]);
   const finish=()=>{ if(done) return; done=true; doneAt=performance.now(); T.forEach(clearTimeout); $('py-toss').innerHTML=''; show(end); box.classList.add('lit');
-    sub.textContent=(o.record?'YOUR HOTTEST FIRE EVER. ':'')+'EVERY WIN PAYS ×'+fmtX(end); $('py-kept').textContent=CALLERS[o.keep].e+' '+CALLERS[o.keep].name+' stays'+(o.relic.length?' · '+o.relic.map(k=>CHARMS[k].e+' '+CHARMS[k].name).join(', ')+(o.relic.length>1?' come':' comes')+' out Gold':'');
+    sub.textContent=(o.record?'YOUR HOTTEST FIRE EVER. ':'')+(had>1?'×'+fmtX(had)+' + '+fmtX(P.gain)+'. ':'')+'EVERY WIN PAYS ×'+fmtX(end); $('py-kept').textContent=CALLERS[o.keep].e+' '+CALLERS[o.keep].name+' stays'+(o.relic.length?' · '+o.relic.map(k=>CHARMS[k].e+' '+CHARMS[k].name).join(', ')+(o.relic.length>1?' come':' comes')+' out Gold':'');
     const [x,y]=centre(); blast(x,y,Math.min(420,innerWidth*.6),40); embers(innerWidth/2,innerHeight,innerWidth,110); fxGo(); boomSfx(.5); SND.jackpot(false); coinRain(1500,['🔥','✨']); vib([200,80,300]); fire.t=setTimeout(close,3600); };
   const close=()=>{ if(!fire) return; clearTimeout(fire.t); T.forEach(clearTimeout); fire=null; coinsOff=true; parts=parts.filter(p=>!p.spr); if(fireRank(end)>fireRank(had)) showRank(true); else showShop(); toast('🔥 '+fireName(end)+': every win pays ×'+fmtX(end)); };
   fire={tap(){ if(!done) finish(); else if(performance.now()-doneAt>500) close(); }};

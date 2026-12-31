@@ -24,7 +24,7 @@ const stale=()=>{ sized=true; geo.clear(); };
 addEventListener('resize',stale); addEventListener('scroll',()=>geo.clear(),{passive:true,capture:true});
 if(window.ResizeObserver){ const ro=new ResizeObserver(()=>{ stale(); if(run){ fitDue=paintDue=true; if(!frameRAF) frameRAF=requestAnimationFrame(()=>{ frameRAF=0; frameWork(); }); } }); ['.wrap','#machine','#charms','#multbar'].forEach(q=>ro.observe(document.querySelector(q))); }
 function soon(){ if(!busy&&!mashing()){ frameWork(); return; } if(!frameRAF) frameRAF=requestAnimationFrame(()=>{ frameRAF=0; frameWork(); }); }
-function frameWork(){ const k=[run.paint.scene,run.paint.frame,run.zen?1:0,run.rows,run.cols,run.inferno].join(); if(window.ResizeObserver&&!sized&&k===frameKey&&(busy||mashing())){ fitDue=paintDue=false; return; } sized=false; frameKey=k; if(fitDue){ fitDue=false; fit(); } if(paintDue){ paintDue=false; paintMachine(); frameCabinet(); } }
+function frameWork(){ const k=[run.paint.scene,run.paint.frame,run.zen?1:0,run.rows,run.cols,run.inferno].join(); if(window.ResizeObserver&&!sized&&k===frameKey&&(busy||mashing())){ fitDue=paintDue=false; return; } sized=false; frameKey=k; if(fitDue){ fitDue=false; fit(); } if(paintDue){ paintDue=false; paintMachine(); frameCabinet(); measureAura(); paintAura(); } }
 const same=(el,sig)=>{ if(el._sig===sig) return true; el._sig=sig; return false; };      // skip rebuilding a row that would come out identical
 // change text or markup only when it is different, and keep the same text node so the browser has less to redo
 function txt(e,t){ t=String(t); const n=e.firstChild; if(n&&n.nodeType===3&&!n.nextSibling){ if(n.data!==t) n.data=t; } else if(n||t) e.textContent=t; }
@@ -185,7 +185,7 @@ function buildReels(){
       if(sup(shown[c][r])) cell.dataset.sup=shown[c][r]; cell.onclick=()=>toggleLock(c,r); reel.appendChild(cell); }
     reels.appendChild(reel);
   }
-  renderLocks(); renderArt();
+  renderLocks(); renderArt(); auraAt=null; paintAura();
 }
 function cellAt(c,r){ const x=$('reels').children[c]; return x&&x.children[r]; }
 function setCell(c,r,s){ const e=cellAt(c,r); if(!e) return; txt(e,s?SY[s].e:''); e.classList.toggle('off',!s); e.classList.toggle('deadsym',!!s&&dead(s)); if(s&&sup(s)) e.dataset.sup=s; else if(e.dataset.sup) delete e.dataset.sup; if(s) shown[c][r]=s; }
@@ -387,7 +387,7 @@ function settle(){
     if(run.spinsLeft<=0){ if(met){ roundClear(); return; } if(!lastChance()){ foreclose(); return; } }
     else if(!met && run.bank<1 && !freeNow()){ foreclose(); return; }
   }
-  refreshControls(); save();
+  refreshControls(); if($('aura').classList.contains('spin')) paintAura(); save();
 }
 function banner(txt, cls, small){ const b=$('banner'); b.textContent=txt; b.className='banner'+(cls?(' '+cls):''); if(small){ const s=document.createElement('small'); s.textContent=small; b.appendChild(s); } explain(null); if(txt && speed()<2) $('say').textContent=txt+(small?'. '+small:''); }
 // what a pull really did to your caps. Paying back less than it cost is never dressed up as a win
@@ -413,7 +413,7 @@ function pull(){
   else run.freeSpins--;
   if(!run.zen) run.spinsLeft--; if(!hs) run.spinNo++; artView=snapArt();
   refreshControls(); banner(hs?(hs==='all'?'ALL IN: ':'HALF: ')+fmt(bet)+' ON THE LINE':free?'FREE SPIN':'', hs?'miss':'');
-  $('machine').classList.toggle('stakes', !!hs); sfx('pull');
+  $('machine').classList.toggle('stakes', !!hs); if(speed()<8) $('aura').classList.add('spin'); sfx('pull');
 
   const iced=run.locks.slice(), top=mullMax(), go=()=>{ const x=hs?doStakes(bet):doSpin(bet); x.iced=iced; return x; };
   const shr0=run.shroomed.length, tries=[go()]; let res=tries[0];
@@ -426,7 +426,7 @@ function pull(){
   if(run.zen) zenCount(res);
   afterMath(res,!!hs); if(res.sevenPay){ gain(res.sevenPay); run.nukeWon=Math.min(1e300,run.nukeWon+res.sevenPay); } if(!hs){ run.grid=(res.end||res.grid).map(c=>c.map(x=>isShroomed(x)?'SHROOM':x)); autoFreeze(run.grid); }
   if(run.bank<1 && lvl('arsonist')>=5 && !run.phoenix){ run.phoenix=true; phoenix=true; run.bank=Math.ceil(run.quota/2); }
-  recordPlay(res, bet, free);
+  recordPlay(res, bet, free); const fs=countFull(res,!!hs);
   const theme=jackTheme(res), nuke=isNuke(res) ? dropNuke(res.win) : null;
   save(); if(nuke) nuke.rewind();
   const banked=run.bank; run.bank=before;         // the screen catches up once the reveal finishes
@@ -438,13 +438,13 @@ function pull(){
     res.shattered.forEach(id=>toast('💔 Glass '+CHARMS[id].name+' shattered'));
     if(phoenix) toast('🔥 Phoenix! You rise with '+fmt(run.bank)+' caps');
     if(skull){ toast('💀💀💀 The skulls eat '+fmt(skull)+' caps'); shakeApp(); sfx('miss'); }
-    renderHUD();
+    renderHUD(); landStreak(fs);
     if(hs && res.win<=0){ banner((hs==='all'?'OBLITERATED':'BURNED')+' -'+fmt(bet-refund)+' caps','miss'); tell(); shakeApp(); sfx('miss');
       after(hs==='all'?900:300, settle); return; }
     if(res.win<=0){ line(); if(!run.zen) tell(); settle(); return; }
-    if(res.jackpot){ banner('JACKPOT!!! +'+fmt(res.win)+' caps','big'); tell(); if(!nuke) confetti(2); showJackpot(res.win, ()=>allSeven(res.sevenPay), theme, nuke); return; }
+    if(res.jackpot){ banner('JACKPOT!!! +'+fmt(res.win)+' caps','big'); tell(); if(!nuke) confetti(2); showJackpot(res.win, ()=>{ streakShow(fs); allSeven(res.sevenPay); }, theme, nuke); return; }
     const all=!hs&&!res.casc&&fullOf(res.grid);
-    if(all){ banner('FULL GRID! +'+fmt(res.win)+' caps','big'); tell(); toast(SY[all].e+' already hit its jackpot this round. It\'s ready again next round',true); if(speed()<8) confetti(1.2); shakeApp(); const L=$('lights').children[ORDER.indexOf(all)]; if(L){ replay(L,'blink'); } settle(); return; }
+    if(all){ banner('FULL GRID!','big','+'+fmt(res.win)+' caps'); tell(); streakShow(fs); if(!fs||fs.n<3) toast(SY[all].e+' already hit its jackpot this round. It\'s ready again next round',true); if(speed()<8) confetti(1.2); shakeApp(); const L=$('lights').children[ORDER.indexOf(all)]; if(L){ replay(L,'blink'); } settle(); return; }
     line(hs?'×'+(res.win/bet).toFixed(1)+' ':''); tell();
     if(hs){ confetti(1.2); cannon(-1,40); cannon(1,40); shakeApp(); } else if(res.win>cost && res.win>=run.quota*0.5 && speed()<8) confetti(0.6);
     settle();
@@ -502,7 +502,7 @@ function meltdown(){
   const theme=jackTheme(jack), nuke=jack&&isNuke(jack) ? dropNuke(total) : null;
   save(); if(nuke) nuke.rewind();
   const banked=nuke?nuke.bank:run.bank; run.bank=before; refreshControls();
-  const m=$('machine'); m.classList.add('meltdown'); shownClassic=false; sfx('jackpot'); shakeApp();
+  const m=$('machine'); m.classList.add('meltdown'); $('aura').classList.add('spin'); shownClassic=false; sfx('jackpot'); shakeApp();
   let i=0, sum=0;
   const next=()=>{
     if(i>=S.length){ m.classList.remove('meltdown'); clearLights(); if(nuke) nuke.land(); run.bank=banked; if(run.shroomed.length>shr0) sprout(run.shroomed.slice(shr0)); renderHUD(); banner('MELTDOWN +'+fmt(total)+' caps','big'); cannon(-1,50); cannon(1,50);
@@ -553,7 +553,7 @@ function openDraft(starter, x){
   run.shop={starter, interest:x.interest||0, tax:x.tax||0, over:x.over||[], pool:rollDraft(offerCount()), selected:null, call:starter?null:rollCall(), callSel:null, poison:poison?rollPoison():null, poisonSel:null, rerolls:0, bonus:0};
   newStore(); save(); showShop();
 }
-function showShop(){ refreshControls(); if(!shopSteps().every(x=>x.done)) shopStep=null; $('shop-title').textContent = run.shop.starter ? 'STARTING STAKE' : run.shop.burned ? 'FROM THE ASHES' : 'ROUND '+run.round+' CLEARED'; renderShop(); openOnly('scrim-shop'); }
+function showShop(){ peek=null; refreshControls(); if(!shopSteps().every(x=>x.done)) shopStep=null; $('shop-title').textContent = run.shop.starter ? 'STARTING STAKE' : run.shop.burned ? 'FROM THE ASHES' : 'ROUND '+run.round+' CLEARED'; renderShop(); openOnly('scrim-shop'); }
 function shopNeed(){ const s=run.shop; return !s.selected?'PICK A CHARM':(s.call&&s.callSel===null)?'PICK A CALL':needPart()?'PICK A PART':(s.poison&&!s.poisonSel)?'POISON OR NOT?':''; }
 // one decision on screen at a time. Tap a finished one to change it
 let shopStep=null;
@@ -570,20 +570,29 @@ function renderShop(){ keepFocus('scrim-shop',drawShop); }
 function drawShop(){
   const s=run.shop, cap=carryCap();
   $('shop-lead').innerHTML = s.starter
-    ? 'Before you sit down, Mr. House lets you pick one charm on the house. Tap to select. It locks in when you hit the button below.'
+    ? 'Before you sit down, Mr. House lets you pick one charm on the house. Tap one to look at it, tap it again to lock it in.'
     : 'You have <b>'+fmt(run.bank)+' caps</b>'+(s.interest>0?' (incl. <b>+'+fmt(s.interest)+'</b> interest)':'')+(s.tax>0?' (the Taxman took <b>'+fmt(s.tax)+'</b>)':'')+
       '. Debt: '+fmt(run.quota)+' → <b>'+fmt(quotaFor(run.er+1))+'</b>.'+(run.bank>cap?' <b style="color:var(--red)">You can only leave with '+fmt(cap)+'. Spend '+fmt(run.bank-cap)+' in the store or lose it.</b>':'');
   $('overbox').innerHTML = s.over.map(o=>'<div class="overline"><b>OVERKILL '+o[0]+'</b> '+o[1]+'</div>').join('');
   const list=shopSteps(), cur=stepNow(); $('steps').innerHTML='';
   if(!s.starter) list.forEach((x,i)=>{ const b=document.createElement('button'); b.className='stepchip'+(x.done?' done':'')+(x.id===cur?' now':''); b.dataset.step=x.id; b.innerHTML='<i>'+(x.done?'✓':i+1)+'</i><span>'+(x.pick||x.name)+'</span>'; b.title=x.done?'Change this pick':x.name; if(x.id===cur) b.setAttribute('aria-current','step');
-    b.disabled=x.id==='part'&&!x.on; b.onclick=()=>{ shopStep=x.id; renderShop(); sfx('tick'); }; $('steps').appendChild(b); });
+    b.disabled=x.id==='part'&&!x.on; b.onclick=()=>{ peek=null; shopStep=x.id; renderShop(); sfx('tick'); }; $('steps').appendChild(b); });
   ['charm','call','part','poison'].forEach(k=>$('step-'+k).classList.toggle('off',k!==cur));
   $('newbox').innerHTML = s.starter ? '' : milestones().filter(m=>m.at===run.round+1 && !m.open).map(m=>'<div class="newline"><b>NEW NEXT ROUND</b> '+m.e+' '+m.name+': '+m.desc+'</div>').join('');
   $('h-call').textContent='📞 Who do you side with?'; $('h-charm').textContent=s.starter?'':'Pick a free charm';
   renderDraft(); renderCall(); renderParts(); renderPoison(); renderBurn(); renderShopRow();
-  const b=$('next-round-btn'), need=shopNeed(); b.disabled=false; b.classList.toggle('need',!!need); b.textContent = need ? need : (s.starter ? 'SIT DOWN & PLAY ▶' : 'NEXT ROUND ▶');
+  const b=$('next-round-btn'), need=shopNeed(); b.disabled=false; b.classList.toggle('need',!!need&&!peek); b.textContent = peek ? lockLabel() : need ? need : (s.starter ? 'SIT DOWN & PLAY ▶' : 'NEXT ROUND ▶');
 }
-function pickCard(cls,sel,html,fn,hue){ const b=document.createElement('button'); b.className='callcard '+cls+(sel?' selected':''); b.setAttribute('aria-pressed',!!sel); b.innerHTML=html; if(hue!=null) b.style.setProperty('--h',hue); b.onclick=()=>{ fn(); stepOn(); save(); renderShop(); sfx('tick'); }; return b; }
+// The first tap only shows you: the card lights up and nothing is decided. The second tap on the same card, or the big button, locks it in
+let peek=null;
+const LOCKHINT='<span class="lockhint">👆 TAP AGAIN TO LOCK IN</span>';
+const peeking=(k,id)=>!!peek&&peek.k===k&&peek.id===id;
+function choose(k,id,go){ if(!peeking(k,id)){ peek={k,id,go}; renderShop(); sfx('tick'); return; } peek=null; go(); stepOn(); save(); renderShop(); sfx('hit'); }
+function pickCard(cls,k,id,sel,html,fn,hue){ const b=document.createElement('button'), look=peeking(k,id); sel=sel&&!peek; if(look) html+=LOCKHINT; b.className='callcard '+cls+(sel?' selected':'')+(look?' peek':''); b.setAttribute('aria-pressed',!!sel); b.innerHTML=html; if(hue!=null) b.style.setProperty('--h',hue); b.onclick=()=>choose(k,id,fn); return b; }
+// what the big button does while you are looking at something
+function lockLabel(){ const s=run.shop, o=peek.k==='call'&&s.call[peek.id], c=o&&o.c&&CALLERS[o.c], more=shopSteps().some(x=>!x.done&&x.id!==peek.k&&!(x.id==='part'&&peek.k==='call'))||!!(c&&artLeft(o.c).length);
+  if(!more) return s.starter?'LOCK IT IN & PLAY ▶':'LOCK IN & NEXT ROUND ▶';
+  return 'LOCK IN '+(peek.k==='charm'?CHARMS[offId(peek.id)].name:peek.k==='call'?(c?c.name:'the gift'):peek.k==='part'?SLOTS[peek.id].name:peek.id==='none'?'no poison':POISONS[peek.id].name).toUpperCase(); }
 function giftText(g){ const t=GIFTS[g].t; return sx(typeof t==='function'?t():t); }
 function renderCall(){
   const s=run.shop, box=$('callbox'), el=$('calls'); box.hidden=!s.call; el.innerHTML=''; if(!s.call) return;
@@ -595,13 +604,13 @@ function renderCall(){
         (n===5?'<br><u>'+c.ult+'</u>':n<5?'<br><small>At level 5: '+c.ult.split(':')[0]+'</small>':'')+pairs.map(p=>'<br><u>'+p.e+' '+p.name.toUpperCase()+': '+p.desc+'</u>').join('')+
         (artLeft(o.c).length?'<br><span class="redo">🎨 Redoes a part of your machine</span>':'')+'<br><i>'+sx(c.price)+'</i><br><span class="gift">🎁 '+giftText(o.g)+'</span></span>'; }
     else html='<span class="ce">🎁</span><span><b>House Gift</b><br>'+giftText(o.g)+'</span>';
-    el.appendChild(pickCard('caller',s.callSel===i,html,()=>{ if(s.callSel!==i) s.callSlot=null; s.callSel=i; },hue)); });
+    el.appendChild(pickCard('caller','call',i,s.callSel===i,html,()=>{ if(s.callSel!==i) s.callSlot=null; s.callSel=i; },hue)); });
 }
 function renderPoison(){
   const s=run.shop, box=$('poisonbox'), el=$('poisons'); box.hidden=!s.poison; el.innerHTML=''; if(!s.poison) return; fitCards(el,4);
   s.poison.forEach(k=>{ const p=POISONS[k];
-    el.appendChild(pickCard('poison',s.poisonSel===k,'<span class="ce">'+p.e+'</span><span><b>'+p.name+'</b><br><i>'+sx(p.bad)+'</i><br><span class="gift">'+p.good+'</span></span>',()=>{ s.poisonSel=k; })); });
-  el.appendChild(pickCard('poison',s.poisonSel==='none','<span class="ce">🙅</span><span><b>No poison</b><br><span class="gift">Stay clean this round</span></span>',()=>{ s.poisonSel='none'; }));
+    el.appendChild(pickCard('poison','poison',k,s.poisonSel===k,'<span class="ce">'+p.e+'</span><span><b>'+p.name+'</b><br><i>'+sx(p.bad)+'</i><br><span class="gift">'+p.good+'</span></span>',()=>{ s.poisonSel=k; })); });
+  el.appendChild(pickCard('poison','poison','none',s.poisonSel==='none','<span class="ce">🙅</span><span><b>No poison</b><br><span class="gift">Stay clean this round</span></span>',()=>{ s.poisonSel='none'; }));
 }
 function charmCard(o, priceLabel){
   const id=offId(o), f=offFin(o), c=CHARMS[id], card=document.createElement('button'), n=cnt(id), h=fuseHint(id);
@@ -614,8 +623,8 @@ function charmCard(o, priceLabel){
 function fitCards(el,n){ el.style.setProperty('--c', n<=4 ? n : n<=6 ? 3 : n<=8 ? 4 : n<=10 ? 5 : 6); }
 function renderDraft(){
   const el=$('draft'), s=run.shop; el.innerHTML=''; fitCards(el,s.pool.length);
-  s.pool.forEach(o=>{ const card=charmCard(o, s.selected===o ? '✓ PICKED' : 'FREE'); card.setAttribute('aria-pressed',s.selected===o); if(s.selected===o) card.classList.add('selected');
-    card.onclick=()=>{ s.selected=o; stepOn(); save(); renderShop(); sfx('tick'); }; el.appendChild(card); });
+  s.pool.forEach(o=>{ const look=peeking('charm',o), sel=s.selected===o&&!peek, card=charmCard(o, look ? 'TAP AGAIN TO LOCK IN' : sel ? '✓ LOCKED IN' : 'FREE'); card.setAttribute('aria-pressed',sel); if(sel) card.classList.add('selected'); if(look) card.classList.add('peek');
+    card.onclick=()=>choose('charm',o,()=>{ s.selected=o; }); el.appendChild(card); });
 }
 function shopBtn(row,label,price,off,fn){
   const b=document.createElement('button'); b.className='shopbtn'; b.innerHTML=label+(price===null?'':' <span class="pr">'+fmt(price)+'</span>');
@@ -625,8 +634,8 @@ function shopBtn(row,label,price,off,fn){
 function renderShopRow(){
   const s=run.shop, row=$('shoprow'); row.innerHTML=''; if(s.starter) return;
   const p=storePrice('reroll'), re=fn=>()=>{ s.rerolls++; fn(); sfx('tick'); save(); renderHUD(); renderShop(); };
-  shopBtn(row,'🎲 New charms',p,false,re(()=>{ s.pool=rollDraft(offerCount()); s.selected=null; shopStep='charm'; }));
-  shopBtn(row,'📞 New calls',p,false,re(()=>{ s.call=rollCall(); s.callSel=null; s.callSlot=null; shopStep='call'; }));
+  shopBtn(row,'🎲 New charms',p,false,re(()=>{ s.pool=rollDraft(offerCount()); s.selected=null; peek=null; shopStep='charm'; }));
+  shopBtn(row,'📞 New calls',p,false,re(()=>{ s.call=rollCall(); s.callSel=null; s.callSlot=null; peek=null; shopStep='call'; }));
   shopBtn(row,'🛒 Store',null,false,openStore);
   shopBtn(row,'🎲 Surprise me',null,false,surprise);
   shopBtn(row,'🎨 Your machine',null,false,openMachine);
@@ -640,7 +649,7 @@ function openStore(){
 }
 // one tap: random picks for anything you have not chosen, no poison, straight into the next round
 function surprise(){
-  const s=run.shop, any=a=>a[RNG.bounded(a.length)]; if(!s) return;
+  const s=run.shop, any=a=>a[RNG.bounded(a.length)]; if(!s) return; peek=null;
   if(!s.selected) s.selected=any(s.pool); if(s.call&&s.callSel===null){ s.callSel=RNG.bounded(s.call.length); s.callSlot=null; } if(needPart()) s.callSlot=any(artLeft(s.call[s.callSel].c)); if(s.poison&&!s.poisonSel) s.poisonSel='none';
   nextRound();
 }
@@ -686,7 +695,8 @@ function drawStore(){
 
 function nextRound(){
   const s=run.shop; if(run.phase!=='shop' || !s) return;
-  const need=shopNeed(); if(need){ shopStep=need.includes('CHARM')?'charm':need.includes('CALL')?'call':need.includes('PART')?'part':'poison'; renderShop(); return; }   // take you to what is missing
+  const looked=!!peek; if(peek){ const go=peek.go; peek=null; go(); }
+  const need=shopNeed(); if(need){ if(looked){ stepOn(); save(); renderShop(); sfx('hit'); return; } shopStep=need.includes('CHARM')?'charm':need.includes('CALL')?'call':need.includes('PART')?'part':'poison'; renderShop(); return; }   // take you to what is missing
   const legs0=Object.keys(run.leg); takeCharm(s.selected); let msg='Locked in '+CHARMS[offId(s.selected)].name;
   if(s.call){ const o=s.call[s.callSel], had=activePairs(), mix0=theMix(), slot=s.callSlot, got=takeCall(o,slot); if(slot&&WORK[slot][o.c]) toast('🎨 '+CALLERS[o.c].name+' built the '+WORK[slot][o.c][0].replace(/^The /,'')); if(theMix()&&theMix()!==mix0){ const M=MIXES[theMix()]; toast(M.e+' '+M.name.toUpperCase()+': '+M.desc); confetti(1.5); } msg='📞 '+(o.c?CALLERS[o.c].name+' is now level '+lvl(o.c):'Gift')+(got?'. '+got:'');
     activePairs().filter(k=>had.indexOf(k)<0).forEach(k=>{ toast(PAIRS[k].e+' '+PAIRS[k].name.toUpperCase()+' unlocked: '+PAIRS[k].desc); confetti(2); }); }

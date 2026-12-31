@@ -52,10 +52,12 @@
     <div class="machine" id="machine">
       <div class="scene" id="scene" aria-hidden="true"></div>
       <div class="reels" id="reels"></div>
+      <div class="aura" id="aura" aria-hidden="true"><canvas></canvas></div><div class="drift" id="drift" aria-hidden="true"></div>
       <div class="payline" id="payline"></div>
       <div class="mframe" id="mframe" aria-hidden="true"></div>
       <div class="meltbar" id="melt"><div class="meltfill" id="meltfill"></div><span id="meltlabel">MELTDOWN 0%</span></div>
       <div class="combopill" id="combopill"><div class="cp-combo" id="cp-combo">COMBO ×1</div><div class="cp-score" id="cp-score">+0</div></div>
+      <div class="streakpill" id="streakpill" hidden></div>
     </div>
 
 
@@ -217,6 +219,7 @@
 </div>
 <div class="scrim" id="scrim-how"><div class="panel" role="dialog" aria-modal="true" style="max-width:520px"><h2>HOW IT PAID</h2><div id="how-body"></div><div class="closew"><button class="shopbtn" data-close="scrim-how">CLOSE</button></div></div></div>
 
+<div id="streakshow" aria-hidden="true"></div>
 <div class="toast" id="toast"></div>
 
 <script>/*SCRIPT*/</script>

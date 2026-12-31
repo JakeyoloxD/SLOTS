@@ -127,9 +127,9 @@ function renderMachine(){
 function renderParts(){
   const s=run.shop, box=$('partbox'), el=$('parts-pick'); const o=s.call&&s.callSel!==null&&s.call[s.callSel], left=o&&o.c?artLeft(o.c):[]; box.hidden=!left.length; el.innerHTML=''; if(!left.length) return;
   $('h-part').textContent='🎨 '+CALLERS[o.c].name+' wants to redo part of your machine. Which one?';
-  left.forEach(slot=>{ const b=document.createElement('button'), old=run.paint[slot]; b.className='partbtn'+(s.callSlot===slot?' selected':''); b.setAttribute('aria-pressed',s.callSlot===slot); b.appendChild(thumb(slot,o.c));
-    const t=document.createElement('span'); t.innerHTML='<em>'+SLOTS[slot].name.toUpperCase()+'</em><b>'+WORK[slot][o.c][0]+'</b>'+WORK[slot][o.c][1]+'.'+(old?'<i>Paints over '+WORK[slot][old][0]+'. You keep it to swap back.</i>':''); b.appendChild(t);
-    b.onclick=()=>{ s.callSlot=slot; stepOn(); save(); renderShop(); sfx('tick'); }; el.appendChild(b); });
+  left.forEach(slot=>{ const b=document.createElement('button'), old=run.paint[slot]; const look=peeking('part',slot); b.className='partbtn'+(s.callSlot===slot&&!peek?' selected':'')+(look?' peek':''); b.setAttribute('aria-pressed',s.callSlot===slot); b.appendChild(thumb(slot,o.c));
+    const t=document.createElement('span'); t.innerHTML='<em>'+SLOTS[slot].name.toUpperCase()+'</em><b>'+WORK[slot][o.c][0]+'</b>'+WORK[slot][o.c][1]+'.'+(old?'<i>Paints over '+WORK[slot][old][0]+'. You keep it to swap back.</i>':''); if(look) t.insertAdjacentHTML('beforeend',LOCKHINT); b.appendChild(t);
+    b.onclick=()=>choose('part',slot,()=>{ s.callSlot=slot; }); el.appendChild(b); });
 }
 function needPart(){ const s=run.shop, o=s.call&&s.callSel!==null&&s.call[s.callSel]; return !!(o&&o.c&&artLeft(o.c).length&&artLeft(o.c).indexOf(s.callSlot)<0); }
 
