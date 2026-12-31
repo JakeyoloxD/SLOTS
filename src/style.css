@@ -359,7 +359,7 @@ body.rush .life i,body.rush .life b,body.rush .monkey .swing2{animation-play-sta
 .meltbar span{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:.52rem;letter-spacing:1px;color:#fff;text-shadow:0 0 3px #000,0 0 3px #000}
 .meltbar.ready{animation:readyp .7s ease-in-out infinite} @keyframes readyp{50%{opacity:.6}}
 .lever.melt{background:linear-gradient(180deg,#e4ff9a,#8ee000 55%,#3d8a00);color:#0c2400}
-#machine.meltdown{border-color:#a6ff3c;box-shadow:0 0 44px rgba(140,255,40,.8)}
+#machine.lockdown{border-color:#ffd65a}
 .bannerrow{display:flex;align-items:center;gap:8px;position:relative;min-height:38px;margin:2px 0 8px} .bannerrow .banner{flex:1;margin:0;height:auto;min-height:0;min-width:0}
 .donbtn{flex:0 1 auto;font-family:inherit;font-size:.68rem;font-weight:bold;padding:8px 11px;border-radius:9px;border:2px solid #ffb84d;background:#2b1500;color:#ffd08a;cursor:pointer;letter-spacing:.5px}
 .donbtn[hidden]{display:none} .donbtn b{color:#fff}

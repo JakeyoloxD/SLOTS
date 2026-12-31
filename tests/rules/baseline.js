@@ -10,7 +10,7 @@ for(const k of ['CHARMS','LEGENDS','PAIRS','MIXES','WORK','CABS','GROW','FIRES',
 out.CALLERS=Object.fromEntries(ev('CALLER_IDS').map(k=>[k,Object.assign(plain(ev('CALLERS')[k]),{levels:[1,2,3,4,5].map(L=>ev('CALLERS')[k].gain(L))})]));
 out.POISONS=Object.fromEntries(Object.entries(ev('POISONS')).map(([k,v])=>[k,plain(v)]));
 out.stacks=Object.fromEntries(ev('CHARM_IDS').map(k=>[k,[1,2,3,5].map(n=>ev('STACK')[k](n))]));
-out.numbers=Object.fromEntries(['START_BANK','BASE_SPINS','ACE_COPY','MUTATE','BLAST','SUPER_VAL','NUKE_PAY','CARRY','LIVES','PEARL_MAX','POISON_FROM','SUPER_FROM','SUPER_BUYS','NUKE_NEEDS','NUKE_COOL','HOLD','STOKE','MELT_SPINS'].map(k=>[k,ev(k)]));
+out.numbers=Object.fromEntries(['START_BANK','BASE_SPINS','ACE_COPY','MUTATE','BLAST','SUPER_VAL','NUKE_PAY','CARRY','LIVES','PEARL_MAX','POISON_FROM','SUPER_FROM','SUPER_BUYS','NUKE_NEEDS','NUKE_COOL','HOLD','STOKE','LOCK_PULLS','BAG_NEED','BAG_WAYS','BAG_K','BAG_RATE','PRIZES','GRAND_X','MAX_SHARE'].map(k=>[k,ev(k)]));
 out.debt=Array.from({length:40},(_,i)=>ev('quotaFor('+(i+1)+')')); fresh({burns:3}); out.debtAfter3Burns=Array.from({length:20},(_,i)=>ev('quotaFor('+(i+1)+')')); fresh();
 out.shapes=Object.fromEntries([[5,3],[5,4],[6,4],[6,5]].map(d=>[d.join('x'),ev('patternsFor')(...d).map(p=>p.name+':'+p.mult+':'+p.mask)]));
 // fixed grids from a small seeded generator, through many builds. No live randomness is involved

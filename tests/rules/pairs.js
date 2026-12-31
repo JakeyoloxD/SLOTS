@@ -15,7 +15,7 @@ const valid=new Set(Object.keys(ev('SY')));let combos=0,spins=0;
 function run(list,n){const r=ev('freshRun()');E.setRun(r);r.phase='play';r.quota=1000;r.round=r.er=9;r.shop={starter:false,rerolls:0};const name=list.map(x=>x[0]).join(' + ');
  try{list.forEach(x=>x[1](r));ev('rebuildStrips()');ev('checkFusions()');ev('newStore()');
   for(let i=0;i<n;i++){spins++;r.spinNo++;const lk=r.locks.map(l=>({...l}));
-   for(const [k,f] of [['spin',()=>ev('doSpin(25)')],['melt',()=>ev('meltSpin(25)')],['stakes',()=>ev('doStakes(1000)')]]){
+   for(const [k,f] of [['spin',()=>ev('doSpin(25)')],['melt',()=>ev('lockSpin(25)')],['stakes',()=>ev('doStakes(1000)')]]){
     if(k==='melt'&&i%4||k==='stakes'&&i%3)continue;const s=f();
     if(!Number.isFinite(s.win)||!Number.isInteger(s.win)||s.win<0)note('bad win '+k,name+' '+s.win);
     const [C,R]=[r.cols,r.rows];if(s.grid.length!==C||s.grid.some(c=>c.length!==R))note('bad grid',name);

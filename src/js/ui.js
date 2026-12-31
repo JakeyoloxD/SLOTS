@@ -49,7 +49,7 @@ function renderHUD(){
   txt($('qlabel'), !met ? fmt(run.bank)+' / '+fmt(run.quota)+' to clear'
     : x>=10 ? 'OVERKILL '+fmt(Math.floor(x))+'×' + (x<100?', next prize at 100×':x<1000?', next prize at 1000×':', all 3 prizes') : 'DEBT COVERED. Won '+(x<1?'under 1':Math.floor(x))+'× the debt, first prize at 10×');
   $('meltfill').style.transform='scaleX('+run.melt/100+')'; $('melt').classList.toggle('ready',meltReady());
-  txt($('meltlabel'), meltReady() ? 'MELTDOWN READY' : 'MELTDOWN '+run.melt+'%');
+  txt($('meltlabel'), meltReady() ? 'LOCKDOWN READY' : 'LOCKDOWN '+run.melt+'%, or land '+bagNeed()+' 💰'); renderBuild();
   renderCharms(); renderMultbar(); renderBets(); applyTheme(); fitDue=true; soon();
 }
 function renderTrack(){
@@ -241,14 +241,15 @@ function animateSpin(res, done){
   const C=run.cols, ice={}; if(!res.classic) (res.iced||[]).forEach(l=>{ ice[l.c+','+l.r]=1; });
   document.querySelectorAll('.cell.ice').forEach(e=>{ if(res.classic) e.classList.remove('ice','coral'); });
   document.querySelectorAll('.cell[data-sup]:not(.ice)').forEach(e=>{ delete e.dataset.sup; });
-  let stopped=0;
+  let stopped=0, wait=0;
   for(let c=0;c<C;c++){
     let ticks=9+c*4;
-    const step=()=>{
+    let slow=0; const step=()=>{
       if(speed()>=8) ticks=1;
-      if(--ticks<=0){ setReel(c,res.raw); if(++stopped===C) runSteps(res,done); return; }
+      if(wait&&c===stopped&&!slow){ slow=1; ticks+=wait; }
+      if(--ticks<=0){ setReel(c,res.raw); wait=bagReel(res,c); if(++stopped===C) runSteps(res,done); return; }
       for(let r=0;r<run.rows;r++) if(!ice[c+','+r] && res.raw[c] && res.raw[c][r]!=='BROKEN') txt(cellAt(c,r),SY[randSym()].e);
-      if(c===stopped) sfx('tick',0.22); after(55,step);          // one soft tick for the whole machine, not one per reel
+      if(c===stopped) sfx('tick',0.22); after(wait&&slow?70:55,step);          // one soft tick for the whole machine, not one per reel
     };
     after(55,step);
   }
@@ -298,7 +299,7 @@ function fireStages(res, tally, from, bump, done){
   if(!F.length){ if(from+ownWin(res)>=run.quota && !res.classic) ignite(); done(); return; }
   const go=()=>{
     const f=F[i++], last=i===F.length, now = from+(last ? ownWin(res) : f.mul<1 ? tally : tally/drag*f.cum);
-    const chip=f.id && document.querySelector('[data-id="'+f.id+'"]');
+    const chip=f.id && !phone.matches && document.querySelector('[data-id="'+f.id+'"]');
     replay(chip,'zap');
     if(speed()<8) floatAt(chip||pill, f.label, 48);
     $('cp-combo').textContent=f.e+' '+f.label; $('cp-score').textContent='+'+fmt(now); bump();
@@ -368,7 +369,7 @@ function refreshControls(){
   lever.disabled = !play; lever.classList.toggle('busy',busy);
   if(!busy && run.bank<2) armed=null;
   const hot=armed&&!melt; lever.classList.toggle('armed',!!hot||lc); lever.classList.toggle('melt',melt);
-  html(lever, melt ? '☢️ MELTDOWN<small>5 free spins, winners lock</small>' : lc ? 'DOUBLE OR NOTHING<small>last chance</small>'
+  html(lever, melt ? '🔒 LOCKDOWN<small>free, 💰 lock in place</small>' : lc ? 'DOUBLE OR NOTHING<small>last chance</small>'
     : hot ? (armed==='all'?'ALL IN':'HALF')+'<small>'+(busy ? 'riding' : fmt(hsStake(armed))+' on the line')+'</small>'  : leverIcon()+'PULL'+(met?'<small>risk it, '+run.spinsLeft+' left</small>':' LEVER'));
   cash.disabled = busy || (!met && !lc); cash.classList.toggle('quit',lc); cash.classList.toggle('short',play&&!met&&!lc);
   html(cash, lc ? 'GIVE UP<small>face the House</small>' : 'CASH OUT<small>'+(play&&!met?'need '+fmt(run.quota-run.bank)+' more':'pay '+fmt(run.quota))+'</small>');
@@ -376,6 +377,7 @@ function refreshControls(){
   const don=$('don-btn'); don.hidden = busy || !play || lc || !(run.don>0); if(!don.hidden) html(don,'🎲 DOUBLE OR NOTHING <b>'+fmt(Math.min(run.don,run.bank))+'</b>');
   renderHUD(); renderLocks(); renderMarquee(); renderAuto(); syncParts(); paintDue=true; soon(); SND.layer(run.paint.sound); SND.scene(run.paint.scene);
   if(run.zen) renderZen(); else{ const o=zenOpen(); txt($('zen-btn'),o?'🌙 ZEN':'🔒 ZEN'); txt($('zen-title'),o?'🌙 ZEN MODE':'🔒 ZEN MODE: beat the House to unlock'); }
+  renderBoard(); showWaiting();
 }
 // Where a run stands between spins. Also used after loading a save.
 function settle(){
@@ -399,7 +401,7 @@ function gain(n){ run.bank=Math.min(1e300,run.bank+n); run.totalWon=Math.min(1e3
 
 function pull(){
   if(busy || run.phase!=='play') return;
-  if(meltReady()){ meltdown(); return; }
+  if(meltReady()){ lockdown(); return; }
   if(lastChance()){ doubleUp(); return; }
   if(run.spinsLeft<=0) return;
   const hs = armed && run.bank>=2 ? armed : null;
@@ -495,31 +497,6 @@ function doubleUp(){
     renderHUD(); after(won?150:450,settle); });
 }
 
-function meltdown(){
-  busy=true; run.melt=0; run.don=0; const bet=run.bet, S=[]; let total=0, jack=null;
-  const shr0=run.shroomed.length, before=run.bank; for(let i=0;i<MELT_SPINS;i++){ const s=meltSpin(bet); S.push(s); total=Math.min(1e300,total+s.win); if(s.jackpot && !(jack&&isNuke(jack))) jack=s; }
-  gain(total); if(total>0) run.heat=on('scene','arsonist')?(run.heat>>1)+1:0; const seven=S.reduce((a,s)=>a+(s.sevenPay||0),0); if(seven){ gain(seven); run.nukeWon=Math.min(1e300,run.nukeWon+seven); } run.grid=S[MELT_SPINS-1].grid.map(c=>c.map(x=>isShroomed(x)?'SHROOM':x)); run.locks=[];
-  const theme=jackTheme(jack), nuke=jack&&isNuke(jack) ? dropNuke(total) : null;
-  save(); if(nuke) nuke.rewind();
-  const banked=nuke?nuke.bank:run.bank; run.bank=before; refreshControls();
-  const m=$('machine'); m.classList.add('meltdown'); $('aura').classList.add('spin'); shownClassic=false; sfx('jackpot'); shakeApp();
-  let i=0, sum=0;
-  const next=()=>{
-    if(i>=S.length){ m.classList.remove('meltdown'); clearLights(); if(nuke) nuke.land(); run.bank=banked; if(run.shroomed.length>shr0) sprout(run.shroomed.slice(shr0)); renderHUD(); banner('MELTDOWN +'+fmt(total)+' caps','big'); cannon(-1,50); cannon(1,50);
-      if(jack) showJackpot(total,()=>allSeven(seven),theme,nuke); else after(300,settle); return; }
-    const s=S[i++]; clearLights(); banner('MELTDOWN '+i+' / '+MELT_SPINS+(sum?'   +'+fmt(sum):''),'big');
-    let f=0; const frame=()=>{
-      const F=s.frames[f], held={}; F.held.forEach(k=>{ held[k]=1; const p=k.split(','), e=cellAt(+p[0],+p[1]); if(!e.classList.contains('held')){ e.classList.add('held'); } });
-      let t=speed()>=8?1:5; const tick=()=>{
-        if(--t<=0){ for(let c=0;c<run.cols;c++) for(let r=0;r<run.rows;r++) setCell(c,r,F.grid[c][r]);
-          SND.win(f,3); if(++f<s.frames.length) after(230,frame); else after(160,()=>presentWins(s,()=>{ sum+=s.win; after(120,next); },sum)); return; }
-        for(let c=0;c<run.cols;c++) for(let r=0;r<run.rows;r++) if(!held[c+','+r] && F.grid[c][r]!=='BROKEN') txt(cellAt(c,r),SY[randSym()].e);
-        sfx('tick',.25); after(50,tick); };
-      tick(); };
-    frame();
-  };
-  next();
-}
 
 function roundClear(){
   if(busy || run.phase!=='play' || run.bank<run.quota) return;
@@ -683,8 +660,8 @@ function drawStore(){
     su.appendChild(b); });
   const o=$('store-odds'); o.innerHTML='';
   ORDER.forEach(sym=>{
-    const p=storePrice('boost',sym), b=document.createElement('button'); b.className='oddsbtn'; b.disabled=!canBuy(p); b.title=SY[sym].does;
-    b.innerHTML='<span class="ce">'+SY[sym].e+(isShroomed(sym)?'<sub>🍄</sub>':'')+'</span><span>'+pctTxt(symChance(sym))+'<br><i>→ '+pctTxt(symChance(sym,1))+'</i></span><span class="pr">'+fmt(p)+'</span>';
+    const p=storePrice('boost',sym), b=document.createElement('button'); b.className='oddsbtn'; const top=oddsFull(sym); b.disabled=top||!canBuy(p); b.title=SY[sym].does;
+    b.innerHTML='<span class="ce">'+SY[sym].e+(isShroomed(sym)?'<sub>🍄</sub>':'')+'</span><span>'+pctTxt(symChance(sym))+'<br><i>'+(top?'as high as it goes':'→ '+pctTxt(symChance(sym,1)))+'</i></span><span class="pr">'+(top?'MAX':fmt(p))+'</span>';
     b.onclick=()=>{ if(!canBuy(p)) return; run.bank-=p; s.boosts++; addBoost(sym,1); bought(SY[sym].e+' now lands '+pctTxt(symChance(sym))+' of the time'); };
     o.appendChild(b); });
   $('store-close').textContent = inPlay ? 'BACK TO THE MACHINE' : 'BACK TO YOUR PICKS';

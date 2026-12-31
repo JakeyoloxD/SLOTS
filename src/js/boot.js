@@ -28,7 +28,7 @@ $('win-new').onclick=()=>{ run.won=Math.min(NUKE_MAX,run.nukes); startRun(); };
 $('pay-btn').onclick=$('roundline').onclick=()=>{ showTab('progress'); openOnly('scrim-pay'); };
 document.querySelectorAll('.tab').forEach(b=>{ b.onclick=()=>{ showTab(b.dataset.tab); sfx('tick'); }; });
 $('sound-btn').onclick=()=>{ renderSound(); openOnly('scrim-sound'); };
-$('menu-btn').onclick=()=>{ showMotion(); openOnly('scrim-menu'); }; $('menu-close').onclick=closeAll; $('banner').onclick=openHow;
+$('menu-btn').onclick=()=>{ showMotion(); openOnly('scrim-menu'); }; $('menu-close').onclick=closeAll; $('banner').onclick=openHow; $('build-btn').onclick=openBuild; $('build-machine').onclick=()=>{ closeAll(); $('marquee').click(); }; $('board').onclick=()=>toast('Win these in a LOCKDOWN. MINI, MINOR and MAJOR hide in the 💰. Fill every spot for the GRAND. They grow with your bet, your build and every pull',true);
 $('vol').oninput=e=>{ unlockAudio(); setLoud(e.target.value/100, MUTED&&e.target.value>0?false:null); }; $('vol').onchange=()=>sfx('tick'); $('mute-btn').onclick=()=>{ setLoud(null,!MUTED); }; $('motion-btn').onclick=()=>{ motionPref=calm()?'full':'less'; pref('motion',motionPref); showMotion(); };
 document.querySelectorAll('#store-tabs .stab').forEach(b=>{ b.onclick=()=>{ showStoreTab(b.dataset.st); document.querySelector('#scrim-store .panel').scrollTop=0; sfx('tick'); }; }); showLoud(); showMotion(); showHand(); $('hand-btn').onclick=flipHand;
 // on phones the top buttons live in the menu; each one there presses the real one

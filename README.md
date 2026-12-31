@@ -24,7 +24,7 @@ Full logs land in `tests/.out/`. If Chrome isn't found, set `CHROME` to its path
 | File in `src/js/` | What it holds |
 |---|---|
 | `core.js` | random numbers, number formatting |
-| `engine.js` | every rule: symbols, shapes, charms, callers, poisons, scoring, High Stakes, Meltdown, debt, store prices |
+| `engine.js` | every rule: symbols, shapes, charms, callers, poisons, scoring, High Stakes, Lockdown, debt, store prices |
 | `ui.js` | the screen: bets, reels, win reveal, round flow, shop, store |
 | `scenes.js` | painted scenes and frames, animals, the machine page |
 | `jackpots.js` | jackpot and nuke screens |

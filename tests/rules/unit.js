@@ -39,7 +39,7 @@ T('banker',{callers:{banker:2},bank:4e9},L,V*(1+.3*2));
 {mk({callers:{banker:3,freezer:3}});ck('cold storage',near(ev('interestRate()')*100,30));}
 {mk({callers:{freezer:3,reactor:3}});ck('cold fusion',ev('lockLife()')===5);}
 {mk({charms:{shrooms:1,pentacle:1}});sc(G('RRRBH','SSSCD','DDDCB'));ck('shrooms',run._shrooms===1&&run._pentacle===0);ck('shroom doubles',near(sc(L).win,V*2));{const q=ev('rebuildStrips()');ck('worst turned',run.shroomed.length===1&&q[run.shroomed[0]]===0&&q.SHROOM===6,JSON.stringify(run.shroomed))}{mk({charms:{shrooms:3}});sc(G('RRRBH','SSSCD','DDDCB'));ck('2 max',run.shroomed.length===2&&ev('rebuildStrips()').SHROOM===12,JSON.stringify(run.shroomed))}}
-{for(const [L_,want] of [[{four_leaf:1},2],[{rabbit_foot:9},7]]){mk({charms:L_});let eq=0;ck('luck cap '+want,Math.min(ev('luckLevel()'),ev('luckCap()'))===want);}mk({charms:{rabbit_foot:3},leg:{loaded_god:1}});ck('fix cap',ev('luckCap()')===11);}
+{for(const [L_,want] of [[{four_leaf:1},2],[{rabbit_foot:9},4]]){mk({charms:L_});let eq=0;ck('luck cap '+want,Math.min(ev('luckLevel()'),ev('luckCap()'))===want);}mk({charms:{rabbit_foot:3},leg:{loaded_god:1}});ck('fix cap',ev('luckCap()')===6);}
 {mk({charms:{mirror:2}});let ok=true;for(let i=0;i<50;i++){const g=ev('rollGrid()');if(g[4].join()!==g[0].join()||g[3].join()!==g[1].join())ok=false}ck('mirror',ok);}
 {mk({});run.locks=[{c:2,r:1,s:'DIAMOND',left:3}];let ok=true;for(let i=0;i<300;i++){const r=ev('doSpin(1)');if(r.grid[2][1]!=='DIAMOND')ok=false}ck('locks hold through reactions',ok);}
 {mk({px:{pay:1,broken:[[1,1]]}});let ok=true;for(let i=0;i<300;i++){const r=ev('doSpin(1)');if(r.grid[1][1]!=='BROKEN'||r.wins.some(w=>w.kind==='line'&&w.cells.some(m=>m.reel===1&&m.row===1)))ok=false}ck('broken cell never pays',ok);}

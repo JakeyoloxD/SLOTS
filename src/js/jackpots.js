@@ -15,6 +15,7 @@ const JP = {
   DIAMOND:{title:'I FORESAW THIS!', sub:'🔮 FULL GRID OF FATE 🔮', c:['#9d4dff','#dcb0ff','#ff9df5'], bg:'#5a189a,#1c0538 50%,#05000c', spr:['🔮','✨'], fx:'mystic', vib:[200,80,200]},
   ROBOT:  {title:'KABOOM!!!', sub:'💣 FULL GRID OF BOMBS 💣', c:['#ffdd55','#ff6a00','#ff2d2d'], bg:'#7a2a00,#1c0c04 50%,#060201', spr:['💣','💥'], fx:'boom', vib:[120,60,160,60,200,60,300]},
   ATOM:   {title:'NUKE!!!', sub:'☣️ TACTICAL NUKE ☣️', c:['#fff3a0','#ff8a1c','#b6ff3c'], bg:'#5a1200,#1a0500 50%,#040100', spr:['☣️','☢️'], fx:'nuke', vib:[]},
+  GRAND:  {title:'THE GRAND!', sub:'💰 EVERY SPOT LOCKED 💰', c:['#ffe98a','#ffb400','#fff8d8'], bg:'#a86400,#3a1c00 50%,#0c0500', spr:['💰','🪙'], fx:'gold', vib:[40,60,40,60,160]},
   SEVEN:  {title:'ALL SEVEN!', sub:'🌈 EVERYTHING PAYS +50% FOREVER 🌈', c:['#ff5f8f','#ffd23f','#3fe0c0'], bg:'#5a1a7a,#142050 50%,#05000c', spr:['🌈','⭐'], fx:'gold', vib:[60,40,60,40,60,40,300]}
 };
 function vib(p){ if(zenOn()) return; try{ if(navigator.vibrate) navigator.vibrate(p); }catch(e){} }

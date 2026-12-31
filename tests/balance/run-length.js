@@ -1,6 +1,6 @@
 const E=require('../eng.js'),ev=E.ev;
 const F=n=>ev('('+n+')'); const f={};
-for(const n of ['freshRun','rebuildStrips','quotaFor','roundSpins','allBets','doSpin','meltSpin','meltReady','afterMath','freeNow','insuranceLeft','interestRate','rollDraft','offerCount','rollCall','takeCall','takeCharm','newStore','storePrice','growOpen','growNow','overkill','rollPoison','canBurn','topCaller','burnDown','autoFreeze','doStakes','hsStake','addBoost','stk','betOptions','loanAmt','luckLevel','superOpen','goSuper','isNuke','fallout','artRound','mullMax','artLeft']) f[n]=F(n);
+for(const n of ['freshRun','rebuildStrips','quotaFor','roundSpins','allBets','doSpin','meltReady','afterMath','freeNow','insuranceLeft','interestRate','rollDraft','offerCount','rollCall','takeCall','takeCharm','newStore','storePrice','growOpen','growNow','overkill','rollPoison','canBurn','topCaller','burnDown','autoFreeze','doStakes','hsStake','addBoost','stk','betOptions','loanAmt','luckLevel','superOpen','goSuper','isNuke','fallout','artRound','mullMax','artLeft']) f[n]=F(n);
 const POIS=ev('POISONS'),B=ev('POISON_FROM'),CH=ev('CHARMS'),RNG=ev('RNG');
 const pr={overclock:7,snowball:7,power_surge:6,lucky_seven:6,last_call:6,middle_man:7,loner:3,full_house:4,corner_store:2,mirror:8,holy_pattern:10,echo_call:6,big_shapes:7,securitron:4,diamond_cut:5,atom_infusion:8,cherry_bomb:7,scatter_caps:5,four_leaf:8,rabbit_foot:10,atom_surplus:6,loaded:5,deadline:7,mulligan:3,comp:2,interest:3,high_roller:8,insurance:5,lucky_cat:2,shrooms:6,pentacle:7};
 function play(P,trace){
@@ -17,7 +17,7 @@ function play(P,trace){
       const met=run.bank>=run.quota;
       const want=smart?run.bank-run.quota>=f.quotaFor(run.er+1)*0.7:true;
       if(met&&(run.spinsLeft<=0||want)&&!f.meltReady())break;
-      if(f.meltReady()){run.melt=0;const o=f.allBets();const bet=o[o.length-1];let w=0;let nk=false;for(let i=0;i<5;i++){const x=f.meltSpin(bet);w+=x.win;nk=nk||f.isNuke(x)}run.bank+=w;run.roundWon+=w;if(nk)f.fallout(w);continue;}
+      if(f.meltReady()){run.melt=0;const o=f.allBets();const bet=o[o.length-1];let nk=false;const X=ev('lockSpin')(bet),w=X.win;(P.lk=P.lk||[]).push([X.bags.length,X.full,X.won.join()]);run.bank+=w;run.roundWon+=w;if(nk)f.fallout(w);continue;}
       if(run.spinsLeft<=0||(run.bank<1&&!f.freeNow())){
         if(f.insuranceLeft()>0){run.insUsed++;run.spinsLeft+=5;run.freeSpins=5;continue}
         if(run.leg.bailout&&run.round-run.bailAt>=5){run.bailAt=run.round;run.spinsLeft=10;run.freeSpins=10;continue}

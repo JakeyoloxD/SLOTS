@@ -42,6 +42,7 @@
 
     <div class="qbar" id="qbar"><div class="qfill" id="qfill"></div><div class="qlabel" id="qlabel">45 / 25 to clear</div></div>
 
+    <button class="buildbtn" id="build-btn" title="Your charms and callers"></button>
     <div class="charms" id="charms"><span class="charm-empty">no charms yet</span></div>
 
     <div class="multbar" id="multbar"></div>
@@ -49,15 +50,19 @@
     </div>
     <div class="main">
     <button class="marquee" id="marquee" title="Your machine and jackpot lights"><span id="mname"></span><span id="lights"></span></button>
+    <button class="board" id="board" title="What a Lockdown can win you">
+      <span class="pz pz-grand"><small>GRAND</small><b id="pz-grand"></b></span><span class="pz pz-major"><small>MAJOR</small><b id="pz-major"></b></span><span class="pz pz-minor"><small>MINOR</small><b id="pz-minor"></b></span><span class="pz pz-mini"><small>MINI</small><b id="pz-mini"></b></span>
+    </button>
     <div class="machine" id="machine">
       <div class="scene" id="scene" aria-hidden="true"></div>
       <div class="reels" id="reels"></div>
       <div class="aura" id="aura" aria-hidden="true"><canvas></canvas></div><div class="drift" id="drift" aria-hidden="true"></div>
       <div class="payline" id="payline"></div>
       <div class="mframe" id="mframe" aria-hidden="true"></div>
-      <div class="meltbar" id="melt"><div class="meltfill" id="meltfill"></div><span id="meltlabel">MELTDOWN 0%</span></div>
+      <div class="meltbar" id="melt"><div class="meltfill" id="meltfill"></div><span id="meltlabel">LOCKDOWN 0%</span></div>
       <div class="combopill" id="combopill"><div class="cp-combo" id="cp-combo">COMBO ×1</div><div class="cp-score" id="cp-score">+0</div></div>
-      <div class="streakpill" id="streakpill" hidden></div>
+      <div class="bags" id="bags" aria-hidden="true"></div>
+      <div class="streakpill" id="streakpill" hidden></div><div class="streakpill lockpill" id="lockpill" hidden></div>
     </div>
 
 
@@ -218,6 +223,8 @@
   </div>
 </div>
 <div class="scrim" id="scrim-how"><div class="panel" role="dialog" aria-modal="true" style="max-width:520px"><h2>HOW IT PAID</h2><div id="how-body"></div><div class="closew"><button class="shopbtn" data-close="scrim-how">CLOSE</button></div></div></div>
+
+<div class="scrim" id="scrim-build"><div class="panel" role="dialog" aria-modal="true" style="max-width:560px"><h2>YOUR BUILD</h2><div id="build-body"></div><div class="closew"><button class="shopbtn" id="build-machine">🎨 MACHINE</button> <button class="shopbtn" data-close="scrim-build">CLOSE</button></div></div></div>
 
 <div id="streakshow" aria-hidden="true"></div>
 <div class="toast" id="toast"></div>

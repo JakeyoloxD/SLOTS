@@ -5,7 +5,7 @@ const SUPER = {
   CHERRY: {e:'🌶️', name:'Chilli',       cost:.8, power:'Bunches explode from 3 on the grid instead of 5'},
   BELL:   {e:'💡', name:'Bright Spark', cost:.8, power:'Rings every other shape for +100% instead of +50%'},
   ACE:    {e:'♥️', name:'Heart',        cost:1, power:'Copies its left neighbour half the time, not a quarter'},
-  CAPS:   {e:'🪙', name:'Gold Coin',    cost:1, power:'Fills the Meltdown bar twice as fast'},
+  CAPS:   {e:'🪙', name:'Gold Coin',    cost:1, power:'Fills the Lockdown bar twice as fast'},
   DIAMOND:{e:'🔮', name:'Crystal Ball', cost:1.3,power:'Always as rare as if you had 2, however many you own'},
   ROBOT:  {e:'💣', name:'Bomb',         cost:1.6,power:'Explodes. Each symbol around it can turn into another 💣'},
   ATOM:   {e:'☣️', name:'The Nuke',     cost:2,  power:'Always mutates a neighbour. Fill the grid with ☣️ for a NUKE and beat the House'}
@@ -18,7 +18,7 @@ const SY = {
   ATOM:   mkSym('ATOM','☢️','Atom','Half the time, mutates a neighbour into ☢️'),
   ROBOT:  mkSym('ROBOT','🤖','Securitron','Eats a 🍒 next to it. Each one adds 2% to its value for the rest of the run'),
   DIAMOND:mkSym('DIAMOND','💎','Diamond','Worth more the fewer you have on your reels'),
-  CAPS:   mkSym('CAPS','💰','Caps','Every 💰 shape fills the Meltdown bar an extra 6%'),
+  CAPS:   mkSym('CAPS','💰','Caps','Every 💰 shape fills the Lockdown bar an extra 6%'),
   ACE:    mkSym('ACE','♠️','Ace','1 in 4 chance to copy the symbol on its left'),
   BELL:   mkSym('BELL','🔔','Bell','Each 🔔 shape rings: every other shape in the spin pays +50%, up to 5 rings'),
   CHERRY: mkSym('CHERRY','🍒','Cherry','Explodes in bunches: ×2 at 5 on the grid, then one more for every 3 after that'),
@@ -120,9 +120,9 @@ const CHARMS = {
   diamond_cut: {e:'💠', name:'Diamond Cut', rar:'uncommon', price:18, desc:'Takes one 💎 off every reel, and 💎 is worth +50%.'},
   atom_infusion:{e:'⚗️', name:'Atom Infusion', rar:'rare', price:26, desc:'Each ☢️ mutates one more neighbour, and ☢️ is worth +50%.'},
   cherry_bomb: {e:'🧨', name:'Cherry Bomb', rar:'common', price:10, desc:'🍒 bunches count 2 bigger than they are, and 🍒 is worth +1.'},
-  scatter_caps:{e:'💸', name:'Cash Machine', rar:'uncommon', price:18, desc:'💰 is worth +100%, and every 💰 shape fills the Meltdown bar an extra 6%.'},
+  scatter_caps:{e:'💸', name:'Cash Machine', rar:'uncommon', price:18, desc:'💰 is worth +100%, and every 💰 shape fills the Lockdown bar an extra 6%.'},
   four_leaf:   {e:'🍀', name:'Four-Leaf Clover', rar:'uncommon', price:20, desc:'Luck +2: forces 2 more matching symbols each spin.'},
-  rabbit_foot: {e:'🐇', name:"Rabbit's Foot", rar:'rare', price:28, desc:'Luck +4. Luck can force up to half the grid.'},
+  rabbit_foot: {e:'🐇', name:"Rabbit's Foot", rar:'rare', price:28, desc:'Luck +4. Luck can force up to 30% of the grid.'},
   atom_surplus:{e:'🧪', name:'Atom Surplus', rar:'uncommon', price:20, desc:'+1 ☢️ on every reel.'},
   loaded:      {e:'🛠️', name:'Loaded Reels', rar:'uncommon', price:18, desc:'Swaps one 🔔 and one 🍒 on every reel for a 🤖 and a 💎.'},
   deadline:    {e:'⏱️', name:'Deadline Extension', rar:'common', price:14, desc:'+3 spins every round.'},
@@ -171,7 +171,7 @@ const LEGENDS = {
   juicer:    {e:'🧃', name:'Juicer',          need:{cherry_bomb:2,securitron:2},  desc:'When 🤖 eats something, it leaves another 🤖 behind.'},
   third_eye: {e:'👁️', name:'Third Eye',       need:{shrooms:2,pentacle:1},        desc:'Shrooms and Pentacle never wear off.'},
   infinity:  {e:'♾️', name:'Infinity Mirror', need:{mirror:1,echo_call:2},        desc:'Everything pays +100%.'},
-  loaded_god:{e:'🎰', name:'The Fix Is In',   need:{four_leaf:2,rabbit_foot:2},   desc:'Luck can force three quarters of the grid. Jackpots pay ×3.'},
+  loaded_god:{e:'🎰', name:'The Fix Is In',   need:{four_leaf:2,rabbit_foot:2},   desc:'Luck can force up to 45% of the grid. Jackpots pay ×3.'},
   bailout:   {e:'🏦', name:'Too Big To Fail', need:{insurance:1,interest:2},      desc:'Once every 5 rounds, foreclosure gives you 10 free spins instead.'}
 };
 function checkFusions(){ const got=[]; for(const id in LEGENDS){ if(run.leg[id]) continue; const n=LEGENDS[id].need;
@@ -267,7 +267,7 @@ const WORK={
   sound:{ diver:['Marimba','Shapes of exactly 3 pay +30%'],
           guide:['Jungle Drums','Each extra shape in a pull adds a drum, and +8% to the lot. Up to +40%'],
           arsonist:['Low Brass','Shapes of 5 or more pay +30%'],
-          mechanic:['Music Box','The Meltdown bar fills 50% faster'] }
+          mechanic:['Music Box','The Lockdown bar fills 50% faster'] }
 };
 // two callers with two parts each blend into something new. Only one blend fits on a machine.
 const MIXES={
@@ -275,8 +275,8 @@ const MIXES={
   'diver+guide':      {e:'🌧️',name:'Rainforest',desc:'+1 spin every round.'},
   'diver+mechanic':   {e:'🚢',name:'Submarine',desc:'Pulls with 3 or more shapes pay +30%.'},
   'arsonist+guide':   {e:'🪵',name:'Slash and Burn',desc:'The store is 10% cheaper.'},
-  'guide+mechanic':   {e:'🛖',name:'Treehouse',desc:'Every win fills the Meltdown bar an extra 3%.'},
-  'arsonist+mechanic':{e:'🏭',name:'Furnace',desc:'Meltdowns pay +50%.'}
+  'guide+mechanic':   {e:'🛖',name:'Treehouse',desc:'Every win fills the Lockdown bar an extra 3%.'},
+  'arsonist+mechanic':{e:'🏭',name:'Furnace',desc:'Lockdowns pay +50%.'}
 };
 const NOUN={diver:'REEF',guide:'JUNGLE',arsonist:'INFERNO',mechanic:'CLOCKWORK'}, ADJ={diver:'SUNKEN',guide:'OVERGROWN',arsonist:'BURNING',mechanic:'GEARED'};
 const on=(slot,who)=>!!run.paint && run.paint[slot]===who;
@@ -426,9 +426,15 @@ function rebuildStrips(){
   (run.shroomed||[]).forEach(s=>{ c.SHROOM=(c.SHROOM||0)+c[s]; c[s]=0; });
   if(lvl('guide')>=5 && run.phase==='play' && run.pulls<5 && strips){ let w=null; ORDER.forEach(s=>{ if(c[s]>0 && (!w||symVal(s,3)<symVal(w,3))) w=s; }); if(w) c[w]=0; }
   if(run.px.skull) c.SKULL=run.px.skull;
+  capShare(c);
   const base=[]; for(const s in c) for(let i=0;i<c[s];i++) base.push(s);
   strips=base; return c;
 }
+// No symbol can take over the reels: past this share, more odds do nothing and the store says so
+const MAX_SHARE=.4;
+function capShare(c){ let t=0; for(const k in c) t+=c[k]; for(const k in c){ if(dead(k)||k==='SHROOM') continue; const rest=t-c[k], top=Math.floor(rest*MAX_SHARE/(1-MAX_SHARE)); if(rest>0&&c[k]>top){ t-=c[k]-top; c[k]=top; } } }
+function symShare(s){ return strips.filter(x=>x===s).length/Math.max(1,strips.length); }
+const oddsFull=s=>symChance(s,1)<=symChance(s)+1e-9;
 function rollSym(){ return strips[RNG.bounded(strips.length)]; }
 function symChance(sym, extra){
   const was=run.boost[sym]||0; run.boost[sym]=was+(extra||0);
@@ -445,7 +451,7 @@ function addBoost(sym,n){ run.boost[sym]=(run.boost[sym]||0)+n; rebuildStrips();
 const ACE_COPY=.25, MUTATE=.5, BLAST=.12, SUPER_VAL=2, NUKE_PAY=5;
 const dead=s=>!!(SY[s]&&SY[s].dead);
 function luckLevel(){ return Math.max(0, 2*stk('four_leaf')+4*stk('rabbit_foot')+(run.perk.luck||0)+(run.px.luck||0)); }
-function luckCap(){ return Math.floor(run.cols*run.rows*(run.leg.loaded_god?.75:.5)); }
+function luckCap(){ return Math.floor(run.cols*run.rows*(run.leg.loaded_god?.45:.3)); }
 function maxLocks(){ return Math.min(6,lvl('freezer')); }
 
 // The grid you see when the reels stop: random stops, then Mirror, Luck and anything frozen.
@@ -594,9 +600,10 @@ function fmtX(x){ return x>=100?fmt(x):String(Math.round(x*100)/100); }
 function leftCol(w){ let m=99; (w.cells||[]).forEach(c=>{ if(c.reel<m) m=c.reel; }); return m; }
 
 function doSpin(bet){
-  const raw=rollGrid(), g=raw.map(c=>c.slice()), re=react(g); artReact(g,re.steps);
+  const raw=rollGrid(), g=raw.map(c=>c.slice()), bags=bagsIn(raw), hit=bags.length>=bagNeed(), ice=run.locks; if(hit) run.locks=ice.concat(bags.filter(b=>!isLocked(b[0],b[1])).map(b=>({c:b[0],r:b[1],s:'CAPS'})));      // enough 💰: nothing may touch them
+  const re=react(g); artReact(g,re.steps); run.locks=ice;
   const match=on('lever','arsonist') ? (RNG.chance(.5)?1.8:.5) : 0, res=score(g,bet,{mut:re.mutations,match});
-  res.raw=raw; res.steps=re.steps; res.match=match;
+  if(hit) res.bags=bags; res.raw=raw; res.steps=re.steps; res.match=match;
   if(on('reels','diver') && res.win>0 && !res.jackpot){ res.casc=[]; let at=g, w=res.wins;
     for(let k=0;k<3;k++){ at=bubble(at,w); const x=score(at,bet,{casc:k+1,match}); res.casc.push({grid:at,res:x}); if(x.jackpot) res.jackpot=true; if(!x.win) break; res.win=Math.min(1e300,res.win+x.win); w=x.wins; if(x.jackpot) break; }
     res.end=at; }
@@ -630,32 +637,49 @@ function doStakes(stake){
   wins.sort((a,b)=>(a.size-b.size)||(a.tier-b.tier)||(leftCol(a)-leftCol(b)));
   return {grid:g, raw:g, steps:[], stages:[], wins, comboCount:wins.length, win:Math.min(1e300,wins.reduce((a,w)=>a+w.caps,0)), base:0, skulls:0, jackpot:wins.some(w=>w.label==='JACKPOT'), classic:true};
 }
-// ---------- MELTDOWN: winners lock, the rest respin until nothing new lands ----------
-const MELT_SPINS=5;
+// ---------- LOCKDOWN: 💰 lock in place, everything else keeps spinning. 3 pulls, and every new 💰 puts it back to 3 ----------
+const LOCK_PULLS=3, BAG_NEED={15:5,20:6,24:7,30:8}, BAG_WAYS=[[1,50],[2,26],[3,14],[5,7],[10,3]], BAG_K={15:.6,20:.45,24:.2,30:.19};
+const PRIZES=[{id:'mini',name:'MINI',x:2.5,odds:260},{id:'minor',name:'MINOR',x:7,odds:90},{id:'major',name:'MAJOR',x:30,odds:18}], GRAND_X=120, BAG_RATE={15:.88,20:1.12,24:1.3,30:1.52};      // odds are per 10,000 💰
+const bagNeed=()=>BAG_NEED[run.cols*run.rows]||6;
+function bagsIn(g){ const L=[]; g.forEach((col,c)=>col.forEach((s,r)=>{ if(s==='CAPS') L.push([c,r]); })); return L; }
 function meltReady(){ return run.melt>=100; }
-function meltSpin(bet){
-  const C=run.cols,R=run.rows,P=patternsFor(C,R), held={}, frames=[];
-  const saved=run.locks; run.locks=[]; let g=rollGrid();
-  const cap=C*R<=15?12:C*R<=20?4:3;
-  for(let k=0;k<40 && !P.some(p=>{ const s=g[p.cells[0].reel][p.cells[0].row]; return !dead(s) && p.cells.every(m=>g[m.reel][m.row]===s); });k++) g=rollGrid();   // a Meltdown spin always starts hot
-  for(let k=0;k<cap;k++){
-    frames.push({grid:g.map(c=>c.slice()), held:Object.keys(held)});
-    let grew=false; P.forEach(p=>{ const f=p.cells[0], s=g[f.reel][f.row]; if(dead(s)||p.jack) return; for(const m of p.cells) if(g[m.reel][m.row]!==s) return;
-      p.cells.forEach(m=>{ const x=m.reel+','+m.row; if(!held[x]){ held[x]=1; grew=true; } }); });
-    if(!grew || Object.keys(held).length>=C*R) break;
-    for(let c=0;c<C;c++) for(let r=0;r<R;r++) if(!held[c+','+r] && g[c][r]!=='BROKEN') g[c][r]=rollSym();
-  }
-  // the grid that pays must be the last one shown
-  if(JSON.stringify(frames[frames.length-1].grid)!==JSON.stringify(g)) frames.push({grid:g.map(c=>c.slice()), held:Object.keys(held)});
-  const res=score(g,bet,{melt:true}); run.locks=saved; res.frames=frames; res.skulls=0; markJack(res); return res;
+// What an ordinary pull is worth on your machine right now, for every cap you bet. It plays a few dozen pulls on a copy of the run, so
+// charms, callers and burns all count exactly as they do on the reels. The prizes on the board are multiples of this.
+const WORTH_PULLS=80;
+function measureWorth(){
+  const real=run, st=strips; let v=1; try{ const pack=JSON.stringify(real), W=[]; for(let i=0;i<WORTH_PULLS;i++){ if(i%20===0){ run=JSON.parse(pack); run.phase='play'; run.locks=[]; run.bank=Math.min(run.bank,run.quota); run.spinsLeft=5; rebuildStrips(); } run.spinNo++; const x=doSpin(1000); W.push(x.jackpot?0:x.win); }
+    W.sort((a,b)=>a-b); const k=W.slice(0,Math.floor(W.length*.95)); v=k.reduce((a,b)=>a+b,0)/k.length/1000; } finally { run=real; strips=st; }
+  return Math.max(.5,v); }
+const worthKey=()=>JSON.stringify([run.charms,run.fin,run.leg,run.callers,run.perma,run.paint,run.sup,run.boost,run.px,run.perk,run.valx,run.cols,run.rows,run.inferno,run.over,run.nukes,run.seven,run.round]);
+// measured again only when the build changes. Inside a round it never drops, so a prize on the board can't shrink while you look at it
+function pullWorth(){ const k=worthKey(); if(!run.worth||run.worth.k!==k){ const was=run.worth, v=measureWorth(); run.worth={k,r:run.round,v:was&&was.r===run.round&&was.b===run.burns?Math.max(was.v,v):v,b:run.burns}; } return run.worth.v; }
+// Major and Grand creep up with every pull until somebody wins them
+function pot(id){ return id==='major'?1+(run.pot&&run.pot.major||0):id==='grand'?1+(run.pot&&run.pot.grand||0):1; }
+function prizeOf(id,bet){ const x=id==='grand'?GRAND_X:PRIZES.find(p=>p.id===id).x; return payUp(x*pot(id)*bet*pullWorth()); }
+function growPots(){ const P=run.pot||(run.pot={major:0,grand:0}); P.major=Math.min(2,P.major+.01); P.grand=Math.min(4,P.grand+.01); }
+function newBag(bet,unit,won){
+  let x=RNG.bounded(10000); for(const p of PRIZES){ if(x<p.odds){ if(p.id!=='mini'&&won[p.id]) break; won[p.id]=1; return {prize:p.id,v:prizeOf(p.id,bet)}; } x-=p.odds; }
+  let t=RNG.bounded(100); for(const [w,o] of BAG_WAYS){ if(t<o) return {v:payUp(w*unit)}; t-=o; } return {v:payUp(unit)}; }
+// the whole thing is decided here, before anything moves
+function lockSpin(bet){
+  const C=run.cols,R=run.rows,all=[],have={},won={}, broken=(c,r)=>run.px.broken.some(b=>b[0]===c&&b[1]===r); for(let c=0;c<C;c++) for(let r=0;r<R;r++) if(!broken(c,r)) all.push([c,r]);
+  const furnace=theMix()==='arsonist+mechanic'?1.5:1, unit=(BAG_K[C*R]||.24)*bet*pullWorth()*furnace*(1+.5*stk('scatter_caps'))*(sup('CAPS')?1.5:1), bags=[], put=(p,t)=>{ have[p[0]+','+p[1]]=1; const b=Object.assign({c:p[0],r:p[1],t},newBag(bet,unit,won)); bags.push(b); return b; };
+  let start=(run.bags||[]).filter(p=>all.some(q=>q[0]===p[0]&&q[1]===p[1])); if(start.length<bagNeed()) start=start.concat(shuffle(all.filter(q=>!start.some(p=>p[0]===q[0]&&p[1]===q[1]))).slice(0,bagNeed()-start.length)); start.forEach(p=>put(p,0));
+  const rolls=[]; let left=LOCK_PULLS; const lure=Math.min(1.6,.75+symShare('CAPS')*1.9), rate=lure*(BAG_RATE[C*R]||1.2)/all.length;
+  while(left>0 && bags.length<all.length){ left--; const fresh=all.filter(p=>!have[p[0]+','+p[1]]&&RNG.chance(rate*(1+.6*bags.length/all.length))).map(p=>put(p,rolls.length+1)); if(fresh.length) left=LOCK_PULLS; rolls.push({left,fresh}); }
+  const full=bags.length>=all.length, grand=full?prizeOf('grand',bet):0; let win=grand; bags.forEach(b=>{ win=Math.min(1e300,win+b.v); });
+  const g=Array.from({length:C},(_,c)=>Array.from({length:R},(_,r)=>broken(c,r)?'BROKEN':have[c+','+r]?'CAPS':'')); for(let c=0;c<C;c++) for(let r=0;r<R;r++) if(!g[c][r]){ do g[c][r]=rollSym(); while(g[c][r]==='CAPS'&&strips.some(s=>s!=='CAPS')); }
+  if(won.major&&run.pot) run.pot.major=0; if(full&&run.pot) run.pot.grand=0; run.bags=null;
+  const res={bags,rolls,full,grand,win,won:Object.keys(won),grid:g,jackpot:full,wins:full?[{kind:'line',label:'JACKPOT',symbol:'CAPS',cells:[]}]:[],lock:true}; if(full) markJack(res); return res;
 }
 
 // ---------- after a normal pull: heat, streaks, meter, glass ----------
 function afterMath(res, hs){
-  const won=res.win>0, LA=lvl('arsonist');
+  const won=res.win>0, LA=lvl('arsonist'); if(!hs) growPots();
   if(!hs) markJack(res);
   if(won){ run.heat=on('scene','arsonist')?(run.heat>>1)+1:0; if(!hs) run.streak++; run.melt=Math.min(100,run.melt+Math.round((on('sound','mechanic')?1.5:1)*(3+(theMix()==='guide+mechanic'?3:0)+Math.min(9,res.comboCount)+res.wins.filter(w=>w.kind==='line'&&w.symbol==='CAPS').length*6*(1+stk('scatter_caps'))*(sup('CAPS')?2:1)))); }
   else { if(LA||on('scene','arsonist')) run.heat=Math.min(5,run.heat+(pair('arsonist','freezer')?2:1)); if(!hs) run.streak=0; }
+  if(res.bags){ run.bags=res.bags; run.melt=100; }
   res.shattered=[];
   if(won) for(const id in run.fin){ for(let i=finN(id,'glass');i>0;i--) if(RNG.bounded(25)===0){ run.fin[id].glass--; run.charms[id]--; res.shattered.push(id); } if(run.charms[id]<=0) delete run.charms[id]; }
   if(res.shattered.length){ trimInsurance(); rebuildStrips(); }
@@ -731,7 +755,7 @@ function burnDown(keep,relic){
   run.lastBurn={gain:P.gain,rounds:run.er,pile:P.list.slice().sort((a,b)=>b.pts-a.pts).slice(0,18).map(x=>x.e)};
   run.perma[keep]=Math.max(run.perma[keep]||0,Math.min(MAXL,(run.perma[keep]||0)+(run.callers[keep]||0))); run.callers={};
   run.charms={}; run.fin={}; run.leg={}; run.boost={}; run.valx={}; run.perk={}; run.px=freshPx();
-  run.fed=0; run.heat=0; run.streak=0; if(run.full) run.full.n=0; run.locks=[]; run.melt=0; run.insUsed=0; run._shrooms=0; run._pentacle=0; run.shroomed=[]; run.sup={};
+  run.fed=0; run.heat=0; run.streak=0; if(run.full) run.full.n=0; run.locks=[]; run.melt=0; run.bags=null; run.pot=null; run.insUsed=0; run._shrooms=0; run._pentacle=0; run.shroomed=[]; run.sup={};
   run.art=run.art[keep]?{[keep]:run.art[keep]}:{}; SLOT_IDS.forEach(k=>{ if(run.paint[k]!==keep) delete run.paint[k]; }); run.pearls=0;
   run.burns++; run.er=0; run.anger=1; run.bank=Math.max(START_BANK,Math.round(quotaFor(1)*1.5)); [].concat(relic||[]).slice(0,slots).forEach(id=>{ run.charms[id]=1; run.fin[id]={gold:1}; }); rebuildStrips();
   return P;
@@ -749,7 +773,7 @@ function fallout(won){
   for(let i=0;i<n;i++){ const id=pool[RNG.bounded(pool.length)]; run.charms[id]=cnt(id)+1; if(i<fins.length){ run.fin[id]=run.fin[id]||{}; run.fin[id][fins[i]]=finN(id,fins[i])+1; } }
   shuffle(Object.keys(LEGENDS)).slice(0,legs).forEach(k=>{ run.leg[k]=1; });
   const ids=Object.keys(run.callers).filter(k=>run.callers[k]>0), lv=ids.map(k=>run.callers[k]), to=shuffle(CALLER_IDS); run.callers={}; lv.forEach((v,i)=>{ run.callers[to[i]]=v; });
-  run.locks=[]; run.melt=0; run.heat=0; run.shroomed=[]; run._shrooms=0; run._pentacle=0;
+  run.locks=[]; run.melt=0; run.bags=null; run.heat=0; run.shroomed=[]; run._shrooms=0; run._pentacle=0;
   run.insUsed=0; rebuildStrips(); checkFusions();
 }
 const SUPER_ORDER=['CHERRY','BELL','ACE','CAPS','DIAMOND','ROBOT','ATOM'];

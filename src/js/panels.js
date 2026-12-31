@@ -60,7 +60,7 @@ function buildInfo(){
     P('Finishes and fusions.','Gold, Ghost and Glass charms carry a bonus. Own the right charms and they fuse into a legendary, and you keep the ingredients.')+
     P('Super symbols.','From round '+SUPER_FROM+' the store upgrades '+SUPER_BUYS+' symbols a round. A super symbol is worth ×2, has a stronger power and its own jackpot. Burning loses them.')+
     P('The nuke.','Own any '+NUKE_NEEDS+' other supers and you can buy ☣️. Fill the grid with it for a NUKE: '+NUKE_PAY+' times a normal jackpot, everything pays +100% for good. Then the fallout rerolls every charm and legendary, shuffles your caller levels, and turns ☣️ back into ☢️. One nuke beats the House. Two more in the same run upgrade your win picture.')+
-    P('Meltdown.','Wins fill the bar. At 100% your next pull is 5 free spins where winners lock and the rest respin.')+
+    P('Lockdown.','Land enough 💰 in one pull (5 on the smallest machine, one more each time it grows) or fill the bar with wins. The 💰 lock in place and you get 3 free pulls. Every new 💰 locks too and puts you back to 3. Then they all pay. Some hold a MINI, MINOR or MAJOR jackpot. Fill every spot for the GRAND.')+
     P('High Stakes.','Half or all of your caps on one pull at Mr. House\'s own odds, as often as you like. About 40% of pulls hit and the rest lose the lot. A line at least doubles your stake.')+
     P('Double or nothing.','After a win you can flip a fair coin for it, as many times as you dare. If your last spin leaves you short, that flip is your last chance.')+
     P('Overkill.','Win 10, 100 or 1000 times the debt in one round for prizes you can\'t get any other way. The House never raises your debt for winning.')+
