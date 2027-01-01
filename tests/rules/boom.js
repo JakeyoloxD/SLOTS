@@ -11,6 +11,11 @@ for(const at of [[2,2],[0,0]]) for(const k of ['RKTR','RKTC','TNT','BOMB','RAINB
 { const g=base(); [[0,0],[1,1],[2,2],[3,3]].forEach(p=>{ g[p[0]][p[1]]='TNT'; }); const e=play(g,{lit:[[0,0]]}).events.filter(x=>x.t==='blast'&&x.link===1); ck('TNT sets off TNT, one after another',el(e.map(x=>x.at))==='[[0,0],[1,1],[2,2],[3,3]]',e.map(x=>x.at)); }
 { const g=base(); g[0][0]=g[1][0]=g[2][0]='ACE'; g[1][1]='TNT'; const e=play(g,{moved:[[0,0]]}).events; ck('a match next to TNT lights it',e[1].t==='blast'&&e[1].kind==='TNT',e.map(x=>x.t)); }
 for(const [a,b,k] of [['RKTR','RKTC','PLUS'],['RKTR','TNT','WIDE'],['TNT','TNT','BIG'],['BOMB','TNT','HUGE'],['RAINBOW','TNT','TURN'],['RAINBOW','RAINBOW','ALL']]){ const g=base(); g[2][2]=a; g[3][2]=b; const e=play(g,{pair:[[2,2],[3,2]]}).events[0]; ck(a+' + '+b+' = '+k,e.t==='pair'&&e.kind===k&&(k==='TURN'?e.turned.length>=4:e.cells.length>=(k==='ALL'?23:7)),[e.kind,e.cells.length]); }
+// a move made while it is going off joins the chain at the next link and pays as that link
+{ mk({reacts:0}); const row=r=>{ const g=base(); [0,1,2].forEach(c=>{ g[c][r]='ACE'; }); return g; }, S=ev('boomBegin')(row(0),{moved:[[0,0]]},'flip'), one=ev('boomStep')(S); ck('a link at a time: the first one pays',one.busy&&one.win>0&&S.link===2&&!S.over);
+  S.g=row(4); S.mv=[[0,4]]; const two=ev('boomStep')(S), m=two.events[0]; ck('a move in between joins as link 2',two.busy&&m.t==='match'&&m.link===2,[two.busy,m&&m.link]); ck('and pays double',Math.abs(m.groups[0].pay/one.events[0].groups[0].pay-2)<.01,[one.events[0].groups[0].pay,m.groups[0].pay]);
+  S.g=base(); S.g[3][3]='TNT'; S.mv=[]; S.q.push([3,3]); const three=ev('boomStep')(S); ck('TNT lit in between goes off as link 3',three.busy&&three.events[0].t==='blast'&&three.events[0].link===3);
+  S.g=base(); S.mv=[]; const end=ev('boomStep')(S); ck('nothing left ends it',!end.busy&&S.over&&!end.events.length); ck('the total is every link',Math.abs(S.win-(one.win+two.win+three.win))<1e-6); }
 // reactions
 // a board of plain 💰, so nothing else in the blast reacts first and gets in the way
 mk({}); const calm=()=>base().map(c=>c.map(()=>'CAPS')), boom=(s,at,fill)=>{ const g=fill?calm():base(); if(fill) fill(g); g[2][2]='TNT'; g[at[0]][at[1]]=s; return play(g,{lit:[[2,2]]}).events.filter(e=>e.link===1); };
