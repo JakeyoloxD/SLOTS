@@ -190,7 +190,8 @@ function buildReels(){
   }
   buildTapes(); renderLocks(); renderArt(); auraAt=null; paintAura();
 }
-function cellAt(c,r){ const x=$('reels').children[c]; return x&&x.children[r]; }
+let onBoard=false;                            // set while an effect is being drawn on the open board instead of the reels
+function cellAt(c,r){ if(onBoard) return rigAt(c,r); const x=$('reels').children[c]; return x&&x.children[r]; }
 function setCell(c,r,s){ const e=cellAt(c,r); if(!e) return; txt(e,s?SY[s].e:''); e.classList.toggle('off',!s); e.classList.toggle('deadsym',!!s&&dead(s)); if(s&&sup(s)) e.dataset.sup=s; else if(e.dataset.sup) delete e.dataset.sup; if(s) shown[c][r]=s; }
 function setReel(c,g){ for(let r=0;r<run.rows;r++) setCell(c,r,g[c]?g[c][r]:null); }
 function renderLocks(){
@@ -257,16 +258,16 @@ const ownWin=res=>res.wins.reduce((a,w)=>a+w.caps,0);      // this grid alone: a
 function presentWins(res, done, from){
   from=from||0; const drag=dragOf(res);
   if(!res.wins.length){ after(speed()<8?160:0,()=>{ clearLive(); done(); }); return; }
-  clearLive(); const plain=slotOn(); $('reels').classList.toggle('paying',plain); const pill=$('combopill'), many=res.wins.length; let i=0, tally=0, combo=0; SND.turn(); hushPull();
+  clearLive(); const pill=$('combopill'), many=res.wins.length; let i=0, tally=0, combo=0; SND.turn(); hushPull();
   const bump=()=>replay(pill,'bump');
   const step=()=>{
-    if(i>=many){ document.querySelectorAll('.cell.dim').forEach(c=>c.classList.remove('dim')); after(res.stages.length?160:0, ()=>fireStages(res,tally,from,bump,()=>{ after(420,()=>{ pill.classList.remove('on'); $('reels').classList.remove('paying'); done(); }); })); return; }
+    if(i>=many){ document.querySelectorAll('.cell.dim').forEach(c=>c.classList.remove('dim')); after(res.stages.length?160:0, ()=>fireStages(res,tally,from,bump,()=>{ after(420,()=>{ pill.classList.remove('on'); done(); }); })); return; }
     const w=res.wins[i++]; if(w.kind==='line'||w.kind==='echo'||w.kind==='arc') combo++;
     document.querySelectorAll('.cell.lit').forEach(c=>c.classList.add('dim'));      // only the shape being counted is bright
     w.cells.forEach(m=>{ const c=cellAt(m.reel,m.row); if(!c) return; c.classList.remove('dim');
       c.classList.add('lit'); replay(c,'pop','lit');
-      if(!plain) c.style.boxShadow='0 0 16px hsl('+w.hue+',90%,62%), inset 0 0 14px hsl('+w.hue+',95%,55%)'; });
-    drawLine(w); tally+=res.stages.length ? w.base*drag : w.caps;
+      c.style.boxShadow='0 0 16px hsl('+w.hue+',90%,62%), inset 0 0 14px hsl('+w.hue+',95%,55%)'; });
+    tally+=res.stages.length ? w.base*drag : w.caps;
     pill.classList.add('on'); pill.style.setProperty('--h', w.hue);
     $('cp-combo').textContent = w.kind==='arc'?'⚡ ARC ×'+combo : w.kind==='echo'?'🔁 ECHO ×'+combo : combo>1 ? 'COMBO ×'+combo : 'WIN';
     $('cp-score').textContent = '+'+fmt(from+tally); bump();
@@ -304,7 +305,7 @@ function floatAt(target, txt, hue){
 }
 // where a cell sits on the screen, measured once and kept until the layout moves
 function boxOf(e){ if(!e.classList.contains('cell')) return e.getBoundingClientRect(); if(!geo.size) document.querySelectorAll('#reels .reel').forEach(R=>{ const q=R.getBoundingClientRect(), cs=[...R.querySelectorAll('.cell')], n=cs.length, pk=(parseFloat(getComputedStyle(R).paddingTop)||0)*(R.offsetHeight?q.height/R.offsetHeight:1), h=(q.height-2*pk)/n; cs.forEach((x,i)=>geo.set(x,{left:q.left,top:q.top+pk+i*h,width:q.width,height:h})); }); return geo.get(e)||e.getBoundingClientRect(); }
-function mid(m){ const r=boxOf(cellAt(m.reel,m.row)); return [r.left+r.width/2, r.top+r.height/2]; }
+function mid(m){ const r=onBoard?rigAt(m.reel,m.row).getBoundingClientRect():boxOf(cellAt(m.reel,m.row)); return [r.left+r.width/2, r.top+r.height/2]; }
 // each caller has its own win effect, stronger with level
 function shapeFX(w){
   if(sup(w.symbol)){ superFX(w); return; }
@@ -606,7 +607,7 @@ function renderShopRow(){
 function announce(l){ l.forEach(id=>{ const g=LEGENDS[id]; toast('✨ FUSION! '+g.e+' '+g.name+': '+g.desc); confetti(2); sfx('jackpot'); }); }
 
 // ---------- store panel ----------
-const storeNews=()=>{ const k=slotOn()&&RULE_IDS.filter(ruleOpen).find(k=>canBuy(storePrice('rule',k))); return k?RULES[k].name:growOpen()?nextGrow().name:''; };
+const storeNews=()=>growOpen()?nextGrow().name:'';
 function openStore(){
   if(busy || lastChance() || (run.phase!=='play' && run.phase!=='shop')) return;
   if(!run.store) newStore(); storeTab='charms'; renderStore(); openOnly('scrim-store'); sfx('tick');
@@ -627,9 +628,9 @@ function drawStore(){
   $('store-lead').innerHTML='<div><small>CAPS</small><b>'+fmt(run.bank)+'</b></div><div><small>'+(inPlay?'DEBT':'NEXT DEBT')+'</small><b>'+fmt(d)+'</b></div><div class="'+(left>=0?'up':'dn')+'"><small>'+(left>=0?'SPARE':'SHORT')+'</small><b>'+fmt(Math.abs(left))+'</b></div>';
   showStoreTab(storeTab); $('st-machine').classList.toggle('dot',!!storeNews());
   const gb=$('growbox'), g=nextGrow(), open=growOpen(); gb.innerHTML='';
-  if(slotOn()) RULE_IDS.filter(k=>!rule(k)).forEach(k=>{ const R=RULES[k], ok=ruleOpen(k), p=storePrice('rule',k), b=document.createElement('button'); b.className='growbtn rulebtn'; b.disabled=!ok||!canBuy(p);
-    b.innerHTML=R.e+' BREAK A RULE: '+R.name.toUpperCase()+' <small>'+R.desc+'</small> <span class="pr">'+(ok?fmt(p):'opens round '+Math.max(run.round+1,run.round+ruleAt(k)-run.er))+'</span>';
-    b.onclick=()=>{ if(b.disabled||!canBuy(p)) return; run.bank-=p; breakRule(k); confetti(1.5); vib(40); bought(R.e+' '+R.name+': '+R.desc); }; gb.appendChild(b); });
+
+
+
   if(g){ const p=storePrice('grow'), b=document.createElement('button'); b.className='growbtn'; b.disabled=!open||!canBuy(p);
     b.innerHTML='🎰 GROW THE MACHINE: '+g.name.toUpperCase()+' <small>'+run.cols+'×'+run.rows+' → '+g.c+'×'+g.r+(g.r>run.rows||g.c>run.cols?', '+(patternsFor(g.c,g.r).length-patternsFor(run.cols,run.rows).length)+' more ways to win':'')+'</small> <span class="pr">'+(open?fmt(p):'opens round '+growAt(g))+'</span>';
     b.onclick=()=>{ if(b.disabled||!canBuy(p)) return; run.bank-=p; growNow(); run.grid=null; buildReels(); confetti(1.5); bought('The machine is now '+run.cols+'×'+run.rows); }; gb.appendChild(b); }

@@ -2,23 +2,22 @@
 // run.st is how far it has come apart, run.modes the way you get to move things (a surprise), run.swaps the matches you hold,
 // run.rig whether the board is open, run.swapBet the bet that landed this board, run.hid the rows hidden above and below the reels.
 const MODES={
-  flip: {e:'🔧', name:'FLIP',  desc:'Swap neighbours as often as you like: drag a symbol around, or tap two. Nothing is spent until 3 line up.'},
-  smash:{e:'🔨', name:'SMASH', desc:'Tap a symbol to knock it out. Everything above falls and a new one drops in. Nothing is spent until 3 line up.'},
-  twist:{e:'🔩', name:'TWIST', desc:'Tap where four symbols meet to turn them round. Swipe left to turn them back. Nothing is spent until 3 line up.'},
-  slide:{e:'🧲', name:'SLIDE', desc:'Push a whole row or reel along and it wraps around. Nothing is spent until 3 line up.'}
+  flip: {e:'🔧', name:'FLIP',  desc:'Swap neighbours as often as you like: drag a symbol around, or tap two. Nothing is spent until you make a shape.'},
+  smash:{e:'🔨', name:'SMASH', desc:'Tap a symbol to knock it out. Everything above falls and a new one drops in. Nothing is spent until you make a shape.'},
+  twist:{e:'🔩', name:'TWIST', desc:'Tap where four symbols meet to turn them round. Swipe left to turn them back. Nothing is spent until you make a shape.'},
+  slide:{e:'🧲', name:'SLIDE', desc:'Push a whole row or reel along and it wraps around. Nothing is spent until you make a shape.'}
 };
 const MODE_IDS=Object.keys(MODES), SEEN_KEY='mrhouse_modes', TWO_MODES=10;
 const STAGES=[
   {gap:0, e:'💥', name:'SOMETHING CAME LOOSE'},
   {gap:2, e:'🪜', name:'THERE IS ANOTHER ROW', desc:'It was up there behind the glass all along. It is yours to use when the board is open. The reels still play on three.'},
   {gap:4, e:'🔗', name:'CHAINS', desc:'When falling symbols match again, each pop now pays more than the last: ×2, then ×3, and on.'},
-  {gap:6, e:'🪜', name:'AND ONE BELOW', desc:'The board is now five rows deep. Plan something big: 4 pays a lot more than 3, and 5 a lot more than 4.'},
+  {gap:6, e:'🪜', name:'AND ONE BELOW', desc:'The board is five rows deep now. There is room for the big shapes: crosses, blocks, the frame and the X.'},
   {gap:9, e:'🎰', name:'THE REELS JOIN IN', desc:'Every row you opened now spins, lands and pays on every pull. Good luck, Mr. House.'}
 ];
-const RIG_START=3, RIG_MORE=2, RIG_MAX=9, CHAIN_MAX=12, RIG_K={flip:.2,smash:.2,twist:.2,slide:.2};
+const RIG_START=3, RIG_MORE=1, RIG_MAX=9, CHAIN_MAX=12, RIG_K={flip:.17,smash:.17,twist:.17,slide:.17};
 // later climbs come apart sooner
 const stageAt=i=>{ const b=run.burns||0, f=Math.max(.4,1-.15*b); return (b?2:3)+Math.ceil(STAGES[i].gap*f); };
-const ruleAt=k=>Math.max(1,Math.ceil(RULES[k].at*Math.max(.5,1-.1*(run.burns||0))));
 const stageDue=()=>slotOn()&&!run.zen&&(run.st||0)<STAGES.length&&run.er>=stageAt(run.st||0);
 const modesSeen=()=>{ try{ return JSON.parse(localStorage.getItem(SEEN_KEY))||[]; }catch(e){ return []; } };
 function sawModes(){ try{ localStorage.setItem(SEEN_KEY,JSON.stringify([...new Set(modesSeen().concat(run.modes))])); }catch(e){} }
@@ -40,14 +39,9 @@ const rigTop=()=>run.hid&&run.hid.t?1:0;
 function rigBoard(){ const H=run.hid||{}; return run.grid.map((c,k)=>(H.t?[H.t[k]]:[]).concat(c,H.b?[H.b[k]]:[])); }
 function keepBoard(b){ const t=rigTop(), H=run.hid; run.grid=b.map(c=>c.slice(t,t+run.rows)); if(H){ if(H.t) H.t=b.map(c=>c[0]); if(H.b) H.b=b.map(c=>c[c.length-1]); } }
 const fixedCell=(b,c,r)=>dead(b[c][r])||isLocked(c,r-rigTop());
-// 3 or more in a row or a column. Runs of one symbol that cross count as one group
-function rigGroups(g){
-  const C=g.length,R=g[0].length,out=[], add=(s,L)=>{ if(L.length<3||dead(s)) return; const k=L.map(String); let G={s,cells:L.slice()}; for(let i=out.length-1;i>=0;i--) if(out[i].s===s&&out[i].cells.some(p=>k.includes(String(p)))) out.splice(i,1)[0].cells.forEach(p=>{ if(!G.cells.some(q=>String(q)===String(p))) G.cells.push(p); }); out.push(G); };
-  for(let r=0;r<R;r++){ let L=[[0,r]]; for(let c=1;c<=C;c++){ if(c<C&&g[c][r]===g[L[0][0]][r]) L.push([c,r]); else{ add(g[L[0][0]][r],L); L=[[c,r]]; } } }
-  for(let c=0;c<C;c++){ let L=[[c,0]]; for(let r=1;r<=R;r++){ if(r<R&&g[c][r]===g[c][L[0][1]]) L.push([c,r]); else{ add(g[c][L[0][1]],L); L=[[c,r]]; } } }
-  return out;
-}
-const touched=(g,cells)=>{ const k=new Set(cells.map(String)); return rigGroups(g).filter(G=>G.cells.some(p=>k.has(String(p)))); };      // a line that was already there doesn't count until you move part of it
+// the same shapes as the reels, small to big. Ones that were already there don't count until you move part of them
+const rigGroups=g=>biggest(matches(g)).map(t=>({s:t.sym,cells:t.p.cells.map(m=>[m.reel,m.row]),at:t.p.cells,name:t.p.name,mult:t.p.jack?60:t.p.mult,hue:t.p.hue,jack:t.p.jack})).sort((a,b)=>a.cells.length-b.cells.length||a.mult-b.mult);
+const touched=(g,cells)=>{ const k=new Set(cells.map(String)); return rigGroups(g).filter(G=>G.cells.some(p=>k.has(String(p)))); };
 // take symbols out, let the rest fall, fill from the same reels you spin. from = the row each symbol fell from
 function rigDrop(g,cells){
   const gone=new Set(cells.map(String)), from=[], moved=[], x=g.map((col,c)=>{ const free=col.map((_,r)=>r).filter(r=>!fixedCell(g,c,r)), keep=free.filter(r=>!gone.has(c+','+r)), n=free.length-keep.length, out=col.slice(); from[c]=col.map((_,r)=>r); free.forEach((r,i)=>{ if(i<n){ out[r]=rollSym(); from[c][r]=r-n; } else{ out[r]=col[keep[i-n]]; from[c][r]=keep[i-n]; } if(from[c][r]!==r) moved.push([c,r]); }); return out; });
@@ -64,7 +58,7 @@ const MOVE={
 function rigOps(g,m){
   const C=g.length,R=g[0].length,out=[]; for(let c=0;c<C;c++) for(let r=0;r<R;r++){ if(m==='flip') out.push([[c,r],[c+1,r]],[[c,r],[c,r+1]]); else if(m==='twist'){ if(c<C-1&&r<R-1) out.push([[c,r],0],[[c,r],1]); } else if(m==='slide'){ if(!c) for(let i=1;i<C;i++) out.push([[0,r],[i,0]]); if(!r) for(let i=1;i<R;i++) out.push([[c,0],[0,i]]); } else out.push([[c,r]]); }
   return out.filter(o=>m==='smash'?!fixedCell(g,o[0][0],o[0][1]):!!MOVE[m](g,o[0],o[1])); }
-const sizePay=n=>n<4?1:n===4?2.5:5.5+2.5*(n-5), groupVal=G=>(SYMVAL[G.s]||1.5)*sizePay(G.cells.length);
+const groupVal=G=>(SYMVAL[G.s]||1.5)*G.mult;
 function rigHint(g,m){ let best=null; rigOps(g,m).forEach(o=>{ let x; if(m==='smash'){ const c=o[0][0]; x={g:g.map((k,i)=>i!==c?k:['?'].concat(k.filter((_,r)=>r!==o[0][1]))),moved:g[c].map((_,r)=>[c,r]).slice(1,o[0][1]+1)}; if(g[c].some((_,r)=>fixedCell(g,c,r))) return; } else x=MOVE[m](g,o[0],o[1]); const v=touched(x.g,x.moved).filter(G=>G.s!=='?').reduce((t,G)=>t+groupVal(G),0); if(v&&(!best||v>best.v)) best={o,v}; }); return best&&best.o; }
 // what a move sets off, worked out to the end
 function rigPlay(g,moved,m){
@@ -74,7 +68,7 @@ function rigPlay(g,moved,m){
 }
 // every pull sets what this board is worth. 🍒 earn you more matches
 const rigNeed=()=>bagNeed()+1;
-function rigCheck(res){ if(!slotOn()||run.zen) return; run.swapBet=res.bet; if(!run.st) return; const g=res.landed||res.grid; if(g.flat().filter(x=>x==='CHERRY').length>=rigNeed()||res.wins.some(w=>w.kind==='line'&&w.symbol==='CHERRY'&&(w.label||'').slice(0,4)==='LINE')){ const was=run.swaps; run.swaps=Math.min(RIG_MAX,was+RIG_MORE); res.swaps=run.swaps-was; } }
+function rigCheck(res){ if(!slotOn()||run.zen) return; run.swapBet=res.bet; if(!run.st) return; const g=res.landed||res.grid; if(g.flat().filter(x=>x==='CHERRY').length>=rigNeed()||res.wins.some(w=>w.kind==='line'&&w.symbol==='CHERRY')){ const was=run.swaps; run.swaps=Math.min(RIG_MAX,was+RIG_MORE); res.swaps=run.swaps-was; } }
 const addSwaps=()=>{ if(run.st) run.swaps=Math.min(RIG_MAX,(run.swaps||0)+RIG_START); run.swapBet=0; };
 // in Zen it is always there and never runs out
 const hasRig=()=>!!(run&&(run.zen?run.modes&&run.modes.length:slotOn()&&run.st>0));
@@ -85,7 +79,7 @@ function rigCash(g,moved,m){ const res=rigPlay(g,moved,m); if(res.steps.length){
 // a player for the simulator. skill 0 takes the best single move, skill 1 sets up the biggest line it can
 function rigAuto(skill){
   let t=0, tries=0; const m=rigMode(); while(canRig()&&tries++<200){ let g=rigBoard(), mv=null; const C=g.length,R=g[0].length;
-    if(skill&&m!=='smash'){ const at={}; g.forEach((c,i)=>c.forEach((s,r)=>{ if(!fixedCell(g,i,r)) (at[s]=at[s]||[]).push([i,r]); })); let b=null; for(const s in at){ const n=Math.min(C,at[s].length); if(n>=3){ const v=SYMVAL[s]*sizePay(n); if(!b||v>b.v) b={v,s,n}; } } const r=Array.from({length:R},(_,i)=>i).find(r=>g.every((c,i)=>!fixedCell(g,i,r)));
+    if(skill&&m!=='smash'){ const at={}; g.forEach((c,i)=>c.forEach((s,r)=>{ if(!fixedCell(g,i,r)) (at[s]=at[s]||[]).push([i,r]); })); let b=null; for(const s in at){ const n=Math.min(C,at[s].length); if(n>=3){ const v=SYMVAL[s]*(n-2); if(!b||v>b.v) b={v,s,n}; } } const r=Array.from({length:R},(_,i)=>i).find(r=>g.every((c,i)=>!fixedCell(g,i,r)));
       if(b&&r!==undefined){ g=g.map(c=>c.slice()); mv=[]; for(let c=0;c<b.n;c++){ if(g[c][r]===b.s){ mv.push([c,r]); continue; } const p=at[b.s].find(p=>g[p[0]][p[1]]===b.s&&!(p[1]===r&&p[0]<b.n)); if(!p) break; g[p[0]][p[1]]=g[c][r]; g[c][r]=b.s; mv.push([c,r]); } } }
     if(!mv){ let o=rigHint(g,m); if(skill&&m==='smash'&&tries%9){ const x=o&&MOVE.smash(g,o[0]); if(!o||!x||Math.max(...touched(x.g,x.moved).map(G=>G.cells.length),0)<4) o=null; } if(!o){ const L=rigOps(g,m); if(!L.length) break; o=L[RNG.bounded(L.length)]; } const x=MOVE[m](g,o[0],o[1]); g=x.g; mv=x.moved; }
     t+=rigCash(g,mv,m).win; } return t; }
@@ -124,9 +118,12 @@ function setOff(moved){ const b=rigBoard(); pickRig(null); if(!touched(b,moved).
 let rigBusy=false;
 function rigGo(b,moved){
   busy=true; rigBusy=true; document.querySelectorAll('.rc.swapme').forEach(e=>e.classList.remove('swapme')); rigHintK=''; clearTimeout(rigSaveT); const m=rigMode(), before=run.bank, res=rigCash(b,moved,m); save(); const banked=run.bank; run.bank=before; refreshControls();
-  const cp=$('combopill'), h=cellW()[1]; let got=0,i=0; $('rigpill').hidden=true;
-  const step=()=>{ if(i>=res.steps.length){ finish(); return; } const s=res.steps[i++], big=Math.max(...s.groups.map(G=>G.cells.length)); got+=s.pay; cp.classList.add('on'); cp.style.setProperty('--h',(320+i*40)%360); txt($('cp-combo'),s.chain>1?'CHAIN '+s.chain:big>3?big+' IN ONE':'MATCH'); txt($('cp-score'),'+'+fmt(got)); replay(cp,'bump');
-    let n=0; s.groups.forEach(G=>G.cells.forEach(p=>{ n++; const e=rigAt(p[0],p[1]); e.classList.add('burst'); if(speed()<8&&n<9){ const q=e.getBoundingClientRect(); for(let k=0;k<3;k++) bit(q.left+q.width/2,q.top+q.height/2,(Math.random()-.5)*6,-2-Math.random()*3,.25,'hsl('+(30+Math.random()*60)+',95%,65%)',4,24); } })); if(speed()<8) fxGo(); SND.pops(Math.min(6,n),Math.min(11,i*2),speed()); vib(8); if(s.chain>=3||big>=5) shakeApp();
+  const cp=$('combopill'), h=cellW()[1]; let got=0,i=0,combo=0; $('rigpill').hidden=true;
+  const step=()=>{ if(i>=res.steps.length){ finish(); return; } const s=res.steps[i++], n=s.groups.length, gap=(n>12?30:n>6?60:n>1?120:150); let k=0;
+    const show=()=>{ if(k>=n){ document.querySelectorAll('.rc.lit').forEach(e=>{ e.style.boxShadow=''; e.classList.remove('lit','dim'); e.classList.add('burst'); }); pop(s); return; }
+      const G=s.groups[k++]; combo++; got+=G.pay; document.querySelectorAll('.rc.lit').forEach(e=>e.classList.add('dim')); G.cells.forEach(p=>{ const e=rigAt(p[0],p[1]); e.classList.remove('dim'); e.classList.add('lit'); e.style.boxShadow='0 0 16px hsl('+G.hue+',90%,62%), inset 0 0 14px hsl('+G.hue+',95%,55%)'; });
+      cp.classList.add('on'); cp.style.setProperty('--h',G.hue); txt($('cp-combo'),s.chain>1?'CHAIN '+s.chain+' · ×'+combo:combo>1?'COMBO ×'+combo:'WIN'); txt($('cp-score'),'+'+fmt(got)); replay(cp,'bump'); if(speed()<8&&k<14){ onBoard=true; try{ shapeFX({symbol:G.s,cells:G.at}); } finally{ onBoard=false; } } if(G.mult>=7||combo===4) shakeApp(); SND.pops(G.cells.length,Math.min(11,combo-1),speed()); vib(8); after(G.mult>=7&&n<=12?gap*2:gap,show); }; show(); };
+  const pop=s=>{
     after(180,()=>{ document.querySelectorAll('.rc.burst').forEach(e=>e.classList.remove('burst')); drawRig(s.g); if(s.from) dropIn(s.from,h); after(250,step); }); };
   const finish=()=>{ run.bank=banked; renderHUD(); after(110,()=>{ cp.classList.remove('on'); rigBusy=false; banner((run.zen?'+':'UP ')+fmt(res.win),'win',run.zen?'':MODES[m].name.toLowerCase()+', '+(run.swaps||'none')+' left'); settle(); }); };
   after(110,step);
@@ -150,5 +147,5 @@ function clue(){ if(!slotOn()||run.zen||run.st||run.er>=stageAt(0)||calm()||spee
   after(420,()=>{ if(busy||document.querySelector('.scrim.on')) return; if(m==='flip'){ go(c,r,[{},{transform:'translateX(22%)'},{}]); go(c+1,r,[{},{transform:'translateX(-22%)'},{}]); } else if(m==='twist') [[c,r,1,0],[c+1,r,0,1],[c+1,r+1,-1,0],[c,r+1,0,-1]].forEach(q=>go(q[0],q[1],[{},{transform:'translate('+q[2]*16+'%,'+q[3]*16+'%)'},{}])); else if(m==='slide') for(let y=0;y<run.rows;y++) go(c,y,[{},{transform:'translateY(-14%)',offset:.3},{transform:'translateY(-14%)',offset:.8},{}],{duration:700}); else go(c,r,[{},{transform:'rotate(-9deg) scale(.9)'},{transform:'rotate(7deg)'},{}]); sfx('tick',.5); }); }
 function showBreak(){
   const i=nextStage(), S=STAGES[i], first=i===0; if(i===4) buildReels(); save(); refreshControls(); shakeApp(); boomSfx(.22); sfx('hit'); vib([60,40,120]);
-  $('break-title').textContent=S.e+' '+S.name; $('break-body').innerHTML=first?run.modes.map(m=>'<div class="bmode"><span>'+MODES[m].e+'</span><b>'+MODES[m].name+'</b><p>'+MODES[m].desc+'</p></div>').join('')+(run.modes.length>1?'<p class="lead"><b>Two at once.</b> That almost never happens. Tap the label above the reels to change over.</p>':'')+'<p class="lead">It works between pulls. You get '+RIG_START+' matches a round, and a line of 🍒 gives you '+RIG_MORE+' more.</p>':'<p class="lead">'+S.desc+'</p>';
+  $('break-title').textContent=S.e+' '+S.name; $('break-body').innerHTML=first?run.modes.map(m=>'<div class="bmode"><span>'+MODES[m].e+'</span><b>'+MODES[m].name+'</b><p>'+MODES[m].desc+'</p></div>').join('')+(run.modes.length>1?'<p class="lead"><b>Two at once.</b> That almost never happens. Tap the label above the reels to change over.</p>':'')+'<p class="lead">It works between pulls. You get '+RIG_START+' matches a round, and any 🍒 shape gives you '+RIG_MORE+' more.</p>':'<p class="lead">'+S.desc+'</p>';
   $('break-go').textContent=first?'TRY IT':'GOOD'; openOnly('scrim-break'); if(!calm()) replay($('scrim-break').querySelector('.panel'),'fellopen'); }

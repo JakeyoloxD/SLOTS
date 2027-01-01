@@ -207,7 +207,7 @@ const CALLERS = {
     gain:L=>'Each extra shape in a spin pays +'+20*L+'% more than the last, for up to 5. '+Math.min(90,10*L)+'% chance a shape arcs and pays again.',
     get price(){ return slotOn()?'The store costs 5% more per level.':'Spins with only one shape pay 30% less.'; }, ult:'OVERLOAD: arcs can arc again, up to 5 times.'},
   diver:   {e:'🐠', name:'The Diver', hue:172, tag:'Patience',
-    gain:L=>(slotOn()?'Every pull that wins':'Every pull with 2 or more shapes')+' leaves a pearl. Each pearl adds +'+2*L+'% to everything for the rest of the run, up to '+PEARL_MAX+' pearls.',
+    gain:L=>'Every pull with 2 or more shapes'+' leaves a pearl. Each pearl adds +'+2*L+'% to everything for the rest of the run, up to '+PEARL_MAX+' pearls.',
     price:'Three misses in a row and a pearl drifts away.', ult:'WHIRLPOOL: your first miss each round is sucked down and refilled.'},
   guide:   {e:'🐒', name:'The Jungle Guide', hue:78, tag:'Variety',
     gain:L=>'Every different symbol you have won with this round adds +'+6*L+'% to everything.',
@@ -343,7 +343,7 @@ const allLines=res=>res.wins.concat(...(res.casc||[]).map(x=>x.res.wins)).filter
 function artAfter(res,won){
   const C=run.cols,R=run.rows, lines=allLines(res), g=res.end||res.grid; run.pulls++; run.wonYet=run.wonYet||won;
   run.tide = run.tide>=R ? 0 : run.tide+1;
-  if(won){ run.missRow=0; lines.forEach(w=>{ run.seen[w.symbol]=1; }); if(lvl('diver') && lines.length>=(slotOn()?1:2)) run.pearls=Math.min(PEARL_MAX,run.pearls+1); }
+  if(won){ run.missRow=0; lines.forEach(w=>{ run.seen[w.symbol]=1; }); if(lvl('diver') && lines.length>=2) run.pearls=Math.min(PEARL_MAX,run.pearls+1); }
   else if(++run.missRow>=3){ run.missRow=0; if(run.pearls>0) run.pearls--; }
   if(won && on('scene','guide') && run.vines.length<6){ const f=[]; for(let c=0;c<C;c++) for(let r=0;r<R;r++) if(g[c][r]!=='BROKEN'&&!run.vines.some(v=>v[0]===c&&v[1]===r)) f.push([c,r]); if(f.length) run.vines.push(f[RNG.bounded(f.length)]); }
   run.burning=[]; if(won && on('reels','arsonist')){ const hit={}; lines.forEach(w=>w.cells.forEach(m=>{ hit[m.reel+','+m.row]=1; })); const nb={}; Object.keys(hit).forEach(k=>{ const p=k.split(','); around(+p[0],+p[1]).forEach(q=>{ if(!hit[q]&&g[q[0]][q[1]]!=='BROKEN') nb[q]=q; }); }); run.burning=Object.values(nb); }
@@ -389,7 +389,7 @@ function cabTier(r){ let t=0; CABS.forEach((c,i)=>{ if(r>=c.at) t=i; }); return 
 
 // ---------- the road ahead: everything that opens later, and when ----------
 function milestones(){
-  const m=[], R=run.round; if(slotOn()) RULE_IDS.filter(k=>!rule(k)).forEach(k=>m.push({at:Math.max(R,R+ruleAt(k)-run.er),e:RULES[k].e,name:RULES[k].name,desc:RULES[k].desc+'. Buy it in the store',open:run.er>=ruleAt(k)})); if(slotOn()) STAGES.forEach((x,i)=>{ if(i>=(run.st||0)) m.push({at:Math.max(R,R+stageAt(i)-run.er),e:i?x.e:'❓',name:i?x.name.toLowerCase().replace(/^./,c=>c.toUpperCase()):'Something rattles',desc:i?x.desc:'This machine is not quite right',open:false}); });
+  const m=[], R=run.round; if(slotOn()) STAGES.forEach((x,i)=>{ if(i>=(run.st||0)) m.push({at:Math.max(R,R+stageAt(i)-run.er),e:i?x.e:'❓',name:i?x.name.toLowerCase().replace(/^./,c=>c.toUpperCase()):'Something rattles',desc:i?x.desc:'This machine is not quite right',open:false}); });
   for(let i=run.grown;i<GROW.length&&!slotOn();i++) m.push({at:Math.max(R,growAt(GROW[i])), e:'🎰', name:GROW[i].name, desc:'Buy a '+GROW[i].name+' in the store', open:i===run.grown&&R>=growAt(GROW[i])});
   m.push({at:Math.max(R,R+burnAt()-run.er), e:'🔥', name:'Burn It Down', desc:'Sacrifice your build for a huge multiplier on your next climb, when you clear the round', open:run.er>=burnAt()});
   if(R<POISON_FROM) m.push({at:POISON_FROM, e:'🐍', name:'Poisons', desc:'A permanent curse every round, each with a big reward'});
@@ -612,7 +612,7 @@ function leftCol(w){ let m=99; (w.cells||[]).forEach(c=>{ if(c.reel<m) m=c.reel;
 
 function doSpin(bet){
   const raw=rollGrid(), g=raw.map(c=>c.slice()), bags=bagsIn(raw), hit=bags.length>=bagNeed(), ice=run.locks; if(hit) run.locks=ice.concat(bags.filter(b=>!isLocked(b[0],b[1])).map(b=>({c:b[0],r:b[1],s:'CAPS'})));      // enough 💰: nothing may touch them
-  if(slotOn()) slotLines(raw).forEach(t=>t.p.cells.forEach(m=>{ if(!isLocked(m.reel,m.row)) run.locks=run.locks.concat({c:m.reel,r:m.row,s:t.sym}); }));      // a line you can see is a line you get paid for
+  if(slotOn()) matches(raw).forEach(t=>t.p.cells.forEach(m=>{ if(!isLocked(m.reel,m.row)) run.locks=run.locks.concat({c:m.reel,r:m.row,s:t.sym}); }));      // a line you can see is a line you get paid for
   const re=react(g); artReact(g,re.steps); const landed=slotOn()?g.map(c=>c.slice()):null, pre=re.steps; if(landed){ re.steps=[]; nudge(g,re.steps); } run.locks=ice;
   const match=on('lever','arsonist') ? (RNG.chance(.5)?1.8:.5) : 0, res=score(g,bet,{mut:re.mutations,match});
   res.bet=bet; if(landed){ res.landed=landed; res.pre=pre; }
@@ -818,7 +818,6 @@ function storePrice(kind,id){
   if(kind==='boost') return up(Math.max(50*BOOST_COST[id], d*BOOST_COST[id])*ladder(1.4,s.boosts));
   if(kind==='restock') return up(Math.max(5, d*.06)*ladder(1.6,s.restocks));
   if(kind==='grow') return up(d*.8);
-  if(kind==='rule') return up(d*RULES[id].cost);
   if(kind==='super') return up(Math.max(40,d*SUPER[id].cost));
   if(kind==='reroll') return up(Math.max(6,d*.08)*ladder(1.5,run.shop.rerolls));
   return up(Math.max(12, d*.2)*ladder(2,s.spins));

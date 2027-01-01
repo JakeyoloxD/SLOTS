@@ -25,11 +25,9 @@ function bagReel(res,c){                       // a reel just stopped: ring for 
 }
 // ---------- a line that is still alive: the next reel lights up and turns slower, longer the further the line has got ----------
 function lineReel(res,c){
-  if(!slotOn()||speed()>=8||c<1||c>=run.cols-1) return 0; const had=run.rules; if(res.classic) run.rules={}; const a=alive(res.landed||res.raw,c); run.rules=had; if(!a) return 0; const rich=SYMVAL[a.s]>=2.5;
+  if(!slotOn()||speed()>=8||c<1||c>=run.cols-1) return 0; const a=alive(res.landed||res.raw,c); if(!a) return 0; const rich=SYMVAL[a.s]>=2.5;
   if(a.n>2||rich) SND.pops(1,Math.min(11,a.n*2),speed()); if(a.n>=3) $('machine').classList.add('tense'); return a.n===2?(res.classic?8:rich?4:0):a.n===3?(res.classic?11:7):12; }
 function clearLive(){ document.querySelectorAll('.reel.hot').forEach(e=>e.classList.remove('hot')); }
-// the payline itself, drawn through the middle of the winning cells
-function drawLine(w){ if(!w.label||w.label.slice(0,4)!=='LINE'||speed()>=8) return; const by={}; w.cells.forEach(m=>{ (by[m.reel]=by[m.reel]||[]).push(m); }); let at=null; const pts=Object.keys(by).sort((a,b)=>a-b).map(k=>{ const m=by[k].slice().sort((x,y)=>at?Math.abs(x.row-at.row)-Math.abs(y.row-at.row):0)[0]; at=m; return mid(m); }); bolts.push({pts,flat:1,life:40,c:'hsl('+w.hue+',95%,70%)'}); fxGo(); }
 // ---------- the feature ----------
 function bagTile(b){ const e=document.createElement('div'); e.className='bag'+(b.prize?' bag-prize p-'+b.prize:''); e.style.gridArea=(b.r+1)+'/'+(b.c+1); e.innerHTML='<span>'+SY.CAPS.e+'</span><b>'+(b.v===undefined?'':b.prize?b.prize.toUpperCase():short(b.v))+'</b>'; return e; }
 function bagLayer(){ const B=$('bags'); if(!auraAt) measureAura(); const [x,y,w,h]=auraAt; B.style.cssText='left:'+x+'px;top:'+y+'px;width:'+w+'px;height:'+h+'px;grid-template-columns:repeat('+run.cols+',1fr);grid-template-rows:repeat('+run.rows+',1fr)'; return B; }
