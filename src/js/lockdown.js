@@ -26,7 +26,7 @@ function bagReel(res,c){                       // a reel just stopped: ring for 
 // ---------- a line that is still alive: the next reel lights up and turns slower, longer the further the line has got ----------
 function lineReel(res,c){
   if(!slotOn()||speed()>=8||c<1||c>=run.cols-1) return 0; const had=run.rules; if(res.classic) run.rules={}; const a=alive(res.landed||res.raw,c); run.rules=had; if(!a) return 0; const rich=SYMVAL[a.s]>=2.5;
-  if(a.n>2||rich) SND.pops(1,Math.min(11,a.n*2),speed()); if(a.n>=3) $('machine').classList.add('tense'); return a.n===2?(res.classic?12:rich?10:5):a.n===3?(res.classic?16:12):20; }
+  if(a.n>2||rich) SND.pops(1,Math.min(11,a.n*2),speed()); if(a.n>=3) $('machine').classList.add('tense'); return a.n===2?(res.classic?8:rich?4:0):a.n===3?(res.classic?11:7):12; }
 function clearLive(){ document.querySelectorAll('.reel.hot').forEach(e=>e.classList.remove('hot')); }
 // the payline itself, drawn through the middle of the winning cells
 function drawLine(w){ if(!w.label||w.label.slice(0,4)!=='LINE'||speed()>=8) return; const by={}; w.cells.forEach(m=>{ (by[m.reel]=by[m.reel]||[]).push(m); }); let at=null; const pts=Object.keys(by).sort((a,b)=>a-b).map(k=>{ const m=by[k].slice().sort((x,y)=>at?Math.abs(x.row-at.row)-Math.abs(y.row-at.row):0)[0]; at=m; return mid(m); }); bolts.push({pts,flat:1,life:40,c:'hsl('+w.hue+',95%,70%)'}); fxGo(); }

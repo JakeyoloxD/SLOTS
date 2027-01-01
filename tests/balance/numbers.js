@@ -10,7 +10,7 @@ function play(P,trace){
   run.phase='play';f.takeCharm(best(f.rollDraft(f.offerCount())));f.newStore();
   const fav=P.fav||null;let burns=[];
   for(;run.round<P.max;){
-    run.phase='play';f.artRound();run.mulls=0;run.sweets=0;run.freeUsed=0;run.freeSpins=0;run.phoenix=false;run.streak=0;run.locks=[];if(!run.leg.third_eye){run._shrooms=0;run._pentacle=0;run.shroomed=[]}
+    run.phase='play';f.artRound();run.mulls=0;if(P.slot)ev('addSwaps')();run.freeUsed=0;run.freeSpins=0;run.phoenix=false;run.streak=0;run.locks=[];if(!run.leg.third_eye){run._shrooms=0;run._pentacle=0;run.shroomed=[]}
     run.quota=f.quotaFor(run.er);run.spinsLeft=f.roundSpins();run.roundWon=0;run.nukeWon=0;f.rebuildStrips();
     if(run.bank<1)run.bank=5*f.betOptions(run.er)[0];
     for(;;){
@@ -28,7 +28,7 @@ function play(P,trace){
       if(!free)run.bank-=bet;else if(f.stk('comp')>run.freeUsed)run.freeUsed++;else run.freeSpins--;
       run.spinsLeft--;run.spinNo++;
       let s=f.doSpin(bet);while(!s.win&&run.mulls<f.mullMax()){run.mulls++;s=f.doSpin(bet)}
-      if(s.stages.length)global.big=Math.max(global.big||1,s.stages[s.stages.length-1].cum);f.afterMath(s,false);if(run.sweet){run.grid=s.grid;const w=ev('sweetAuto')();if(P.sweet)P.sweet.push(w/bet);}global.lastBet=bet;if(P.count)P.count(run,s,bet);if(s.sevenPay){run.bank+=s.sevenPay;run.roundWon+=s.sevenPay;run.nukeWon+=s.sevenPay}if(smart)f.autoFreeze(s.end||s.grid);run.bank=Math.min(1e300,run.bank+s.win);run.roundWon+=s.win;if(f.isNuke(s))f.fallout(s.win);if(s.skulls>=3)run.bank=Math.floor(run.bank/2);
+      if(s.stages.length)global.big=Math.max(global.big||1,s.stages[s.stages.length-1].cum);f.afterMath(s,false);if(P.slot&&!run.zen){run.grid=s.grid;if(!ev('canSweet')())0;else{const w=ev('sweetAuto')();if(P.sweet&&w)P.sweet.push(w/bet);}}global.lastBet=bet;if(P.count)P.count(run,s,bet);if(s.sevenPay){run.bank+=s.sevenPay;run.roundWon+=s.sevenPay;run.nukeWon+=s.sevenPay}if(smart)f.autoFreeze(s.end||s.grid);run.bank=Math.min(1e300,run.bank+s.win);run.roundWon+=s.win;if(f.isNuke(s))f.fallout(s.win);if(s.skulls>=3)run.bank=Math.floor(run.bank/2);
     }
     global.L=global.L||{};(L[run.round]=L[run.round]||[]).push([run.quota,run.roundWon,ev('steadyMult()'),global.big||1,run.bank]);global.big=1;f.overkill();run.bank-=run.quota;if(run.px.tax)run.bank=Math.floor(run.bank*(1-run.px.tax));run.bank+=Math.ceil(run.bank*f.interestRate());
     if(trace)trace.push([run.round,run.er,run.quota,run.roundWon,run.bank,f.luckLevel()]);

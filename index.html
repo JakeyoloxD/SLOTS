@@ -647,11 +647,12 @@ button,input{font-family:inherit;font-variant-numeric:inherit} b{font-weight:800
 .pz-grand,.p-grand{--pc:#ffcf3f} .pz-major,.p-major{--pc:#ff7fc4} .pz-minor,.p-minor{--pc:#63d8e8} .pz-mini,.p-mini{--pc:#a9e36a} .pz-grand b{font-size:1.12rem}
 /* the reels: a tape rolling behind a window, with half a symbol showing above and below */
 .machine{--pk:calc(var(--cell)*.22)} .reels .reel{padding:var(--pk) 0} .reel .cell{border-bottom-color:transparent}
-.peek,.tape{position:absolute;left:0;right:0;pointer-events:none} .peek,.tc{height:var(--cell);display:flex;align-items:center;justify-content:center;font-size:calc(var(--cell)*.57)} .peek{opacity:.6} .peek.up{top:calc(var(--pk) - var(--cell))} .peek.dn{bottom:calc(var(--pk) - var(--cell))}
-.tape{top:0;visibility:hidden;will-change:transform} .rolling .tape,.landing .tape{visibility:visible} .rolling .tc{transform:scaleY(1.22);opacity:.82} .rolling .peek,.rolling .cell:not(.ice):not(.keep){visibility:hidden} .rolling .cell.ice,.rolling .cell.keep{z-index:1;background-color:#1c2c38} .reel.hot .tc{transform:none;opacity:1}
-.reel.hot{border-color:#ffe27a!important;box-shadow:0 0 0 2px #ffb52e!important} .reels.paying .cell:not(.lit),.reels.paying .peek{opacity:.34}
-/* Sweet Spot */
-.machine.sweet{border-color:#ff9ad5} .machine.sweet .reels{touch-action:none} .machine.sweet .cell{cursor:pointer} .machine.sweet .peek{opacity:.15} .sweetpill{border-color:#ff9ad5} .cell.picked{border-radius:10px;box-shadow:inset 0 0 0 3px #fff;background:rgba(255,154,213,.4)} .cell.swapme{animation:hint 1.1s ease-in-out infinite} @keyframes hint{50%{transform:scale(1.12)}} .cell.burst{animation:burst .23s both} @keyframes burst{35%{transform:scale(1.25)}100%{transform:scale(0);opacity:0}} .cell.nope{animation:nope .28s} @keyframes nope{25%{transform:translateX(-7px)}75%{transform:translateX(7px)}} .calm .cell.swapme{animation:none;box-shadow:inset 0 0 0 2px #ff9ad5}
+.rpeek,.tape{position:absolute;left:0;right:0;pointer-events:none} .rpeek,.tc{height:var(--cell);display:flex;align-items:center;justify-content:center;font-size:calc(var(--cell)*.57)} .rpeek{opacity:.6} .rpeek.up{top:calc(var(--pk) - var(--cell))} .rpeek.dn{bottom:calc(var(--pk) - var(--cell))}
+.tape{top:0;visibility:hidden;will-change:transform} .rolling .tape,.landing .tape{visibility:visible} .rolling .tape{opacity:.85} .rolling .rpeek,.rolling .cell:not(.ice):not(.keep){visibility:hidden} .rolling .cell.ice,.rolling .cell.keep{z-index:1;background-color:#1c2c38} .reel.hot .tape{opacity:1}
+.reel.hot{border-color:#ffe27a!important;box-shadow:0 0 0 2px #ffb52e!important} .reels.paying .cell:not(.lit),.reels.paying .rpeek{opacity:.34}
+/* swaps */
+.sweetbtn[hidden]{display:none} .mini.sweetbtn{flex:1.15;padding:0 6px;color:var(--ink);white-space:nowrap} .mini.sweetbtn b{color:#ffb0dd} .mini.sweetbtn.on{border-color:#ff9ad5;background:linear-gradient(180deg,#a63d7c,#6b1f4c)} .mini.sweetbtn.on b{color:#fff}
+.machine.sweet{border-color:#ff9ad5} .machine.sweet .reels{touch-action:none} .machine.sweet .cell{cursor:pointer} .machine.sweet .rpeek{opacity:.15} .sweetpill{border-color:#ff9ad5} .cell.picked{border-radius:10px;box-shadow:inset 0 0 0 3px #fff;background:rgba(255,154,213,.4)} .cell.swapme{animation:hint 1.1s ease-in-out infinite} @keyframes hint{50%{transform:scale(1.12)}} .cell.burst{animation:burst .23s both} @keyframes burst{35%{transform:scale(1.25)}100%{transform:scale(0);opacity:0}} .cell.nope{animation:nope .28s} @keyframes nope{25%{transform:translateX(-7px)}75%{transform:translateX(7px)}} .calm .cell.swapme{animation:none;box-shadow:inset 0 0 0 2px #ff9ad5}
 .rulebtn{margin-bottom:8px}
 /* 💰 landing, and the reels holding their breath */
 .cell.bagpop{animation:bagpop .32s} @keyframes bagpop{40%{transform:scale(1.28)}} .machine.tense{border-color:#ffe27a} .machine.tense .reels{animation:tense .5s ease-in-out infinite} @keyframes tense{50%{opacity:.82}}
@@ -807,6 +808,7 @@ button,input{font-family:inherit;font-variant-numeric:inherit} b{font-weight:800
       <div class="pullrow"><button class="cash" id="cash-btn" disabled>CASH OUT</button><button class="lever" id="lever">PULL LEVER</button></div>
       <div class="minirow">
         <button class="mini storebtn" id="store-btn">🛒 STORE</button>
+        <button class="mini sweetbtn" id="sweet-btn" title="Swap two symbols between pulls" hidden></button>
         <button class="mini autobtn" id="auto-btn">▶ AUTO</button>
       </div>
     </div>
@@ -1885,8 +1887,9 @@ function slotStakes(stake){
 function nudge(g,steps){ if(!has('nudge')||slotLines(g).length) return; const a=alive(g,1); if(!a||!RNG.chance(Math.min(.75,.25*stk('nudge')))) return; const ch=[]; for(let r=0;r<run.rows;r++) if(g[2][r]!=='BROKEN'&&!isLocked(2,r)){ g[2][r]=rollSym(); ch.push({c:2,r,s:g[2][r]}); } if(ch.length) steps.push({fx:'nudge',cells:ch}); }
 const lockPulls=()=>LOCK_PULLS+(slotOn()?stk('spare_key'):0);
 const SLOT_BANK=30, SLOT_DEBT=[34,58,170,720,3400,12000];      // you start short of the first debt, so the first pull already matters
-// ---------- SWEET SPOT: a 🍒 line, or a lot of 🍒, turns the reels into a swapping game for 3 moves. Rules first, then the screen ----------
-const SWEET_MOVES=3, SWEET_ROUND=2, SWEET_K=.4, SWEET_CHAIN=10;
+// ---------- SWAPS: with 🍬 on, you can swap two symbols on the board between pulls. Rules first, then the screen ----------
+// run.swaps is how many you hold, run.sweet is whether the button is on, run.swapBet is the bet that landed this board
+const SWEET_MOVES=3, SWEET_MORE=2, SWEET_MAX=9, SWEET_K=.2, SWEET_CHAIN=10;
 const sweetNeed=()=>bagNeed()+1;                  // or this many 🍒 anywhere
 const fixedCell=(g,c,r)=>dead(g[c][r])||isLocked(c,r);
 // 3 or more in a row or a column. Runs of the same symbol that cross count as one group
@@ -1897,7 +1900,7 @@ function sweetGroups(g){
   return out;
 }
 function swapped(g,a,b){ const x=g.map(c=>c.slice()); x[a[0]][a[1]]=g[b[0]][b[1]]; x[b[0]][b[1]]=g[a[0]][a[1]]; return x; }
-function canSwap(g,a,b){ return Math.abs(a[0]-b[0])+Math.abs(a[1]-b[1])===1 && !fixedCell(g,a[0],a[1]) && !fixedCell(g,b[0],b[1]) && g[a[0]][a[1]]!==g[b[0]][b[1]] && sweetGroups(swapped(g,a,b)).length>0; }
+function canSwap(g,a,b){ return Math.abs(a[0]-b[0])+Math.abs(a[1]-b[1])===1 && !fixedCell(g,a[0],a[1]) && !fixedCell(g,b[0],b[1]) && g[a[0]][a[1]]!==g[b[0]][b[1]] && sweetGroups(swapped(g,a,b)).some(G=>G.cells.some(p=>String(p)===String(a)||String(p)===String(b))); }
 function sweetMoves(g){ const C=g.length,R=g[0].length,out=[]; for(let c=0;c<C;c++) for(let r=0;r<R;r++) [[c+1,r],[c,r+1]].forEach(b=>{ if(b[0]<C&&b[1]<R&&canSwap(g,[c,r],b)) out.push([[c,r],b,sweetGroups(swapped(g,[c,r],b)).reduce((t,G)=>t+(SYMVAL[G.s]||1.5)*(G.cells.length-2),0)]); }); return out.sort((x,y)=>y[2]-x[2]); }
 // take the matched symbols out, let the rest fall, and fill from the same reels you spin. from = the row each symbol fell from
 function sweetDrop(g,cells){
@@ -1915,37 +1918,48 @@ function sweetReady(g){
   if(sweetMoves(g).length) return g; const C=g.length,R=g[0].length;
   for(let i=0;i<400;i++){ const x=g.map((col,c)=>col.map((s,r)=>fixedCell(g,c,r)?s:rollSym())); if(!sweetGroups(x).length&&sweetMoves(x).length) return x; } return null;
 }
-function sweetCheck(res){ if(!slotOn()||run.zen||res.classic||res.bags||run.sweet||(run.sweets||0)>=SWEET_ROUND) return; const g=res.landed||res.grid; if(g.flat().filter(x=>x==='CHERRY').length>=sweetNeed()||res.wins.some(w=>w.kind==='line'&&w.symbol==='CHERRY'&&(w.label||'').slice(0,4)==='LINE')){ run.sweet={left:SWEET_MOVES,won:0,bet:res.bet,fresh:1}; run.sweets=(run.sweets||0)+1; } }
-// one turn, already worked out and saved before anything moves on screen
-function sweetTurn(a,b){ const S=run.sweet, res=sweetPlay(run.grid,a,b,S.bet); res.a=a; res.b=b; if(a) S.left--; S.fresh=0; S.won=Math.min(1e300,S.won+res.win); gain(res.win); let g=res.grid; if(S.left>0){ g=sweetReady(res.grid); res.mixed=g&&g!==res.grid?g:null; } run.grid=g||res.grid; res.total=S.won; if(S.left<=0||!g){ run.sweet=null; res.over=true; } return res; }
-function sweetAuto(){ let t=0; while(run.sweet){ const m=run.sweet.fresh?null:sweetMoves(run.grid)[0]; if(!run.sweet.fresh&&!m){ run.sweet=null; break; } t+=sweetTurn(m&&m[0],m&&m[1]).win; } return t; }
+// every pull sets what this board's swaps are worth. 🍒 earn you more swaps
+function sweetCheck(res){ if(!slotOn()||run.zen) return; run.swapBet=res.bet; const g=res.landed||res.grid; if(g.flat().filter(x=>x==='CHERRY').length>=sweetNeed()||res.wins.some(w=>w.kind==='line'&&w.symbol==='CHERRY'&&(w.label||'').slice(0,4)==='LINE')){ const was=run.swaps; run.swaps=Math.min(SWEET_MAX,was+SWEET_MORE); res.swaps=run.swaps-was; } }
+const addSwaps=()=>{ run.swaps=Math.min(SWEET_MAX,(run.swaps||0)+SWEET_MOVES); run.swapBet=0; };      // at the start of a round
+const canSweet=()=>slotOn()&&!run.zen&&run.phase==='play'&&run.swaps>0&&run.swapBet>0&&!meltReady()&&!!run.grid;
+// out of pulls or caps with swaps in hand: they are your way out, so the House waits
+const lastSwaps=()=>canSweet()&&run.bank<run.quota&&(run.spinsLeft<=0||run.bank<1&&!freeNow());
+// one swap, already worked out and saved before anything moves on screen
+function sweetTurn(a,b){ const res=sweetPlay(run.grid,a,b,run.swapBet); res.a=a; res.b=b; run.swaps--; gain(res.win); run.grid=res.grid; return res; }
+function sweetAuto(){ let t=0; while(canSweet()){ const m=sweetMoves(run.grid)[0]; if(!m) break; t+=sweetTurn(m[0],m[1]).win; } return t; }
 
 // ---------- the screen ----------
 let sweetSel=null, swiped=-1e9;
 function slide(e,x,y,ms,ease){ if(!e||!e.animate||calm()||speed()>=8) return; e.animate([{transform:'translate('+x+'px,'+y+'px)'},{transform:'none'}],{duration:ms/speed(),easing:ease||'cubic-bezier(.3,0,.5,1)'}); }
 function sweetPick(p){ document.querySelectorAll('.cell.picked').forEach(e=>e.classList.remove('picked')); sweetSel=p; if(p) cellAt(p[0],p[1]).classList.add('picked'); }
-function showSweet(){                         // waiting for your swap
-  const S=run.sweet, m=$('machine'), P=$('sweetpill'); m.classList.add('sweet'); $('aura').classList.add('spin'); P.hidden=false; txt(P,'🍬 '+S.left+(S.left===1?' SWAP LEFT':' SWAPS LEFT')); clearLights(); refreshControls();
-  if(S.fresh){ banner('SWEET SPOT!','big',S.left+' swaps. Line up 3 in a row or column'); sfx('hit'); shakeApp(); busy=true; after(700,()=>{ busy=false; if(run.sweet) sweetGo(null,null); }); return; }
-  const h=sweetMoves(run.grid)[0]; document.querySelectorAll('.cell.swapme').forEach(e=>e.classList.remove('swapme')); if(h) [h[0],h[1]].forEach(p=>cellAt(p[0],p[1]).classList.add('swapme'));
+// the button, the pink frame and the nudge towards a good swap. Called whenever the controls are
+let hintK='';
+function renderSweet(){
+  const B=$('sweet-btn'), show=slotOn()&&!run.zen; B.hidden=!show; const on=show&&!!run.sweet, live=on&&!busy&&canSweet()&&!shownClassic; $('machine').classList.toggle('sweet',on); if(!show) return;
+  html(B,'🍬 SWAP <b>'+(run.swaps||0)+'</b>'); B.classList.toggle('on',on); B.setAttribute('aria-pressed',on); B.disabled=run.phase!=='play'; if(!live&&sweetSel) sweetPick(null);
+  const m=live?sweetMoves(run.grid)[0]:null, k=m?JSON.stringify(m):'', P=$('sweetpill'), t=!on||busy||run.phase!=='play'?'':meltReady()?'🍬 LOCKDOWN FIRST':!run.swaps?'🍬 NO SWAPS LEFT':!run.swapBet||shownClassic?'🍬 PULL FIRST':m?'🍬 SWAP TWO':'🍬 NO MATCH HERE'; P.hidden=!t; if(t) txt(P,t);
+  if(k!==hintK||m&&!cellAt(m[0][0],m[0][1]).classList.contains('swapme')){ hintK=k; document.querySelectorAll('.cell.swapme').forEach(e=>e.classList.remove('swapme')); if(m) [m[0],m[1]].forEach(p=>cellAt(p[0],p[1]).classList.add('swapme')); }
 }
+function toggleSweet(){ if(run.phase!=='play'||!slotOn()||run.zen) return; if(run.sweet&&lastSwaps()){ toast('Use your swaps. They are all that is keeping the House away'); return; } run.sweet=run.sweet?0:1; sfx('tick'); if(!busy){ clearLights(); refreshControls(); } else renderSweet(); save();
+  if(run.sweet&&!run.toldSwap){ run.toldSwap=1; toast('🍬 Between pulls, tap a symbol then the one next to it, or swipe. 3 in a row or column pops. A 🍒 line gives you '+SWEET_MORE+' more swaps',true); } }
 function sweetTap(c,r){
-  if(busy||!run.sweet||run.sweet.fresh||performance.now()-swiped<120) return; const p=[c,r], a=sweetSel; if(fixedCell(run.grid,c,r)){ toast('That one is stuck in place'); return; }
+  if(busy) return; if(performance.now()-swiped<120) return; if(!canSweet()||shownClassic){ toast(meltReady()?'Your Lockdown is waiting. Pull first':!run.swaps?'No swaps left. You get '+SWEET_MOVES+' a round, and '+SWEET_MORE+' more for a 🍒 line':'Pull first, then swap what lands'); return; }
+  const p=[c,r], a=sweetSel; if(fixedCell(run.grid,c,r)){ toast('That one is stuck in place'); return; }
   if(!a||String(a)===String(p)){ sweetPick(a?null:p); sfx('tick'); return; } if(Math.abs(a[0]-c)+Math.abs(a[1]-r)!==1){ sweetPick(p); sfx('tick'); return; } sweetTry(a,p);
 }
-function sweetTry(a,b){ sweetPick(null); if(canSwap(run.grid,a,b)){ sweetGo(a,b); return; } [a,b].forEach(p=>replay(cellAt(p[0],p[1]),'nope')); sfx('miss',.4); }
-function sweetPull(){ if(run.sweet.fresh){ sweetGo(null,null); return; } const m=sweetMoves(run.grid)[0]; if(m) sweetGo(m[0],m[1]); else{ run.sweet=null; endSweet(); } }
-function endSweet(){ $('machine').classList.remove('sweet'); $('sweetpill').hidden=true; document.querySelectorAll('.cell.swapme,.cell.picked').forEach(e=>e.classList.remove('swapme','picked')); settle(); }
+function sweetTry(a,b){ sweetPick(null); if(canSweet()&&canSwap(run.grid,a,b)){ sweetGo(a,b); return; } [a,b].forEach(p=>replay(cellAt(p[0],p[1]),'nope')); sfx('miss',.4); }
+// the lever plays your last swaps for you when there is nothing else left to do
+function sweetPull(){ const m=sweetMoves(run.grid)[0]; if(m) sweetGo(m[0],m[1]); }
+function forceSweet(){ run.sweet=1; if(!sweetMoves(run.grid).length){ const g=sweetReady(run.grid); if(!g){ run.swaps=0; return false; } run.grid=g; } shownClassic=false; for(let c=0;c<run.cols;c++) setReel(c,run.grid); clearLights(); banner('LAST SWAPS','big','nothing else left. Swap your way out'); return true; }
 function sweetGo(a,b){
-  busy=true; document.querySelectorAll('.cell.swapme').forEach(e=>e.classList.remove('swapme')); const before=run.bank, res=sweetTurn(a,b); save(); const banked=run.bank; run.bank=before; refreshControls();
-  const C=run.cols,R=run.rows, put=g=>{ for(let c=0;c<C;c++) for(let r=0;r<R;r++) setCell(c,r,g[c][r]); }, cp=$('combopill'), P=$('sweetpill'), h=cellAt(0,0).offsetHeight, w=C>1?cellAt(1,0).parentNode.offsetLeft-cellAt(0,0).parentNode.offsetLeft:0; let got=0,i=0;
-  if(a){ put(res.start); const dx=(b[0]-a[0])*w, dy=(b[1]-a[1])*h; slide(cellAt(a[0],a[1]),dx,dy,170); slide(cellAt(b[0],b[1]),-dx,-dy,170); sfx('tick'); } P.hidden=true;
+  busy=true; clearLights(); const before=run.bank, res=sweetTurn(a,b); save(); const banked=run.bank; run.bank=before; refreshControls();
+  const C=run.cols,R=run.rows, put=g=>{ for(let c=0;c<C;c++) for(let r=0;r<R;r++) setCell(c,r,g[c][r]); }, cp=$('combopill'), h=cellAt(0,0).offsetHeight, w=C>1?cellAt(1,0).parentNode.offsetLeft-cellAt(0,0).parentNode.offsetLeft:0; let got=0,i=0;
+  { put(res.start); const dx=(b[0]-a[0])*w, dy=(b[1]-a[1])*h; slide(cellAt(a[0],a[1]),dx,dy,140); slide(cellAt(b[0],b[1]),-dx,-dy,140); sfx('tick'); }
   const step=()=>{ if(i>=res.steps.length){ finish(); return; } const s=res.steps[i++]; got+=s.pay; cp.classList.add('on'); cp.style.setProperty('--h',(320+i*40)%360); txt($('cp-combo'),s.chain>1?'CHAIN ×'+s.chain:'POP'); txt($('cp-score'),'+'+fmt(got)); replay(cp,'bump');
     let n=0; s.groups.forEach(G=>G.cells.forEach(p=>{ n++; replay(cellAt(p[0],p[1]),'burst'); if(speed()<8&&n<10){ const q=mid({reel:p[0],row:p[1]}); for(let k=0;k<3;k++) bit(q[0],q[1],(Math.random()-.5)*6,-2-Math.random()*3,.25,'hsl('+(300+Math.random()*120)+',95%,70%)',4,26); } })); fxGo(); SND.pops(Math.min(6,n),Math.min(11,i*2),speed()); if(s.chain>=3) shakeApp();
-    after(230,()=>{ document.querySelectorAll('.cell.burst').forEach(e=>e.classList.remove('burst')); put(s.g); if(s.from) s.from.forEach((col,c)=>col.forEach((f,r)=>{ if(f!==r) slide(cellAt(c,r),0,(f-r)*h,200+40*(r-f),'cubic-bezier(.4,0,.7,1.25)'); })); after(330,step); }); };
-  const finish=()=>{ run.bank=banked; renderHUD(); if(res.mixed){ put(res.mixed); for(let c=0;c<C;c++) for(let r=0;r<R;r++) slide(cellAt(c,r),0,-h*.6,220); }
-    after(res.steps.length?260:60,()=>{ cp.classList.remove('on'); if(res.over){ banner('SWEET SPOT PAID','big','+'+fmt(res.total)+' caps'); if(speed()<8) confetti(1); endSweet(); return; } settle(); }); };
-  after(a?190:60,step);
+    after(190,()=>{ document.querySelectorAll('.cell.burst').forEach(e=>e.classList.remove('burst')); put(s.g); if(s.from) s.from.forEach((col,c)=>col.forEach((f,r)=>{ if(f!==r) slide(cellAt(c,r),0,(f-r)*h,200+40*(r-f),'cubic-bezier(.4,0,.7,1.25)'); })); after(260,step); }); };
+  const finish=()=>{ run.bank=banked; renderHUD(); after(140,()=>{ cp.classList.remove('on'); banner('SWAP PAID','win','+'+fmt(res.win)+' caps'); settle(); }); };
+  after(150,step);
 }
 
 // ========================================================
@@ -2286,7 +2300,7 @@ function superFX(w){
 // ---------- flow ----------
 function startRun(){ run=freshRun(); let old=0; try{ old=localStorage.getItem('mrhouse_rules')==='old'; }catch(e){} if(!old) Object.assign(run,{slot:1,rules:{},bank:SLOT_BANK,quota:SLOT_DEBT[0]}); rebuildStrips(); clearLights(); openDraft(true,{}); }
 function startRound(){
-  run.phase='play'; armed=null; run.mulls=0; run.sweets=0; run.sweet=null; run.freeUsed=0; run.freeSpins=0; run.phoenix=false; run.streak=0; run.locks=[]; run.autoLock=true; run.don=0; run.roundWon=0; run.nukeWon=0; artRound(); artView=null;
+  run.phase='play'; armed=null; run.mulls=0; addSwaps(); run.freeUsed=0; run.freeSpins=0; run.phoenix=false; run.streak=0; run.locks=[]; run.autoLock=true; run.don=0; run.roundWon=0; run.nukeWon=0; artRound(); artView=null;
   if(!run.leg.third_eye){ run._shrooms=0; run._pentacle=0; run.shroomed=[]; }
   run.quota=quotaFor(run.er); run.spinsLeft=roundSpins(); rebuildStrips();
   const opts=allBets(); if(opts.indexOf(run.bet)<0) run.bet=opts[Math.min(1,opts.length-1)];
@@ -2294,21 +2308,21 @@ function startRound(){
   banner('ROUND '+run.round+' — DEBT '+fmt(run.quota), '');
 }
 // last spin gone, debt not met, but you just won something: flip for it or give up
-function lastChance(){ return run.phase==='play' && !run.sweet && run.spinsLeft<=0 && run.bank<run.quota && run.don>0 && !meltReady(); }
+function lastChance(){ return run.phase==='play' && run.spinsLeft<=0 && run.bank<run.quota && run.don>0 && !meltReady(); }
 function refreshControls(){
   const play=run.phase==='play', met=play && run.bank>=run.quota, lever=$('lever'), cash=$('cash-btn'), lc=!busy&&lastChance(), melt=meltReady();
   lever.disabled = !play; lever.classList.toggle('busy',busy);
   if(!busy && run.bank<2) armed=null;
   const hot=armed&&!melt; lever.classList.toggle('armed',!!hot||lc); lever.classList.toggle('melt',melt);
-  html(lever, run.sweet ? '🍬 SWAP<small>picks for you, or tap two</small>' : melt ? '🔒 LOCKDOWN<small>free, 💰 lock in place</small>' : lc ? 'DOUBLE OR NOTHING<small>last chance</small>'
+  html(lever, !busy&&!lc&&lastSwaps() ? '🍬 SWAP<small>'+run.swaps+' left, last chance</small>' : melt ? '🔒 LOCKDOWN<small>free, 💰 lock in place</small>' : lc ? 'DOUBLE OR NOTHING<small>last chance</small>'
     : hot ? (armed==='all'?'ALL IN':'HALF')+'<small>'+(busy ? 'riding' : fmt(hsStake(armed))+' on the line')+'</small>'  : leverIcon()+'PULL'+(met?'<small>risk it, '+run.spinsLeft+' left</small>':' LEVER'));
-  cash.disabled = busy || !!run.sweet || (!met && !lc); cash.classList.toggle('quit',lc); cash.classList.toggle('short',play&&!met&&!lc);
+  cash.disabled = busy || (!met && !lc); cash.classList.toggle('quit',lc); cash.classList.toggle('short',play&&!met&&!lc);
   html(cash, lc ? 'GIVE UP<small>face the House</small>' : 'CASH OUT<small>'+(play&&!met?'need '+fmt(run.quota-run.bank)+' more':'pay '+fmt(run.quota))+'</small>');
-  $('store-btn').disabled = (busy&&!rushing()) || !!run.sweet || !play || lc;
-  const don=$('don-btn'); don.hidden = busy || !!run.sweet || !play || lc || !(run.don>0); if(!don.hidden) html(don,'🎲 DOUBLE OR NOTHING <b>'+fmt(Math.min(run.don,run.bank))+'</b>');
+  $('store-btn').disabled = (busy&&!rushing()) || !play || lc;
+  const don=$('don-btn'); don.hidden = busy || !play || lc || !(run.don>0); if(!don.hidden) html(don,'🎲 DOUBLE OR NOTHING <b>'+fmt(Math.min(run.don,run.bank))+'</b>');
   renderHUD(); renderLocks(); renderMarquee(); renderAuto(); syncParts(); paintDue=true; soon(); SND.layer(run.paint.sound); SND.scene(run.paint.scene);
   if(run.zen) renderZen(); else{ const o=zenOpen(); txt($('zen-btn'),o?'🌙 ZEN':'🔒 ZEN'); txt($('zen-title'),o?'🌙 ZEN MODE':'🔒 ZEN MODE: beat the House to unlock'); }
-  renderBoard(); showWaiting();
+  renderBoard(); showWaiting(); renderSweet();
 }
 // Where a run stands between spins. Also used after loading a save.
 function settle(){
@@ -2316,10 +2330,9 @@ function settle(){
   if(run.zen){ zenSettle(); return; }
   busy=false; artView=null; zenIdle=performance.now(); const met = run.bank >= run.quota;
   if(run.phase==='play' && run.nukes>(run.won||0) && (run.won||0)<NUKE_MAX){ showWin(); return; }
-  if(run.phase==='play'&&run.sweet){ showSweet(); return; }
   if(run.phase==='play' && !meltReady()){
-    if(run.spinsLeft<=0){ if(met){ roundClear(); return; } if(!lastChance()){ foreclose(); return; } }
-    else if(!met && run.bank<1 && !freeNow()){ foreclose(); return; }
+    if(run.spinsLeft<=0){ if(met){ roundClear(); return; } if(!lastChance()&&!(lastSwaps()&&forceSweet())){ foreclose(); return; } }
+    else if(!met && run.bank<1 && !freeNow()&&!(lastSwaps()&&forceSweet())){ foreclose(); return; }
   }
   refreshControls(); if($('aura').classList.contains('spin')) paintAura(); save();
 }
@@ -2333,7 +2346,7 @@ function gain(n){ run.bank=Math.min(1e300,run.bank+n); run.totalWon=Math.min(1e3
 
 function pull(){
   if(busy || run.phase!=='play') return;
-  if(run.sweet){ sweetPull(); return; }
+  if(!lastChance()&&lastSwaps()){ if(forceSweet()) sweetPull(); return; }
   if(meltReady()){ lockdown(); return; }
   if(lastChance()){ doubleUp(); return; }
   if(run.spinsLeft<=0) return;
@@ -2373,7 +2386,7 @@ function pull(){
     res.shattered.forEach(id=>toast('💔 Glass '+CHARMS[id].name+' shattered'));
     if(phoenix) toast('🔥 Phoenix! You rise with '+fmt(run.bank)+' caps');
     if(skull){ toast('💀💀💀 The skulls eat '+fmt(skull)+' caps'); shakeApp(); sfx('miss'); }
-    renderHUD(); landStreak(fs);
+    renderHUD(); landStreak(fs); if(res.swaps) toast('🍒 +'+res.swaps+' swaps',true);
     if(hs && res.win<=0){ banner((hs==='all'?'OBLITERATED':'BURNED')+' -'+fmt(bet-refund)+' caps','miss'); tell(); shakeApp(); sfx('miss');
       after(hs==='all'?900:300, settle); return; }
     if(res.win<=0){ line(); if(!run.zen) tell(); settle(); return; }
@@ -2791,8 +2804,9 @@ function blast(x,y,R,n){ blasts.push({x,y,R,t:0}); for(let i=0;i<n;i++){ const a
 function drawBlasts(f){ blasts=blasts.filter(b=>(b.t+=f/22)<1); fxc.setTransform(1,0,0,1,0,0);
   blasts.forEach(b=>{ const r=b.R*(.25+.75*Math.sqrt(b.t)); fxc.globalAlpha=1-b.t; fxc.drawImage(ball(),b.x-r,b.y-r,r*2,r*2);
     fxc.strokeStyle='#ffe9a8'; fxc.lineWidth=Math.max(1,5*(1-b.t)); fxc.beginPath(); fxc.arc(b.x,b.y,r*1.15,0,6.3); fxc.stroke(); }); }
-function boomSfx(v){ const c=ac(); if(!c) return; if(zenOn()) v*=.2; try{ const t=c.currentTime, n=c.createBufferSource(), L=c.sampleRate*1.6|0, b=c.createBuffer(1,L,c.sampleRate), d=b.getChannelData(0);
-  for(let i=0;i<L;i++) d[i]=(Math.random()*2-1)*Math.pow(1-i/L,2.2); n.buffer=b; const f=c.createBiquadFilter(), g=c.createGain(); f.type='lowpass'; f.frequency.setValueAtTime(1400,t); f.frequency.exponentialRampToValueAtTime(60,t+1.4);
+let boomBuf=null;                            // the rumble is made once and played again after that
+function boomSfx(v){ const c=ac(); if(!c) return; if(zenOn()) v*=.2; try{ const t=c.currentTime, n=c.createBufferSource(), L=c.sampleRate*1.6|0; if(!boomBuf||boomBuf.sampleRate!==c.sampleRate){ boomBuf=c.createBuffer(1,L,c.sampleRate); const d=boomBuf.getChannelData(0); for(let i=0;i<L;i++) d[i]=(Math.random()*2-1)*Math.pow(1-i/L,2.2); }
+  n.buffer=boomBuf; const f=c.createBiquadFilter(), g=c.createGain(); f.type='lowpass'; f.frequency.setValueAtTime(1400,t); f.frequency.exponentialRampToValueAtTime(60,t+1.4);
   g.gain.value=v; n.connect(f); f.connect(g); g.connect(spk()); n.start(t); beep(52,1.3,'sine',Math.min(.5,v)); }catch(e){} }
 function siren(){ const c=ac(); if(!c) return; try{ const o=c.createOscillator(), g=c.createGain(), t=c.currentTime; o.type='sawtooth'; o.frequency.setValueAtTime(320,t);
   for(let i=0;i<3;i++){ o.frequency.linearRampToValueAtTime(720,t+.28+i*.55); o.frequency.linearRampToValueAtTime(320,t+.55+i*.55); } g.gain.setValueAtTime(.07,t); g.gain.linearRampToValueAtTime(.0001,t+1.7); o.connect(g); g.connect(spk()); o.start(t); o.stop(t+1.7); }catch(e){} }
@@ -3082,7 +3096,7 @@ function bagReel(res,c){                       // a reel just stopped: ring for 
 // ---------- a line that is still alive: the next reel lights up and turns slower, longer the further the line has got ----------
 function lineReel(res,c){
   if(!slotOn()||speed()>=8||c<1||c>=run.cols-1) return 0; const had=run.rules; if(res.classic) run.rules={}; const a=alive(res.landed||res.raw,c); run.rules=had; if(!a) return 0; const rich=SYMVAL[a.s]>=2.5;
-  if(a.n>2||rich) SND.pops(1,Math.min(11,a.n*2),speed()); if(a.n>=3) $('machine').classList.add('tense'); return a.n===2?(res.classic?12:rich?10:5):a.n===3?(res.classic?16:12):20; }
+  if(a.n>2||rich) SND.pops(1,Math.min(11,a.n*2),speed()); if(a.n>=3) $('machine').classList.add('tense'); return a.n===2?(res.classic?8:rich?4:0):a.n===3?(res.classic?11:7):12; }
 function clearLive(){ document.querySelectorAll('.reel.hot').forEach(e=>e.classList.remove('hot')); }
 // the payline itself, drawn through the middle of the winning cells
 function drawLine(w){ if(!w.label||w.label.slice(0,4)!=='LINE'||speed()>=8) return; const by={}; w.cells.forEach(m=>{ (by[m.reel]=by[m.reel]||[]).push(m); }); let at=null; const pts=Object.keys(by).sort((a,b)=>a-b).map(k=>{ const m=by[k].slice().sort((x,y)=>at?Math.abs(x.row-at.row)-Math.abs(y.row-at.row):0)[0]; at=m; return mid(m); }); bolts.push({pts,flat:1,life:40,c:'hsl('+w.hue+',95%,70%)'}); fxGo(); }
@@ -3112,17 +3126,17 @@ function lockdown(){
 // ---------- the reels. Each one is a tape of its own symbols that rolls down, lands hard and then never changes ----------
 const TAPE=10, tapes=[];                       // symbols on the rolling tape. The ones on show are on top of these
 const tapeSym=()=>SY[strips&&strips.length?strips[Math.random()*strips.length|0]:randSym()].e;
-function buildTapes(){ tapes.length=0; [...$('reels').children].forEach((R,c)=>{ const mk=k=>{ const e=document.createElement('div'); e.className=k; e.setAttribute('aria-hidden','true'); return e; }, up=mk('peek up'), dn=mk('peek dn'), T=mk('tape'); txt(up,tapeSym()); txt(dn,tapeSym()); const n=TAPE+run.rows+1; for(let i=0;i<n;i++) T.appendChild(mk('tc')); R.append(up,dn,T); tapes[c]={R,T,up,dn,n,A:null}; }); }
+function buildTapes(){ tapes.length=0; [...$('reels').children].forEach((R,c)=>{ const mk=k=>{ const e=document.createElement('div'); e.className=k; e.setAttribute('aria-hidden','true'); return e; }, up=mk('rpeek up'), dn=mk('rpeek dn'), T=mk('tape'); txt(up,tapeSym()); txt(dn,tapeSym()); const n=TAPE+run.rows+1; for(let i=0;i<n;i++) T.appendChild(mk('tc')); R.append(up,dn,T); tapes[c]={R,T,up,dn,n,A:null}; }); }
 function rollReel(c,res){                      // start turning. The loop joins up with itself, so it never jumps
-  const t=tapes[c]; if(!t||calm()||speed()>=8) return; const L=Array.from({length:TAPE},tapeSym); for(let i=0;i<t.n;i++) txt(t.T.children[i],L[i%TAPE]);
+  const t=tapes[c]; if(!t||calm()||speed()>=8) return; const k=strips?strips.length+strips.join(''):''; if(t.k!==k){ t.k=k; const L=Array.from({length:TAPE},tapeSym); for(let i=0;i<t.n;i++) txt(t.T.children[i],L[i%TAPE]); }      // the tape is only redrawn when your reels change
   for(let r=0;r<run.rows;r++) cellAt(c,r).classList.toggle('keep',!!(res.raw[c]&&res.raw[c][r]==='BROKEN')); t.R.classList.add('rolling'); if(t.A) t.A.cancel();
   t.A=t.T.animate([{transform:'translateY(-'+TAPE/t.n*100+'%)'},{transform:'none'}],{duration:TAPE*46,iterations:Infinity}); t.A.playbackRate=Math.max(1,speed()); }
 function landReel(c,g){                        // the last stretch: what was on show runs off the bottom as the result drops in, overshoots a touch and settles
   const t=tapes[c]; setReel(c,g); if(!t) return; t.R.classList.remove('hot'); const was=!!t.A; if(t.A){ t.A.cancel(); t.A=null; } if(!was||speed()>=8){ t.R.classList.remove('rolling'); return; }
-  txt(t.up,tapeSym()); txt(t.dn,tapeSym()); const R=run.rows, ms=300/speed(), ease='cubic-bezier(.25,.9,.45,1)', drop=[{transform:'translateY(-'+(R+1)*100+'%)',easing:ease},{transform:'translateY(13%)',offset:.68,easing:'ease-out'},{transform:'translateY(-3%)',offset:.87},{transform:'none'}];
+  txt(t.up,tapeSym()); txt(t.dn,tapeSym()); const R=run.rows, ms=240/speed(), ease='cubic-bezier(.25,.9,.45,1)', drop=[{transform:'translateY(-'+(R+1)*100+'%)',easing:ease},{transform:'translateY(13%)',offset:.68,easing:'ease-out'},{transform:'translateY(-3%)',offset:.87},{transform:'none'}];
   t.R.classList.remove('rolling'); t.R.classList.add('landing'); for(let r=0;r<R;r++){ const e=cellAt(c,r); if(!e.classList.contains('ice')&&!e.classList.contains('keep')) e.animate(drop,{duration:ms}); } t.up.animate(drop,{duration:ms}); t.dn.animate(drop,{duration:ms});
   const A=t.T.animate([{transform:'none',easing:ease},{transform:'translateY('+(R+1)/t.n*100+'%)',offset:.68},{transform:'translateY('+(R+1)/t.n*100+'%)'}],{duration:ms}); A.onfinish=A.oncancel=()=>{ if(!t.A) t.R.classList.remove('landing'); }; }
-function thunk(c){ if(speed()<8){ sfx('tick',.9); boomSfx(.035+.006*c); vib(c===run.cols-1?14:7); } else if(!c) sfx('tick',.3); }
+function thunk(c){ if(speed()<8){ sfx('tick',.9); beep(92-c*5,.07,'sine',.09); vib(c===run.cols-1?14:7); } else if(!c) sfx('tick',.3); }
 // what the symbols did to each other happens while the reels turn, so each reel lands on its final answer. This only marks where
 function landFX(res,c){ if(speed()>=8) return; (res.pre||[]).forEach(s=>{ const L=s.cells.filter(x=>x.c===c); if(!L.length) return; L.forEach(x=>replay(cellAt(x.c,x.r),'morph'));
   if(s.fx==='bomb') (s.src||[]).filter(p=>p[0]===c).forEach(p=>{ const q=mid({reel:p[0],row:p[1]}); blast(q[0],q[1],46,5); boomSfx(.1); }); if(s.fx==='vine'){ const q=mid({reel:c,row:L[0].r}), top=$('machine').getBoundingClientRect().top; bolts.push({pts:[[q[0]+30,top],[q[0]-8,(top+q[1])/2],q],life:22,c:'#6fd44f'}); fxGo(); } }); }
@@ -3132,9 +3146,9 @@ function animateSpin(res, done){
   for(let c=0;c<C;c++) rollReel(c,res);
   const turn=(c,n,end)=>{ let ticks=n, slow=0; const step=()=>{ if(speed()>=8) ticks=1; if(wait&&c===stopped&&!slow){ slow=1; ticks+=wait; const t=tapes[c]; if(t&&t.A){ t.A.playbackRate=.62; t.R.classList.add('hot'); } }
       if(--ticks<=0){ landReel(c,G); thunk(c); landFX(res,c); end(c); return; } if(c===stopped&&ticks%2) sfx('tick',.16); after(wait&&slow?70:55,step); }; after(55,step); };
-  for(let c=0;c<C;c++) turn(c,10+c*4,()=>{ wait=Math.max(bagReel(res,c),lineReel(res,c)); if(++stopped<C) return; $('machine').classList.remove('tense');
-    const fin=()=>after(speed()<8?230:0,()=>runSteps(res,done)), n=res.steps[0]; if(!n||n.fx!=='nudge'){ fin(); return; }
-    banner('👉 NUDGE','win','that reel goes again'); res.steps=res.steps.slice(1); const k=n.cells[0].c, g=G.map(x=>x.slice()); n.cells.forEach(x=>{ g[x.c][x.r]=x.s; }); after(260,()=>{ rollReel(k,res); const t=tapes[k]; if(t.A) t.R.classList.add('hot'); after(900,()=>{ landReel(k,g); thunk(k); fin(); }); }); });
+  for(let c=0;c<C;c++) turn(c,6+c*3,()=>{ wait=Math.max(bagReel(res,c),lineReel(res,c)); if(++stopped<C) return; $('machine').classList.remove('tense');
+    const fin=()=>after(speed()<8?170:0,()=>runSteps(res,done)), n=res.steps[0]; if(!n||n.fx!=='nudge'){ fin(); return; }
+    banner('👉 NUDGE','win','that reel goes again'); res.steps=res.steps.slice(1); const k=n.cells[0].c, g=G.map(x=>x.slice()); n.cells.forEach(x=>{ g[x.c][x.r]=x.s; }); after(260,()=>{ rollReel(k,res); const t=tapes[k]; if(t.A) t.R.classList.add('hot'); after(650,()=>{ landReel(k,g); thunk(k); fin(); }); }); });
 }
 function stopCelebration(){
   coinsOff=true;
@@ -3195,7 +3209,7 @@ function buildInfo(){
     P('Progress.','Tap ▤ or the round number for the progress page: your cabinet, machine, callers, fusions, and every unlock still ahead.')+
     P('The cabinet.','It starts as junk and gets better the deeper you go: '+CABS.map(c=>c.name+' (round '+c.at+')').join(', ')+'. Looks only.')+
     P('The symbols act.','When the reels stop, symbols change each other before anything pays. ♠️ copies, ☢️ mutates, 🤖 eats. The Symbols page (▤) says what each one does.')+
-    (slotOn()?P('Lines.','A win is the same symbol on the first 3 reels or more, straight or stepping one row at a time. About 1 pull in 3 wins. When a line is still alive the next reel lights up and turns slower. The result is already decided, the machine just makes you wait for it. Symbols use their powers while the reels turn, so nothing changes once they stop.')+P('Sweet Spot.','A line of 🍒, or '+sweetNeed()+' of them anywhere, sets it off, up to twice a round. You get 3 swaps: tap a symbol then the one next to it, or swipe. Line up 3 in a row or column and they pop, new ones drop in from your reels, and each link in a chain pays more. PULL makes the best swap for you.')+P('Breaking the rules.','The store sells the rules themselves: columns, squares, lines from the second reel, then the big shapes. Each one switches on for the rest of the run.'):'')+
+    (slotOn()?P('Lines.','A win is the same symbol on the first 3 reels or more, straight or stepping one row at a time. About 1 pull in 3 wins. When a line is still alive the next reel lights up and turns slower. The result is already decided, the machine just makes you wait for it. Symbols use their powers while the reels turn, so nothing changes once they stop.')+P('Swaps.','Turn on 🍬 and you can swap two symbols on the board between pulls: tap one then the one next to it, or swipe. Line up 3 in a row or column and they pop, new ones drop in from your reels, and each link in a chain pays more. They pay at the bet you last pulled with. You get '+SWEET_MOVES+' swaps a round and '+SWEET_MORE+' more for a line of 🍒, or '+sweetNeed()+' of them anywhere. You can hold '+SWEET_MAX+', and they carry over.')+P('Breaking the rules.','The store sells the rules themselves: columns, squares, lines from the second reel, then the big shapes. Each one switches on for the rest of the run.'):'')+
     P('Scoring.',slotOn()?'A win is the symbols, times the line, times your Mult, times your Bonus %. Charms add to Mult and Bonus, and nothing multiplies a multiplier.':'Matching symbols in any shape pay. A smaller shape inside a bigger one does not count, except under the Jackpot. A win is the symbols, times your Mult, times your Bonus %. Every +Mult adds to one number and every +% adds to the other.')+
     P('Callers.','Each round you take one call. The same caller again means a higher level, stronger powers and more of their colour on the machine. Two callers at level 3 unlock a pair bonus. Level 5 unlocks something big.')+
     P('Your machine.','🐠 🐒 🔥 🔧 are builders. Each time you side with one, they redo a part: scene, frame, reels, lever or sound. Painting over a part keeps the old one, so you can swap between rounds. Give two builders two parts each and they blend. Each scene also has its own tune, and your wins play it. The Sound part picks the instrument.')+
@@ -3531,6 +3545,7 @@ function load(){
     r.px=Object.assign(freshPx(), r.px); if(s.lives===undefined){ r.lives=LIVES; r.anger=1; } if(r.won===1&&r.nukes>=3) r.won=3;
     if(!s.art) ARTISTS.forEach(a=>SLOT_IDS.slice(0,((s.callers||{})[a]||0)+((s.perma||{})[a]||0)).forEach(k=>{ (r.art[a]=r.art[a]||{})[k]=1; if(!r.paint[k]) r.paint[k]=a; }));      // runs from before the paintwork get the parts their callers would have built
     if(s.inferno===undefined) r.inferno=1+5*(r.burns||0);                              // burns from before the sacrifice are worth something too
+    if(r.slot){ if(r.swaps===undefined){ r.swaps=3; r.swapBet=0; } r.sweet=r.sweet?1:0; }
     run=r; if(s.lives===undefined && r.phase==='play') r.quota=Math.min(r.quota,Math.max(1,quotaFor(r.er)));      // runs from before the debts came down get the lower one
     if(s.num===undefined){ r.num=0; shrinkSave(r); }
     return true;
@@ -3689,11 +3704,11 @@ $('win-new').onclick=()=>{ run.won=Math.min(NUKE_MAX,run.nukes); startRun(); };
 $('pay-btn').onclick=$('roundline').onclick=()=>{ showTab('progress'); openOnly('scrim-pay'); };
 document.querySelectorAll('.tab').forEach(b=>{ b.onclick=()=>{ showTab(b.dataset.tab); sfx('tick'); }; });
 $('sound-btn').onclick=()=>{ renderSound(); openOnly('scrim-sound'); };
-$('menu-btn').onclick=()=>{ showMotion(); openOnly('scrim-menu'); }; $('menu-close').onclick=closeAll; $('banner').onclick=openHow; $('build-btn').onclick=openBuild;
+$('menu-btn').onclick=()=>{ showMotion(); openOnly('scrim-menu'); }; $('menu-close').onclick=closeAll; $('banner').onclick=openHow; $('build-btn').onclick=openBuild; $('sweet-btn').onclick=toggleSweet;
 // swipe a symbol towards its neighbour in the Sweet Spot. Tapping one and then the other does the same
 let sw=null; const at=e=>{ const q=e.target.closest&&e.target.closest('.cell'); if(!q) return null; const c=[...$('reels').children].indexOf(q.parentNode); return [c,[...q.parentNode.children].indexOf(q),e.clientX,e.clientY]; };
-$('reels').addEventListener('pointerdown',e=>{ sw=run&&run.sweet&&!busy?at(e):null; });
-addEventListener('pointerup',e=>{ const s=sw; sw=null; if(!s||!run.sweet||run.sweet.fresh||busy) return; const x=e.clientX-s[2], y=e.clientY-s[3]; if(Math.max(Math.abs(x),Math.abs(y))<18) return; const b=Math.abs(x)>Math.abs(y)?[s[0]+Math.sign(x),s[1]]:[s[0],s[1]+Math.sign(y)]; if(b[0]<0||b[1]<0||b[0]>=run.cols||b[1]>=run.rows) return; swiped=performance.now(); sweetTry([s[0],s[1]],b); });
+$('reels').addEventListener('pointerdown',e=>{ sw=run&&run.sweet&&!busy&&canSweet()?at(e):null; });
+addEventListener('pointerup',e=>{ const s=sw; sw=null; if(!s||!run.sweet||busy) return; const x=e.clientX-s[2], y=e.clientY-s[3]; if(Math.max(Math.abs(x),Math.abs(y))<18) return; const b=Math.abs(x)>Math.abs(y)?[s[0]+Math.sign(x),s[1]]:[s[0],s[1]+Math.sign(y)]; if(b[0]<0||b[1]<0||b[0]>=run.cols||b[1]>=run.rows) return; swiped=performance.now(); sweetTry([s[0],s[1]],b); });
  $('build-machine').onclick=()=>{ closeAll(); $('marquee').click(); }; $('board').onclick=()=>toast('Win these in a LOCKDOWN. MINI, MINOR and MAJOR hide in the 💰. Fill every spot for the GRAND. They grow with your bet, your build and every pull',true);
 $('vol').oninput=e=>{ unlockAudio(); setLoud(e.target.value/100, MUTED&&e.target.value>0?false:null); }; $('vol').onchange=()=>sfx('tick'); $('mute-btn').onclick=()=>{ setLoud(null,!MUTED); }; $('motion-btn').onclick=()=>{ motionPref=calm()?'full':'less'; pref('motion',motionPref); showMotion(); };
 document.querySelectorAll('#store-tabs .stab').forEach(b=>{ b.onclick=()=>{ showStoreTab(b.dataset.st); document.querySelector('#scrim-store .panel').scrollTop=0; sfx('tick'); }; }); showLoud(); showMotion(); showHand(); $('hand-btn').onclick=flipHand;

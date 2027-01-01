@@ -337,7 +337,7 @@ function superFX(w){
 // ---------- flow ----------
 function startRun(){ run=freshRun(); let old=0; try{ old=localStorage.getItem('mrhouse_rules')==='old'; }catch(e){} if(!old) Object.assign(run,{slot:1,rules:{},bank:SLOT_BANK,quota:SLOT_DEBT[0]}); rebuildStrips(); clearLights(); openDraft(true,{}); }
 function startRound(){
-  run.phase='play'; armed=null; run.mulls=0; run.sweets=0; run.sweet=null; run.freeUsed=0; run.freeSpins=0; run.phoenix=false; run.streak=0; run.locks=[]; run.autoLock=true; run.don=0; run.roundWon=0; run.nukeWon=0; artRound(); artView=null;
+  run.phase='play'; armed=null; run.mulls=0; addSwaps(); run.freeUsed=0; run.freeSpins=0; run.phoenix=false; run.streak=0; run.locks=[]; run.autoLock=true; run.don=0; run.roundWon=0; run.nukeWon=0; artRound(); artView=null;
   if(!run.leg.third_eye){ run._shrooms=0; run._pentacle=0; run.shroomed=[]; }
   run.quota=quotaFor(run.er); run.spinsLeft=roundSpins(); rebuildStrips();
   const opts=allBets(); if(opts.indexOf(run.bet)<0) run.bet=opts[Math.min(1,opts.length-1)];
@@ -345,21 +345,21 @@ function startRound(){
   banner('ROUND '+run.round+' — DEBT '+fmt(run.quota), '');
 }
 // last spin gone, debt not met, but you just won something: flip for it or give up
-function lastChance(){ return run.phase==='play' && !run.sweet && run.spinsLeft<=0 && run.bank<run.quota && run.don>0 && !meltReady(); }
+function lastChance(){ return run.phase==='play' && run.spinsLeft<=0 && run.bank<run.quota && run.don>0 && !meltReady(); }
 function refreshControls(){
   const play=run.phase==='play', met=play && run.bank>=run.quota, lever=$('lever'), cash=$('cash-btn'), lc=!busy&&lastChance(), melt=meltReady();
   lever.disabled = !play; lever.classList.toggle('busy',busy);
   if(!busy && run.bank<2) armed=null;
   const hot=armed&&!melt; lever.classList.toggle('armed',!!hot||lc); lever.classList.toggle('melt',melt);
-  html(lever, run.sweet ? '🍬 SWAP<small>picks for you, or tap two</small>' : melt ? '🔒 LOCKDOWN<small>free, 💰 lock in place</small>' : lc ? 'DOUBLE OR NOTHING<small>last chance</small>'
+  html(lever, !busy&&!lc&&lastSwaps() ? '🍬 SWAP<small>'+run.swaps+' left, last chance</small>' : melt ? '🔒 LOCKDOWN<small>free, 💰 lock in place</small>' : lc ? 'DOUBLE OR NOTHING<small>last chance</small>'
     : hot ? (armed==='all'?'ALL IN':'HALF')+'<small>'+(busy ? 'riding' : fmt(hsStake(armed))+' on the line')+'</small>'  : leverIcon()+'PULL'+(met?'<small>risk it, '+run.spinsLeft+' left</small>':' LEVER'));
-  cash.disabled = busy || !!run.sweet || (!met && !lc); cash.classList.toggle('quit',lc); cash.classList.toggle('short',play&&!met&&!lc);
+  cash.disabled = busy || (!met && !lc); cash.classList.toggle('quit',lc); cash.classList.toggle('short',play&&!met&&!lc);
   html(cash, lc ? 'GIVE UP<small>face the House</small>' : 'CASH OUT<small>'+(play&&!met?'need '+fmt(run.quota-run.bank)+' more':'pay '+fmt(run.quota))+'</small>');
-  $('store-btn').disabled = (busy&&!rushing()) || !!run.sweet || !play || lc;
-  const don=$('don-btn'); don.hidden = busy || !!run.sweet || !play || lc || !(run.don>0); if(!don.hidden) html(don,'🎲 DOUBLE OR NOTHING <b>'+fmt(Math.min(run.don,run.bank))+'</b>');
+  $('store-btn').disabled = (busy&&!rushing()) || !play || lc;
+  const don=$('don-btn'); don.hidden = busy || !play || lc || !(run.don>0); if(!don.hidden) html(don,'🎲 DOUBLE OR NOTHING <b>'+fmt(Math.min(run.don,run.bank))+'</b>');
   renderHUD(); renderLocks(); renderMarquee(); renderAuto(); syncParts(); paintDue=true; soon(); SND.layer(run.paint.sound); SND.scene(run.paint.scene);
   if(run.zen) renderZen(); else{ const o=zenOpen(); txt($('zen-btn'),o?'🌙 ZEN':'🔒 ZEN'); txt($('zen-title'),o?'🌙 ZEN MODE':'🔒 ZEN MODE: beat the House to unlock'); }
-  renderBoard(); showWaiting();
+  renderBoard(); showWaiting(); renderSweet();
 }
 // Where a run stands between spins. Also used after loading a save.
 function settle(){
@@ -367,10 +367,9 @@ function settle(){
   if(run.zen){ zenSettle(); return; }
   busy=false; artView=null; zenIdle=performance.now(); const met = run.bank >= run.quota;
   if(run.phase==='play' && run.nukes>(run.won||0) && (run.won||0)<NUKE_MAX){ showWin(); return; }
-  if(run.phase==='play'&&run.sweet){ showSweet(); return; }
   if(run.phase==='play' && !meltReady()){
-    if(run.spinsLeft<=0){ if(met){ roundClear(); return; } if(!lastChance()){ foreclose(); return; } }
-    else if(!met && run.bank<1 && !freeNow()){ foreclose(); return; }
+    if(run.spinsLeft<=0){ if(met){ roundClear(); return; } if(!lastChance()&&!(lastSwaps()&&forceSweet())){ foreclose(); return; } }
+    else if(!met && run.bank<1 && !freeNow()&&!(lastSwaps()&&forceSweet())){ foreclose(); return; }
   }
   refreshControls(); if($('aura').classList.contains('spin')) paintAura(); save();
 }
@@ -384,7 +383,7 @@ function gain(n){ run.bank=Math.min(1e300,run.bank+n); run.totalWon=Math.min(1e3
 
 function pull(){
   if(busy || run.phase!=='play') return;
-  if(run.sweet){ sweetPull(); return; }
+  if(!lastChance()&&lastSwaps()){ if(forceSweet()) sweetPull(); return; }
   if(meltReady()){ lockdown(); return; }
   if(lastChance()){ doubleUp(); return; }
   if(run.spinsLeft<=0) return;
@@ -424,7 +423,7 @@ function pull(){
     res.shattered.forEach(id=>toast('💔 Glass '+CHARMS[id].name+' shattered'));
     if(phoenix) toast('🔥 Phoenix! You rise with '+fmt(run.bank)+' caps');
     if(skull){ toast('💀💀💀 The skulls eat '+fmt(skull)+' caps'); shakeApp(); sfx('miss'); }
-    renderHUD(); landStreak(fs);
+    renderHUD(); landStreak(fs); if(res.swaps) toast('🍒 +'+res.swaps+' swaps',true);
     if(hs && res.win<=0){ banner((hs==='all'?'OBLITERATED':'BURNED')+' -'+fmt(bet-refund)+' caps','miss'); tell(); shakeApp(); sfx('miss');
       after(hs==='all'?900:300, settle); return; }
     if(res.win<=0){ line(); if(!run.zen) tell(); settle(); return; }

@@ -30,8 +30,9 @@ function blast(x,y,R,n){ blasts.push({x,y,R,t:0}); for(let i=0;i<n;i++){ const a
 function drawBlasts(f){ blasts=blasts.filter(b=>(b.t+=f/22)<1); fxc.setTransform(1,0,0,1,0,0);
   blasts.forEach(b=>{ const r=b.R*(.25+.75*Math.sqrt(b.t)); fxc.globalAlpha=1-b.t; fxc.drawImage(ball(),b.x-r,b.y-r,r*2,r*2);
     fxc.strokeStyle='#ffe9a8'; fxc.lineWidth=Math.max(1,5*(1-b.t)); fxc.beginPath(); fxc.arc(b.x,b.y,r*1.15,0,6.3); fxc.stroke(); }); }
-function boomSfx(v){ const c=ac(); if(!c) return; if(zenOn()) v*=.2; try{ const t=c.currentTime, n=c.createBufferSource(), L=c.sampleRate*1.6|0, b=c.createBuffer(1,L,c.sampleRate), d=b.getChannelData(0);
-  for(let i=0;i<L;i++) d[i]=(Math.random()*2-1)*Math.pow(1-i/L,2.2); n.buffer=b; const f=c.createBiquadFilter(), g=c.createGain(); f.type='lowpass'; f.frequency.setValueAtTime(1400,t); f.frequency.exponentialRampToValueAtTime(60,t+1.4);
+let boomBuf=null;                            // the rumble is made once and played again after that
+function boomSfx(v){ const c=ac(); if(!c) return; if(zenOn()) v*=.2; try{ const t=c.currentTime, n=c.createBufferSource(), L=c.sampleRate*1.6|0; if(!boomBuf||boomBuf.sampleRate!==c.sampleRate){ boomBuf=c.createBuffer(1,L,c.sampleRate); const d=boomBuf.getChannelData(0); for(let i=0;i<L;i++) d[i]=(Math.random()*2-1)*Math.pow(1-i/L,2.2); }
+  n.buffer=boomBuf; const f=c.createBiquadFilter(), g=c.createGain(); f.type='lowpass'; f.frequency.setValueAtTime(1400,t); f.frequency.exponentialRampToValueAtTime(60,t+1.4);
   g.gain.value=v; n.connect(f); f.connect(g); g.connect(spk()); n.start(t); beep(52,1.3,'sine',Math.min(.5,v)); }catch(e){} }
 function siren(){ const c=ac(); if(!c) return; try{ const o=c.createOscillator(), g=c.createGain(), t=c.currentTime; o.type='sawtooth'; o.frequency.setValueAtTime(320,t);
   for(let i=0;i<3;i++){ o.frequency.linearRampToValueAtTime(720,t+.28+i*.55); o.frequency.linearRampToValueAtTime(320,t+.55+i*.55); } g.gain.setValueAtTime(.07,t); g.gain.linearRampToValueAtTime(.0001,t+1.7); o.connect(g); g.connect(spk()); o.start(t); o.stop(t+1.7); }catch(e){} }
