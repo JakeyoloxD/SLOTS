@@ -185,7 +185,7 @@ function buildReels(){
       if(sup(shown[c][r])) cell.dataset.sup=shown[c][r]; cell.onclick=()=>toggleLock(c,r); reel.appendChild(cell); }
     reels.appendChild(reel);
   }
-  renderLocks(); renderArt(); auraAt=null; paintAura();
+  buildTapes(); renderLocks(); renderArt(); auraAt=null; paintAura();
 }
 function cellAt(c,r){ const x=$('reels').children[c]; return x&&x.children[r]; }
 function setCell(c,r,s){ const e=cellAt(c,r); if(!e) return; txt(e,s?SY[s].e:''); e.classList.toggle('off',!s); e.classList.toggle('deadsym',!!s&&dead(s)); if(s&&sup(s)) e.dataset.sup=s; else if(e.dataset.sup) delete e.dataset.sup; if(s) shown[c][r]=s; }
@@ -196,6 +196,7 @@ function renderLocks(){
   run.locks.forEach(l=>{ const e=cellAt(l.c,l.r); if(!e) return; setCell(l.c,l.r,l.s); e.classList.add('ice'); e.classList.toggle('coral',!!l.coral); const n=l.coral?'🪸':String(l.left); if(e.dataset.left!==n) e.dataset.left=n; });
 }
 function toggleLock(c,r){
+  if(run.sweet){ sweetTap(c,r); return; }
   if(busy || run.phase!=='play') return;
   if(!lvl('freezer') || dead(shown[c][r])){ const y=SY[shown[c][r]]; toast(y.e+' '+y.name+': '+y.does); return; }
   const i=run.locks.findIndex(l=>l.c===c&&l.r===r); run.autoLock=false;     // your picks from here until the next round
@@ -235,25 +236,6 @@ function vStep(now){
 }
 
 // Spin blur, reels stop one by one, then the symbols act on each other
-function animateSpin(res, done){
-  clearLights(); shownClassic=!!res.classic;
-  $('machine').classList.add('shake'); setTimeout(()=>$('machine').classList.remove('shake'),400);
-  const C=run.cols, ice={}; if(!res.classic) (res.iced||[]).forEach(l=>{ ice[l.c+','+l.r]=1; });
-  document.querySelectorAll('.cell.ice').forEach(e=>{ if(res.classic) e.classList.remove('ice','coral'); });
-  document.querySelectorAll('.cell[data-sup]:not(.ice)').forEach(e=>{ delete e.dataset.sup; });
-  let stopped=0, wait=0;
-  for(let c=0;c<C;c++){
-    let ticks=9+c*4;
-    let slow=0; const step=()=>{
-      if(speed()>=8) ticks=1;
-      if(wait&&c===stopped&&!slow){ slow=1; ticks+=wait; }
-      if(--ticks<=0){ setReel(c,res.raw); wait=bagReel(res,c); wait=Math.max(wait,lineReel(res,c)); if(++stopped===C){ $('machine').classList.remove('tense'); runSteps(res,done); } return; }
-      for(let r=0;r<run.rows;r++) if(!ice[c+','+r] && res.raw[c] && res.raw[c][r]!=='BROKEN') txt(cellAt(c,r),SY[randSym()].e);
-      if(c===stopped) sfx('tick',0.22); after(wait&&slow?70:55,step);          // one soft tick for the whole machine, not one per reel
-    };
-    after(55,step);
-  }
-}
 function runSteps(res,done){
   let i=0; const go=()=>{
     if(i>=res.steps.length){ done(); return; }
@@ -273,15 +255,15 @@ const ownWin=res=>res.wins.reduce((a,w)=>a+w.caps,0);      // this grid alone: a
 function presentWins(res, done, from){
   from=from||0; const drag=dragOf(res);
   if(!res.wins.length){ after(speed()<8?160:0,()=>{ clearLive(); done(); }); return; }
-  clearLive(); const pill=$('combopill'), many=res.wins.length; let i=0, tally=0, combo=0; SND.turn(); hushPull();
+  clearLive(); const plain=slotOn(); $('reels').classList.toggle('paying',plain); const pill=$('combopill'), many=res.wins.length; let i=0, tally=0, combo=0; SND.turn(); hushPull();
   const bump=()=>replay(pill,'bump');
   const step=()=>{
-    if(i>=many){ document.querySelectorAll('.cell.dim').forEach(c=>c.classList.remove('dim')); after(res.stages.length?160:0, ()=>fireStages(res,tally,from,bump,()=>{ after(420,()=>{ pill.classList.remove('on'); done(); }); })); return; }
+    if(i>=many){ document.querySelectorAll('.cell.dim').forEach(c=>c.classList.remove('dim')); after(res.stages.length?160:0, ()=>fireStages(res,tally,from,bump,()=>{ after(420,()=>{ pill.classList.remove('on'); $('reels').classList.remove('paying'); done(); }); })); return; }
     const w=res.wins[i++]; if(w.kind==='line'||w.kind==='echo'||w.kind==='arc') combo++;
     document.querySelectorAll('.cell.lit').forEach(c=>c.classList.add('dim'));      // only the shape being counted is bright
     w.cells.forEach(m=>{ const c=cellAt(m.reel,m.row); if(!c) return; c.classList.remove('dim');
       c.classList.add('lit'); replay(c,'pop','lit');
-      c.style.boxShadow='0 0 16px hsl('+w.hue+',90%,62%), inset 0 0 14px hsl('+w.hue+',95%,55%)'; });
+      if(!plain) c.style.boxShadow='0 0 16px hsl('+w.hue+',90%,62%), inset 0 0 14px hsl('+w.hue+',95%,55%)'; });
     drawLine(w); tally+=res.stages.length ? w.base*drag : w.caps;
     pill.classList.add('on'); pill.style.setProperty('--h', w.hue);
     $('cp-combo').textContent = w.kind==='arc'?'⚡ ARC ×'+combo : w.kind==='echo'?'🔁 ECHO ×'+combo : combo>1 ? 'COMBO ×'+combo : 'WIN';
@@ -319,7 +301,7 @@ function floatAt(target, txt, hue){
   document.body.appendChild(el); setTimeout(()=>el.remove(),870);
 }
 // where a cell sits on the screen, measured once and kept until the layout moves
-function boxOf(e){ if(!e.classList.contains('cell')) return e.getBoundingClientRect(); if(!geo.size) document.querySelectorAll('#reels .reel').forEach(R=>{ const q=R.getBoundingClientRect(), n=R.children.length, h=q.height/n; [...R.children].forEach((x,i)=>geo.set(x,{left:q.left,top:q.top+i*h,width:q.width,height:h})); }); return geo.get(e)||e.getBoundingClientRect(); }
+function boxOf(e){ if(!e.classList.contains('cell')) return e.getBoundingClientRect(); if(!geo.size) document.querySelectorAll('#reels .reel').forEach(R=>{ const q=R.getBoundingClientRect(), cs=[...R.querySelectorAll('.cell')], n=cs.length, pk=(parseFloat(getComputedStyle(R).paddingTop)||0)*(R.offsetHeight?q.height/R.offsetHeight:1), h=(q.height-2*pk)/n; cs.forEach((x,i)=>geo.set(x,{left:q.left,top:q.top+pk+i*h,width:q.width,height:h})); }); return geo.get(e)||e.getBoundingClientRect(); }
 function mid(m){ const r=boxOf(cellAt(m.reel,m.row)); return [r.left+r.width/2, r.top+r.height/2]; }
 // each caller has its own win effect, stronger with level
 function shapeFX(w){
@@ -355,7 +337,7 @@ function superFX(w){
 // ---------- flow ----------
 function startRun(){ run=freshRun(); let old=0; try{ old=localStorage.getItem('mrhouse_rules')==='old'; }catch(e){} if(!old) Object.assign(run,{slot:1,rules:{},bank:SLOT_BANK,quota:SLOT_DEBT[0]}); rebuildStrips(); clearLights(); openDraft(true,{}); }
 function startRound(){
-  run.phase='play'; armed=null; run.mulls=0; run.freeUsed=0; run.freeSpins=0; run.phoenix=false; run.streak=0; run.locks=[]; run.autoLock=true; run.don=0; run.roundWon=0; run.nukeWon=0; artRound(); artView=null;
+  run.phase='play'; armed=null; run.mulls=0; run.sweets=0; run.sweet=null; run.freeUsed=0; run.freeSpins=0; run.phoenix=false; run.streak=0; run.locks=[]; run.autoLock=true; run.don=0; run.roundWon=0; run.nukeWon=0; artRound(); artView=null;
   if(!run.leg.third_eye){ run._shrooms=0; run._pentacle=0; run.shroomed=[]; }
   run.quota=quotaFor(run.er); run.spinsLeft=roundSpins(); rebuildStrips();
   const opts=allBets(); if(opts.indexOf(run.bet)<0) run.bet=opts[Math.min(1,opts.length-1)];
@@ -363,18 +345,18 @@ function startRound(){
   banner('ROUND '+run.round+' — DEBT '+fmt(run.quota), '');
 }
 // last spin gone, debt not met, but you just won something: flip for it or give up
-function lastChance(){ return run.phase==='play' && run.spinsLeft<=0 && run.bank<run.quota && run.don>0 && !meltReady(); }
+function lastChance(){ return run.phase==='play' && !run.sweet && run.spinsLeft<=0 && run.bank<run.quota && run.don>0 && !meltReady(); }
 function refreshControls(){
   const play=run.phase==='play', met=play && run.bank>=run.quota, lever=$('lever'), cash=$('cash-btn'), lc=!busy&&lastChance(), melt=meltReady();
   lever.disabled = !play; lever.classList.toggle('busy',busy);
   if(!busy && run.bank<2) armed=null;
   const hot=armed&&!melt; lever.classList.toggle('armed',!!hot||lc); lever.classList.toggle('melt',melt);
-  html(lever, melt ? '🔒 LOCKDOWN<small>free, 💰 lock in place</small>' : lc ? 'DOUBLE OR NOTHING<small>last chance</small>'
+  html(lever, run.sweet ? '🍬 SWAP<small>picks for you, or tap two</small>' : melt ? '🔒 LOCKDOWN<small>free, 💰 lock in place</small>' : lc ? 'DOUBLE OR NOTHING<small>last chance</small>'
     : hot ? (armed==='all'?'ALL IN':'HALF')+'<small>'+(busy ? 'riding' : fmt(hsStake(armed))+' on the line')+'</small>'  : leverIcon()+'PULL'+(met?'<small>risk it, '+run.spinsLeft+' left</small>':' LEVER'));
-  cash.disabled = busy || (!met && !lc); cash.classList.toggle('quit',lc); cash.classList.toggle('short',play&&!met&&!lc);
+  cash.disabled = busy || !!run.sweet || (!met && !lc); cash.classList.toggle('quit',lc); cash.classList.toggle('short',play&&!met&&!lc);
   html(cash, lc ? 'GIVE UP<small>face the House</small>' : 'CASH OUT<small>'+(play&&!met?'need '+fmt(run.quota-run.bank)+' more':'pay '+fmt(run.quota))+'</small>');
-  $('store-btn').disabled = (busy&&!rushing()) || !play || lc;
-  const don=$('don-btn'); don.hidden = busy || !play || lc || !(run.don>0); if(!don.hidden) html(don,'🎲 DOUBLE OR NOTHING <b>'+fmt(Math.min(run.don,run.bank))+'</b>');
+  $('store-btn').disabled = (busy&&!rushing()) || !!run.sweet || !play || lc;
+  const don=$('don-btn'); don.hidden = busy || !!run.sweet || !play || lc || !(run.don>0); if(!don.hidden) html(don,'🎲 DOUBLE OR NOTHING <b>'+fmt(Math.min(run.don,run.bank))+'</b>');
   renderHUD(); renderLocks(); renderMarquee(); renderAuto(); syncParts(); paintDue=true; soon(); SND.layer(run.paint.sound); SND.scene(run.paint.scene);
   if(run.zen) renderZen(); else{ const o=zenOpen(); txt($('zen-btn'),o?'🌙 ZEN':'🔒 ZEN'); txt($('zen-title'),o?'🌙 ZEN MODE':'🔒 ZEN MODE: beat the House to unlock'); }
   renderBoard(); showWaiting();
@@ -385,6 +367,7 @@ function settle(){
   if(run.zen){ zenSettle(); return; }
   busy=false; artView=null; zenIdle=performance.now(); const met = run.bank >= run.quota;
   if(run.phase==='play' && run.nukes>(run.won||0) && (run.won||0)<NUKE_MAX){ showWin(); return; }
+  if(run.phase==='play'&&run.sweet){ showSweet(); return; }
   if(run.phase==='play' && !meltReady()){
     if(run.spinsLeft<=0){ if(met){ roundClear(); return; } if(!lastChance()){ foreclose(); return; } }
     else if(!met && run.bank<1 && !freeNow()){ foreclose(); return; }
@@ -401,6 +384,7 @@ function gain(n){ run.bank=Math.min(1e300,run.bank+n); run.totalWon=Math.min(1e3
 
 function pull(){
   if(busy || run.phase!=='play') return;
+  if(run.sweet){ sweetPull(); return; }
   if(meltReady()){ lockdown(); return; }
   if(lastChance()){ doubleUp(); return; }
   if(run.spinsLeft<=0) return;

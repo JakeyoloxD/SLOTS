@@ -19,18 +19,17 @@ function openBuild(){
 }
 // ---------- suspense. The result is already decided and this never changes it: the last reels only slow down when you really are 1 or 2 bags short ----------
 function bagReel(res,c){                       // a reel just stopped: ring for each bag on it, and say how many more ticks the next reels should take
-  if(res.classic||speed()>=8) return 0; const need=bagNeed(); let had=0, now=0; for(let i=0;i<=c;i++) res.raw[i].forEach((s,r)=>{ if(s==='CAPS'){ now++; if(i<c) had++; else if(now>=2) replay(cellAt(c,r),'bagpop'); } });
+  if(res.classic||speed()>=8) return 0; const need=bagNeed(); let had=0, now=0; for(let i=0;i<=c;i++) (res.landed||res.raw)[i].forEach((s,r)=>{ if(s==='CAPS'){ now++; if(i<c) had++; else if(now>=2) replay(cellAt(c,r),'bagpop'); } });
   if(now>had&&now>=2) SND.pops(1,Math.min(11,now),speed());
   const near=c<run.cols-1&&now>=need-2&&now<need; $('machine').classList.toggle('tense',near); if(near&&now>had) banner(need-now===1?'ONE MORE 💰':'TWO MORE 💰','big'); return near?9:0;
 }
-// ---------- a line that is still alive. The cells it is on light up, and the next reel takes longer the further it has got ----------
+// ---------- a line that is still alive: the next reel lights up and turns slower, longer the further the line has got ----------
 function lineReel(res,c){
-  if(!slotOn()||speed()>=8) return 0; const had=run.rules; if(res.classic) run.rules={}; const a=c>0?alive(res.raw,c):null; run.rules=had; const was=document.querySelectorAll('.cell.live').length; clearLive();
-  if(!a) return 0; a.cells.forEach(p=>{ const e=cellAt(p[0],p[1]); if(e) e.classList.add('live'); }); const more=c<run.cols-1, rich=SYMVAL[a.s]>=2.5; if(a.n>2||(rich&&!was)) SND.pops(1,Math.min(11,a.n*2),speed());
-  if(!more) return 0; if(a.n>=3) $('machine').classList.add('tense'); return a.n===2?(res.classic?9:rich?8:4):a.n===3?(res.classic?13:9):15; }
-function clearLive(){ document.querySelectorAll('.cell.live').forEach(e=>e.classList.remove('live')); }
+  if(!slotOn()||speed()>=8||c<1||c>=run.cols-1) return 0; const had=run.rules; if(res.classic) run.rules={}; const a=alive(res.landed||res.raw,c); run.rules=had; if(!a) return 0; const rich=SYMVAL[a.s]>=2.5;
+  if(a.n>2||rich) SND.pops(1,Math.min(11,a.n*2),speed()); if(a.n>=3) $('machine').classList.add('tense'); return a.n===2?(res.classic?12:rich?10:5):a.n===3?(res.classic?16:12):20; }
+function clearLive(){ document.querySelectorAll('.reel.hot').forEach(e=>e.classList.remove('hot')); }
 // the payline itself, drawn through the middle of the winning cells
-function drawLine(w){ if(!w.label||w.label.slice(0,4)!=='LINE'||speed()>=8) return; const by={}; w.cells.forEach(m=>{ (by[m.reel]=by[m.reel]||[]).push(m); }); let at=null; const pts=Object.keys(by).sort((a,b)=>a-b).map(k=>{ const m=by[k].slice().sort((x,y)=>at?Math.abs(x.row-at.row)-Math.abs(y.row-at.row):0)[0]; at=m; return mid(m); }); bolts.push({pts,flat:1,life:26,c:'hsl('+w.hue+',95%,70%)'}); fxGo(); }
+function drawLine(w){ if(!w.label||w.label.slice(0,4)!=='LINE'||speed()>=8) return; const by={}; w.cells.forEach(m=>{ (by[m.reel]=by[m.reel]||[]).push(m); }); let at=null; const pts=Object.keys(by).sort((a,b)=>a-b).map(k=>{ const m=by[k].slice().sort((x,y)=>at?Math.abs(x.row-at.row)-Math.abs(y.row-at.row):0)[0]; at=m; return mid(m); }); bolts.push({pts,flat:1,life:40,c:'hsl('+w.hue+',95%,70%)'}); fxGo(); }
 // ---------- the feature ----------
 function bagTile(b){ const e=document.createElement('div'); e.className='bag'+(b.prize?' bag-prize p-'+b.prize:''); e.style.gridArea=(b.r+1)+'/'+(b.c+1); e.innerHTML='<span>'+SY.CAPS.e+'</span><b>'+(b.v===undefined?'':b.prize?b.prize.toUpperCase():short(b.v))+'</b>'; return e; }
 function bagLayer(){ const B=$('bags'); if(!auraAt) measureAura(); const [x,y,w,h]=auraAt; B.style.cssText='left:'+x+'px;top:'+y+'px;width:'+w+'px;height:'+h+'px;grid-template-columns:repeat('+run.cols+',1fr);grid-template-rows:repeat('+run.rows+',1fr)'; return B; }

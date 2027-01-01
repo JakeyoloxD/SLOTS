@@ -49,4 +49,4 @@ function slotStakes(stake){
 // Nudge: the first two reels lined up and the third let you down, so now and then it goes round again
 function nudge(g,steps){ if(!has('nudge')||slotLines(g).length) return; const a=alive(g,1); if(!a||!RNG.chance(Math.min(.75,.25*stk('nudge')))) return; const ch=[]; for(let r=0;r<run.rows;r++) if(g[2][r]!=='BROKEN'&&!isLocked(2,r)){ g[2][r]=rollSym(); ch.push({c:2,r,s:g[2][r]}); } if(ch.length) steps.push({fx:'nudge',cells:ch}); }
 const lockPulls=()=>LOCK_PULLS+(slotOn()?stk('spare_key'):0);
-const SLOT_BANK=28, SLOT_DEBT=[32,46,105,340,1250,4200];      // you start short of the first debt, so the first pull already matters
+const SLOT_BANK=30, SLOT_DEBT=[34,58,170,720,3400,12000];      // you start short of the first debt, so the first pull already matters

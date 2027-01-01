@@ -611,9 +611,11 @@ function leftCol(w){ let m=99; (w.cells||[]).forEach(c=>{ if(c.reel<m) m=c.reel;
 function doSpin(bet){
   const raw=rollGrid(), g=raw.map(c=>c.slice()), bags=bagsIn(raw), hit=bags.length>=bagNeed(), ice=run.locks; if(hit) run.locks=ice.concat(bags.filter(b=>!isLocked(b[0],b[1])).map(b=>({c:b[0],r:b[1],s:'CAPS'})));      // enough 💰: nothing may touch them
   if(slotOn()) slotLines(raw).forEach(t=>t.p.cells.forEach(m=>{ if(!isLocked(m.reel,m.row)) run.locks=run.locks.concat({c:m.reel,r:m.row,s:t.sym}); }));      // a line you can see is a line you get paid for
-  const re=react(g); artReact(g,re.steps); if(slotOn()) nudge(g,re.steps); run.locks=ice;
+  const re=react(g); artReact(g,re.steps); const landed=slotOn()?g.map(c=>c.slice()):null, pre=re.steps; if(landed){ re.steps=[]; nudge(g,re.steps); } run.locks=ice;
   const match=on('lever','arsonist') ? (RNG.chance(.5)?1.8:.5) : 0, res=score(g,bet,{mut:re.mutations,match});
-  if(hit) res.bags=bags; res.raw=raw; res.steps=re.steps; res.match=match;
+  res.bet=bet; if(landed){ res.landed=landed; res.pre=pre; }
+  if(hit) res.bags=bags; else if(landed&&bagsIn(g).length>=bagNeed()) res.bags=bagsIn(g);      // what you see land is what counts
+  res.raw=raw; res.steps=re.steps; res.match=match;
   if(on('reels','diver') && res.win>0 && !res.jackpot){ res.casc=[]; let at=g, w=res.wins;
     for(let k=0;k<3;k++){ at=bubble(at,w); const x=score(at,bet,{casc:k+1,match}); res.casc.push({grid:at,res:x}); if(x.jackpot) res.jackpot=true; if(!x.win) break; res.win=Math.min(1e300,res.win+x.win); w=x.wins; if(x.jackpot) break; }
     res.end=at; }
@@ -690,8 +692,9 @@ function afterMath(res, hs){
   if(!hs) markJack(res);
   if(won){ run.heat=on('scene','arsonist')?(run.heat>>1)+1:0; if(!hs) run.streak++; run.melt=Math.min(100,run.melt+Math.round((on('sound','mechanic')?1.5:1)*(3+(theMix()==='guide+mechanic'?3:0)+Math.min(9,res.comboCount)+res.wins.filter(w=>w.kind==='line'&&w.symbol==='CAPS').length*6*(1+stk('scatter_caps'))*(sup('CAPS')?2:1)))); }
   else { if(LA||on('scene','arsonist')) run.heat=Math.min(5,run.heat+(pair('arsonist','freezer')?2:1)); if(!hs) run.streak=0; }
-  if(slotOn()&&!hs) run.melt=Math.min(100,run.melt+BAG_FILL*bagsIn(res.raw).length);
+  if(slotOn()&&!hs) run.melt=Math.min(100,run.melt+BAG_FILL*bagsIn(res.landed||res.raw).length);
   if(res.bags){ run.bags=res.bags; run.melt=100; }
+  if(!hs) sweetCheck(res);
   res.shattered=[];
   if(won) for(const id in run.fin){ for(let i=finN(id,'glass');i>0;i--) if(RNG.bounded(25)===0){ run.fin[id].glass--; run.charms[id]--; res.shattered.push(id); } if(run.charms[id]<=0) delete run.charms[id]; }
   if(res.shattered.length){ trimInsurance(); rebuildStrips(); }

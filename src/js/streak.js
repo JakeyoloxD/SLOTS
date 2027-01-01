@@ -23,7 +23,7 @@ function countFull(res,hs){
   f.n=s?(s===f.s?f.n+1:1):0; f.s=s; f.best=Math.max(f.best,f.n); return {was,s,n:f.n};
 }
 let auraKey='', auraAt=null;
-function measureAura(){ const r=$('reels'); auraAt=[r.offsetLeft,r.offsetTop,r.offsetWidth,r.offsetHeight]; }
+function measureAura(){ const r=$('reels'), pk=r.firstChild?parseFloat(getComputedStyle(r.firstChild).paddingTop)||0:0; auraAt=[r.offsetLeft,r.offsetTop+pk,r.offsetWidth,r.offsetHeight-2*pk]; }
 function paintAura(){
   const f=run&&run.full, on=f&&f.n>=2&&shown, box=$('aura'), pill=$('streakpill');
   box.classList.remove('spin'); pill.hidden=!on; if(!on){ box.style.opacity=0; if(auraKey){ auraKey=''; $('drift').innerHTML=''; box.classList.remove('beat'); } return; }
