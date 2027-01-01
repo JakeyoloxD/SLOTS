@@ -34,7 +34,7 @@ function bagLayer(){ const B=$('bags'); if(!auraAt) measureAura(); const [x,y,w,
 // the bags that set it off stay lit until you pull
 function showWaiting(){ const B=$('bags'), k=meltReady()&&run.bags&&!busy?JSON.stringify([run.bags,auraAt]):''; if(B._w===k) return; B._w=k; B.innerHTML=''; if(k){ const L=bagLayer(); run.bags.forEach(p=>L.appendChild(bagTile({c:p[0],r:p[1]}))); } }
 function lockdown(){
-  busy=true; run.melt=0; run.don=0; pullWorth(); const before=run.bank, res=lockSpin(spinBet());
+  busy=true; run.melt=0; run.don=0; pullWorth(); const before=run.bank, res=lockSpin(spinBet()); boomKeep(res);
   gain(res.win); if(res.win>0) run.heat=on('scene','arsonist')?(run.heat>>1)+1:0; if(res.sevenPay){ gain(res.sevenPay); run.nukeWon=Math.min(1e300,run.nukeWon+res.sevenPay); } run.grid=res.grid; run.locks=[]; save();
   const banked=run.bank; run.bank=before; refreshControls();
   const m=$('machine'), pill=$('lockpill'), B=bagLayer(), C=run.cols, R=run.rows, held={}, total=C*R-run.px.broken.length; B._w='on'; B.innerHTML=''; m.classList.remove('tense'); m.classList.add('lockdown'); $('aura').classList.add('spin'); clearLights(); shownClassic=false; pill.hidden=false; sfx('jackpot'); shakeApp();

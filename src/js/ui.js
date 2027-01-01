@@ -192,7 +192,7 @@ function buildReels(){
 }
 let onBoard=false;                            // set while an effect is being drawn on the open board instead of the reels
 function cellAt(c,r){ if(onBoard) return rigAt(c,r); const x=$('reels').children[c]; return x&&x.children[r]; }
-function setCell(c,r,s){ const e=cellAt(c,r); if(!e) return; txt(e,s?SY[s].e:''); e.classList.toggle('off',!s); e.classList.toggle('deadsym',!!s&&dead(s)); if(s&&sup(s)) e.dataset.sup=s; else if(e.dataset.sup) delete e.dataset.sup; if(s) shown[c][r]=s; }
+function setCell(c,r,s){ const e=cellAt(c,r); if(!e) return; txt(e,s?SY[s].e:''); e.classList.toggle('off',!s); e.classList.toggle('deadsym',!!s&&dead(s)&&!BOOM[s]); boomMark(e,s); if(s&&sup(s)) e.dataset.sup=s; else if(e.dataset.sup) delete e.dataset.sup; if(s) shown[c][r]=s; }
 function setReel(c,g){ for(let r=0;r<run.rows;r++) setCell(c,r,g[c]?g[c][r]:null); }
 function renderLocks(){
   const iced=new Set(run?run.locks.map(l=>cellAt(l.c,l.r)):[]); document.querySelectorAll('.cell.ice').forEach(e=>{ if(iced.has(e)) return; e.classList.remove('ice','coral'); delete e.dataset.left; });
@@ -404,7 +404,7 @@ function pull(){
   refreshControls(); banner(hs?(hs==='all'?'ALL IN: ':'HALF: ')+fmt(bet)+' ON THE LINE':free?'FREE SPIN':'', hs?'miss':'');
   $('machine').classList.toggle('stakes', !!hs); if(speed()<8) $('aura').classList.add('spin'); sfx('pull');
 
-  const iced=run.locks.slice(), top=mullMax(), go=()=>{ const x=hs?doStakes(bet):doSpin(bet); x.iced=iced; return x; };
+  const iced=run.locks.slice(); boomHold(); const top=mullMax(), go=()=>{ const x=hs?doStakes(bet):doSpin(bet); x.iced=iced; return x; };
   const shr0=run.shroomed.length, tries=[go()]; let res=tries[0];
   while(res.win<=0 && run.mulls<top){ run.mulls++; res=go(); tries.push(res); }     // every re-spin gets shown
   // The result is fixed now, so save it settled. Reloading mid-spin cannot undo a bad pull or lose a win.
@@ -413,7 +413,7 @@ function pull(){
   if(hs && res.win<=0 && pair('arsonist','banker')){ refund=Math.floor(bet*.2); run.bank+=refund; }
   if(res.skulls>=3){ skull=Math.floor(run.bank/2); run.bank-=skull; }
   if(run.zen) zenCount(res);
-  afterMath(res,!!hs); if(res.sevenPay){ gain(res.sevenPay); run.nukeWon=Math.min(1e300,run.nukeWon+res.sevenPay); } if(!hs){ run.grid=(res.end||res.grid).map(c=>c.map(x=>isShroomed(x)?'SHROOM':x)); autoFreeze(run.grid); }
+  afterMath(res,!!hs); boomFree(); if(res.sevenPay){ gain(res.sevenPay); run.nukeWon=Math.min(1e300,run.nukeWon+res.sevenPay); } if(!hs){ run.grid=(res.end||res.grid).map(c=>c.map(x=>isShroomed(x)?'SHROOM':x)); autoFreeze(run.grid); }
   if(!run.zen && run.bank<1 && lvl('arsonist')>=5 && !run.phoenix){ run.phoenix=true; phoenix=true; run.bank=Math.ceil(run.quota/2); }
   recordPlay(res, bet, free); const fs=countFull(res,!!hs);
   const theme=jackTheme(res), nuke=isNuke(res) ? dropNuke(res.win) : null;

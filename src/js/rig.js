@@ -38,7 +38,7 @@ function nextStage(){
 const rigTop=()=>run.hid&&run.hid.t?1:0;
 function rigBoard(){ const H=run.hid||{}; return run.grid.map((c,k)=>(H.t?[H.t[k]]:[]).concat(c,H.b?[H.b[k]]:[])); }
 function keepBoard(b){ const t=rigTop(), H=run.hid; run.grid=b.map(c=>c.slice(t,t+run.rows)); if(H){ if(H.t) H.t=b.map(c=>c[0]); if(H.b) H.b=b.map(c=>c[c.length-1]); } }
-const fixedCell=(b,c,r)=>dead(b[c][r])||isLocked(c,r-rigTop());
+const fixedCell=(b,c,r)=>dead(b[c][r])&&!BOOM[b[c][r]]||isLocked(c,r-rigTop());
 // the same shapes as the reels, small to big. Ones that were already there don't count until you move part of them
 const rigGroups=g=>biggest(matches(g)).map(t=>({s:t.sym,cells:t.p.cells.map(m=>[m.reel,m.row]),at:t.p.cells,name:t.p.name,mult:t.p.jack?60:t.p.mult,hue:t.p.hue,jack:t.p.jack})).sort((a,b)=>a.cells.length-b.cells.length||a.mult-b.mult);
 const touched=(g,cells)=>{ const k=new Set(cells.map(String)); return rigGroups(g).filter(G=>G.cells.some(p=>k.has(String(p)))); };
@@ -88,7 +88,8 @@ function rigAuto(skill){
 let rigCells=[], rigOpen=false, rigSel=null, rigSaveT=0, rigHintK='', grab=null;
 const rigAt=(c,r)=>rigCells[c]&&rigCells[c][r];
 function slideFrom(e,x,y,ms,ease){ if(!e||!e.animate||calm()||speed()>=8||(!x&&!y)) return; e.animate([{transform:'translate('+x+'px,'+y+'px)'},{transform:'none'}],{duration:ms/speed(),easing:ease||'cubic-bezier(.3,0,.4,1)'}); }
-function drawRig(b){ for(let c=0;c<b.length;c++) for(let r=0;r<b[c].length;r++){ const e=rigAt(c,r), s=b[c][r]; txt(e,SY[s].e); e.classList.toggle('off',dead(s)); e.classList.toggle('held',isLocked(c,r-rigTop())); if(sup(s)) e.dataset.sup=s; else if(e.dataset.sup) delete e.dataset.sup; } }
+function boomMark(e,s){ const k=BOOM[s]?s:''; if((e.dataset.boom||'')!==k){ if(k) e.dataset.boom=k; else delete e.dataset.boom; } }
+function drawRig(b){ for(let c=0;c<b.length;c++) for(let r=0;r<b[c].length;r++){ const e=rigAt(c,r), s=b[c][r]; txt(e,s?SY[s].e:''); e.classList.toggle('off',!!s&&dead(s)&&!BOOM[s]); boomMark(e,s); e.classList.toggle('held',isLocked(c,r-rigTop())); if(sup(s)) e.dataset.sup=s; else if(e.dataset.sup) delete e.dataset.sup; } }
 function openRig(){                            // the board opens over the reels, so nothing else on the page moves
   const B=$('rig'), b=rigBoard(), C=b.length,R=b[0].length, k=C+'x'+R; if(B._k!==k){ B._k=k; B.innerHTML=''; B.style.setProperty('--rc',C); B.style.setProperty('--rr',R); rigCells=b.map(()=>[]); for(let r=0;r<R;r++) for(let c=0;c<C;c++){ const e=document.createElement('div'); e.className='rc'; rigCells[c][r]=e; B.appendChild(e); } }
   const was=rigOpen; rigOpen=true; drawRig(b); B.hidden=false; if(!was&&R>run.rows&&!calm()&&speed()<8){ const h=B.offsetHeight/R; for(let c=0;c<C;c++){ if(rigTop()) slideFrom(rigAt(c,0),0,-h,200); if(run.hid.b) slideFrom(rigAt(c,R-1),0,h,200); } } }
@@ -113,8 +114,8 @@ function showMove(m,a,x,arg){ const [w,h]=cellW(), b=x.g; drawRig(b); if(calm()|
   else{ const q=rigAt(a[0],a[1]).getBoundingClientRect(); for(let k=0;k<7;k++) bit(q.left+q.width/2,q.top+q.height/2,(Math.random()-.5)*7,-1-Math.random()*4,.28,'#ffd9a0',4,24); fxGo(); dropIn(x.from,h); } }
 function dropIn(from,h){ from.forEach((col,c)=>col.forEach((f,r)=>{ if(f!==r) slideFrom(rigAt(c,r),0,(f-r)*h,170+30*(r-f),'cubic-bezier(.4,0,.7,1.2)'); })); }
 function doMove(a,arg,hold){                   // one move. hold: still dragging, so nothing goes off yet
-  if(!canRig()||rigBusy) return null; const m=rigMode(), b=rigBoard(), x=MOVE[m](b,a,arg); if(!x){ replay(rigAt(a[0],a[1]),'nope'); return null; } showMove(m,a,x,arg); keepBoard(x.g); sfx(m==='smash'?'hit':'tick',m==='smash'?.35:.5); if(!hold) setOff(x.moved); return x; }
-function setOff(moved){ const b=rigBoard(); pickRig(null); if(!touched(b,moved).length){ saveSoon(); hintRig(); return; } rigGo(b,moved); }
+  if(!canRig()||rigBusy) return null; const m=rigMode(), b=rigBoard(); if(m==='smash'&&boomOn()&&BOOM[b[a[0]][a[1]]]){ strike(a); return null; } const x=MOVE[m](b,a,arg); if(!x){ replay(rigAt(a[0],a[1]),'nope'); return null; } showMove(m,a,x,arg); keepBoard(x.g); sfx(m==='smash'?'hit':'tick',m==='smash'?.35:.5); if(!hold) setOff(x.moved); return x; }
+function setOff(moved){ const b=rigBoard(); pickRig(null); if(!touched(b,moved).length){ saveSoon(); hintRig(); return; } if(boomOn()) boomGo(b,{moved}); else rigGo(b,moved); }
 let rigBusy=false;
 function rigGo(b,moved){
   busy=true; rigBusy=true; document.querySelectorAll('.rc.swapme').forEach(e=>e.classList.remove('swapme')); rigHintK=''; clearTimeout(rigSaveT); const m=rigMode(), before=run.bank, res=rigCash(b,moved,m); save(); const banked=run.bank; run.bank=before; refreshControls();
@@ -136,6 +137,8 @@ function rigDown(e){ if(busy||!rigOpen||!canRig()) return; const B=$('rig'), R=B
 function rigMove(e){ const g=grab; if(!g||rigMode()!=='flip'||e.pointerId!==g.id) return; const n=rigCells[0].length, c=Math.max(0,Math.min(run.cols-1,Math.floor((e.clientX-g.R.left)/g.w))), r=Math.max(0,Math.min(n-1,Math.floor((e.clientY-g.R.top)/g.h)));
   for(let k=0;k<10&&(c!==g.c||r!==g.r);k++){ const to=Math.abs(c-g.c)>=Math.abs(r-g.r)?[g.c+Math.sign(c-g.c),g.r]:[g.c,g.r+Math.sign(r-g.r)]; if(!doMove([g.c,g.r],to,true)) break; rigAt(g.c,g.r).classList.remove('held2'); g.moved.push([g.c,g.r],to); g.c=to[0]; g.r=to[1]; rigAt(g.c,g.r).classList.add('held2'); } }
 function rigUp(e){ const g=grab; if(!g||e.pointerId!==g.id) return; grab=null; document.querySelectorAll('.rc.held2').forEach(x=>x.classList.remove('held2')); if(busy||!rigOpen) return; const m=rigMode(), p=[g.c0,g.r0], dx=e.clientX-g.x, dy=e.clientY-g.y, far=Math.max(Math.abs(dx),Math.abs(dy))>14, n=rigCells[0].length;
+  if(boomOn()){ const B=rigBoard(), L=g.moved.slice(-2), is=p=>p&&BOOM[B[p[0]][p[1]]]&&!fixedCell(B,p[0],p[1]); if(m==='flip'&&L.length===2&&is(L[0])&&is(L[1])&&e.type!=='pointercancel'){ boomGo(B,{pair:L}); return; }
+    if(!g.moved.length&&!far&&is(p)&&(m!=='twist'||Math.hypot((g.x-g.R.left)/g.w-p[0]-.5,(g.y-g.R.top)/g.h-p[1]-.5)<.3)){ strike(p); return; } }
   if(e.type==='pointercancel'){ if(g.moved.length) setOff(g.moved); return; }
   if(m==='flip'){ if(g.moved.length){ setOff(g.moved); return; } if(fixedCell(rigBoard(),p[0],p[1])){ toast('That one is stuck in place'); return; } const a=rigSel; if(a&&Math.abs(a[0]-p[0])+Math.abs(a[1]-p[1])===1){ doMove(a,p); return; } pickRig(a&&String(a)===String(p)?null:p); sfx('tick',.4); }
   else if(m==='smash') doMove(p);

@@ -654,6 +654,8 @@ button,input{font-family:inherit;font-variant-numeric:inherit} b{font-weight:800
 .rigbtn[hidden],.rig[hidden],.rigpill[hidden]{display:none} .mini.rigbtn{flex:1.3;padding:0 6px;color:var(--ink);white-space:nowrap} .mini.rigbtn b{color:var(--gold)} .mini.rigbtn.on{border-color:#ffd65a;background:linear-gradient(180deg,#8a5a12,#4c2c06)}
 .machine.rigged{border-color:#ffd65a} .rig{position:absolute;left:0;right:0;top:0;bottom:0;z-index:4;display:grid;grid-template-columns:repeat(var(--rc),1fr);grid-template-rows:repeat(var(--rr),1fr);overflow:hidden;border-radius:9px;background:#1a0c05;box-shadow:inset 0 0 0 2px #ffd65a;touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none;container-type:size}
 .rc{display:flex;align-items:center;justify-content:center;min-width:0;min-height:0;font-size:min(calc(100cqh/var(--rr)*.66),calc(100cqw/var(--rc)*.62));line-height:1;border:1px solid rgba(255,220,150,.1);pointer-events:none;will-change:transform} .rc.off{opacity:.45} .rc.held{background:rgba(120,210,255,.28);box-shadow:inset 0 0 0 2px #9fe8ff}
+/* TNT */
+[data-boom]{background:radial-gradient(circle,rgba(255,170,60,.5),rgba(255,90,20,.12) 70%)} [data-boom=RKTR]{background:linear-gradient(0deg,transparent 40%,rgba(255,190,80,.6) 46% 54%,transparent 60%)} [data-boom=RKTC]{background:linear-gradient(90deg,transparent 40%,rgba(255,190,80,.6) 46% 54%,transparent 60%)} [data-boom=RAINBOW]{background:conic-gradient(from 0deg,#ff5d5d66,#ffd24a66,#6ce36a66,#5cc8ff66,#c07bff66,#ff5d5d66)} .rc.fuse{animation:fuse .14s both} @keyframes fuse{to{transform:scale(1.35);filter:brightness(1.9)}} .rc.morph{animation:rcmorph .26s} @keyframes rcmorph{0%{transform:scale(.4)}60%{transform:scale(1.25)}} .calm .rc.fuse{animation:none}
 .rc.lit{border-radius:8px} .rc.lit.dim{filter:brightness(.5) saturate(.6)}
 .rc.picked,.rc.held2{border-radius:10px;box-shadow:inset 0 0 0 3px #fff;background:rgba(255,214,90,.35)} .rc.swapme{animation:hint 1.1s ease-in-out infinite} @keyframes hint{50%{transform:scale(1.13)}} .rc.burst{animation:burst .2s both} @keyframes burst{35%{transform:scale(1.25)}100%{transform:scale(0);opacity:0}} .rc.nope{animation:nope .28s} @keyframes nope{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}} .calm .rc.swapme{animation:none;box-shadow:inset 0 0 0 2px #ffd65a}
 .rigpill{pointer-events:none;font-family:var(--read)} .rigpill.two{top:auto;bottom:-20px;pointer-events:auto;cursor:pointer;min-height:36px;padding:0 14px}
@@ -1922,7 +1924,7 @@ function nextStage(){
 const rigTop=()=>run.hid&&run.hid.t?1:0;
 function rigBoard(){ const H=run.hid||{}; return run.grid.map((c,k)=>(H.t?[H.t[k]]:[]).concat(c,H.b?[H.b[k]]:[])); }
 function keepBoard(b){ const t=rigTop(), H=run.hid; run.grid=b.map(c=>c.slice(t,t+run.rows)); if(H){ if(H.t) H.t=b.map(c=>c[0]); if(H.b) H.b=b.map(c=>c[c.length-1]); } }
-const fixedCell=(b,c,r)=>dead(b[c][r])||isLocked(c,r-rigTop());
+const fixedCell=(b,c,r)=>dead(b[c][r])&&!BOOM[b[c][r]]||isLocked(c,r-rigTop());
 // the same shapes as the reels, small to big. Ones that were already there don't count until you move part of them
 const rigGroups=g=>biggest(matches(g)).map(t=>({s:t.sym,cells:t.p.cells.map(m=>[m.reel,m.row]),at:t.p.cells,name:t.p.name,mult:t.p.jack?60:t.p.mult,hue:t.p.hue,jack:t.p.jack})).sort((a,b)=>a.cells.length-b.cells.length||a.mult-b.mult);
 const touched=(g,cells)=>{ const k=new Set(cells.map(String)); return rigGroups(g).filter(G=>G.cells.some(p=>k.has(String(p)))); };
@@ -1972,7 +1974,8 @@ function rigAuto(skill){
 let rigCells=[], rigOpen=false, rigSel=null, rigSaveT=0, rigHintK='', grab=null;
 const rigAt=(c,r)=>rigCells[c]&&rigCells[c][r];
 function slideFrom(e,x,y,ms,ease){ if(!e||!e.animate||calm()||speed()>=8||(!x&&!y)) return; e.animate([{transform:'translate('+x+'px,'+y+'px)'},{transform:'none'}],{duration:ms/speed(),easing:ease||'cubic-bezier(.3,0,.4,1)'}); }
-function drawRig(b){ for(let c=0;c<b.length;c++) for(let r=0;r<b[c].length;r++){ const e=rigAt(c,r), s=b[c][r]; txt(e,SY[s].e); e.classList.toggle('off',dead(s)); e.classList.toggle('held',isLocked(c,r-rigTop())); if(sup(s)) e.dataset.sup=s; else if(e.dataset.sup) delete e.dataset.sup; } }
+function boomMark(e,s){ const k=BOOM[s]?s:''; if((e.dataset.boom||'')!==k){ if(k) e.dataset.boom=k; else delete e.dataset.boom; } }
+function drawRig(b){ for(let c=0;c<b.length;c++) for(let r=0;r<b[c].length;r++){ const e=rigAt(c,r), s=b[c][r]; txt(e,s?SY[s].e:''); e.classList.toggle('off',!!s&&dead(s)&&!BOOM[s]); boomMark(e,s); e.classList.toggle('held',isLocked(c,r-rigTop())); if(sup(s)) e.dataset.sup=s; else if(e.dataset.sup) delete e.dataset.sup; } }
 function openRig(){                            // the board opens over the reels, so nothing else on the page moves
   const B=$('rig'), b=rigBoard(), C=b.length,R=b[0].length, k=C+'x'+R; if(B._k!==k){ B._k=k; B.innerHTML=''; B.style.setProperty('--rc',C); B.style.setProperty('--rr',R); rigCells=b.map(()=>[]); for(let r=0;r<R;r++) for(let c=0;c<C;c++){ const e=document.createElement('div'); e.className='rc'; rigCells[c][r]=e; B.appendChild(e); } }
   const was=rigOpen; rigOpen=true; drawRig(b); B.hidden=false; if(!was&&R>run.rows&&!calm()&&speed()<8){ const h=B.offsetHeight/R; for(let c=0;c<C;c++){ if(rigTop()) slideFrom(rigAt(c,0),0,-h,200); if(run.hid.b) slideFrom(rigAt(c,R-1),0,h,200); } } }
@@ -1997,8 +2000,8 @@ function showMove(m,a,x,arg){ const [w,h]=cellW(), b=x.g; drawRig(b); if(calm()|
   else{ const q=rigAt(a[0],a[1]).getBoundingClientRect(); for(let k=0;k<7;k++) bit(q.left+q.width/2,q.top+q.height/2,(Math.random()-.5)*7,-1-Math.random()*4,.28,'#ffd9a0',4,24); fxGo(); dropIn(x.from,h); } }
 function dropIn(from,h){ from.forEach((col,c)=>col.forEach((f,r)=>{ if(f!==r) slideFrom(rigAt(c,r),0,(f-r)*h,170+30*(r-f),'cubic-bezier(.4,0,.7,1.2)'); })); }
 function doMove(a,arg,hold){                   // one move. hold: still dragging, so nothing goes off yet
-  if(!canRig()||rigBusy) return null; const m=rigMode(), b=rigBoard(), x=MOVE[m](b,a,arg); if(!x){ replay(rigAt(a[0],a[1]),'nope'); return null; } showMove(m,a,x,arg); keepBoard(x.g); sfx(m==='smash'?'hit':'tick',m==='smash'?.35:.5); if(!hold) setOff(x.moved); return x; }
-function setOff(moved){ const b=rigBoard(); pickRig(null); if(!touched(b,moved).length){ saveSoon(); hintRig(); return; } rigGo(b,moved); }
+  if(!canRig()||rigBusy) return null; const m=rigMode(), b=rigBoard(); if(m==='smash'&&boomOn()&&BOOM[b[a[0]][a[1]]]){ strike(a); return null; } const x=MOVE[m](b,a,arg); if(!x){ replay(rigAt(a[0],a[1]),'nope'); return null; } showMove(m,a,x,arg); keepBoard(x.g); sfx(m==='smash'?'hit':'tick',m==='smash'?.35:.5); if(!hold) setOff(x.moved); return x; }
+function setOff(moved){ const b=rigBoard(); pickRig(null); if(!touched(b,moved).length){ saveSoon(); hintRig(); return; } if(boomOn()) boomGo(b,{moved}); else rigGo(b,moved); }
 let rigBusy=false;
 function rigGo(b,moved){
   busy=true; rigBusy=true; document.querySelectorAll('.rc.swapme').forEach(e=>e.classList.remove('swapme')); rigHintK=''; clearTimeout(rigSaveT); const m=rigMode(), before=run.bank, res=rigCash(b,moved,m); save(); const banked=run.bank; run.bank=before; refreshControls();
@@ -2020,6 +2023,8 @@ function rigDown(e){ if(busy||!rigOpen||!canRig()) return; const B=$('rig'), R=B
 function rigMove(e){ const g=grab; if(!g||rigMode()!=='flip'||e.pointerId!==g.id) return; const n=rigCells[0].length, c=Math.max(0,Math.min(run.cols-1,Math.floor((e.clientX-g.R.left)/g.w))), r=Math.max(0,Math.min(n-1,Math.floor((e.clientY-g.R.top)/g.h)));
   for(let k=0;k<10&&(c!==g.c||r!==g.r);k++){ const to=Math.abs(c-g.c)>=Math.abs(r-g.r)?[g.c+Math.sign(c-g.c),g.r]:[g.c,g.r+Math.sign(r-g.r)]; if(!doMove([g.c,g.r],to,true)) break; rigAt(g.c,g.r).classList.remove('held2'); g.moved.push([g.c,g.r],to); g.c=to[0]; g.r=to[1]; rigAt(g.c,g.r).classList.add('held2'); } }
 function rigUp(e){ const g=grab; if(!g||e.pointerId!==g.id) return; grab=null; document.querySelectorAll('.rc.held2').forEach(x=>x.classList.remove('held2')); if(busy||!rigOpen) return; const m=rigMode(), p=[g.c0,g.r0], dx=e.clientX-g.x, dy=e.clientY-g.y, far=Math.max(Math.abs(dx),Math.abs(dy))>14, n=rigCells[0].length;
+  if(boomOn()){ const B=rigBoard(), L=g.moved.slice(-2), is=p=>p&&BOOM[B[p[0]][p[1]]]&&!fixedCell(B,p[0],p[1]); if(m==='flip'&&L.length===2&&is(L[0])&&is(L[1])&&e.type!=='pointercancel'){ boomGo(B,{pair:L}); return; }
+    if(!g.moved.length&&!far&&is(p)&&(m!=='twist'||Math.hypot((g.x-g.R.left)/g.w-p[0]-.5,(g.y-g.R.top)/g.h-p[1]-.5)<.3)){ strike(p); return; } }
   if(e.type==='pointercancel'){ if(g.moved.length) setOff(g.moved); return; }
   if(m==='flip'){ if(g.moved.length){ setOff(g.moved); return; } if(fixedCell(rigBoard(),p[0],p[1])){ toast('That one is stuck in place'); return; } const a=rigSel; if(a&&Math.abs(a[0]-p[0])+Math.abs(a[1]-p[1])===1){ doMove(a,p); return; } pickRig(a&&String(a)===String(p)?null:p); sfx('tick',.4); }
   else if(m==='smash') doMove(p);
@@ -2033,6 +2038,82 @@ function showBreak(){
   const i=nextStage(), S=STAGES[i], first=i===0; if(i===4) buildReels(); save(); refreshControls(); shakeApp(); boomSfx(.22); sfx('hit'); vib([60,40,120]);
   $('break-title').textContent=S.e+' '+S.name; $('break-body').innerHTML=first?run.modes.map(m=>'<div class="bmode"><span>'+MODES[m].e+'</span><b>'+MODES[m].name+'</b><p>'+MODES[m].desc+'</p></div>').join('')+(run.modes.length>1?'<p class="lead"><b>Two at once.</b> That almost never happens. Tap the label above the reels to change over.</p>':'')+'<p class="lead">It works between pulls. You get '+RIG_START+' matches a round, and any 🍒 shape gives you '+RIG_MORE+' more.</p>':'<p class="lead">'+S.desc+'</p>';
   $('break-go').textContent=first?'TRY IT':'GOOD'; openOnly('scrim-break'); if(!calm()) replay($('scrim-break').querySelector('.panel'),'fellopen'); }
+// ---------- TNT: in Zen, the shapes you make on the open board leave something behind, and symbols react when they get blown up ----------
+// run.boom, run.reacts and run.rain are the playground's switches. Missing means the first two are on and the rain is off.
+const BOOM={RKTR:{e:'🚀',name:'Rocket',does:'Clears its whole row'},RKTC:{e:'🚀',name:'Rocket',does:'Clears its whole column'},TNT:{e:'🧨',name:'TNT',does:'Blows up everything touching it'},BOMB:{e:'💣',name:'Bomb',does:'Blows up everything within two spaces'},RAINBOW:{e:'🌈',name:'Rainbow',does:'Wipes out every copy of the most common symbol'}};
+const BOOM_IDS=Object.keys(BOOM); BOOM_IDS.forEach(k=>{ SY[k]=Object.assign({dead:true},BOOM[k],{does:BOOM[k].does+'. Tap it on the open board, or set it off with a match or another blast'}); });
+const MAKES={HOR4:'RKTR',VER4:'RKTC',DIAG4:'RKT',ZIG:'TNT',ZAG:'TNT',CROSS:'TNT',HOR5:'BOMB',HOR6:'BOMB',VER5:'BOMB',DIAG5:'BOMB',BLOCK:'BOMB',ABOVE:'RAINBOW',BELOW:'RAINBOW',EYE:'RAINBOW',FRAME:'RAINBOW',X:'RAINBOW',JACKPOT:'RAINBOW'};
+const BOOM_WILD=10, BOOM_LINKS=12, BOOM_REACTS=12, RAIN=12, BOOM_PAY=.35;      // reactions and new TNT stop after link 10, and link 12 ends it in one big blast
+const boomOn=()=>!!(run&&run.zen&&run.boom!==0), reactsOn=()=>boomOn()&&run.reacts!==0, rainOn=()=>boomOn()&&!!run.rain;
+const anyBoom=()=>BOOM_IDS[[0,1,2,2,3,4][RNG.bounded(6)]];
+// whatever is sitting on the board stays put while the reels spin behind it
+function boomHold(){ if(!boomOn()||!run.grid) return; const at=(c,r,s)=>{ if(!isLocked(c,r)) run.locks.push({c,r,s,left:99,coral:1,boom:1}); }; run.grid.forEach((col,c)=>col.forEach((s,r)=>{ if(BOOM[s]&&c<run.cols&&r<run.rows) at(c,r,s); })); if(rainOn()) for(let i=0;i<2;i++) at(RNG.bounded(run.cols),RNG.bounded(run.rows),anyBoom()); }
+// a Lockdown takes over the whole board, but TNT that no 💰 landed on is still there afterwards
+function boomKeep(res){ if(boomOn()&&run.grid&&run.grid.length===res.grid.length) boomsOn(run.grid).forEach(([c,r])=>{ if(r<res.grid[c].length&&!res.bags.some(b=>b.c===c&&b.r===r)) res.grid[c][r]=run.grid[c][r]; }); }
+function boomFree(){ run.locks=run.locks.filter(l=>!l.boom); }
+function boomArea(g,k,p){
+  const C=g.length,R=g[0].length,out=[], rad=k==='TNT'?1:k==='BOMB'?2:0; if(k==='RAINBOW'){ const t=commonest(g.map(c=>c.filter(Boolean))); g.forEach((col,c)=>col.forEach((s,r)=>{ if(s===t) out.push([c,r]); })); return out; }
+  for(let c=0;c<C;c++) for(let r=0;r<R;r++) if((c!==p[0]||r!==p[1])&&(k==='RKTR'?r===p[1]:k==='RKTC'?c===p[0]:Math.max(Math.abs(c-p[0]),Math.abs(r-p[1]))<=rad)) out.push([c,r]);
+  return out.sort((a,b)=>Math.hypot(a[0]-p[0],a[1]-p[1])-Math.hypot(b[0]-p[0],b[1]-p[1])); }
+// two pushed together
+function boomPair(a,b){ const S=[a,b], rk=S.filter(k=>k==='RKTR'||k==='RKTC').length, rain=S.filter(k=>k==='RAINBOW').length; return rain===2?'ALL':rain?'TURN':rk===2?'PLUS':rk?'WIDE':S.includes('BOMB')?'HUGE':'BIG'; }
+// Falling symbols lean towards matching the one below or beside them, less and less as a chain goes on, so a good bang tends to lead somewhere
+const HELP=.5, HELP_LESS=.04;
+function boomDrop(g,link){
+  const from=[], moved=[], x=g.map((col,c)=>{ const free=col.map((_,r)=>r).filter(r=>col[r]===null||!fixedCell(g,c,r)), keep=free.filter(r=>col[r]!==null), n=free.length-keep.length, out=col.slice(); from[c]=col.map((_,r)=>r); free.forEach((r,i)=>{ if(i<n){ out[r]=rainOn()&&RNG.bounded(RAIN)===0?anyBoom():rollSym(); from[c][r]=r-n; } else{ out[r]=col[keep[i-n]]; from[c][r]=keep[i-n]; } if(from[c][r]!==r) moved.push([c,r]); }); return out; });
+  const help=HELP+(rainOn()?.06:0)-HELP_LESS*link; for(let c=0;c<x.length;c++) for(let r=x[c].length-1;r>=0;r--) if(from[c][r]<0&&!BOOM[x[c][r]]&&RNG.chance(help)){ const L=[x[c][r+1],c?x[c-1][r]:null,x[c+1]&&from[c+1][r]>=0?x[c+1][r]:null].filter(k=>k&&!dead(k)); if(L.length) x[c][r]=L[RNG.bounded(L.length)]; }
+  return {g:x,from,moved}; }
+// Everything one move sets off, worked out to the end as a list of things to show. start: {moved} after a move, {lit} for TNT that was tapped, {pair} for two pushed together
+function boomPlay(b,start,m){
+  let g=b.map(c=>c.slice()), mv=start.moved||[], q=(start.lit||[]).slice(), win=0, link=1, made=0, blasts=0; const ev=[], C=g.length,R=g[0].length, unit=RIG_K[m]*1.72*pullWorth()*10, key=p=>p[0]+','+p[1], at=p=>g[p[0]]&&g[p[0]][p[1]], put=(p,s)=>{ g[p[0]][p[1]]=s; }, snap=()=>g.map(c=>c.slice());
+  const ok=p=>{ const s=at(p); return s&&!fixedCell(g,p[0],p[1]); }, val=s=>(SYMVAL[s]||1.5)*unit*BOOM_PAY*link, near=(p,d)=>[[1,0],[-1,0],[0,1],[0,-1]].map(x=>[p[0]+x[0],p[1]+x[1]]).filter(x=>at(x)), emit=e=>{ e.link=link; e.g=snap(); if(e.pay) e.pay=payUp(e.pay); win+=e.pay||0; ev.push(e); };
+  for(;link<=BOOM_LINKS;link++){
+    const wild=link<=BOOM_WILD, changed=[], fresh=new Set(); let busyLink=false, reacted=0, todo=[];
+    // one symbol gets blown up. TNT lights instead, and ♠️ turns into whatever hit it
+    const hit=(p,by,E)=>{ if(!ok(p)) return; const s=at(p); if(BOOM[s]){ if(!fresh.has(key(p))) q.push(p); return; } if(s==='ACE'&&wild&&reactsOn()&&by!=='ACE'){ put(p,by==='RKT'?'RKTR':by); fresh.add(key(p)); changed.push(p); E.copied=(E.copied||[]).concat([p]); return; } E.pay+=val(s)*(s==='CAPS'&&reactsOn()?2:1); E.cells.push(p); put(p,null); if(wild&&reactsOn()&&REACT[s]) todo.push([s,p]); };
+    const REACT={
+      ATOM:p=>{ const E={cells:[],turned:[],pay:0}; shuffle(near(p).filter(x=>ok(x)&&!BOOM[at(x)]&&at(x)!=='ATOM')).slice(0,2).forEach(x=>{ put(x,'ATOM'); E.turned.push(x); changed.push(x); }); return E; },
+      ROBOT:p=>{ const E={cells:[],pay:0}; for(let c=0;c<C;c++) if(at([c,p[1]])==='CHERRY'&&ok([c,p[1]])){ E.pay+=val('CHERRY'); E.cells.push([c,p[1]]); put([c,p[1]],null); } return E; },
+      BELL:p=>{ const E={cells:[],turned:[],pay:0}, L=Array.from({length:R},(_,r)=>[p[0],r]).filter(ok), S=shuffle(L.map(at)); if(L.length>1&&L.some((x,i)=>at(x)!==S[i])) L.forEach((x,i)=>{ put(x,S[i]); E.turned.push(x); changed.push(x); }); return E; },
+      DIAMOND:p=>{ const E={cells:[],pay:0,shots:[]}, L=[]; for(let c=0;c<C;c++) for(let r=0;r<R;r++) if(ok([c,r])) L.push([c,r]); shuffle(L).slice(0,3).forEach(x=>{ E.shots.push(x); hit(x,'DIAMOND',E); }); return E; },
+      CHERRY:p=>{ const E={cells:[],pay:0}, S=[p]; while(S.length) near(S.pop()).forEach(x=>{ if(at(x)==='CHERRY'&&ok(x)){ E.pay+=val('CHERRY'); E.cells.push(x); put(x,null); S.push(x); } }); return E; } };
+    const settleReacts=()=>{ while(todo.length){ const [s,p]=todo.shift(); if(reacted>=BOOM_REACTS) continue; const E=REACT[s](p); if(E.cells.length||(E.turned||[]).length||(E.copied||[]).length||(E.shots||[]).length){ reacted++; emit(Object.assign(E,{t:'react',s,at:p})); } } };
+    const G=touched(g,mv); if(G.length){ busyLink=true; const leave=[], gone=[], M=new Set(mv.map(key)); G.forEach(x=>{ x.pay=payUp(unit*groupVal(x)*link); win+=x.pay; let k=wild?MAKES[x.name]:null; if(k==='RKT') k=RNG.chance(.5)?'RKTR':'RKTC'; if(k){ const free=x.cells.filter(p=>ok(p)&&!leave.some(l=>key(l)===key(p))), p=free.find(p=>M.has(key(p))&&link===1)||free[free.length>>1]; if(p) leave.push([p[0],p[1],k]); } x.cells.forEach(p=>{ if(ok(p)) gone.push(p); }); });
+      const lit=[]; gone.forEach(p=>near(p).forEach(x=>{ if(BOOM[at(x)]&&ok(x)) lit.push(x); })); gone.forEach(p=>put(p,null)); leave.forEach(p=>{ put(p,p[2]); fresh.add(key(p)); made++; }); ev.push({t:'match',groups:G,made:leave,link,g:snap()}); q.push(...lit); }
+    if(start.pair&&link===1){ const [a,c]=start.pair, A=at(a), B=at(c), k=boomPair(A,B), E={t:'pair',kind:k,at:c,cells:[],pay:0}, all=[]; busyLink=true; blasts+=2; put(a,null); put(c,null); for(let x=0;x<C;x++) for(let y=0;y<R;y++) all.push([x,y]); const dx=p=>Math.abs(p[0]-c[0]), dy=p=>Math.abs(p[1]-c[1]), T=k==='TURN'?commonest(g.map(z=>z.filter(Boolean))):null, K=A==='RAINBOW'?B:A;
+      const L=all.filter(p=>k==='ALL'||k==='TURN'&&at(p)===T||k==='PLUS'&&(!dx(p)||!dy(p))||k==='WIDE'&&(dx(p)<2||dy(p)<2)||k==='BIG'&&Math.max(dx(p),dy(p))<3||k==='HUGE'&&Math.max(dx(p),dy(p))<4); if(k==='TURN'){ E.turned=[]; L.forEach(p=>{ if(ok(p)){ put(p,K); E.turned.push(p); q.push(p); } }); } else L.forEach(p=>hit(p,'BOMB',E)); emit(E); settleReacts(); }
+    while(q.length){ const p=q.shift(), k=at(p); if(!BOOM[k]||!ok(p)) continue; busyLink=true; blasts++; const E={t:'blast',kind:k,at:p,cells:[],pay:0}, A=boomArea(g,k,p); E.area=A; put(p,null); A.forEach(x=>hit(x,k,E)); emit(E); settleReacts(); }
+    if(!busyLink) break;
+    if(link===BOOM_LINKS){ const E={t:'final',at:[C>>1,R>>1],cells:[],pay:0}; g.forEach((col,c)=>col.forEach((s,r)=>{ if(s&&ok([c,r])){ E.pay+=val(s); E.cells.push([c,r]); put([c,r],null); } })); emit(E); }
+    const d=boomDrop(g,link); g=d.g; ev.push({t:'drop',link,g:snap(),from:d.from}); mv=d.moved.concat(changed); if(link===BOOM_LINKS) break;
+  }
+  return {events:ev,g,win:Math.min(1e300,win),links:Math.max(0,...ev.map(e=>e.link)),made,blasts};
+}
+const boomsOn=b=>{ const L=[]; b.forEach((c,x)=>c.forEach((s,y)=>{ if(BOOM[s]&&!fixedCell(b,x,y)) L.push([x,y]); })); return L; };
+
+// ---------- the show ----------
+const KICK={RKTR:.1,RKTC:.1,TNT:.16,BOMB:.24,RAINBOW:.18,PLUS:.2,WIDE:.26,BIG:.26,HUGE:.32,TURN:.24,ALL:.36};
+function strike(p){ if(busy||rigBusy||!canRig()) return; pickRig(null); boomGo(rigBoard(),{lit:[p]}); }
+function boomGo(b,start){
+  busy=true; rigBusy=true; document.querySelectorAll('.rc.swapme').forEach(e=>e.classList.remove('swapme')); rigHintK=''; clearTimeout(rigSaveT); const before=run.bank, res=boomPlay(b,start,rigMode()); gain(res.win); keepBoard(res.g); run.bestChain=Math.max(run.bestChain||0,res.links); save(); const banked=run.bank; run.bank=before; refreshControls();
+  const cp=$('combopill'), [w,h]=cellW(), R0=$('rig').getBoundingClientRect(), mid2=p=>[R0.left+R0.width*(p[0]+.5)/b.length,R0.top+R0.height*(p[1]+.5)/b[0].length], fast=()=>speed()>=8, N=res.events.length; let i=0,got=0,combo=0,last=1; $('rigpill').hidden=true;
+  const say=(t,hue)=>{ cp.classList.add('on'); cp.style.setProperty('--h',hue); txt($('cp-combo'),t); txt($('cp-score'),'+'+fmt(got)); replay(cp,'bump'); }, each=(L,f)=>L.forEach(p=>{ const e=rigAt(p[0],p[1]); if(e) f(e,p); }), tempo=()=>Math.max(26,150-3*Math.max(0,N-14)), sparks=(p,n,hue,v)=>{ if(fast()) return; const q=mid2(p); for(let k=0;k<n;k++){ const a=Math.random()*6.28, s=v*(.4+Math.random()); bit(q[0],q[1],Math.cos(a)*s,Math.sin(a)*s,.12,'hsl('+(hue+Math.random()*40)+',100%,'+(55+Math.random()*25)+'%)',6,24); } }, beam=(a,z,c)=>bolts.push({pts:[mid2(a),mid2(z)],flat:1,life:14,c}), sound=n=>SND.pops(Math.min(6,Math.max(1,n)),Math.min(11,combo-1),speed());
+  const wipe=g=>{ drawRig(g); document.querySelectorAll('.rc.burst,.rc.lit,.rc.fuse').forEach(e=>{ e.style.boxShadow=''; e.classList.remove('burst','lit','dim','fuse'); }); };
+  const next=()=>{ if(i>=N){ done(); return; } const e=res.events[i++]; if(e.link>last){ last=e.link; if(e.link>=3&&!fast()){ const big=e.link===5||e.link===8||e.link===BOOM_LINKS; say('CHAIN '+e.link+(big?'!':''),(e.link*35)%360); if(big){ shakeApp(); sfx('hit'); after(N>50?200:330,()=>show(e)); return; } } } show(e); };
+  const show=e=>{ const T=tempo();
+    if(e.t==='match'){ let k=0; const one=()=>{ if(k>=e.groups.length){ document.querySelectorAll('.rc.lit').forEach(x=>{ x.style.boxShadow=''; x.classList.remove('lit','dim'); x.classList.add('burst'); }); after(150,()=>{ wipe(e.g); each(e.made,x=>{ replay(x,'morph'); }); if(e.made.length){ sfx('hit',.5); e.made.forEach(p=>sparks(p,8,40,4)); if(!fast()) fxGo(); } after(e.made.length?200:20,next); }); return; }
+        const G=e.groups[k++]; combo++; got+=G.pay; document.querySelectorAll('.rc.lit').forEach(x=>x.classList.add('dim')); each(G.cells,x=>{ x.classList.remove('dim'); x.classList.add('lit'); x.style.boxShadow='0 0 16px hsl('+G.hue+',90%,62%), inset 0 0 14px hsl('+G.hue+',95%,55%)'; }); say(e.link>1?'CHAIN '+e.link:combo>1?'COMBO ×'+combo:'WIN',G.hue); if(!fast()&&k<10){ onBoard=true; try{ shapeFX({symbol:G.s,cells:G.at}); } finally{ onBoard=false; } } sound(G.cells.length); if(G.mult>=7) shakeApp(); after(T,one); }; one(); return; }
+    if(e.t==='drop'){ drawRig(e.g); dropIn(e.from,h); after(Math.max(130,240-2*N),next); return; }
+    const boomy=e.t!=='react'; combo++; got+=e.pay||0; each([e.at],x=>x.classList.add('fuse'));
+    after(boomy?Math.min(130,T):Math.min(60,T/2),()=>{ const k=e.kind||'', hue=boomy?20:{ATOM:95,ROBOT:200,BELL:48,DIAMOND:265,CHERRY:350}[e.s]||40, C=b.length,R=b[0].length;
+      if(!fast()){ if(k==='RKTR'||k==='PLUS'||k==='WIDE') beam([0,e.at[1]],[C-1,e.at[1]],'#ffd27a'); if(k==='RKTC'||k==='PLUS'||k==='WIDE') beam([e.at[0],0],[e.at[0],R-1],'#ffd27a'); if(k==='RAINBOW') e.area.slice(0,10).forEach((p,j)=>beam(e.at,p,'hsl('+j*36+',100%,70%)')); if(k==='TURN') e.turned.slice(0,10).forEach((p,j)=>beam(e.at,p,'hsl('+j*36+',100%,70%)')); if(e.shots) e.shots.forEach(p=>beam(e.at,p,'#d9b8ff')); if(e.s==='ROBOT') e.cells.forEach(p=>beam(e.at,p,'#8fd8ff'));
+        if(boomy&&k[0]!=='R'){ const q=mid2(e.at); blast(q[0],q[1],e.t==='final'||k==='HUGE'||k==='ALL'?150:k==='TNT'?56:96,7); } sparks(e.at,boomy?10:5,hue,boomy?7:4); e.cells.slice(0,8).forEach(p=>sparks(p,2,hue,4)); fxGo(); }
+      if(boomy){ boomSfx(e.t==='final'?.4:KICK[k]||.14); vib(e.t==='final'?60:18); if(k!=='RKTR'&&k!=='RKTC'&&(N<40||e.t==='final'||k==='BOMB')) shakeApp(); } sound(e.cells.length);
+      say(e.t==='final'?'THE BIG ONE':e.link>1?'CHAIN '+e.link:boomy&&BOOM[k]?BOOM[k].name.toUpperCase():boomy?'DOUBLE BLAST':'REACTION',hue); each(e.cells,x=>x.classList.add('burst')); each(e.turned||[],x=>replay(x,'morph')); each(e.copied||[],x=>replay(x,'morph'));
+      after(boomy?Math.max(N>40?50:90,T*.9):Math.max(N>40?26:50,T*.6),()=>{ wipe(e.g); next(); }); }); };
+  const done=()=>{ run.bank=banked; renderHUD(); after(120,()=>{ cp.classList.remove('on'); rigBusy=false; banner('+'+fmt(res.win),'win',res.links>2?'chain of '+res.links+(res.links>=run.bestChain&&res.links>3?', your best yet':''):''); settle(); }); };
+  after(80,next);
+}
 
 // ========================================================
 //  UI
@@ -2227,7 +2308,7 @@ function buildReels(){
 }
 let onBoard=false;                            // set while an effect is being drawn on the open board instead of the reels
 function cellAt(c,r){ if(onBoard) return rigAt(c,r); const x=$('reels').children[c]; return x&&x.children[r]; }
-function setCell(c,r,s){ const e=cellAt(c,r); if(!e) return; txt(e,s?SY[s].e:''); e.classList.toggle('off',!s); e.classList.toggle('deadsym',!!s&&dead(s)); if(s&&sup(s)) e.dataset.sup=s; else if(e.dataset.sup) delete e.dataset.sup; if(s) shown[c][r]=s; }
+function setCell(c,r,s){ const e=cellAt(c,r); if(!e) return; txt(e,s?SY[s].e:''); e.classList.toggle('off',!s); e.classList.toggle('deadsym',!!s&&dead(s)&&!BOOM[s]); boomMark(e,s); if(s&&sup(s)) e.dataset.sup=s; else if(e.dataset.sup) delete e.dataset.sup; if(s) shown[c][r]=s; }
 function setReel(c,g){ for(let r=0;r<run.rows;r++) setCell(c,r,g[c]?g[c][r]:null); }
 function renderLocks(){
   const iced=new Set(run?run.locks.map(l=>cellAt(l.c,l.r)):[]); document.querySelectorAll('.cell.ice').forEach(e=>{ if(iced.has(e)) return; e.classList.remove('ice','coral'); delete e.dataset.left; });
@@ -2439,7 +2520,7 @@ function pull(){
   refreshControls(); banner(hs?(hs==='all'?'ALL IN: ':'HALF: ')+fmt(bet)+' ON THE LINE':free?'FREE SPIN':'', hs?'miss':'');
   $('machine').classList.toggle('stakes', !!hs); if(speed()<8) $('aura').classList.add('spin'); sfx('pull');
 
-  const iced=run.locks.slice(), top=mullMax(), go=()=>{ const x=hs?doStakes(bet):doSpin(bet); x.iced=iced; return x; };
+  const iced=run.locks.slice(); boomHold(); const top=mullMax(), go=()=>{ const x=hs?doStakes(bet):doSpin(bet); x.iced=iced; return x; };
   const shr0=run.shroomed.length, tries=[go()]; let res=tries[0];
   while(res.win<=0 && run.mulls<top){ run.mulls++; res=go(); tries.push(res); }     // every re-spin gets shown
   // The result is fixed now, so save it settled. Reloading mid-spin cannot undo a bad pull or lose a win.
@@ -2448,7 +2529,7 @@ function pull(){
   if(hs && res.win<=0 && pair('arsonist','banker')){ refund=Math.floor(bet*.2); run.bank+=refund; }
   if(res.skulls>=3){ skull=Math.floor(run.bank/2); run.bank-=skull; }
   if(run.zen) zenCount(res);
-  afterMath(res,!!hs); if(res.sevenPay){ gain(res.sevenPay); run.nukeWon=Math.min(1e300,run.nukeWon+res.sevenPay); } if(!hs){ run.grid=(res.end||res.grid).map(c=>c.map(x=>isShroomed(x)?'SHROOM':x)); autoFreeze(run.grid); }
+  afterMath(res,!!hs); boomFree(); if(res.sevenPay){ gain(res.sevenPay); run.nukeWon=Math.min(1e300,run.nukeWon+res.sevenPay); } if(!hs){ run.grid=(res.end||res.grid).map(c=>c.map(x=>isShroomed(x)?'SHROOM':x)); autoFreeze(run.grid); }
   if(!run.zen && run.bank<1 && lvl('arsonist')>=5 && !run.phoenix){ run.phoenix=true; phoenix=true; run.bank=Math.ceil(run.quota/2); }
   recordPlay(res, bet, free); const fs=countFull(res,!!hs);
   const theme=jackTheme(res), nuke=isNuke(res) ? dropNuke(res.win) : null;
@@ -3182,7 +3263,7 @@ function bagLayer(){ const B=$('bags'); if(!auraAt) measureAura(); const [x,y,w,
 // the bags that set it off stay lit until you pull
 function showWaiting(){ const B=$('bags'), k=meltReady()&&run.bags&&!busy?JSON.stringify([run.bags,auraAt]):''; if(B._w===k) return; B._w=k; B.innerHTML=''; if(k){ const L=bagLayer(); run.bags.forEach(p=>L.appendChild(bagTile({c:p[0],r:p[1]}))); } }
 function lockdown(){
-  busy=true; run.melt=0; run.don=0; pullWorth(); const before=run.bank, res=lockSpin(spinBet());
+  busy=true; run.melt=0; run.don=0; pullWorth(); const before=run.bank, res=lockSpin(spinBet()); boomKeep(res);
   gain(res.win); if(res.win>0) run.heat=on('scene','arsonist')?(run.heat>>1)+1:0; if(res.sevenPay){ gain(res.sevenPay); run.nukeWon=Math.min(1e300,run.nukeWon+res.sevenPay); } run.grid=res.grid; run.locks=[]; save();
   const banked=run.bank; run.bank=before; refreshControls();
   const m=$('machine'), pill=$('lockpill'), B=bagLayer(), C=run.cols, R=run.rows, held={}, total=C*R-run.px.broken.length; B._w='on'; B.innerHTML=''; m.classList.remove('tense'); m.classList.add('lockdown'); $('aura').classList.add('spin'); clearLights(); shownClassic=false; pill.hidden=false; sfx('jackpot'); shakeApp();
@@ -3205,7 +3286,7 @@ const tapeSym=()=>SY[strips&&strips.length?strips[Math.random()*strips.length|0]
 function buildTapes(){ tapes.length=0; [...$('reels').children].forEach((R,c)=>{ const mk=k=>{ const e=document.createElement('div'); e.className=k; e.setAttribute('aria-hidden','true'); return e; }, up=mk('rpeek up'), dn=mk('rpeek dn'), T=mk('tape'); txt(up,tapeSym()); txt(dn,tapeSym()); const n=TAPE+run.rows+1; for(let i=0;i<n;i++) T.appendChild(mk('tc')); R.append(up,dn,T); tapes[c]={R,T,up,dn,n,A:null}; }); }
 function rollReel(c,res){                      // start turning. The loop joins up with itself, so it never jumps
   const t=tapes[c]; if(!t||calm()||speed()>=8) return; const k=strips?strips.length+strips.join(''):''; if(t.k!==k){ t.k=k; const L=Array.from({length:TAPE},tapeSym); for(let i=0;i<t.n;i++) txt(t.T.children[i],L[i%TAPE]); }      // the tape is only redrawn when your reels change
-  for(let r=0;r<run.rows;r++) cellAt(c,r).classList.toggle('keep',!!(res.raw[c]&&res.raw[c][r]==='BROKEN')); t.R.classList.add('rolling'); if(t.A) t.A.cancel();
+  for(let r=0;r<run.rows;r++) cellAt(c,r).classList.toggle('keep',!!(res.raw[c]&&(res.raw[c][r]==='BROKEN'||BOOM[res.raw[c][r]]&&shown[c][r]===res.raw[c][r]))); t.R.classList.add('rolling'); if(t.A) t.A.cancel();
   t.A=t.T.animate([{transform:'translateY(-'+TAPE/t.n*100+'%)'},{transform:'none'}],{duration:TAPE*46,iterations:Infinity}); t.A.playbackRate=Math.max(1,speed()); }
 function landReel(c,g){                        // the last stretch: what was on show runs off the bottom as the result drops in, overshoots a touch and settles
   const t=tapes[c]; setReel(c,g); if(!t) return; t.R.classList.remove('hot'); const was=!!t.A; if(t.A){ t.A.cancel(); t.A=null; } if(!was||speed()>=8){ t.R.classList.remove('rolling'); return; }
@@ -3751,15 +3832,15 @@ setInterval(()=>{ if(zenAuto && !autoStop() && !busy && !document.hidden && !doc
 const PLAY_SIZES=[[5,3],[5,4],[5,5],[6,4],[6,5]], PLAY_STEPS=[0,1,2,3,5];
 const PLAY_CHARMS=['overclock','snowball','power_surge','four_leaf','mirror','echo_call','big_shapes','mulligan','cherry_bomb','atom_surplus','atom_infusion','securitron','scatter_caps','bag_man','loaded','shrooms'];
 const PLAY_LEG=['supernova','cathedral','juicer','third_eye','infinity','loaded_god'].filter(k=>LEGENDS[k]), PLAY_CALLERS=['reactor'].concat(ARTISTS);
-const CALM_KEYS=['cols','rows','grown','sup','boost','charms','leg','callers','art','paint','modes','mi','rig'], godOn=()=>!!(run&&run.zen&&run.calm);
+const CALM_KEYS=['cols','rows','grown','sup','boost','charms','leg','callers','art','paint','modes','mi','rig','boom','reacts','rain'], godOn=()=>!!(run&&run.zen&&run.calm);
 function godStart(){ if(run.calm) return; run.calm=JSON.parse(JSON.stringify(Object.fromEntries(CALM_KEYS.map(k=>[k,run[k]])))); ARTISTS.forEach(a=>{ run.art[a]=Object.fromEntries(SLOT_IDS.map(k=>[k,1])); }); }
 function godChange(fn){ if(busy||!run.zen) return; godStart(); fn(); godApply(); }
-function godApply(grid){ run.locks=[]; run.shroomed=[]; run._shrooms=0; run.snow=0; run.worth=null; run.mi=Math.min(run.mi||0,Math.max(0,run.modes.length-1)); if(!run.modes.length) run.rig=0; rebuildStrips(); if(!run.grid||run.grid.length!==run.cols||run.grid[0].length!==run.rows||run.grid.flat().some(s=>!strips.includes(s))) run.grid=rollGrid(); buildReels(); clearLights(); refreshControls(); save(); renderGod(); }
+function godApply(grid){ run.locks=[]; run.shroomed=[]; run._shrooms=0; run.snow=0; run.worth=null; run.mi=Math.min(run.mi||0,Math.max(0,run.modes.length-1)); if(!run.modes.length) run.rig=0; rebuildStrips(); if(!run.grid||run.grid.length!==run.cols||run.grid[0].length!==run.rows||run.grid.flat().some(s=>!strips.includes(s)&&!(BOOM[s]&&boomOn()))) run.grid=rollGrid(); buildReels(); clearLights(); refreshControls(); save(); renderGod(); }
 function godReset(){ if(busy||!run.calm) return; CALM_KEYS.forEach(k=>{ run[k]=run.calm[k]; }); run.calm=null; run.melt=0; run.bags=null; run.bloom=0; if(!run.modes||!run.modes.length) run.modes=['flip']; godApply(); toast('🌙 Back to calm'); }
 const pick1=L=>L[Math.random()*L.length|0];
 // a whole new machine nobody asked for
 function godRandom(){ godChange(()=>{ [run.cols,run.rows]=pick1(PLAY_SIZES); run.modes=MODE_IDS.filter(()=>Math.random()<.4); if(!run.modes.length) run.modes=[pick1(MODE_IDS)]; run.mi=0; run.rig=1; run.sup={}; run.boost={}; ORDER.forEach(s=>{ const x=Math.random(); if(x<.4) run.sup[s]=1; else if(x<.55&&ORDER.filter(k=>run.boost[k]!==OFF).length>4) run.boost[s]=OFF; else if(x<.7) run.boost[s]=6; });
-    run.charms={}; PLAY_CHARMS.forEach(k=>{ if(Math.random()<.3) run.charms[k]=Math.min(CHARMS[k].max||9,pick1([1,2,3])); }); run.leg={}; PLAY_LEG.forEach(k=>{ if(Math.random()<.2) run.leg[k]=1; }); run.callers={}; PLAY_CALLERS.forEach(k=>{ if(Math.random()<.4) run.callers[k]=pick1([1,3,5]); }); SLOT_IDS.forEach(k=>{ run.paint[k]=pick1(ARTISTS); }); }); toast('🎲 Good luck working out what that does'); SND.preview&&SND.preview(); }
+    run.charms={}; PLAY_CHARMS.forEach(k=>{ if(Math.random()<.3) run.charms[k]=Math.min(CHARMS[k].max||9,pick1([1,2,3])); }); run.leg={}; PLAY_LEG.forEach(k=>{ if(Math.random()<.2) run.leg[k]=1; }); run.callers={}; PLAY_CALLERS.forEach(k=>{ if(Math.random()<.4) run.callers[k]=pick1([1,3,5]); }); SLOT_IDS.forEach(k=>{ run.paint[k]=pick1(ARTISTS); }); run.boom=1; run.reacts=1; run.rain=Math.random()<.4?1:0; }); toast('🎲 Good luck working out what that does'); SND.preview&&SND.preview(); }
 const OFF=-99, symState=s=>run.boost[s]===OFF?'off':sup(s)?'super':(run.boost[s]||0)>0?'lots':'plain', SYM_WORD={plain:'normal',lots:'lots of it',super:'super',off:'gone'};
 function symNext(s){ const k=symState(s), left=ORDER.filter(x=>run.boost[x]!==OFF).length; delete run.boost[s]; delete run.sup[s]; if(k==='plain') run.boost[s]=6; else if(k==='lots') run.sup[s]=1; else if(k==='super'&&left>3) run.boost[s]=OFF; }
 const stepOf=(n,max)=>{ const L=PLAY_STEPS.filter(x=>!max||x<=max), i=L.indexOf(n); return L[(i+1)%L.length]; };
@@ -3770,6 +3851,7 @@ function renderGod(){
   const chip=(g,id,e,n,sub,on,fn,title)=>{ const b=document.createElement('button'); b.className='gchip'+(on?' on':''); b.dataset.g=id; b.setAttribute('aria-pressed',!!on); if(title) b.title=title; b.innerHTML='<span>'+e+'</span><b>'+n+'</b>'+(sub?'<small>'+sub+'</small>':''); b.onclick=()=>{ fn(); sfx('tick'); }; g.appendChild(b); };
   let g=sec('Right now'); chip(g,'rnd','🎲','Surprise me','',0,godRandom); chip(g,'lock','💰','Lockdown','next pull',run.melt>=100,()=>godChange(()=>{ run.melt=run.melt>=100?0:100; run.bags=null; })); chip(g,'bloom','🎰','Full grid','next pull',run.bloom,()=>godChange(()=>{ run.bloom=run.bloom?0:1; run.jk={}; }));
   g=sec('Move the symbols','Pick as many as you like. You never run out of matches.'); MODE_IDS.forEach(m=>chip(g,'m-'+m,MODES[m].e,MODES[m].name,'',run.rig&&run.modes.includes(m),()=>godChange(()=>{ const had=run.rig&&run.modes.includes(m); if(!run.rig) run.modes=[]; run.modes=had?run.modes.filter(x=>x!==m):run.modes.concat(m); run.rig=run.modes.length?1:0; run.mi=Math.max(0,run.modes.indexOf(m)); }),MODES[m].desc));
+  g=sec('Explosions','4 in a line leaves 🚀. A zigzag or cross leaves 🧨. 5 in a line or a block leaves 💣. A triangle, eye, frame or X leaves 🌈. Tap one, match next to it, or push two together.'); chip(g,'tnt','🧨','TNT',boomOn()?'on':'off',boomOn(),()=>godChange(()=>{ run.boom=boomOn()?0:1; })); chip(g,'react','💥','Symbols react',reactsOn()?'on':'off',reactsOn(),()=>godChange(()=>{ if(!boomOn()){ run.boom=1; run.reacts=1; } else run.reacts=reactsOn()?0:1; })); chip(g,'rain','🌧️','TNT rain',rainOn()?'on':'off',rainOn(),()=>godChange(()=>{ const r=rainOn(); if(!r) run.boom=1; run.rain=r?0:1; }));
   g=sec('Board'); PLAY_SIZES.forEach(([c,r])=>chip(g,'s-'+c+r,miniGrid(c,r),c+'×'+r,'',run.cols===c&&run.rows===r,()=>godChange(()=>{ run.cols=c; run.rows=r; run.grid=null; })));
   g=sec('Symbols','Tap to go round: normal, lots of it, super, gone.'); ORDER.forEach(s=>{ const k=symState(s); chip(g,'y-'+s,SY[s].e,SYM_WORD[k],'',k!=='plain',()=>godChange(()=>symNext(s))); });
   g=sec('Charms','Tap to add more. They stack.'); PLAY_CHARMS.forEach(k=>{ const n=cnt(k); chip(g,'c-'+k,CHARMS[k].e,CHARMS[k].name,n?'x'+n:'',n,()=>godChange(()=>{ const v=stepOf(n,CHARMS[k].max); if(v) run.charms[k]=v; else delete run.charms[k]; }),sx(CHARMS[k].desc)); });
@@ -3780,7 +3862,8 @@ function renderGod(){
 }
 // while it plays itself with the board open, it works the board too: a few matches, then a pull
 let zenWork=0;
-function zenPlay(){ if(rigOpen&&zenWork<3){ const o=rigHint(rigBoard(),rigMode()); if(o){ zenWork++; doMove(o[0],o[1]); return; } } zenWork=0; if(run.modes&&run.modes.length>1&&run.rig) run.mi=(run.mi+1)%run.modes.length; pull(); }
+let zenSince=0;      // long chains take a while, so auto play pulls again after about 6 seconds of working the board
+function zenPlay(){ if(!zenWork) zenSince=performance.now(); else if(performance.now()-zenSince>6000) zenWork=9; if(rigOpen&&boomOn()&&zenWork<4){ const L=boomsOn(rigBoard()); if(L.length>2||L.length&&Math.random()<.35){ zenWork++; strike(pick1(L)); return; } } if(rigOpen&&zenWork<3){ const o=rigHint(rigBoard(),rigMode()); if(o){ zenWork++; doMove(o[0],o[1]); return; } } zenWork=0; if(run.modes&&run.modes.length>1&&run.rig) run.mi=(run.mi+1)%run.modes.length; pull(); }
 // ========================================================
 //  wire up
 // ========================================================
