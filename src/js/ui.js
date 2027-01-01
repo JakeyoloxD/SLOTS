@@ -66,7 +66,8 @@ function buildProgress(){
   const road=[]; CABS.forEach((c,i)=>{ if(i) road.push({at:c.at,e:'✨',t:c.name+' cabinet',ok:R>=c.at}); });
   [[3,8,4],[6,10,5],[9,12,5]].forEach(x=>road.push({at:x[0],e:'🃏',t:x[1]+' charms, '+x[2]+' callers',ok:R>=x[0]}));
   road.push({at:SUPER_FROM,e:'🌶️',t:'Super symbols',ok:R>=SUPER_FROM});
-  GROW.forEach((g,i)=>road.push({at:g.at,e:'🎰',t:g.name,ok:run.grown>i,ready:run.grown===i&&R>=g.at,wait:run.grown<i&&R>=g.at}));
+  if(slotOn()) STAGES.forEach((x,i)=>{ const done=i<(run.st||0), at=Math.max(1,R+stageAt(i)-run.er); road.push({at,e:i?x.e:'❓',t:i?x.name.toLowerCase().replace(/^./,c=>c.toUpperCase()):done?'Something came loose':'Something rattles',ok:done}); });
+  else GROW.forEach((g,i)=>road.push({at:g.at,e:'🎰',t:g.name,ok:run.grown>i,ready:run.grown===i&&R>=g.at,wait:run.grown<i&&R>=g.at}));
   const burnR=R+burnAt()-run.er; road.push({at:Math.max(burnR,1),e:'🔥',t:'Burn It Down'+(run.burns?' #'+(run.burns+1):''),ready:burnR<=R}); road.push({at:POISON_FROM,e:'🐍',t:'Poisons',ok:R>=POISON_FROM});
   road.sort((x,y)=>x.at-y.at); const stops={}; road.forEach(x=>{ (stops[x.at]=stops[x.at]||[]).push(x); }); if(!stops[R]) stops[R]=[];
   const line=Object.keys(stops).map(Number).sort((x,y)=>x-y).map(r=>'<div class="stop'+(r<R?' past':r===R?' here':'')+'"><span class="sn">'+r+'</span><div>'+(r===R?'<em>YOU ARE HERE</em>':r>R?'<em>in '+(r-R)+' round'+(r-R>1?'s':'')+'</em>':'')+
@@ -76,14 +77,15 @@ function buildProgress(){
     '<div class="pstats"><div><b>'+R+'</b>ROUND</div><div><b>'+b+'</b>BEST</div><div><b>'+run.burns+'</b>BURNS</div><div><b>'+run.nukes+'/'+NUKE_MAX+'</b>NUKES</div><div><b>'+Object.keys(run.leg).length+'/'+Object.keys(LEGENDS).length+'</b>LEGENDARIES</div></div>'+
     sec(run.won?'You beat the House':'How to win: land one nuke','<div class="nukes3">'+[1,2,3].map(i=>'<span class="'+(run.nukes>=i?'ok':'')+'">☣️</span>').join('')+'</div><p class="infotext" style="text-align:center">'+(run.won?(run.nukes<NUKE_MAX?'Land '+(NUKE_MAX-run.nukes)+' more to upgrade your win picture.':'All three. Now see how far you can go.'):'Buy any '+NUKE_NEEDS+' super symbols, then ☣️, then fill the grid with it. Two more nukes upgrade your win.')+(wins()?' Total wins: <b>'+wins()+'</b>':'')+'</p>')+
     sec('Cabinet','<div class="cabs">'+CABS.map((c,i)=>'<div class="cb'+(i===tier?' here':i<tier?' ok':'')+'"><span class="sw" data-sw="'+i+'"></span>'+c.name+'<small>'+(i<tier?'✓':i===tier?'NOW':'Round '+c.at)+'</small></div>').join('')+'</div>')+
-    sec('Machine size','<div class="cabs sizes">'+[[5,3,1]].concat(GROW.map(g=>[g.c,g.r,g.at])).map((g,i)=>'<div class="cb'+(i===run.grown?' here':i<run.grown?' ok':'')+'">'+miniGrid(g[0],g[1])+g[0]+'×'+g[1]+'<small>'+(i<run.grown?'✓':i===run.grown?'NOW':i===run.grown+1&&R>=g[2]?'IN STORE':'Round '+g[2])+'</small></div>').join('')+'</div>')+
+    (slotOn()?sec('Machines you have met: '+modesSeen().length+' of '+MODE_IDS.length,'<div class="chips">'+MODE_IDS.map(m=>{ const k=modesSeen().includes(m), now=run.st>0&&run.modes.includes(m); return '<div class="pch'+(k?' ok':'')+'"><b>'+(k?MODES[m].e+' '+MODES[m].name+(now?' (this one)':''):'❓ Not met yet')+'</b>'+(k?MODES[m].desc:'Every new machine comes apart in its own way')+'</div>'; }).join('')+'</div>'):'')+
+    (slotOn()?'':sec('Machine size','<div class="cabs sizes">'+[[5,3,1]].concat(GROW.map(g=>[g.c,g.r,g.at])).map((g,i)=>'<div class="cb'+(i===run.grown?' here':i<run.grown?' ok':'')+'">'+miniGrid(g[0],g[1])+g[0]+'×'+g[1]+'<small>'+(i<run.grown?'✓':i===run.grown?'NOW':i===run.grown+1&&R>=g[2]?'IN STORE':'Round '+g[2])+'</small></div>').join('')+'</div>'))+
     sec('Road ahead','<div class="road">'+line+'</div>')+
     sec('Super symbols: '+Object.keys(run.sup).length+' of 7. Any '+NUKE_NEEDS+' unlock ☣️','<div class="cabs sups">'+SUPER_ORDER.map(k=>'<div class="cb'+(sup(k)?' ok':'')+'"><span class="sup2">'+SUPER[k].e+'</span>'+SUPER[k].name+'<small>'+(sup(k)?'✓':'from '+SY[k].base)+'</small></div>').join('')+'</div>')+
     sec('Your machine: '+(machineName()||'still plain'),'<div class="chips">'+SLOT_IDS.map(k=>{ const a=run.paint[k]; return '<div class="pch'+(a?' ok':'')+'"><b>'+(a?artIcon(k,a)+' '+WORK[k][a][0]:SLOTS[k].e+' Plain '+SLOTS[k].name.toLowerCase())+'</b>'+(a?WORK[k][a][1]+'.':'Side with '+ARTISTS.map(x=>CALLERS[x].e).join(' ')+' to redo it')+'</div>'; }).join('')+'</div>')+
     sec('Blends: two callers with two parts each','<div class="chips">'+Object.keys(MIXES).map(k=>{ const x=k.split('+'), M=MIXES[k], is=theMix()===k; return '<div class="pch'+(is?' ok':'')+'"><b>'+CALLERS[x[0]].e+CALLERS[x[1]].e+' '+M.name+(is?' ✓':'')+'</b>'+M.desc+'</div>'; }).join('')+'</div>')+
     sec('Jackpot lights: '+Object.keys(run.lights).length+' of 7','<div class="cabs sups">'+ORDER.map(k=>'<div class="cb'+(run.lights[k]?' ok':'')+'"><span class="sup2">'+SY[k].e+'</span><small>'+(run.lights[k]?'✓':'not yet')+'</small></div>').join('')+'</div><p class="infotext">Each symbol can jackpot once a round, and every extra one in the same round pays more. Lights stay lit all run. All seven pay 10× the debt and make everything pay +50% forever, then start again.</p>')+
     sec('Callers',CALLER_IDS.map(id=>{ const c=CALLERS[id], L=lvl(id); return '<div class="prow" style="--h:'+c.hue+'"><span class="pe">'+c.e+'</span><div><b>'+c.name+'</b> <em>LV '+L+(run.perma[id]?' 🔒':'')+'</em>'+bar(L/5,c.hue)+'<small>'+(L>=5?c.ult:L>=3?'Level 5: '+c.ult:'Level 3 opens pair bonuses. Level 5: '+c.ult.split(':')[0])+'</small></div></div>'; }).join(''))+
-    sec('Burn It Down'+(run.inferno>1?': ×'+fmtX(run.inferno)+' on every win':''),'<p class="infotext">'+(topCaller()?'Your build would add <b>+'+fmtX(pyre(topCaller()).gain)+'</b> to your multiplier today. ':'')+(run.er>=burnAt()?'You can burn it when you clear this round. ':'It opens when you clear round '+(R+burnAt()-run.er)+'. ')+'Rarer things burn hotter, every round you hold on after that adds 15%, and each burn stokes the next. Every rank has its own frame.'+(bestFire()?' Your hottest fire: <b>×'+fmtX(bestFire())+'</b>, '+fireName(bestFire())+'.':'')+'</p><div class="cabs sups">'+FIRES.map((f,i)=>'<div class="cb'+(fireRank(run.inferno)===i+1?' here':fireRank(run.inferno)>i?' ok':'')+'"><span class="sup2">'+f[2]+'</span>'+f[1]+'<small>×'+fmt(f[0])+'</small></div>').join('')+'</div>'+(run.inferno>1?'<button class="shopbtn" id="rank-open" style="width:100%;margin-top:8px">'+FIRES[fireRank(run.inferno)-1][2]+' SEE YOUR PRESTIGE PICTURE</button>':'')+'<p class="infotext" style="text-align:center">Burned '+run.burns+' time'+(run.burns===1?'':'s')+' · Callers locked at level 5: '+CALLER_IDS.filter(k=>run.perma[k]>=MAXL).length+' of '+CALLER_IDS.length+' · You can save '+relicSlots()+' charm'+(relicSlots()>1?'s':'')+' next time</p>')+
+    sec('Burn It Down'+(run.inferno>1?': ×'+fmtX(run.inferno)+(slotOn()?' stakes':' on every win'):''),'<p class="infotext">'+(topCaller()?'Your build would add <b>+'+fmtX(pyre(topCaller()).gain)+'</b> to your multiplier today. ':'')+(run.er>=burnAt()?'You can burn it when you clear this round. ':'It opens when you clear round '+(R+burnAt()-run.er)+'. ')+'Rarer things burn hotter, every round you hold on after that adds 15%, and each burn stokes the next. Every rank has its own frame.'+(bestFire()?' Your hottest fire: <b>×'+fmtX(bestFire())+'</b>, '+fireName(bestFire())+'.':'')+'</p><div class="cabs sups">'+FIRES.map((f,i)=>'<div class="cb'+(fireRank(run.inferno)===i+1?' here':fireRank(run.inferno)>i?' ok':'')+'"><span class="sup2">'+f[2]+'</span>'+f[1]+'<small>×'+fmt(f[0])+'</small></div>').join('')+'</div>'+(run.inferno>1?'<button class="shopbtn" id="rank-open" style="width:100%;margin-top:8px">'+FIRES[fireRank(run.inferno)-1][2]+' SEE YOUR PRESTIGE PICTURE</button>':'')+'<p class="infotext" style="text-align:center">Burned '+run.burns+' time'+(run.burns===1?'':'s')+' · Callers locked at level 5: '+CALLER_IDS.filter(k=>run.perma[k]>=MAXL).length+' of '+CALLER_IDS.length+' · You can save '+relicSlots()+' charm'+(relicSlots()>1?'s':'')+' next time</p>')+
     sec('Pair bonuses: both callers at level 3','<div class="chips">'+Object.keys(PAIRS).map(k=>{ const x=k.split('+'), p=PAIRS[k], on=pair(x[0],x[1]); return '<div class="pch'+(on?' ok':'')+'"><b>'+CALLERS[x[0]].e+CALLERS[x[1]].e+' '+p.name+(on?' ✓':'')+'</b>'+p.desc+'</div>'; }).join('')+'</div>')+
     sec('Fusions: own the charms, keep the charms',Object.keys(LEGENDS).map(k=>{ const l=LEGENDS[k], ids=Object.keys(l.need), have=ids.reduce((a,x)=>a+Math.min(cnt(x),l.need[x]),0), tot=ids.reduce((a,x)=>a+l.need[x],0), on=run.leg[k];
       return '<div class="prow'+(on?' ok':'')+'"><span class="pe">'+l.e+'</span><div><b>'+l.name+(on?' ✓':'')+'</b> <em>'+ids.map(x=>CHARMS[x].e+' '+CHARMS[x].name+' '+Math.min(cnt(x),l.need[x])+'/'+l.need[x]).join(', ')+'</em>'+bar(on?1:have/tot,300)+'<small>'+l.desc+'</small></div></div>'; }).join(''))+
@@ -97,7 +99,7 @@ function fit(){
   const w=document.querySelector('.wrap'), sig=()=>w.getBoundingClientRect().height.toFixed(1)+'|'+innerHeight+'|'+innerWidth+'|'+w.style.zoom; if(sig()===fitSig) return;      // nothing changed size
   let z=1; w.style.zoom=1;
   for(let i=0;i<3;i++){ const h=w.getBoundingClientRect().height; if(h<=innerHeight) break;
-    z=Math.max(0.6, z*innerHeight/h*0.998); w.style.zoom=z; }
+    z=Math.max(innerHeight<480?0.5:0.6, z*innerHeight/h*0.998); w.style.zoom=z; }
   fitSig=sig();
 }
 addEventListener('resize',()=>{ if(run) fit(); });
@@ -118,7 +120,8 @@ function applyTheme(){
 }
 function renderMultbar(){
   const el=$('multbar'), pills=[], add=(t,cls,id,tip)=>pills.push({t,cls,id,tip});
-  if(run.inferno>1) add('🔥 INFERNO ×'+fmtX(run.inferno),'inferno','inferno','What you burned: every win is multiplied by '+fmtX(run.inferno)+' at the very end. High Stakes has its own odds');
+  if(run.inferno>1&&slotOn()) add('🔥 STAKES ×'+fmtX(stakes()),'inferno','inferno','What you burned bought you this machine: bets, prizes and debts are all '+fmtX(stakes())+' times bigger');
+  else if(run.inferno>1) add('🔥 INFERNO ×'+fmtX(run.inferno),'inferno','inferno','What you burned: every win is multiplied by '+fmtX(run.inferno)+' at the very end. High Stakes has its own odds');
   CALLER_IDS.forEach(id=>{ const L=lvl(id); if(!L) return; const c=CALLERS[id];
     add(c.e+' '+L+(run.perma[id]?'🔒':''),'caller','@'+id, c.name+' level '+L+'. '+c.gain(L)+' Price: '+c.price+(L>=5?' '+c.ult:'')); });
   activePairs().forEach(k=>add(PAIRS[k].e+' '+PAIRS[k].name,'pair','',PAIRS[k].name+': '+PAIRS[k].desc));
@@ -196,7 +199,6 @@ function renderLocks(){
   run.locks.forEach(l=>{ const e=cellAt(l.c,l.r); if(!e) return; setCell(l.c,l.r,l.s); e.classList.add('ice'); e.classList.toggle('coral',!!l.coral); const n=l.coral?'🪸':String(l.left); if(e.dataset.left!==n) e.dataset.left=n; });
 }
 function toggleLock(c,r){
-  if(run.sweet){ sweetTap(c,r); return; }
   if(busy || run.phase!=='play') return;
   if(!lvl('freezer') || dead(shown[c][r])){ const y=SY[shown[c][r]]; toast(y.e+' '+y.name+': '+y.does); return; }
   const i=run.locks.findIndex(l=>l.c===c&&l.r===r); run.autoLock=false;     // your picks from here until the next round
@@ -335,7 +337,7 @@ function superFX(w){
 }
 
 // ---------- flow ----------
-function startRun(){ run=freshRun(); let old=0; try{ old=localStorage.getItem('mrhouse_rules')==='old'; }catch(e){} if(!old) Object.assign(run,{slot:1,rules:{},bank:SLOT_BANK,quota:SLOT_DEBT[0]}); rebuildStrips(); clearLights(); openDraft(true,{}); }
+function startRun(){ run=freshRun(); let old=0; try{ old=localStorage.getItem('mrhouse_rules')==='old'; }catch(e){} if(!old) Object.assign(run,{slot:1,rules:{},st:0,swaps:0,rig:0,bank:SLOT_BANK,quota:SLOT_DEBT[0]}); if(!old) run.modes=pickModes(); rebuildStrips(); clearLights(); openDraft(true,{}); }
 function startRound(){
   run.phase='play'; armed=null; run.mulls=0; addSwaps(); run.freeUsed=0; run.freeSpins=0; run.phoenix=false; run.streak=0; run.locks=[]; run.autoLock=true; run.don=0; run.roundWon=0; run.nukeWon=0; artRound(); artView=null;
   if(!run.leg.third_eye){ run._shrooms=0; run._pentacle=0; run.shroomed=[]; }
@@ -351,7 +353,7 @@ function refreshControls(){
   lever.disabled = !play; lever.classList.toggle('busy',busy);
   if(!busy && run.bank<2) armed=null;
   const hot=armed&&!melt; lever.classList.toggle('armed',!!hot||lc); lever.classList.toggle('melt',melt);
-  html(lever, !busy&&!lc&&lastSwaps() ? '🍬 SWAP<small>'+run.swaps+' left, last chance</small>' : melt ? '🔒 LOCKDOWN<small>free, 💰 lock in place</small>' : lc ? 'DOUBLE OR NOTHING<small>last chance</small>'
+  html(lever, !busy&&!lc&&lastSwaps() ? MODES[rigMode()].e+' '+MODES[rigMode()].name+'<small>'+run.swaps+' left, last chance</small>' : melt ? '🔒 LOCKDOWN<small>free, 💰 lock in place</small>' : lc ? 'DOUBLE OR NOTHING<small>last chance</small>'
     : hot ? (armed==='all'?'ALL IN':'HALF')+'<small>'+(busy ? 'riding' : fmt(hsStake(armed))+' on the line')+'</small>'  : leverIcon()+'PULL'+(met?'<small>risk it, '+run.spinsLeft+' left</small>':' LEVER'));
   cash.disabled = busy || (!met && !lc); cash.classList.toggle('quit',lc); cash.classList.toggle('short',play&&!met&&!lc);
   html(cash, lc ? 'GIVE UP<small>face the House</small>' : 'CASH OUT<small>'+(play&&!met?'need '+fmt(run.quota-run.bank)+' more':'pay '+fmt(run.quota))+'</small>');
@@ -359,7 +361,7 @@ function refreshControls(){
   const don=$('don-btn'); don.hidden = busy || !play || lc || !(run.don>0); if(!don.hidden) html(don,'🎲 DOUBLE OR NOTHING <b>'+fmt(Math.min(run.don,run.bank))+'</b>');
   renderHUD(); renderLocks(); renderMarquee(); renderAuto(); syncParts(); paintDue=true; soon(); SND.layer(run.paint.sound); SND.scene(run.paint.scene);
   if(run.zen) renderZen(); else{ const o=zenOpen(); txt($('zen-btn'),o?'🌙 ZEN':'🔒 ZEN'); txt($('zen-title'),o?'🌙 ZEN MODE':'🔒 ZEN MODE: beat the House to unlock'); }
-  renderBoard(); showWaiting(); renderSweet();
+  renderBoard(); showWaiting(); renderRig();
 }
 // Where a run stands between spins. Also used after loading a save.
 function settle(){
@@ -368,10 +370,11 @@ function settle(){
   busy=false; artView=null; zenIdle=performance.now(); const met = run.bank >= run.quota;
   if(run.phase==='play' && run.nukes>(run.won||0) && (run.won||0)<NUKE_MAX){ showWin(); return; }
   if(run.phase==='play' && !meltReady()){
-    if(run.spinsLeft<=0){ if(met){ roundClear(); return; } if(!lastChance()&&!(lastSwaps()&&forceSweet())){ foreclose(); return; } }
-    else if(!met && run.bank<1 && !freeNow()&&!(lastSwaps()&&forceSweet())){ foreclose(); return; }
+    if(run.spinsLeft<=0){ if(met){ roundClear(); return; } if(!lastChance()&&!(lastSwaps()&&forceRig())){ foreclose(); return; } }
+    else if(!met && run.bank<1 && !freeNow()&&!(lastSwaps()&&forceRig())){ foreclose(); return; }
   }
-  refreshControls(); if($('aura').classList.contains('spin')) paintAura(); save();
+  if(run.phase==='play'&&stageDue()&&!document.querySelector('.scrim.on')){ showBreak(); return; }
+  refreshControls(); if($('aura').classList.contains('spin')) paintAura(); save(); clue();
 }
 function banner(txt, cls, small){ const b=$('banner'); b.textContent=txt; b.className='banner'+(cls?(' '+cls):''); if(small){ const s=document.createElement('small'); s.textContent=small; b.appendChild(s); } explain(null); if(txt && speed()<2) $('say').textContent=txt+(small?'. '+small:''); }
 // what a pull really did to your caps. Paying back less than it cost is never dressed up as a win
@@ -383,7 +386,7 @@ function gain(n){ run.bank=Math.min(1e300,run.bank+n); run.totalWon=Math.min(1e3
 
 function pull(){
   if(busy || run.phase!=='play') return;
-  if(!lastChance()&&lastSwaps()){ if(forceSweet()) sweetPull(); return; }
+  if(!lastChance()&&lastSwaps()){ if(forceRig()) rigPull(); return; }
   if(meltReady()){ lockdown(); return; }
   if(lastChance()){ doubleUp(); return; }
   if(run.spinsLeft<=0) return;
@@ -423,7 +426,7 @@ function pull(){
     res.shattered.forEach(id=>toast('💔 Glass '+CHARMS[id].name+' shattered'));
     if(phoenix) toast('🔥 Phoenix! You rise with '+fmt(run.bank)+' caps');
     if(skull){ toast('💀💀💀 The skulls eat '+fmt(skull)+' caps'); shakeApp(); sfx('miss'); }
-    renderHUD(); landStreak(fs); if(res.swaps) toast('🍒 +'+res.swaps+' swaps',true);
+    renderHUD(); landStreak(fs); if(res.swaps) toast('🍒 +'+res.swaps+' '+MODES[rigMode()].e,true);
     if(hs && res.win<=0){ banner((hs==='all'?'OBLITERATED':'BURNED')+' -'+fmt(bet-refund)+' caps','miss'); tell(); shakeApp(); sfx('miss');
       after(hs==='all'?900:300, settle); return; }
     if(res.win<=0){ line(); if(!run.zen) tell(); settle(); return; }
@@ -509,11 +512,11 @@ function showDead(){
 
 // ---------- round end ----------
 function openDraft(starter, x){
-  shopStep=null;  run.phase='shop'; if(run.slot&&!starter&&run.round===5) toast('🎰 That is the five rounds I tuned. Keep going if you like, but round 6 on is not balanced yet',true); const poison = !starter && run.round+1>=POISON_FROM;
+  shopStep=null;  run.phase='shop';  const poison = !starter && run.round+1>=POISON_FROM;
   run.shop={starter, interest:x.interest||0, tax:x.tax||0, over:x.over||[], pool:rollDraft(offerCount()), selected:null, call:starter?null:rollCall(), callSel:null, poison:poison?rollPoison():null, poisonSel:null, rerolls:0, bonus:0};
   newStore(); save(); showShop();
 }
-function showShop(){ peek=null; refreshControls(); if(!shopSteps().every(x=>x.done)) shopStep=null; $('shop-title').textContent = run.shop.starter ? 'STARTING STAKE' : run.shop.burned ? 'FROM THE ASHES' : 'ROUND '+run.round+' CLEARED'; renderShop(); openOnly('scrim-shop'); }
+function showShop(){ peek=null; refreshControls(); if(!shopSteps().every(x=>x.done)) shopStep=null; $('shop-title').textContent = run.shop.starter ? 'STARTING STAKE' : run.shop.walked ? 'A DIFFERENT MACHINE' : run.shop.burned ? 'FROM THE ASHES' : 'ROUND '+run.round+' CLEARED'; renderShop(); openOnly('scrim-shop'); }
 function shopNeed(){ const s=run.shop; return !s.selected?'PICK A CHARM':(s.call&&s.callSel===null)?'PICK A CALL':needPart()?'PICK A PART':(s.poison&&!s.poisonSel)?'POISON OR NOT?':''; }
 // one decision on screen at a time. Tap a finished one to change it
 let shopStep=null;
@@ -625,7 +628,7 @@ function drawStore(){
   showStoreTab(storeTab); $('st-machine').classList.toggle('dot',!!storeNews());
   const gb=$('growbox'), g=nextGrow(), open=growOpen(); gb.innerHTML='';
   if(slotOn()) RULE_IDS.filter(k=>!rule(k)).forEach(k=>{ const R=RULES[k], ok=ruleOpen(k), p=storePrice('rule',k), b=document.createElement('button'); b.className='growbtn rulebtn'; b.disabled=!ok||!canBuy(p);
-    b.innerHTML=R.e+' BREAK A RULE: '+R.name.toUpperCase()+' <small>'+R.desc+'</small> <span class="pr">'+(ok?fmt(p):'opens round '+R.at)+'</span>';
+    b.innerHTML=R.e+' BREAK A RULE: '+R.name.toUpperCase()+' <small>'+R.desc+'</small> <span class="pr">'+(ok?fmt(p):'opens round '+Math.max(run.round+1,run.round+ruleAt(k)-run.er))+'</span>';
     b.onclick=()=>{ if(b.disabled||!canBuy(p)) return; run.bank-=p; breakRule(k); confetti(1.5); vib(40); bought(R.e+' '+R.name+': '+R.desc); }; gb.appendChild(b); });
   if(g){ const p=storePrice('grow'), b=document.createElement('button'); b.className='growbtn'; b.disabled=!open||!canBuy(p);
     b.innerHTML='🎰 GROW THE MACHINE: '+g.name.toUpperCase()+' <small>'+run.cols+'×'+run.rows+' → '+g.c+'×'+g.r+(g.r>run.rows||g.c>run.cols?', '+(patternsFor(g.c,g.r).length-patternsFor(run.cols,run.rows).length)+' more ways to win':'')+'</small> <span class="pr">'+(open?fmt(p):'opens round '+growAt(g))+'</span>';

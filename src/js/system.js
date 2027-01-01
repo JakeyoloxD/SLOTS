@@ -19,7 +19,7 @@ let opener=null;
 function openOnly(id){ const was=scrimOn(), f=document.activeElement; if(!was&&f&&f!==document.body) opener=f; const sc0=$(id), again=was===sc0; document.querySelectorAll('.scrim').forEach(s=>s.classList.remove('on')); const sc=$(id); sc.classList.add('on'); if(mashing()){ sc.classList.add('fresh'); setTimeout(()=>sc.classList.remove('fresh'),450); } const p=$(id).querySelector('.panel'); if(p){ p.scrollTop=0; } setInert(); if(!again){ const t=p||sc; t.tabIndex=-1; t.focus({preventScroll:true}); } }
 function closeAll(){ const was=scrimOn(); document.querySelectorAll('.scrim').forEach(s=>s.classList.remove('on')); setInert(); if(was&&opener&&document.contains(opener)&&opener.offsetParent) opener.focus({preventScroll:true}); if(was) opener=null; }
 // Escape does what the panel's own way out does. Panels that need a decision have none, so it does nothing there
-const WAYOUT={'scrim-menu':'menu-close','scrim-store':'store-close','scrim-burn':'altar-back','scrim-machine':'machine-close','scrim-zen':'zen-back','scrim-fs':'fs-close','scrim-rank':'rank-go','scrim-win':'win-more'};
+const WAYOUT={'scrim-menu':'menu-close','scrim-store':'store-close','scrim-burn':'altar-back','scrim-machine':'machine-close','scrim-zen':'zen-back','scrim-fs':'fs-close','scrim-rank':'rank-go','scrim-break':'break-go','scrim-win':'win-more'};
 function escape(){ const L=[...document.querySelectorAll('.scrim.on')], s=L[L.length-1]; if(!s) return false; const b=WAYOUT[s.id]?$(WAYOUT[s.id]):s.querySelector('[data-close]'); if(b) b.click(); return !!b; }
 
 // ---------- clock (reg: 12h local time) ----------
@@ -40,7 +40,7 @@ function load(){
     r.px=Object.assign(freshPx(), r.px); if(s.lives===undefined){ r.lives=LIVES; r.anger=1; } if(r.won===1&&r.nukes>=3) r.won=3;
     if(!s.art) ARTISTS.forEach(a=>SLOT_IDS.slice(0,((s.callers||{})[a]||0)+((s.perma||{})[a]||0)).forEach(k=>{ (r.art[a]=r.art[a]||{})[k]=1; if(!r.paint[k]) r.paint[k]=a; }));      // runs from before the paintwork get the parts their callers would have built
     if(s.inferno===undefined) r.inferno=1+5*(r.burns||0);                              // burns from before the sacrifice are worth something too
-    if(r.slot){ if(r.swaps===undefined){ r.swaps=3; r.swapBet=0; } r.sweet=r.sweet?1:0; }
+    if(r.slot){ r.rules=r.rules||{}; r.st=r.st||0; r.swaps=r.swaps||0; r.modes=(r.modes||['flip']).filter(m=>MODES[m]); if(!r.modes.length) r.modes=['flip']; if(!s.modes){ r.rows=3; r.cols=5; r.grown=0; r.grid=null; r.quota=Math.min(r.quota,1e299); } delete r.sweet; }
     run=r; if(s.lives===undefined && r.phase==='play') r.quota=Math.min(r.quota,Math.max(1,quotaFor(r.er)));      // runs from before the debts came down get the lower one
     if(s.num===undefined){ r.num=0; shrinkSave(r); }
     return true;

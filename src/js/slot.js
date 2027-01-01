@@ -4,12 +4,12 @@ const slotOn=()=>!!(run&&run.slot);
 const LINE_PAY={3:1,4:1.5,5:3,6:6}, EXTRA_CELL=.2;      // what a line pays by how many reels it crosses. Each spare matching symbol joined on adds a fifth
 const RULES={
   col:   {e:'📏', name:'Columns',     at:2, cost:.35, desc:'3 of a kind stacked in one reel pays too'},
-  square:{e:'🧱', name:'Squares',     at:2, cost:.3,  desc:'4 of a kind in a 2×2 square pays ×3'},
-  any:   {e:'🎯', name:'Second Start', at:3, cost:.6,  desc:'Lines can start on the second reel as well as the first'},
-  big:   {e:'👁️', name:'Triangles and the Eye', at:4, cost:.4, desc:'The big shapes pay. Rare: ×40 for a triangle, ×60 for the Eye'}
+  square:{e:'🧱', name:'Squares',     at:4, cost:.3,  desc:'4 of a kind in a 2×2 square pays ×3'},
+  any:   {e:'🎯', name:'Second Start', at:6, cost:.6,  desc:'Lines can start on the second reel as well as the first'},
+  big:   {e:'👁️', name:'Triangles and the Eye', at:8, cost:.4, desc:'The big shapes pay. Rare: ×40 for a triangle, ×60 for the Eye'}
 };
 const RULE_IDS=Object.keys(RULES), rule=k=>!!(run.rules&&run.rules[k]), ruleCount=()=>RULE_IDS.filter(rule).length;
-const ruleOpen=k=>slotOn()&&!rule(k)&&run.round+(run.phase==='shop'?1:0)>=RULES[k].at;
+const ruleOpen=k=>slotOn()&&!rule(k)&&run.er+(run.phase==='shop'?1:0)>=ruleAt(k);
 function breakRule(k){ (run.rules=run.rules||{})[k]=1; }
 // charms that need several shapes in one pull are no use to a machine that only pays lines, so they wait until you have broken 2 rules
 const NEEDS_SHAPES=['lucky_cat','pentacle','shrooms','full_house','middle_man','corner_store','mirror','big_shapes'];
@@ -49,4 +49,7 @@ function slotStakes(stake){
 // Nudge: the first two reels lined up and the third let you down, so now and then it goes round again
 function nudge(g,steps){ if(!has('nudge')||slotLines(g).length) return; const a=alive(g,1); if(!a||!RNG.chance(Math.min(.75,.25*stk('nudge')))) return; const ch=[]; for(let r=0;r<run.rows;r++) if(g[2][r]!=='BROKEN'&&!isLocked(2,r)){ g[2][r]=rollSym(); ch.push({c:2,r,s:g[2][r]}); } if(ch.length) steps.push({fx:'nudge',cells:ch}); }
 const lockPulls=()=>LOCK_PULLS+(slotOn()?stk('spare_key'):0);
-const SLOT_BANK=30, SLOT_DEBT=[34,58,170,720,3400,12000];      // you start short of the first debt, so the first pull already matters
+const SLOT_BANK=30, SLOT_DEBT=[34,46,125,580,2100,7000,20000,58000,170000,480000,1.35e6,5.2e6,1.6e7,4.8e7], SLOT_G=2.6, CLIMB=1.15, SHY=1.25;      // you start short of the first debt, so the first pull already matters
+// what you have burned decides how rich a machine you sit down at. Bets, prizes and debts all go up by it, so round 1 stays round 1
+const stakes=()=>slotOn()?Math.max(1,Math.round(run.inferno||1)):1;
+function slotDebt(er){ const n=SLOT_DEBT.length; let d=SLOT_DEBT[Math.min(er,n)-1]; for(let r=n+1;r<=er;r++) d*=SLOT_G+.1*(r-n); d*=CLIMB**(run.burns||0)*(run.px.debt||1)*stakes(); if(lvl('banker')>=5) d*=.75; if(!(d<1e300)) return 1e300; if(d<1000) return Math.round(d); const p=Math.pow(10,Math.floor(Math.log10(d))-1); return Math.min(1e300,Math.round(d/p)*p); }

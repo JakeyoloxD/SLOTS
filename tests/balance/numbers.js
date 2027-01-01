@@ -4,13 +4,13 @@ for(const n of ['freshRun','rebuildStrips','quotaFor','roundSpins','allBets','do
 const POIS=ev('POISONS'),B=ev('POISON_FROM'),CH=ev('CHARMS'),RNG=ev('RNG');
 const pr={overclock:7,snowball:7,power_surge:6,lucky_seven:6,last_call:6,middle_man:7,loner:3,full_house:4,corner_store:2,mirror:8,holy_pattern:10,echo_call:6,big_shapes:7,securitron:4,diamond_cut:5,atom_infusion:8,cherry_bomb:7,scatter_caps:5,four_leaf:8,rabbit_foot:10,atom_surplus:6,loaded:5,deadline:7,mulligan:3,comp:2,interest:3,high_roller:8,insurance:5,lucky_cat:2,shrooms:6,pentacle:7};
 function play(P,trace){
-  const run=f.freshRun();if(P.slot){run.slot=1;run.rules={};run.bank=ev('SLOT_BANK')}E.setRun(run);f.rebuildStrips();const smart=P.smart;
+  const run=f.freshRun();if(P.slot){run.slot=1;run.rules={};run.st=0;run.swaps=0;run.modes=[P.mode||'flip'];run.bank=ev('SLOT_BANK')}E.setRun(run);f.rebuildStrips();const smart=P.smart;
   const val=o=>pr[o.split(':')[0]]*(o.includes(':g')&&!o.includes('gold')?1.6:1)+Math.random()*2;
   const best=a=>P.mid&&RNG.bounded(2)?a[RNG.bounded(a.length)]:smart?a.slice().sort((x,y)=>val(y)-val(x))[0]:a[RNG.bounded(a.length)];
   run.phase='play';f.takeCharm(best(f.rollDraft(f.offerCount())));f.newStore();
   const fav=P.fav||null;let burns=[];
   for(;run.round<P.max;){
-    run.phase='play';f.artRound();run.mulls=0;if(P.slot)ev('addSwaps')();run.freeUsed=0;run.freeSpins=0;run.phoenix=false;run.streak=0;run.locks=[];if(!run.leg.third_eye){run._shrooms=0;run._pentacle=0;run.shroomed=[]}
+    run.phase='play';f.artRound();run.mulls=0;if(P.slot){while(ev('stageDue')())ev('nextStage')();ev('addSwaps')();}run.freeUsed=0;run.freeSpins=0;run.phoenix=false;run.streak=0;run.locks=[];if(!run.leg.third_eye){run._shrooms=0;run._pentacle=0;run.shroomed=[]}
     run.quota=f.quotaFor(run.er);run.spinsLeft=f.roundSpins();run.roundWon=0;run.nukeWon=0;f.rebuildStrips();
     if(run.bank<1)run.bank=5*f.betOptions(run.er)[0];
     for(;;){
@@ -28,7 +28,7 @@ function play(P,trace){
       if(!free)run.bank-=bet;else if(f.stk('comp')>run.freeUsed)run.freeUsed++;else run.freeSpins--;
       run.spinsLeft--;run.spinNo++;
       let s=f.doSpin(bet);while(!s.win&&run.mulls<f.mullMax()){run.mulls++;s=f.doSpin(bet)}
-      if(s.stages.length)global.big=Math.max(global.big||1,s.stages[s.stages.length-1].cum);f.afterMath(s,false);if(P.slot&&!run.zen){run.grid=s.grid;if(!ev('canSweet')())0;else{const w=ev('sweetAuto')();if(P.sweet&&w)P.sweet.push(w/bet);}}global.lastBet=bet;if(P.count)P.count(run,s,bet);if(s.sevenPay){run.bank+=s.sevenPay;run.roundWon+=s.sevenPay;run.nukeWon+=s.sevenPay}if(smart)f.autoFreeze(s.end||s.grid);run.bank=Math.min(1e300,run.bank+s.win);run.roundWon+=s.win;if(f.isNuke(s))f.fallout(s.win);if(s.skulls>=3)run.bank=Math.floor(run.bank/2);
+      if(s.stages.length)global.big=Math.max(global.big||1,s.stages[s.stages.length-1].cum);f.afterMath(s,false);if(P.slot){run.grid=s.grid;if(!P.norig&&ev('canRig')()){const w=ev('rigAuto')(P.rigskill||0);run._rig=(run._rig||0)+w;}}global.lastBet=bet;if(P.count)P.count(run,s,bet);if(s.sevenPay){run.bank+=s.sevenPay;run.roundWon+=s.sevenPay;run.nukeWon+=s.sevenPay}if(smart)f.autoFreeze(s.end||s.grid);run.bank=Math.min(1e300,run.bank+s.win);run.roundWon+=s.win;if(f.isNuke(s))f.fallout(s.win);if(s.skulls>=3)run.bank=Math.floor(run.bank/2);
     }
     global.L=global.L||{};(L[run.round]=L[run.round]||[]).push([run.quota,run.roundWon,ev('steadyMult()'),global.big||1,run.bank]);global.big=1;f.overkill();run.bank-=run.quota;if(run.px.tax)run.bank=Math.floor(run.bank*(1-run.px.tax));run.bank+=Math.ceil(run.bank*f.interestRate());
     if(trace)trace.push([run.round,run.er,run.quota,run.roundWon,run.bank,f.luckLevel()]);

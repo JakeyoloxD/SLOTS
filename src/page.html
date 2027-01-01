@@ -62,7 +62,8 @@
       <div class="meltbar" id="melt"><div class="meltfill" id="meltfill"></div><span id="meltlabel">LOCKDOWN 0%</span></div>
       <div class="combopill" id="combopill"><div class="cp-combo" id="cp-combo">COMBO ×1</div><div class="cp-score" id="cp-score">+0</div></div>
       <div class="bags" id="bags" aria-hidden="true"></div>
-      <div class="streakpill" id="streakpill" hidden></div><div class="streakpill lockpill" id="lockpill" hidden></div><div class="streakpill lockpill sweetpill" id="sweetpill" hidden></div>
+      <div class="streakpill" id="streakpill" hidden></div><div class="streakpill lockpill" id="lockpill" hidden></div><button class="streakpill lockpill rigpill" id="rigpill" hidden></button>
+      <div class="rig" id="rig" aria-label="The open board" hidden></div>
     </div>
 
 
@@ -73,7 +74,7 @@
       <div class="pullrow"><button class="cash" id="cash-btn" disabled>CASH OUT</button><button class="lever" id="lever">PULL LEVER</button></div>
       <div class="minirow">
         <button class="mini storebtn" id="store-btn">🛒 STORE</button>
-        <button class="mini sweetbtn" id="sweet-btn" title="Swap two symbols between pulls" hidden></button>
+        <button class="mini rigbtn" id="rig-btn" title="Move the symbols yourself between pulls" hidden></button>
         <button class="mini autobtn" id="auto-btn">▶ AUTO</button>
       </div>
     </div>
@@ -224,6 +225,8 @@
   </div>
 </div>
 <div class="scrim" id="scrim-how"><div class="panel" role="dialog" aria-modal="true" style="max-width:520px"><h2>HOW IT PAID</h2><div id="how-body"></div><div class="closew"><button class="shopbtn" data-close="scrim-how">CLOSE</button></div></div></div>
+
+<div class="scrim" id="scrim-break"><div class="panel" role="dialog" aria-modal="true" style="max-width:520px;text-align:center"><h2 id="break-title"></h2><div id="break-body"></div><div class="closew"><button class="go" id="break-go">TRY IT</button></div></div></div>
 
 <div class="scrim" id="scrim-build"><div class="panel" role="dialog" aria-modal="true" style="max-width:560px"><h2>YOUR BUILD</h2><div id="build-body"></div><div class="closew"><button class="shopbtn" id="build-machine">🎨 MACHINE</button> <button class="shopbtn" data-close="scrim-build">CLOSE</button></div></div></div>
 

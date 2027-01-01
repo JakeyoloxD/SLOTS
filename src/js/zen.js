@@ -31,7 +31,7 @@ function startZen(z){
   run=z; run.phase='play'; armed=null; artView=null; zenLeave=false; zenAuto=false; parts=[]; zenMode(true); rebuildStrips(); clearLights(); banner('',''); buildReels(); closeAll(); settle();
 }
 function leaveZen(){ zenAuto=false; if(busy){ zenLeave=true; renderZen(); return; } zenLeave=false; save(); parts=[]; zenMode(false); zenWake();
-  $('machine').classList.remove('lockdown','stakes','sweet'); if(load()) resume(); else { run=freshRun(); rebuildStrips(); clearLights(); buildReels(); refreshControls(); openOnly('scrim-title'); } }
+  $('machine').classList.remove('lockdown','stakes','rigged'); if(load()) resume(); else { run=freshRun(); rebuildStrips(); clearLights(); buildReels(); refreshControls(); openOnly('scrim-title'); } }
 // between pulls: count the wins, hand over anything new, breathe, carry on
 function zenSettle(){
   busy=false; artView=null; run.bank=0; run.don=0; run.spinsLeft=99; run.quota=1e300; run.roundWon=0; run.locks=run.locks.filter(l=>l.coral);

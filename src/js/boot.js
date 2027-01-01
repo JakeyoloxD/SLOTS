@@ -28,11 +28,10 @@ $('win-new').onclick=()=>{ run.won=Math.min(NUKE_MAX,run.nukes); startRun(); };
 $('pay-btn').onclick=$('roundline').onclick=()=>{ showTab('progress'); openOnly('scrim-pay'); };
 document.querySelectorAll('.tab').forEach(b=>{ b.onclick=()=>{ showTab(b.dataset.tab); sfx('tick'); }; });
 $('sound-btn').onclick=()=>{ renderSound(); openOnly('scrim-sound'); };
-$('menu-btn').onclick=()=>{ showMotion(); openOnly('scrim-menu'); }; $('menu-close').onclick=closeAll; $('banner').onclick=openHow; $('build-btn').onclick=openBuild; $('sweet-btn').onclick=toggleSweet;
-// swipe a symbol towards its neighbour in the Sweet Spot. Tapping one and then the other does the same
-let sw=null; const at=e=>{ const q=e.target.closest&&e.target.closest('.cell'); if(!q) return null; const c=[...$('reels').children].indexOf(q.parentNode); return [c,[...q.parentNode.children].indexOf(q),e.clientX,e.clientY]; };
-$('reels').addEventListener('pointerdown',e=>{ sw=run&&run.sweet&&!busy&&canSweet()?at(e):null; });
-addEventListener('pointerup',e=>{ const s=sw; sw=null; if(!s||!run.sweet||busy) return; const x=e.clientX-s[2], y=e.clientY-s[3]; if(Math.max(Math.abs(x),Math.abs(y))<18) return; const b=Math.abs(x)>Math.abs(y)?[s[0]+Math.sign(x),s[1]]:[s[0],s[1]+Math.sign(y)]; if(b[0]<0||b[1]<0||b[0]>=run.cols||b[1]>=run.rows) return; swiped=performance.now(); sweetTry([s[0],s[1]],b); });
+$('menu-btn').onclick=()=>{ showMotion(); openOnly('scrim-menu'); }; $('menu-close').onclick=closeAll; $('banner').onclick=openHow; $('build-btn').onclick=openBuild; $('rig-btn').onclick=toggleRig;
+$('rig').addEventListener('pointerdown',rigDown); $('rig').addEventListener('pointermove',rigMove); $('rig').addEventListener('pointerup',rigUp); $('rig').addEventListener('pointercancel',rigUp); $('rigpill').onclick=otherMode;
+addEventListener('pagehide',()=>{ if(run&&!busy&&rigOpen) save(); });
+$('break-go').onclick=()=>{ closeAll(); settle(); };
  $('build-machine').onclick=()=>{ closeAll(); $('marquee').click(); }; $('board').onclick=()=>toast('Win these in a LOCKDOWN. MINI, MINOR and MAJOR hide in the 💰. Fill every spot for the GRAND. They grow with your bet, your build and every pull',true);
 $('vol').oninput=e=>{ unlockAudio(); setLoud(e.target.value/100, MUTED&&e.target.value>0?false:null); }; $('vol').onchange=()=>sfx('tick'); $('mute-btn').onclick=()=>{ setLoud(null,!MUTED); }; $('motion-btn').onclick=()=>{ motionPref=calm()?'full':'less'; pref('motion',motionPref); showMotion(); };
 document.querySelectorAll('#store-tabs .stab').forEach(b=>{ b.onclick=()=>{ showStoreTab(b.dataset.st); document.querySelector('#scrim-store .panel').scrollTop=0; sfx('tick'); }; }); showLoud(); showMotion(); showHand(); $('hand-btn').onclick=flipHand;

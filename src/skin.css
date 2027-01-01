@@ -83,7 +83,7 @@ button,input{font-family:inherit;font-variant-numeric:inherit} b{font-weight:800
 .complabel{display:none}
 
 .wrap[data-tier='4'] .cabinet::after,.wrap[data-tier='5'] .cabinet::after{inset:-12px}
-@media(max-width:600px){.wrap[data-tier='4'] .cabinet::after,.wrap[data-tier='5'] .cabinet::after{inset:-7px}} @media(min-width:1000px){.wrap[data-tier='4'] .cabinet::after,.wrap[data-tier='5'] .cabinet::after{inset:-16px}}
+@media(max-width:600px){.wrap[data-tier='4'] .cabinet::after,.wrap[data-tier='5'] .cabinet::after{inset:-7px}} @media(min-width:1000px),(min-width:640px) and (max-height:480px){.wrap[data-tier='4'] .cabinet::after,.wrap[data-tier='5'] .cabinet::after{inset:-16px}}
 
 .wrap[data-lever=guide] .lever:not(.armed):not(.melt){background:radial-gradient(ellipse 60% 90% at 50% 50%,rgba(255,238,196,.96) 45%,transparent),repeating-linear-gradient(115deg,#d9b06a 0 9px,#a87a3c 9px 18px)} .wrap[data-lever=arsonist] .lever:not(.armed):not(.melt),.wrap[data-lever=mechanic] .lever:not(.armed):not(.melt){text-shadow:0 1px 0 rgba(255,240,200,.55)}
 
@@ -143,9 +143,14 @@ button,input{font-family:inherit;font-variant-numeric:inherit} b{font-weight:800
 .rpeek,.tape{position:absolute;left:0;right:0;pointer-events:none} .rpeek,.tc{height:var(--cell);display:flex;align-items:center;justify-content:center;font-size:calc(var(--cell)*.57)} .rpeek{opacity:.6} .rpeek.up{top:calc(var(--pk) - var(--cell))} .rpeek.dn{bottom:calc(var(--pk) - var(--cell))}
 .tape{top:0;visibility:hidden;will-change:transform} .rolling .tape,.landing .tape{visibility:visible} .rolling .tape{opacity:.85} .rolling .rpeek,.rolling .cell:not(.ice):not(.keep){visibility:hidden} .rolling .cell.ice,.rolling .cell.keep{z-index:1;background-color:#1c2c38} .reel.hot .tape{opacity:1}
 .reel.hot{border-color:#ffe27a!important;box-shadow:0 0 0 2px #ffb52e!important} .reels.paying .cell:not(.lit),.reels.paying .rpeek{opacity:.34}
-/* swaps */
-.sweetbtn[hidden]{display:none} .mini.sweetbtn{flex:1.15;padding:0 6px;color:var(--ink);white-space:nowrap} .mini.sweetbtn b{color:#ffb0dd} .mini.sweetbtn.on{border-color:#ff9ad5;background:linear-gradient(180deg,#a63d7c,#6b1f4c)} .mini.sweetbtn.on b{color:#fff}
-.machine.sweet{border-color:#ff9ad5} .machine.sweet .reels{touch-action:none} .machine.sweet .cell{cursor:pointer} .machine.sweet .rpeek{opacity:.15} .sweetpill{border-color:#ff9ad5} .cell.picked{border-radius:10px;box-shadow:inset 0 0 0 3px #fff;background:rgba(255,154,213,.4)} .cell.swapme{animation:hint 1.1s ease-in-out infinite} @keyframes hint{50%{transform:scale(1.12)}} .cell.burst{animation:burst .23s both} @keyframes burst{35%{transform:scale(1.25)}100%{transform:scale(0);opacity:0}} .cell.nope{animation:nope .28s} @keyframes nope{25%{transform:translateX(-7px)}75%{transform:translateX(7px)}} .calm .cell.swapme{animation:none;box-shadow:inset 0 0 0 2px #ff9ad5}
+/* the rig: the board opens over the reels */
+.rigbtn[hidden],.rig[hidden],.rigpill[hidden]{display:none} .mini.rigbtn{flex:1.3;padding:0 6px;color:var(--ink);white-space:nowrap} .mini.rigbtn b{color:var(--gold)} .mini.rigbtn.on{border-color:#ffd65a;background:linear-gradient(180deg,#8a5a12,#4c2c06)}
+.machine.rigged{border-color:#ffd65a} .rig{position:absolute;left:0;right:0;top:0;bottom:0;z-index:4;display:grid;grid-template-columns:repeat(var(--rc),1fr);grid-template-rows:repeat(var(--rr),1fr);overflow:hidden;border-radius:9px;background:#1a0c05;box-shadow:inset 0 0 0 2px #ffd65a;touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none;container-type:size}
+.rc{display:flex;align-items:center;justify-content:center;min-width:0;min-height:0;font-size:min(calc(100cqh/var(--rr)*.66),calc(100cqw/var(--rc)*.62));line-height:1;border:1px solid rgba(255,220,150,.1);pointer-events:none;will-change:transform} .rc.off{opacity:.45} .rc.held{background:rgba(120,210,255,.28);box-shadow:inset 0 0 0 2px #9fe8ff}
+.rc.picked,.rc.held2{border-radius:10px;box-shadow:inset 0 0 0 3px #fff;background:rgba(255,214,90,.35)} .rc.swapme{animation:hint 1.1s ease-in-out infinite} @keyframes hint{50%{transform:scale(1.13)}} .rc.burst{animation:burst .2s both} @keyframes burst{35%{transform:scale(1.25)}100%{transform:scale(0);opacity:0}} .rc.nope{animation:nope .28s} @keyframes nope{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}} .calm .rc.swapme{animation:none;box-shadow:inset 0 0 0 2px #ffd65a}
+.rigpill{pointer-events:none;font-family:var(--read)} .rigpill.two{top:auto;bottom:-20px;pointer-events:auto;cursor:pointer;min-height:36px;padding:0 14px}
+.bmode{margin:12px 0;padding:12px;border:2px solid var(--gold2);border-radius:12px;background:rgba(0,0,0,.35)} .bmode span{display:block;font-size:3rem;line-height:1.1} .bmode b{font-family:var(--big);font-weight:400;font-size:1.5rem;color:var(--gold)} .bmode p{margin:6px 0 0} .panel.fellopen{animation:fellopen .5s cubic-bezier(.3,1.4,.5,1)} @keyframes fellopen{0%{transform:rotate(-7deg) translateY(-60px);opacity:0}60%{transform:rotate(2deg)}100%{transform:none}}
+.walkbtn{display:block;width:100%;margin:10px 0 0;padding:10px 12px;min-height:48px;font-family:var(--read);font-weight:800;font-size:1rem;color:var(--ink);text-align:center;border:2px solid var(--gold2);border-radius:12px;background:rgba(0,0,0,.35);cursor:pointer} .walkbtn small{display:block;font-weight:600;font-size:.82rem;opacity:.9;margin-top:3px}
 .rulebtn{margin-bottom:8px}
 /* 💰 landing, and the reels holding their breath */
 .cell.bagpop{animation:bagpop .32s} @keyframes bagpop{40%{transform:scale(1.28)}} .machine.tense{border-color:#ffe27a} .machine.tense .reels{animation:tense .5s ease-in-out infinite} @keyframes tense{50%{opacity:.82}}
@@ -156,8 +161,8 @@ button,input{font-family:inherit;font-variant-numeric:inherit} b{font-weight:800
 /* a phone keeps the build behind one button */
 .buildbtn{display:none} .bb-who{letter-spacing:1px;overflow:hidden;white-space:nowrap;flex:1;text-align:center} .bb-fire{color:#ffb45a} .pillbox{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px} .pillbox .mpill{color:var(--ink);font-family:var(--read);font-weight:800;font-size:.86rem;padding:4px 10px;border-radius:14px;background:rgba(15,6,2,.72)} #build-body .prow{display:flex;gap:10px;align-items:center;text-align:left;padding:7px 10px;margin-bottom:6px} #build-body .prow .ce{font-size:1.6rem} #build-body .prow i{font-style:normal;color:var(--gold)}
 @media(max-width:600px){ body:not(.zen) .buildbtn{display:flex;align-items:center;gap:10px;width:100%;min-height:40px;margin:0 0 7px;padding:0 12px;font-family:var(--read);font-weight:800;font-size:.92rem;color:var(--ink);border:2px solid var(--gold2);border-radius:11px;background:linear-gradient(180deg,color-mix(in srgb,var(--wood) 88%,#fff),var(--wood2));cursor:pointer} .buildbtn i{font-style:normal;font-size:1.3rem;color:var(--gold)} .side .charms,.side .multbar,body:not(.zen) .marquee{display:none} }
-@media(min-width:1000px){ .bag{flex-direction:row;gap:6px} .bag b{font-size:clamp(.85rem,calc(var(--cell)*.26),1.7rem)} .bag:not(.bag-prize) b:empty{display:none} .board{gap:10px;padding:6px;margin-bottom:14px} .pz{min-height:50px} .pz small{font-size:.95rem} .pz b{font-size:1.45rem} .pz-grand b{font-size:1.75rem} }
-@media(min-width:1000px) and (max-height:899px){ .pz{flex-direction:row;gap:10px;min-height:34px} .board{padding:4px;margin-bottom:10px} .pz b{font-size:1.25rem} .pz-grand b{font-size:1.45rem} body:not(.zen) .marquee{display:none} body:not(.zen) .buildbtn{display:flex;align-items:center;gap:8px;width:100%;min-height:38px;margin:0 0 8px;padding:0 10px;font-family:var(--read);font-weight:800;font-size:.85rem;color:var(--ink);border:2px solid var(--gold2);border-radius:11px;background:linear-gradient(180deg,color-mix(in srgb,var(--wood) 88%,#fff),var(--wood2));cursor:pointer} .side .multbar{display:none} .machine{--fix:520px} }
+@media(min-width:1000px),(min-width:640px) and (max-height:480px){ .bag{flex-direction:row;gap:6px} .bag b{font-size:clamp(.85rem,calc(var(--cell)*.26),1.7rem)} .bag:not(.bag-prize) b:empty{display:none} .board{gap:10px;padding:6px;margin-bottom:14px} .pz{min-height:50px} .pz small{font-size:.95rem} .pz b{font-size:1.45rem} .pz-grand b{font-size:1.75rem} }
+@media(min-width:1000px) and (max-height:899px),(min-width:640px) and (max-height:480px){ .pz{flex-direction:row;gap:10px;min-height:34px} .board{padding:4px;margin-bottom:10px} .pz b{font-size:1.25rem} .pz-grand b{font-size:1.45rem} body:not(.zen) .marquee{display:none} body:not(.zen) .buildbtn{display:flex;align-items:center;gap:8px;width:100%;min-height:38px;margin:0 0 8px;padding:0 10px;font-family:var(--read);font-weight:800;font-size:.85rem;color:var(--ink);border:2px solid var(--gold2);border-radius:11px;background:linear-gradient(180deg,color-mix(in srgb,var(--wood) 88%,#fff),var(--wood2));cursor:pointer} .side .multbar{display:none} .machine{--fix:520px} }
 .zen .board{display:none}
 /* full grid streaks */
 .aura{position:absolute;pointer-events:none;opacity:0;transition:opacity .25s;will-change:opacity} .aura canvas{width:100%;height:100%;display:block} .aura.spin{opacity:.12!important;transition-duration:.1s}
@@ -198,7 +203,7 @@ button,input{font-family:inherit;font-variant-numeric:inherit} b{font-weight:800
 .zen #hand-btn{display:none}
 /* the result row never changes height, so a pull never moves the page */
 .bannerrow{height:46px} .bannerrow .banner{max-height:100%;overflow:hidden} .donbtn{height:100%;overflow:hidden;padding-top:0;padding-bottom:0}
-@media(max-width:600px) and (max-height:760px){.bannerrow{height:42px}} @media(min-width:1000px){.bannerrow{height:54px}}
+@media(max-width:600px) and (max-height:760px){.bannerrow{height:42px}} @media(min-width:1000px),(min-width:640px) and (max-height:480px){.bannerrow{height:54px}}
 /* less motion */
 .calm .life i,.calm .life b,.calm .title,.calm .combopill,.calm .cell,.calm .cabinet::after,.calm .meltbar,.calm .floaty,.calm .lever,.calm .zap,.calm .py-fire i,.calm .jackpot-scrim *,.calm .jackpot-scrim::before,.calm .nuke *{animation-duration:.01ms!important;animation-iteration-count:1!important} .calm .jackpot-scrim.flash::before{opacity:0!important}
 
@@ -220,7 +225,7 @@ button,input{font-family:inherit;font-variant-numeric:inherit} b{font-weight:800
 @media(max-width:999px){ .charms,.multbar{flex-wrap:nowrap;overflow-x:auto;justify-content:safe center;scrollbar-width:none} .charm-chip,.multbar .mpill{flex:0 0 auto} .charms{padding:2px 5px 6px} .charms::-webkit-scrollbar,.multbar::-webkit-scrollbar{display:none} }
 @media(max-width:600px){ .betrow.many{flex-wrap:wrap} .betrow.many .betbtn{min-width:36px} .betrow.many .hsrow{flex:1 1 100%;border:0;padding:0} .wrap:has(.betrow.many) .machine{--more:46px} }
 /* wide screens: readouts on the left, machine on the right */
-@media(min-width:1000px){
+@media(min-width:1000px),(min-width:640px) and (max-height:480px){
   body:not(.zen) .wrap{max-width:min(1480px,calc(150vh + 60px));padding:8px 16px} body:not(.zen) .cabinet{padding:14px 20px 18px;border-width:16px;border-radius:26px}
   body:not(.zen) .deck{display:grid;grid-template-columns:clamp(270px,25vw,360px) minmax(0,1fr);gap:20px}
   .title{font-size:2.3rem} .plateline{font-size:.95rem} .topbar{margin-bottom:10px}
@@ -234,8 +239,11 @@ button,input{font-family:inherit;font-variant-numeric:inherit} b{font-weight:800
   .betrow .lab{display:inline;font-size:.9rem;font-weight:800;color:var(--dim);letter-spacing:.3px} .betbtn{font-size:1.1rem} .betbtn.hs{font-size:1rem;min-width:96px} .pullrow{min-height:80px} .lever{font-size:2rem} .cash{font-size:1.55rem} .pullrow small{font-size:.98rem} .mini.storebtn,.mini{font-size:1rem}
   .panel h2{font-size:2.1rem} .panel{padding:20px} .storetop{top:-20px;margin:0 -20px 12px;padding:6px 20px 10px}
 }
-@media(min-width:1000px) and (max-height:700px){.machine{--fix:546px} .side{padding:10px} .charm-chip{width:38px;height:38px;font-size:1.25rem}}
+@media(min-width:1000px) and (max-height:700px),(min-width:640px) and (max-height:480px){.machine{--fix:546px} .side{padding:10px} .charm-chip{width:38px;height:38px;font-size:1.25rem}}
 @media(min-width:1000px) and (min-height:950px){.machine{--fix:654px} .pullrow{min-height:96px} .stat .v{font-size:1.75rem} body:not(.zen) .cabinet{padding:20px 28px 24px}}
 /* zen keeps its bare machine */
 .zen .side,.zen #menu-btn,.zen #cash-btn{display:none!important} .zen .brand{display:none!important} .zen .wrap{max-width:880px} .zen .wrap .cabinet{background:none;box-shadow:none!important} .zen .machine{--fix:300px} #zenlabel{font-size:.9rem} #zen-row button{font-size:1rem}
-@media(min-width:1000px){.zen .machine{--fix:330px}}
+@media(min-width:1000px),(min-width:640px) and (max-height:480px){.zen .machine{--fix:330px}}
+
+/* a phone held sideways: use the whole width */
+@media(min-width:640px) and (max-width:999px) and (max-height:480px){ body:not(.zen) .wrap{max-width:none!important;width:min(100%,1180px)!important} body:not(.zen) .betrow{flex-wrap:nowrap} .machine{--cell:46px!important} .side{padding:8px} .side .charms{gap:5px} .side .charm-chip{width:36px;height:36px;font-size:1.15rem} body:not(.zen) .hud{margin-bottom:6px} .side .stat{padding:3px 4px} }
