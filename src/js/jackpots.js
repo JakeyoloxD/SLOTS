@@ -18,7 +18,7 @@ const JP = {
   GRAND:  {title:'THE GRAND!', sub:'💰 EVERY SPOT LOCKED 💰', c:['#ffe98a','#ffb400','#fff8d8'], bg:'#a86400,#3a1c00 50%,#0c0500', spr:['💰','🪙'], fx:'gold', vib:[40,60,40,60,160]},
   SEVEN:  {title:'ALL SEVEN!', sub:'🌈 EVERYTHING PAYS +50% FOREVER 🌈', c:['#ff5f8f','#ffd23f','#3fe0c0'], bg:'#5a1a7a,#142050 50%,#05000c', spr:['🌈','⭐'], fx:'gold', vib:[60,40,60,40,60,40,300]}
 };
-function vib(p){ if(zenOn()) return; try{ if(navigator.vibrate) navigator.vibrate(p); }catch(e){} }
+function vib(p){ if(zenOn()&&!godOn()) return; try{ if(navigator.vibrate) navigator.vibrate(p); }catch(e){} }
 function emojiSpr(list){ return list.map(e=>EMO[e]=EMO[e]||(()=>{ const c=document.createElement('canvas'); c.width=c.height=48; const g=c.getContext('2d'); g.font='38px serif'; g.textAlign='center'; g.textBaseline='middle'; g.fillText(e,24,26); return c; })()); }
 const EMO={};
 // one fireball, drawn once and stamped at any size
@@ -31,7 +31,7 @@ function drawBlasts(f){ blasts=blasts.filter(b=>(b.t+=f/22)<1); fxc.setTransform
   blasts.forEach(b=>{ const r=b.R*(.25+.75*Math.sqrt(b.t)); fxc.globalAlpha=1-b.t; fxc.drawImage(ball(),b.x-r,b.y-r,r*2,r*2);
     fxc.strokeStyle='#ffe9a8'; fxc.lineWidth=Math.max(1,5*(1-b.t)); fxc.beginPath(); fxc.arc(b.x,b.y,r*1.15,0,6.3); fxc.stroke(); }); }
 let boomBuf=null;                            // the rumble is made once and played again after that
-function boomSfx(v){ const c=ac(); if(!c) return; if(zenOn()) v*=.2; try{ const t=c.currentTime, n=c.createBufferSource(), L=c.sampleRate*1.6|0; if(!boomBuf||boomBuf.sampleRate!==c.sampleRate){ boomBuf=c.createBuffer(1,L,c.sampleRate); const d=boomBuf.getChannelData(0); for(let i=0;i<L;i++) d[i]=(Math.random()*2-1)*Math.pow(1-i/L,2.2); }
+function boomSfx(v){ const c=ac(); if(!c) return; if(zenOn()) v*=godOn()?.5:.2; try{ const t=c.currentTime, n=c.createBufferSource(), L=c.sampleRate*1.6|0; if(!boomBuf||boomBuf.sampleRate!==c.sampleRate){ boomBuf=c.createBuffer(1,L,c.sampleRate); const d=boomBuf.getChannelData(0); for(let i=0;i<L;i++) d[i]=(Math.random()*2-1)*Math.pow(1-i/L,2.2); }
   n.buffer=boomBuf; const f=c.createBiquadFilter(), g=c.createGain(); f.type='lowpass'; f.frequency.setValueAtTime(1400,t); f.frequency.exponentialRampToValueAtTime(60,t+1.4);
   g.gain.value=v; n.connect(f); f.connect(g); g.connect(spk()); n.start(t); beep(52,1.3,'sine',Math.min(.5,v)); }catch(e){} }
 function siren(){ const c=ac(); if(!c) return; try{ const o=c.createOscillator(), g=c.createGain(), t=c.currentTime; o.type='sawtooth'; o.frequency.setValueAtTime(320,t);
@@ -48,7 +48,7 @@ function themeFX(k,quick){
   else if(k==='mystic'){ let a=0; every(60,quick?18:34,()=>{ for(let j=0;j<6;j++){ const t=a+j*1.047, r=Math.min(W,H)*(.16+.3*((a*.13)%1)); bit(cx+Math.cos(t)*r,cy+Math.sin(t)*r*.8,-Math.sin(t)*3.4,Math.cos(t)*3,0,hsl(262+R()*60,66),6+R()*6,38); } a+=.24; fxGo(); }); }
   else if(k==='boom'){ every(230,quick?4:8,i=>{ const big=i>=6; blast(big?cx:R()*W,big?cy:R()*H*.85,Math.min(W,H)*(big?.7:.26+R()*.2),big?46:16); boomSfx(big?.6:.28); quake(); }); }
 }
-function quake(){ if(zenOn()) return; const b=document.querySelector('.jp-inner'); replay(b,'app-shake'); }
+function quake(){ if(zenOn()&&!godOn()) return; const b=document.querySelector('.jp-inner'); replay(b,'app-shake'); }
 // The mushroom cloud: a few hundred soft puffs painted once onto a canvas, then only scaled
 let cloudDone=false;
 function paintCloud(){

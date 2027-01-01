@@ -473,7 +473,7 @@ function rollGrid(){
   run.locks.forEach(l=>{ g[l.c][l.r]=l.s; });
   run.px.broken.forEach(b=>{ g[b[0]][b[1]]='BROKEN'; });
   const L=Math.min(luckLevel(),luckCap()); if(L>0&&(!slotOn()||RNG.chance(.3))) applyLuck(g,L);
-  if(run.zen && RNG.bounded(90)===0){ const o=ORDER.filter(s=>s!=='ATOM'&&jackpotOpen(s)||s==='ATOM'&&!run.jk.ATOM), s=o[RNG.bounded(o.length||1)]||'BELL'; return g.map(c=>c.map(()=>s)); }      // zen has no luck to build, so now and then the whole grid blooms
+  if(run.zen && (run.bloom || RNG.bounded(90)===0)){ const o=ORDER.filter(s=>(run.boost[s]||0)>-99&&(s!=='ATOM'&&jackpotOpen(s)||s==='ATOM'&&!run.jk.ATOM)), s=o[RNG.bounded(o.length||1)]||'BELL'; return g.map(c=>c.map(()=>s)); }      // zen has no luck to build, so now and then the whole grid blooms
   return g;
 }
 function applyLuck(g,L){
@@ -653,7 +653,7 @@ function doStakes(stake){
   return {grid:g, raw:g, steps:[], stages:[], wins, comboCount:wins.length, win:Math.min(1e300,wins.reduce((a,w)=>a+w.caps,0)), base:0, skulls:0, jackpot:wins.some(w=>w.label==='JACKPOT'), classic:true};
 }
 // ---------- LOCKDOWN: 💰 lock in place, everything else keeps spinning. 3 pulls, and every new 💰 puts it back to 3 ----------
-const LOCK_PULLS=3, BAG_NEED={15:5,20:6,24:7,25:7,30:8}, BAG_WAYS=[[1,50],[2,26],[3,14],[5,7],[10,3]], BAG_K={15:.6,20:.45,24:.2,30:.19};
+const LOCK_PULLS=3, BAG_NEED={15:5,20:6,24:7,25:7,30:8}, BAG_WAYS=[[1,50],[2,26],[3,14],[5,7],[10,3]], BAG_K={15:.6,20:.45,24:.2,25:.2,30:.19};
 const PRIZES=[{id:'mini',name:'MINI',x:2.5,odds:260},{id:'minor',name:'MINOR',x:7,odds:90},{id:'major',name:'MAJOR',x:30,odds:18}], GRAND_X=120, BAG_RATE={15:.88,20:1.12,24:1.3,25:1.34,30:1.52};      // odds are per 10,000 💰
 const bagNeed=()=>BAG_NEED[run.cols*run.rows]||6;
 function bagsIn(g){ const L=[]; g.forEach((col,c)=>col.forEach((s,r)=>{ if(s==='CAPS') L.push([c,r]); })); return L; }
@@ -662,7 +662,7 @@ function meltReady(){ return run.melt>=100; }
 // charms, callers and burns all count exactly as they do on the reels. The prizes on the board are multiples of this.
 const WORTH_PULLS=80, SLOT_K={15:.3,20:.25,24:.16,25:.16,30:.14}, BAG_FILL=3;
 function measureWorth(){
-  const real=run, st=strips; let v=1; try{ const pack=JSON.stringify(real), W=[]; for(let i=0;i<WORTH_PULLS;i++){ if(i%20===0){ run=JSON.parse(pack); run.phase='play'; run.locks=[]; run.bank=Math.min(run.bank,run.quota); run.spinsLeft=5; rebuildStrips(); } run.spinNo++; const x=doSpin(1000); W.push(x.jackpot?0:x.win); }
+  const real=run, st=strips; let v=1; try{ const pack=JSON.stringify(real), W=[]; for(let i=0;i<WORTH_PULLS;i++){ if(i%20===0){ run=JSON.parse(pack); run.phase='play'; run.locks=[]; run.bloom=0; run.bank=Math.min(run.bank,run.quota); run.spinsLeft=5; rebuildStrips(); } run.spinNo++; const x=doSpin(1000); W.push(x.jackpot?0:x.win); }
     W.sort((a,b)=>a-b); const k=W.slice(0,Math.floor(W.length*.95)); v=k.reduce((a,b)=>a+b,0)/k.length/1000; } finally { run=real; strips=st; }
   return Math.max(.5,v); }
 const worthKey=()=>JSON.stringify([run.charms,run.fin,run.leg,run.callers,run.perma,run.paint,run.sup,run.boost,run.px,run.perk,run.valx,run.cols,run.rows,run.inferno,run.over,run.nukes,run.seven,run.round]);
@@ -781,7 +781,7 @@ function burnDown(keep,relic,walk){
 
 // ---------- the nuke ----------
 // Fill the grid with ☣️. It pays a fortune, everything pays double for good, and then the fallout scrambles your whole build.
-function isNuke(res){ const w=res.jackpot&&jackWin(res); return !!w && sup('ATOM') && w.symbol==='ATOM'; }
+function isNuke(res){ const w=res.jackpot&&jackWin(res); return !run.zen && !!w && sup('ATOM') && w.symbol==='ATOM'; }
 function fallout(won){
   run.nukes++; run.nukeAt=run.round; if(!run.nukeFirst) run.nukeFirst=run.round; run.nukeWon=Math.min(1e300,(run.nukeWon||0)+won);
   delete run.sup.ATOM; if(run.boost.ATOM>0) run.boost.ATOM=0;                // the reels cool back down to ☢️

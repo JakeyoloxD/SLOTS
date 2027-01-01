@@ -27,6 +27,7 @@ Full logs land in `tests/.out/`. If Chrome isn't found, set `CHROME` to its path
 | `slot.js` | the slot rules for new runs: lines from the first reel, the rules you can break, High Stakes odds, debts. `run.slot` switches them on |
 | `rig.js` | how a run comes apart: the break, the four ways to move symbols (Flip, Smash, Twist, Slide), hidden rows, chains, and going back to a plain slot after a burn |
 | `lockdown.js`, `reels.js` | the prize board and Lockdown, and the rolling reels |
+| `playground.js` | Zen's playground: every mode, size, symbol, charm and caller on a switch, and the way back to calm |
 | `engine.js` | every rule: symbols, shapes, charms, callers, poisons, scoring, High Stakes, Lockdown, debt, store prices |
 | `ui.js` | the screen: bets, reels, win reveal, round flow, shop, store |
 | `scenes.js` | painted scenes and frames, animals, the machine page |

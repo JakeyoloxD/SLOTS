@@ -295,7 +295,7 @@ function fireStages(res, tally, from, bump, done){
 }
 function ignite(){ const p=$('combopill'); p.classList.add('fire'); const r=p.getBoundingClientRect(); if(speed()<8) embers(r.left+r.width/2,r.top+r.height/2,r.width,26); }
 let shakeT=0;
-function shakeApp(){ if(zenOn()||calm()) return; const a=document.querySelector('.wrap'); replay(a,'app-shake'); clearTimeout(shakeT); shakeT=setTimeout(()=>a.classList.remove('app-shake'),550); }
+function shakeApp(){ if(zenOn()&&!godOn()||calm()) return; const a=document.querySelector('.wrap'); replay(a,'app-shake'); clearTimeout(shakeT); shakeT=setTimeout(()=>a.classList.remove('app-shake'),550); }
 function floatWin(cells, hue, amt){ const m=cells[Math.floor(cells.length/2)]; floatAt(m&&cellAt(m.reel,m.row)||$('reels'), amt, hue); }
 function floatAt(target, txt, hue){
   const r=boxOf(target), el=document.createElement('div'); el.className='floaty'; el.textContent=txt;
@@ -413,7 +413,7 @@ function pull(){
   if(res.skulls>=3){ skull=Math.floor(run.bank/2); run.bank-=skull; }
   if(run.zen) zenCount(res);
   afterMath(res,!!hs); if(res.sevenPay){ gain(res.sevenPay); run.nukeWon=Math.min(1e300,run.nukeWon+res.sevenPay); } if(!hs){ run.grid=(res.end||res.grid).map(c=>c.map(x=>isShroomed(x)?'SHROOM':x)); autoFreeze(run.grid); }
-  if(run.bank<1 && lvl('arsonist')>=5 && !run.phoenix){ run.phoenix=true; phoenix=true; run.bank=Math.ceil(run.quota/2); }
+  if(!run.zen && run.bank<1 && lvl('arsonist')>=5 && !run.phoenix){ run.phoenix=true; phoenix=true; run.bank=Math.ceil(run.quota/2); }
   recordPlay(res, bet, free); const fs=countFull(res,!!hs);
   const theme=jackTheme(res), nuke=isNuke(res) ? dropNuke(res.win) : null;
   save(); if(nuke) nuke.rewind();

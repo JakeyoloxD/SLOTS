@@ -82,7 +82,7 @@
     </div>
 
     <div id="zenbar"><div id="zenfill"></div><span id="zenlabel"></span></div>
-    <div id="zen-row"><button id="zen-auto"></button><button id="zen-out"></button></div>
+    <div id="zen-row"><button id="zen-rig" title="Move the symbols yourself"></button><button id="zen-god">🎛️ PLAYGROUND</button><button id="zen-auto"></button><button id="zen-out"></button></div>
     <div class="complabel">
       <span class="mal">MALFUNCTION VOIDS ALL PAYS AND PLAYS</span><br>
       HEAVILY TAMPERED &middot; this machine is for amusement only &middot; no real money
@@ -188,6 +188,8 @@
 
 <div class="scrim" id="scrim-sound"><div class="panel" role="dialog" aria-modal="true" style="max-width:640px"><h2>SOUNDS</h2><div class="volrow"><button class="shopbtn" id="mute-btn">🔊 MUTE</button><input type="range" id="vol" min="0" max="100" step="5" aria-label="Volume"><b id="vol-num">100%</b></div><p class="lead">Tap one to hear it.</p><div class="sndrow" id="sound-row"></div><button class="shopbtn" id="layer-btn" style="width:100%"></button><p class="infotext" style="text-align:center;margin-top:8px">Your machine's scene picks the tune and its Sound part picks the instrument. Every win plays a bit more of it. Tap to hear them:</p><div id="tune-row"></div><div class="closew"><button class="shopbtn" data-close="scrim-sound">CLOSE</button></div></div></div>
 <div class="scrim" id="scrim-machine"><div class="panel" role="dialog" aria-modal="true"><h2 id="machine-title"></h2><p class="lead" id="machine-lead"></p><div id="machine-body"></div><div class="closew"><button class="shopbtn" id="machine-close">DONE</button></div></div></div>
+<div class="scrim" id="scrim-god"><div class="panel" role="dialog" aria-modal="true" style="max-width:720px"><h2>🎛️ PLAYGROUND</h2><p class="lead">Everything is yours. Switch on whatever you like and see what happens.</p><div id="god-body"></div><div class="closew"><button class="shopbtn" id="god-reset">🌙 BACK TO CALM</button> <button class="shopbtn" id="god-done">PLAY</button></div></div></div>
+
 <div class="scrim" id="scrim-zen"><div class="panel" role="dialog" aria-modal="true" style="max-width:560px"><h2>ZEN MODE</h2><p class="lead">No bets, no debt, no losing. Just your machine. Where do you want to go first?</p><div class="parts" id="zen-pick"></div><div class="closew"><button class="shopbtn" id="zen-back">BACK</button></div></div></div>
 <div class="scrim" id="scrim-info">
   <div class="panel" role="dialog" aria-modal="true">

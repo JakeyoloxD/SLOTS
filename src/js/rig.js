@@ -68,18 +68,20 @@ const sizePay=n=>n<4?1:n===4?2.5:5.5+2.5*(n-5), groupVal=G=>(SYMVAL[G.s]||1.5)*s
 function rigHint(g,m){ let best=null; rigOps(g,m).forEach(o=>{ let x; if(m==='smash'){ const c=o[0][0]; x={g:g.map((k,i)=>i!==c?k:['?'].concat(k.filter((_,r)=>r!==o[0][1]))),moved:g[c].map((_,r)=>[c,r]).slice(1,o[0][1]+1)}; if(g[c].some((_,r)=>fixedCell(g,c,r))) return; } else x=MOVE[m](g,o[0],o[1]); const v=touched(x.g,x.moved).filter(G=>G.s!=='?').reduce((t,G)=>t+groupVal(G),0); if(v&&(!best||v>best.v)) best={o,v}; }); return best&&best.o; }
 // what a move sets off, worked out to the end
 function rigPlay(g,moved,m){
-  let x=g, mv=moved, win=0; const unit=RIG_K[m]*(1+.18*((run.st||1)-1))*pullWorth()*run.swapBet, steps=[];
-  for(let k=1;k<=CHAIN_MAX;k++){ const G=touched(x,mv); if(!G.length) break; const gone=[]; let pay=0; G.forEach(q=>{ q.cells.forEach(p=>{ if(!fixedCell(x,p[0],p[1])) gone.push(p); }); q.pay=payUp(unit*groupVal(q)*((run.st||0)>=3?k:1)); pay+=q.pay; }); win+=pay; const d=gone.length?rigDrop(x,gone):null; steps.push({groups:G,pay,chain:k,g:d?d.g:x,from:d?d.from:null}); if(!d) break; x=d.g; mv=d.moved; }
+  let x=g, mv=moved, win=0; const unit=RIG_K[m]*(1+.18*((run.st||1)-1))*pullWorth()*(run.zen?10:run.swapBet), steps=[];
+  for(let k=1;k<=CHAIN_MAX;k++){ const G=touched(x,mv); if(!G.length) break; const gone=[]; let pay=0; G.forEach(q=>{ q.cells.forEach(p=>{ if(!fixedCell(x,p[0],p[1])) gone.push(p); }); q.pay=payUp(unit*groupVal(q)*(run.zen||(run.st||0)>=3?k:1)); pay+=q.pay; }); win+=pay; const d=gone.length?rigDrop(x,gone):null; steps.push({groups:G,pay,chain:k,g:d?d.g:x,from:d?d.from:null}); if(!d) break; x=d.g; mv=d.moved; }
   return {start:g,steps,g:x,win:Math.min(1e300,win)};
 }
 // every pull sets what this board is worth. 🍒 earn you more matches
 const rigNeed=()=>bagNeed()+1;
 function rigCheck(res){ if(!slotOn()||run.zen) return; run.swapBet=res.bet; if(!run.st) return; const g=res.landed||res.grid; if(g.flat().filter(x=>x==='CHERRY').length>=rigNeed()||res.wins.some(w=>w.kind==='line'&&w.symbol==='CHERRY'&&(w.label||'').slice(0,4)==='LINE')){ const was=run.swaps; run.swaps=Math.min(RIG_MAX,was+RIG_MORE); res.swaps=run.swaps-was; } }
 const addSwaps=()=>{ if(run.st) run.swaps=Math.min(RIG_MAX,(run.swaps||0)+RIG_START); run.swapBet=0; };
-const canRig=()=>slotOn()&&!run.zen&&run.st>0&&run.phase==='play'&&run.swaps>0&&run.swapBet>0&&!meltReady()&&!!run.grid;
+// in Zen it is always there and never runs out
+const hasRig=()=>!!(run&&(run.zen?run.modes&&run.modes.length:slotOn()&&run.st>0));
+const canRig=()=>hasRig()&&run.phase==='play'&&(run.zen||run.swaps>0&&run.swapBet>0)&&!meltReady()&&!!run.grid;
 // out of pulls or caps with matches in hand: they are your way out, so the House waits
-const lastSwaps=()=>canRig()&&run.bank<run.quota&&(run.spinsLeft<=0||run.bank<1&&!freeNow());
-function rigCash(g,moved,m){ const res=rigPlay(g,moved,m); if(res.steps.length){ run.swaps--; gain(res.win); } keepBoard(res.g); return res; }
+const lastSwaps=()=>!run.zen&&canRig()&&run.bank<run.quota&&(run.spinsLeft<=0||run.bank<1&&!freeNow());
+function rigCash(g,moved,m){ const res=rigPlay(g,moved,m); if(res.steps.length){ if(!run.zen) run.swaps--; gain(res.win); } keepBoard(res.g); return res; }
 // a player for the simulator. skill 0 takes the best single move, skill 1 sets up the biggest line it can
 function rigAuto(skill){
   let t=0, tries=0; const m=rigMode(); while(canRig()&&tries++<200){ let g=rigBoard(), mv=null; const C=g.length,R=g[0].length;
@@ -99,14 +101,14 @@ function openRig(){                            // the board opens over the reels
 function shutRig(){ if(rigOpen){ rigOpen=false; $('rig').hidden=true; if(!shownClassic&&run.grid&&run.grid.length===run.cols&&run.grid[0].length===run.rows) for(let c=0;c<run.cols;c++) setReel(c,run.grid); } rigSel=null; rigHintK=''; }
 function pickRig(p){ document.querySelectorAll('.rc.picked').forEach(e=>e.classList.remove('picked')); rigSel=p; if(p) rigAt(p[0],p[1]).classList.add('picked'); }
 function renderRig(){
-  const B=$('rig-btn'), show=slotOn()&&!run.zen&&run.st>0, M=MODES[rigMode()], P=$('rigpill'); B.hidden=!show; const on=show&&!!run.rig&&run.phase==='play'; $('machine').classList.toggle('rigged',on); if(!show){ if(rigOpen) shutRig(); P.hidden=true; return; }
-  html(B,M.e+' '+M.name+' <b>'+(run.swaps||0)+'</b>'); B.classList.toggle('on',!!run.rig); B.setAttribute('aria-pressed',!!run.rig); B.disabled=run.phase!=='play'; if(rigBusy) return;
+  const B=$(run.zen?'zen-rig':'rig-btn'), show=hasRig(), M=MODES[rigMode()], P=$('rigpill'); B.hidden=!show; const on=show&&!!run.rig&&run.phase==='play'; $('machine').classList.toggle('rigged',on); if(!show){ if(rigOpen) shutRig(); P.hidden=true; return; }
+  html(B,M.e+' '+M.name+(run.zen?'':' <b>'+(run.swaps||0)+'</b>')); B.classList.toggle('on',!!run.rig); B.setAttribute('aria-pressed',!!run.rig); B.disabled=run.phase!=='play'; if(rigBusy) return;
   if(on&&!busy&&canRig()&&!shownClassic) openRig(); else shutRig();
-  const two=run.modes&&run.modes.length>1, t=!on||busy?'':rigOpen?(two?'⇄ '+run.modes.map(m=>MODES[m].e+(m===rigMode()?' '+MODES[m].name:'')).join('  '):''):meltReady()?'🔒 LOCKDOWN FIRST':!run.swaps?M.e+' NOTHING LEFT':'PULL FIRST'; P.hidden=!t; P.classList.toggle('two',two&&rigOpen); P.disabled=!(two&&rigOpen); if(t) txt(P,t);
+  const two=run.modes&&run.modes.length>1, t=!on||busy?'':rigOpen?(two?'⇄ '+run.modes.map(m=>MODES[m].e+(m===rigMode()?' '+MODES[m].name:'')).join('  '):''):meltReady()?'🔒 LOCKDOWN FIRST':!run.swaps&&!run.zen?M.e+' NOTHING LEFT':'PULL FIRST'; P.hidden=!t; P.classList.toggle('two',two&&rigOpen); P.disabled=!(two&&rigOpen); if(t) txt(P,t);
   hintRig(); }
 function hintRig(){ const o=rigOpen&&!grab?rigHint(rigBoard(),rigMode()):null, k=o?JSON.stringify(o):''; if(k===rigHintK&&(!o||rigAt(o[0][0],o[0][1]).classList.contains('swapme'))) return; rigHintK=k; document.querySelectorAll('.rc.swapme').forEach(e=>e.classList.remove('swapme')); if(!o) return; const m=rigMode(), L=m==='flip'?[o[0],o[1]]:m==='smash'?[o[0]]:MOVE[m](rigBoard(),o[0],o[1]).moved; L.forEach(p=>rigAt(p[0],p[1]).classList.add('swapme')); }
-function toggleRig(){ if(run.phase!=='play'||!run.st) return; if(run.rig&&lastSwaps()){ toast('Use what you have left. It is all that is keeping the House away'); return; } run.rig=run.rig?0:1; sfx('tick'); if(!busy){ clearLights(); refreshControls(); } else renderRig(); save(); }
-function otherMode(){ if(busy||!run.modes||run.modes.length<2) return; run.mi=run.mi?0:1; pickRig(null); sfx('tick'); refreshControls(); save(); }
+function toggleRig(){ if(run.phase!=='play'||!hasRig()) return; if(run.rig&&lastSwaps()){ toast('Use what you have left. It is all that is keeping the House away'); return; } run.rig=run.rig?0:1; sfx('tick'); if(!busy){ clearLights(); refreshControls(); } else renderRig(); save(); }
+function otherMode(){ if(busy||!run.modes||run.modes.length<2) return; run.mi=((run.mi||0)+1)%run.modes.length; pickRig(null); sfx('tick'); refreshControls(); save(); }
 function saveSoon(){ clearTimeout(rigSaveT); rigSaveT=setTimeout(save,250); }      // free moves come thick and fast, so they are written down together
 // ---- moves you can see. Free ones never lock the screen
 const cellW=()=>{ const B=$('rig'); return [B.clientWidth/run.cols,B.clientHeight/rigCells[0].length]; };
@@ -126,7 +128,7 @@ function rigGo(b,moved){
   const step=()=>{ if(i>=res.steps.length){ finish(); return; } const s=res.steps[i++], big=Math.max(...s.groups.map(G=>G.cells.length)); got+=s.pay; cp.classList.add('on'); cp.style.setProperty('--h',(320+i*40)%360); txt($('cp-combo'),s.chain>1?'CHAIN '+s.chain:big>3?big+' IN ONE':'MATCH'); txt($('cp-score'),'+'+fmt(got)); replay(cp,'bump');
     let n=0; s.groups.forEach(G=>G.cells.forEach(p=>{ n++; const e=rigAt(p[0],p[1]); e.classList.add('burst'); if(speed()<8&&n<9){ const q=e.getBoundingClientRect(); for(let k=0;k<3;k++) bit(q.left+q.width/2,q.top+q.height/2,(Math.random()-.5)*6,-2-Math.random()*3,.25,'hsl('+(30+Math.random()*60)+',95%,65%)',4,24); } })); if(speed()<8) fxGo(); SND.pops(Math.min(6,n),Math.min(11,i*2),speed()); vib(8); if(s.chain>=3||big>=5) shakeApp();
     after(180,()=>{ document.querySelectorAll('.rc.burst').forEach(e=>e.classList.remove('burst')); drawRig(s.g); if(s.from) dropIn(s.from,h); after(250,step); }); };
-  const finish=()=>{ run.bank=banked; renderHUD(); after(110,()=>{ cp.classList.remove('on'); rigBusy=false; banner('UP '+fmt(res.win),'win',MODES[m].name.toLowerCase()+', '+(run.swaps||'none')+' left'); settle(); }); };
+  const finish=()=>{ run.bank=banked; renderHUD(); after(110,()=>{ cp.classList.remove('on'); rigBusy=false; banner((run.zen?'+':'UP ')+fmt(res.win),'win',run.zen?'':MODES[m].name.toLowerCase()+', '+(run.swaps||'none')+' left'); settle(); }); };
   after(110,step);
 }
 // the lever plays your last matches for you when there is nothing else left to do

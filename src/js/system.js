@@ -19,7 +19,7 @@ let opener=null;
 function openOnly(id){ const was=scrimOn(), f=document.activeElement; if(!was&&f&&f!==document.body) opener=f; const sc0=$(id), again=was===sc0; document.querySelectorAll('.scrim').forEach(s=>s.classList.remove('on')); const sc=$(id); sc.classList.add('on'); if(mashing()){ sc.classList.add('fresh'); setTimeout(()=>sc.classList.remove('fresh'),450); } const p=$(id).querySelector('.panel'); if(p){ p.scrollTop=0; } setInert(); if(!again){ const t=p||sc; t.tabIndex=-1; t.focus({preventScroll:true}); } }
 function closeAll(){ const was=scrimOn(); document.querySelectorAll('.scrim').forEach(s=>s.classList.remove('on')); setInert(); if(was&&opener&&document.contains(opener)&&opener.offsetParent) opener.focus({preventScroll:true}); if(was) opener=null; }
 // Escape does what the panel's own way out does. Panels that need a decision have none, so it does nothing there
-const WAYOUT={'scrim-menu':'menu-close','scrim-store':'store-close','scrim-burn':'altar-back','scrim-machine':'machine-close','scrim-zen':'zen-back','scrim-fs':'fs-close','scrim-rank':'rank-go','scrim-break':'break-go','scrim-win':'win-more'};
+const WAYOUT={'scrim-menu':'menu-close','scrim-store':'store-close','scrim-burn':'altar-back','scrim-machine':'machine-close','scrim-zen':'zen-back','scrim-fs':'fs-close','scrim-rank':'rank-go','scrim-break':'break-go','scrim-god':'god-done','scrim-win':'win-more'};
 function escape(){ const L=[...document.querySelectorAll('.scrim.on')], s=L[L.length-1]; if(!s) return false; const b=WAYOUT[s.id]?$(WAYOUT[s.id]):s.querySelector('[data-close]'); if(b) b.click(); return !!b; }
 
 // ---------- clock (reg: 12h local time) ----------

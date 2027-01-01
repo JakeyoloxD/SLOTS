@@ -28,7 +28,7 @@ $('win-new').onclick=()=>{ run.won=Math.min(NUKE_MAX,run.nukes); startRun(); };
 $('pay-btn').onclick=$('roundline').onclick=()=>{ showTab('progress'); openOnly('scrim-pay'); };
 document.querySelectorAll('.tab').forEach(b=>{ b.onclick=()=>{ showTab(b.dataset.tab); sfx('tick'); }; });
 $('sound-btn').onclick=()=>{ renderSound(); openOnly('scrim-sound'); };
-$('menu-btn').onclick=()=>{ showMotion(); openOnly('scrim-menu'); }; $('menu-close').onclick=closeAll; $('banner').onclick=openHow; $('build-btn').onclick=openBuild; $('rig-btn').onclick=toggleRig;
+$('menu-btn').onclick=()=>{ showMotion(); openOnly('scrim-menu'); }; $('menu-close').onclick=closeAll; $('banner').onclick=openHow; $('build-btn').onclick=openBuild; $('rig-btn').onclick=toggleRig; $('zen-rig').onclick=toggleRig; $('zen-god').onclick=openGod; $('god-done').onclick=()=>{ closeAll(); settle(); }; $('god-reset').onclick=godReset;
 $('rig').addEventListener('pointerdown',rigDown); $('rig').addEventListener('pointermove',rigMove); $('rig').addEventListener('pointerup',rigUp); $('rig').addEventListener('pointercancel',rigUp); $('rigpill').onclick=otherMode;
 addEventListener('pagehide',()=>{ if(run&&!busy&&rigOpen) save(); });
 $('break-go').onclick=()=>{ closeAll(); settle(); };
