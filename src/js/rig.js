@@ -58,7 +58,8 @@ const MOVE={
 function rigOps(g,m){
   const C=g.length,R=g[0].length,out=[]; for(let c=0;c<C;c++) for(let r=0;r<R;r++){ if(m==='flip') out.push([[c,r],[c+1,r]],[[c,r],[c,r+1]]); else if(m==='twist'){ if(c<C-1&&r<R-1) out.push([[c,r],0],[[c,r],1]); } else if(m==='slide'){ if(!c) for(let i=1;i<C;i++) out.push([[0,r],[i,0]]); if(!r) for(let i=1;i<R;i++) out.push([[c,0],[0,i]]); } else out.push([[c,r]]); }
   return out.filter(o=>m==='smash'?!fixedCell(g,o[0][0],o[0][1]):!!MOVE[m](g,o[0],o[1])); }
-const groupVal=G=>(SYMVAL[G.s]||1.5)*G.mult;
+// in Zen a super symbol is worth double on the board, the same as on the reels
+const supK=s=>run.zen&&sup(s)?SUPER_VAL:1, groupVal=G=>(SYMVAL[G.s]||1.5)*G.mult*supK(G.s);
 function rigHint(g,m){ let best=null; rigOps(g,m).forEach(o=>{ let x; if(m==='smash'){ const c=o[0][0]; x={g:g.map((k,i)=>i!==c?k:['?'].concat(k.filter((_,r)=>r!==o[0][1]))),moved:g[c].map((_,r)=>[c,r]).slice(1,o[0][1]+1)}; if(g[c].some((_,r)=>fixedCell(g,c,r))) return; } else x=MOVE[m](g,o[0],o[1]); const v=touched(x.g,x.moved).filter(G=>G.s!=='?').reduce((t,G)=>t+groupVal(G),0); if(v&&(!best||v>best.v)) best={o,v}; }); return best&&best.o; }
 // what a move sets off, worked out to the end
 function rigPlay(g,moved,m){

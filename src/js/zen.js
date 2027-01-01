@@ -6,7 +6,7 @@ const zenOn=()=>!!(run&&run.zen);
 let zenAuto=false, zenLeave=false, zenIdle=0, zenLock=null;
 // the order things arrive in: your first place gets finished first, then each new one opens with its scene
 function zenSteps(first){
-  const extra=[['sup','CHERRY'],['grow'],['sup','BELL'],['sup','ACE'],['grow'],['sup','CAPS'],['sup','DIAMOND'],['grow'],['sup','ROBOT']], out=[]; let n=0;
+  const extra=[['sup','CHERRY'],['grow'],['sup','BELL'],['sup','ACE'],['grow'],['sup','CAPS'],['sup','DIAMOND'],['grow'],['sup','ROBOT'],['sup','ATOM']], out=[]; let n=0;
   [first].concat(ARTISTS.filter(a=>a!==first)).forEach((a,i)=>(i?['scene']:[]).concat('sound','frame','reels','lever').forEach(s=>{ out.push(['part',a,s]); if(++n%2===0&&extra.length) out.push(extra.shift()); }));
   return out.concat(extra);
 }

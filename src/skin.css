@@ -256,3 +256,11 @@ button,input{font-family:inherit;font-variant-numeric:inherit} b{font-weight:800
 @media(min-width:640px) and (max-width:999px) and (max-height:480px){ body:not(.zen) .wrap{max-width:none!important;width:min(100%,1180px)!important} body:not(.zen) .betrow{flex-wrap:nowrap} .machine{--cell:46px!important} .side{padding:8px} .side .charms{gap:5px} .side .charm-chip{width:36px;height:36px;font-size:1.15rem} body:not(.zen) .hud{margin-bottom:6px} .side .stat{padding:3px 4px} }
 
 .rc.queued{outline:2px dashed #ffe9a8;outline-offset:-4px}
+/* the longer a chain runs, the hotter the board glows */
+#heatglow{position:absolute;inset:0;z-index:5;pointer-events:none;border-radius:10px;opacity:0;--hs:16px;--hm:78%;mix-blend-mode:screen;background:radial-gradient(ellipse at center,transparent var(--hm),var(--hc,#ffcf5a) 135%);box-shadow:0 0 calc(var(--hs)*1.4) var(--hc,#ffcf5a),inset 0 0 var(--hs) var(--hc,#ffcf5a);will-change:opacity,filter}
+#heatglow[data-heat]{opacity:.7} #heatglow[data-heat='2']{--hs:30px;--hm:62%;animation:heat .9s ease-in-out infinite} #heatglow[data-heat='3']{--hs:46px;--hm:46%;animation:heat .6s ease-in-out infinite}
+#heatglow[data-heat='4']{--hs:64px;--hm:30%;animation:heat .45s ease-in-out infinite,heathue 1.6s linear infinite} #heatglow[data-heat='5']{--hs:90px;--hm:12%;animation:heat .3s ease-in-out infinite,heathue .8s linear infinite}
+@keyframes heat{0%,100%{opacity:.55}50%{opacity:1}} @keyframes heathue{to{filter:hue-rotate(360deg)}}
+.combopill[data-heat='2'] .cp-combo{font-size:1.05rem} .combopill[data-heat='3'] .cp-combo{font-size:1.15rem} .combopill[data-heat='4'] .cp-combo{font-size:1.25rem} .combopill[data-heat='5'] .cp-combo{font-size:1.35rem}
+.combopill[data-heat='3'],.combopill[data-heat='4'],.combopill[data-heat='5']{box-shadow:0 0 26px hsl(var(--h,45),100%,60%)}
+.calm #heatglow{animation:none!important}
